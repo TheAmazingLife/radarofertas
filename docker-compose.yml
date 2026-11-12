@@ -1,0 +1,27 @@
+# docker-compose.yml — placeholder
+#
+# Todavía no hay código. Cuando exista, este archivo levantará el entorno local
+# que pide RNF-P-1 (SRS §4.7): API + PostGIS, sin cuentas en la nube, en ≤ 15 min
+# siguiendo el README. También es la salida de contingencia de R-10 (migrar a un
+# contenedor con ≤ 512 MB de RAM, RNF-P-2).
+#
+# Servicios previstos (por definir):
+#   db:   PostgreSQL + PostGIS (imagen y versión por definir; igualar a Supabase)
+#   api:  FastAPI desde apps/api
+#   web:  PWA React + Leaflet desde apps/web (opcional; puede correr con su dev server)
+#
+# services:
+#   db:
+#     image: postgis/postgis:<versión>
+#     environment:
+#       POSTGRES_DB: radarofertas
+#       POSTGRES_USER: radar
+#       POSTGRES_PASSWORD: <solo-local>
+#     ports: ["5432:5432"]
+#     volumes:
+#       - ./db/migrations:/docker-entrypoint-initdb.d:ro
+#   api:
+#     build: ./apps/api
+#     depends_on: [db]
+#     ports: ["8000:8000"]
+#     mem_limit: 512m   # RNF-P-2

@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guion E2 RadarOfertas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Public+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--bg:#f6f8f9;--surface:#fff;--fg:#17212b;--muted:#566673;--line:#d9e1e6;--accent:#1d5f8a;--accent-soft:#e3eef5;--warn:#9a6a00;--warn-soft:#fbf3dc;
+  --f-display:"Source Serif 4",Georgia,serif;--f-body:"Public Sans",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161c;--surface:#17202a;--fg:#e4eaef;--muted:#97a6b2;--line:#2a3743;--accent:#6fb1dc;--accent-soft:#1a2c3a;--warn:#e3bd5a;--warn-soft:#2e2814;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10161c;--surface:#17202a;--fg:#e4eaef;--muted:#97a6b2;--line:#2a3743;--accent:#6fb1dc;--accent-soft:#1a2c3a;--warn:#e3bd5a;--warn-soft:#2e2814;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 var(--f-body);padding:0 max(16px,env(safe-area-inset-left,0px))}
+main{max-width:780px;margin:0 auto;padding:40px 0 80px}
+h1{font-family:var(--f-display);font-size:clamp(30px,5vw,40px);line-height:1.1;margin:0 0 10px}
+.lead{color:var(--muted);max-width:65ch}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:7px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.n{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:var(--accent)}
+.note{margin:14px 0;padding:12px 16px;border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 8px 8px 0;font-size:15px}
+.who{display:flex;flex-wrap:wrap;gap:4px 18px;padding:0;list-style:none;font-size:14.5px}
+section.slide{border-top:1px solid var(--line);margin-top:36px;padding-top:22px;scroll-margin-top:12px}
+.head{display:flex;align-items:baseline;gap:12px}
+.num{font-family:var(--f-mono);font-weight:600;color:var(--accent);min-width:2.2em}
+h2{font-family:var(--f-display);font-size:24px;line-height:1.2;margin:0}
+.meta{color:var(--muted);font-size:14px;margin:6px 0 0}
+.code{font-family:var(--f-mono);font-size:12.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:5px;margin-right:4px}
+blockquote{margin:12px 0;padding:14px 18px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:17px;line-height:1.65}
+.hint{font-size:14.5px;color:var(--muted)}
+.hint .t{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em}
+.hint ul{margin:2px 0 0;padding-left:20px}
+footer{margin-top:48px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+section.extra{border-top:2px solid var(--accent);margin-top:48px;padding-top:24px;scroll-margin-top:12px}
+.extra .crit-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.extra .crit-head h2{flex:1 1 260px}.extra .pct{font-family:var(--f-mono);font-size:14px;color:var(--muted)}
+.goal{margin:14px 0;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:15px}
+.goal .t,.note b.k{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:4px}
+.note:not(.warn){border-left-color:var(--accent);background:var(--accent-soft)}.note p{margin:4px 0}
+.src{font-size:12.5px;color:var(--muted)}h4{font-size:16px;margin:22px 0 6px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+@media print{section.slide{break-inside:avoid}}
+</style></head><body><main>
+<h1>Guion E2 · RadarOfertas</h1>
+<p class="lead">Guion por lámina de la presentación final de la revisión preliminar de diseño. Los tiempos se calculan a unas 140 palabras por minuto; cronometren en voz alta y ajusten.</p>
+<div class="note"><b>Tiempo total: 11:40</b> (dentro de los 12 minutos de la rúbrica). El enunciado menciona 10 minutos de exposición: confirmen con el docente cuál rige. Si es 10, recorten primero portada, fundamentos y secuencia.</div>
+<p class="lead">Ir a: <a href="#glosario">Glosario</a> · <a href="#pq">Preguntas posibles del docente</a></p>
+<h3>Tiempo por persona</h3>
+<ul class="who"><li><b>Por asignar</b>: 2:25</li><li><b>Kros y Martín</b>: 2:40</li><li><b>Alan</b>: 0:50</li><li><b>Alonso</b>: 2:00</li><li><b>Daniel</b>: 2:20</li><li><b>Joaquín</b>: 1:25</li></ul>
+<div class="tw"><table><thead><tr><th>Lám.</th><th>Título</th><th>Criterio</th><th>Expone</th><th>Dura</th><th>Minuto</th></tr></thead><tbody>
+<tr><td class="n">—</td><td><a href="#l0">Portada</a></td><td>Apertura</td><td>Por asignar</td><td class="n">20 s</td><td class="n">0:00–0:20</td></tr><tr><td class="n">1</td><td><a href="#l1">Qué gobierna el diseño</a></td><td>C1</td><td>Por asignar</td><td class="n">55 s</td><td class="n">0:20–1:15</td></tr><tr><td class="n">2</td><td><a href="#l2">Modelo de datos</a></td><td>C2</td><td>Kros y Martín</td><td class="n">45 s</td><td class="n">1:15–2:00</td></tr><tr><td class="n">3a</td><td><a href="#l3">Dimensionamiento</a></td><td>C2</td><td>Kros y Martín</td><td class="n">65 s</td><td class="n">2:00–3:05</td></tr><tr><td class="n">3b</td><td><a href="#l4">Ciencias aplicadas</a></td><td>C2</td><td>Kros y Martín</td><td class="n">50 s</td><td class="n">3:05–3:55</td></tr><tr><td class="n">4</td><td><a href="#l5">Cuatro alternativas distintas</a></td><td>C3</td><td>Alan</td><td class="n">50 s</td><td class="n">3:55–4:45</td></tr><tr><td class="n">—</td><td><a href="#l6">Fundamentos de la decisión</a></td><td>C3 / C4</td><td>Por asignar</td><td class="n">40 s</td><td class="n">4:45–5:25</td></tr><tr><td class="n">5</td><td><a href="#l7">Matriz de decisión ponderada</a></td><td>C4</td><td>Alonso</td><td class="n">40 s</td><td class="n">5:25–6:05</td></tr><tr><td class="n">6</td><td><a href="#l8">Sensibilidad de la decisión</a></td><td>C4</td><td>Alonso</td><td class="n">35 s</td><td class="n">6:05–6:40</td></tr><tr><td class="n">7</td><td><a href="#l9">Resultados de la prueba de concepto</a></td><td>C4 · C6</td><td>Alonso</td><td class="n">45 s</td><td class="n">6:40–7:25</td></tr><tr><td class="n">8</td><td><a href="#l10">Contexto del sistema (C4 nivel 1)</a></td><td>C5</td><td>Daniel</td><td class="n">30 s</td><td class="n">7:25–7:55</td></tr><tr><td class="n">9</td><td><a href="#l11">Contenedores del sistema (C4 nivel 2)</a></td><td>C5</td><td>Daniel</td><td class="n">35 s</td><td class="n">7:55–8:30</td></tr><tr><td class="n">9b</td><td><a href="#l12">Diagrama de secuencias propuesto</a></td><td>C5</td><td>Daniel</td><td class="n">40 s</td><td class="n">8:30–9:10</td></tr><tr><td class="n">10</td><td><a href="#l13">Arquitectura frente a los RNF críticos</a></td><td>C5</td><td>Daniel</td><td class="n">35 s</td><td class="n">9:10–9:45</td></tr><tr><td class="n">11</td><td><a href="#l14">Trade-offs declarados</a></td><td>C6</td><td>Joaquín</td><td class="n">45 s</td><td class="n">9:45–10:30</td></tr><tr><td class="n">12</td><td><a href="#l15">Registro de riesgos</a></td><td>C6</td><td>Joaquín</td><td class="n">40 s</td><td class="n">10:30–11:10</td></tr><tr><td class="n">13</td><td><a href="#l16">Decisión de hoy y siguientes pasos</a></td><td>Cierre</td><td>Por asignar</td><td class="n">30 s</td><td class="n">11:10–11:40</td></tr>
+</tbody></table></div>
+<p class="lead">La numeración es la que muestra cada lámina; «—» es una lámina sin número y «9b» la segunda lámina marcada «9 / 13».</p>
+<section class="slide" id="l0">
+  <div class="head"><span class="num">—</span><h2>Portada</h2></div>
+  <p class="meta"><span class="code">Apertura</span> Por asignar · ≈ 20 s · 0:00–0:20</p>
+  <blockquote>Buenos días. Somos el equipo de RadarOfertas, una plataforma comunitaria para publicar y encontrar rebajas presenciales en el Gran Concepción. Hoy sometemos el diseño a revisión: qué lo gobierna, cómo modelamos el problema, qué alternativas comparamos, por qué elegimos una, cómo es la arquitectura y qué riesgos asumimos.</blockquote>
+  
+</section><section class="slide" id="l1">
+  <div class="head"><span class="num">1</span><h2>Qué gobierna el diseño</h2></div>
+  <p class="meta"><span class="code">C1</span> Por asignar · ≈ 55 s · 0:20–1:15</p>
+  <blockquote>El problema es simple: las rebajas de góndola duran horas y no están en internet. De todo el SRS, cinco condiciones gobiernan el diseño. Un p95 de 400 milisegundos con 10 usuarios nos obliga a una consulta geoespacial indexada sobre una API sin estado. La foto debe llegar sin GPS y pesar 500 KB o menos, así que se procesa en el teléfono. El costo mínimo nos limita a niveles gratuitos, y el costo se puntúa en vez de eliminar alternativas. El MVP en la semana 13 nos lleva a una sola base de código: una PWA. Y la ley 21.719 nos obliga a guardar solo correo y hash, y a purgar todo en 25 horas como máximo. Estas cinco condiciones aparecen en cada decisión que sigue.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Recorrer las filas de arriba abajo: condición → decisión.</li><li>Cerrar anticipando que cada condición reaparece más adelante.</li></ul></div>
+</section><section class="slide" id="l2">
+  <div class="head"><span class="num">2</span><h2>Modelo de datos</h2></div>
+  <p class="meta"><span class="code">C2</span> Kros y Martín · ≈ 45 s · 1:15–2:00</p>
+  <blockquote>Nuestro modelo tiene cuatro entidades y seis relaciones, y la clave para leerlo es el tiempo. La oferta y sus reportes y confirmaciones viven 24 horas y se purgan cada hora; Usuario y EventoEmisor persisten. Reporta y confirma son relaciones muchos a muchos, y su llave compuesta garantiza que cada cuenta vote una sola vez por oferta. EventoEmisor es una entidad débil: depende del usuario y guarda las advertencias aunque las ofertas ya no existan. Como hay aprobación previa, la oferta nace pendiente y un usuario con rol de moderador la aprueba; el mapa solo muestra las aprobadas.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar los colores: naranjo se purga, celeste persiste.</li><li>Mostrar la relación «aprueba» y el atributo revisado_at.</li></ul></div>
+</section><section class="slide" id="l3">
+  <div class="head"><span class="num">3a</span><h2>Dimensionamiento</h2></div>
+  <p class="meta"><span class="code">C2</span> Kros y Martín · ≈ 65 s · 2:00–3:05</p>
+  <blockquote>Para dimensionar armamos una cadena de supuestos explícitos, para que se puedan discutir y recalcular. Partimos de 25 mil jóvenes del Gran Concepción y suponemos 2 % de adopción: 500 usuarios mensuales, 100 diarios. Si la mitad publica, son 50 ofertas al día, y como cada una vive un día, por la ley de Little hay unas 50 activas; diseñamos para un pico de 150. En hora punta hay 5 usuarios simultáneos; diseñamos para 10 y probamos con 50. ¿Qué significa esto? Que el throughput no es el problema: son unas 5 consultas por minuto. Lo que sí podía romper la restricción de costo cero eran las cuotas del plan gratuito. Con Neon nos pasábamos en horas de cómputo, 111 contra 100, y por eso cambiamos a Supabase. Ahí la única cuota en riesgo era el egress: la prueba de concepto midió 0,64 GB al mes, el 13 % de la cuota.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar la cadena de la tabla de arriba abajo.</li><li>Terminar en la cifra naranja: 0,64 GB/mes.</li></ul></div>
+</section><section class="slide" id="l4">
+  <div class="head"><span class="num">3b</span><h2>Ciencias aplicadas</h2></div>
+  <p class="meta"><span class="code">C2</span> Kros y Martín · ≈ 50 s · 3:05–3:55</p>
+  <blockquote>En cuanto a las ciencias aplicadas, utilizamos geometría esférica mediante la fórmula de Haversine, que permite calcular distancias geográficas considerando la curvatura terrestre. Esto nos permite ordenar ofertas por cercanía sin depender de una API externa de rutas. Complementariamente, utilizamos PostGIS para realizar consultas espaciales y consideramos GiST para mejorar su rendimiento. Sin embargo, con el volumen estimado de ofertas, todavía debemos validar si el índice aporta beneficios. En seguridad, proponemos bcrypt o Argon2 para almacenar hashes de contraseñas y JWT para autenticar solicitudes. Finalmente, implementamos rate limiting, permitiendo un máximo de tres publicaciones por usuario cada diez minutos. Una cuarta solicitud se rechaza con HTTP 429, reduciendo así las publicaciones abusivas.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Una tarjeta por ciencia: colas, geometría, criptografía.</li><li>Ojo: Haversine se justifica por simplicidad, no por evitar una API (ver guía, C2).</li></ul></div>
+</section><section class="slide" id="l5">
+  <div class="head"><span class="num">4</span><h2>Cuatro alternativas distintas</h2></div>
+  <p class="meta"><span class="code">C3</span> Alan · ≈ 50 s · 3:55–4:45</p>
+  <blockquote>Comparamos cuatro alternativas que difieren en arquitectura, canal y en construir o integrar. ALT-1 es una PWA con API propia: React y Leaflet, FastAPI, PostGIS en Supabase y fotos en R2; cuesta cero. ALT-2 es una app móvil sobre Supabase; cuesta 25 dólares de Google Play y depende de la revisión de la tienda. ALT-3 es integrar en vez de construir: un bot de Telegram con un mapa uMap; cuesta cero, pero exige teléfono y uMap no tiene API de escritura. ALT-4 es un monolito Django en una VM gratuita de Oracle, que Oracle puede recuperar y que hay que administrar. Las cuatro están descritas al mismo nivel y con costo, para compararlas de forma justa.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Recorrer por columnas: una alternativa a la vez.</li><li>Destacar que ALT-3 cubre «integrar en vez de construir».</li></ul></div>
+</section><section class="slide" id="l6">
+  <div class="head"><span class="num">—</span><h2>Fundamentos de la decisión</h2></div>
+  <p class="meta"><span class="code">C3 / C4</span> Por asignar · ≈ 40 s · 4:45–5:25</p>
+  <blockquote>¿Es viable ALT-1 con Supabase gratis? Sí, porque estamos lejos de cada cuota: la base admite 500 MB y nunca pasamos de 100; el límite es 50 mil usuarios mensuales y estimamos 500; el egress es de 5 GB y medimos 0,64. Las otras se descartan así: el monolito, por costo y operación, porque hay que administrar un servidor que Oracle puede recuperar; la app móvil, por la revisión de tiendas y la fricción de instalar; y Telegram, porque obliga a entregar el teléfono a un tercero.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Abrir el descarte del monolito por costo y operación, no por rendimiento (ver guía, C4).</li></ul></div>
+</section><section class="slide" id="l7">
+  <div class="head"><span class="num">5</span><h2>Matriz de decisión ponderada</h2></div>
+  <p class="meta"><span class="code">C4</span> Alonso · ≈ 40 s · 5:25–6:05</p>
+  <blockquote>Los criterios salen de los requisitos y restricciones. Costo y fricción pesan 25 % cada uno, porque son las prioridades del equipo según ADR-002; calendario y minimización de datos, 15; rendimiento del mapa y moderación, 10. El costo usa una escala explícita: 5 es cero dólares usando menos de la mitad de cada cuota, 4 es cero dólares pasando la mitad de alguna, y baja con el gasto mensual. Los puntajes con cruz los confirmó la prueba de concepto. Resultado: ALT-1 obtiene 4,35, ALT-4 4,15, ALT-2 2,95 y ALT-3 2,75.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar la columna «Origen del peso».</li><li>Señalar las cruces (†) antes de dar los totales.</li></ul></div>
+</section><section class="slide" id="l8">
+  <div class="head"><span class="num">6</span><h2>Sensibilidad de la decisión</h2></div>
+  <p class="meta"><span class="code">C4</span> Alonso · ≈ 35 s · 6:05–6:40</p>
+  <blockquote>¿La decisión depende de los pesos? Movimos cada peso diez puntos hacia arriba y hacia abajo, y ALT-1 gana en los doce casos, con un margen mínimo de 0,06. ALT-4 solo ganaría si el costo pesara menos de 6 % o el calendario más de 29 %. Y reconocemos el límite: si el puntaje de costo o fricción de ALT-1 o ALT-4 cambia en un punto, cambia la ganadora. Por eso medimos esos puntos en la prueba de concepto. ALT-4 queda como plan B.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Barras verdes = gana ALT-1; naranjas = gana ALT-4; línea negra = peso actual.</li></ul></div>
+</section><section class="slide" id="l9">
+  <div class="head"><span class="num">7</span><h2>Resultados de la prueba de concepto</h2></div>
+  <p class="meta"><span class="code">C4 · C6</span> Alonso · ≈ 45 s · 6:40–7:25</p>
+  <blockquote>Probamos los cuatro puntos que podían cambiar la decisión. La compresión y el borrado de EXIF en siete teléfonos: el peor caso fue 860 milisegundos en un Motorola G20 de gama baja, bajo el umbral de 2 segundos. El mapa con 200 marcadores agrupados: 52 cuadros por segundo en el peor momento, sobre el mínimo de 30. La primera respuesta tras 30 minutos sin tráfico: 2,36 segundos en p95, bajo 3. Y la decisiva, el egress de Supabase: 0,64 GB al mes, el 13 % de la cuota; si hubiera pasado de 2,5, ganaba ALT-4. Las cuatro cumplen.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Leer solo umbral contra resultado; el veredicto se ve en la tabla.</li><li>Esta lámina también cuenta para el C6.</li></ul></div>
+</section><section class="slide" id="l10">
+  <div class="head"><span class="num">8</span><h2>Contexto del sistema (C4 nivel 1)</h2></div>
+  <p class="meta"><span class="code">C5</span> Daniel · ≈ 30 s · 7:25–7:55</p>
+  <blockquote>En el contexto, tres personas usan el sistema: el contribuyente fotografía y publica, el explorador busca ofertas cercanas y el moderador aprueba o rechaza, y confirma o reporta. El locatario no usa el sistema, pero recibe el efecto: compradores en su local; por eso va con borde punteado. Hay tres sistemas externos: R2 para fotos y respaldos, OpenStreetMap o CARTO para el mapa base, y Google Maps o Waze para la ruta.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar el borde punteado del locatario.</li></ul></div>
+</section><section class="slide" id="l11">
+  <div class="head"><span class="num">9</span><h2>Contenedores del sistema (C4 nivel 2)</h2></div>
+  <p class="meta"><span class="code">C5</span> Daniel · ≈ 35 s · 7:55–8:30</p>
+  <blockquote>Dentro del sistema hay cuatro contenedores. La PWA, en React y Leaflet, comprime la foto, borra el EXIF y dibuja el mapa. La API REST, en FastAPI sobre Vercel y sin estado, maneja JWT, límite de tasa, aprobación previa, moderación y consultas geoespaciales. La base es PostgreSQL con PostGIS en Supabase. Y un contenedor en GitHub Actions que cada hora invoca la purga y respalda la base con pg_dump en R2, porque el plan gratuito de Supabase no tiene respaldos.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Recorrer los contenedores en el orden en que viaja una oferta.</li></ul></div>
+</section><section class="slide" id="l12">
+  <div class="head"><span class="num">9b</span><h2>Diagrama de secuencias propuesto</h2></div>
+  <p class="meta"><span class="code">C5</span> Daniel · ≈ 40 s · 8:30–9:10</p>
+  <blockquote>La secuencia muestra el flujo principal: publicar y aprobar una oferta. La PWA borra el EXIF y comprime antes de enviar. La API revisa la cuenta y cuántas publicaciones hizo en diez minutos: si está suspendida responde 403; si ya hizo tres, 429 con el tiempo de espera. Si puede publicar, sube la foto a R2 y guarda la oferta como pendiente. Después el moderador abre la cola, ordenada por antigüedad, y aprueba o rechaza. Al aprobarse, la oferta debe verse en el mapa en cinco segundos o menos.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar los dos bloques «alt»: 403/429 y aprueba/rechaza.</li></ul></div>
+</section><section class="slide" id="l13">
+  <div class="head"><span class="num">10</span><h2>Arquitectura frente a los RNF críticos</h2></div>
+  <p class="meta"><span class="code">C5</span> Daniel · ≈ 35 s · 9:10–9:45</p>
+  <blockquote>Cada RNF crítico tiene una decisión, un contenedor y una prueba. Los 400 milisegundos se sostienen con el índice GiST sobre una API sin estado y se prueban con k6. El arranque en frío medido fue 2,36 segundos. El cero por ciento de fotos con GPS se garantiza borrando el EXIF en el cliente. Las tres publicaciones por diez minutos son una ventana deslizante en la API. La purga horaria mantiene la base bajo 100 MB, y el pg_dump horario cumple el RPO de 60 minutos.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Leer en horizontal: requisito → decisión → prueba.</li></ul></div>
+</section><section class="slide" id="l14">
+  <div class="head"><span class="num">11</span><h2>Trade-offs declarados</h2></div>
+  <p class="meta"><span class="code">C6</span> Joaquín · ≈ 45 s · 9:45–10:30</p>
+  <blockquote>Declaramos tres trade-offs, cada uno amarrado a una restricción. Primero, dejamos la app nativa, con push y presencia en tiendas, para tener una sola base de código sin instalación, por el calendario. Segundo, para operar a costo cero aceptamos que Supabase gratis no respalda la base ni tiene SLA; por eso hacemos pg_dump cada hora, y con 25 dólares al mes el plan Pro lo resolvería. Tercero, la oferta aparece cuando un moderador la aprueba: perdemos inmediatez, pero no llegan al mapa spam ni fotos con caras, por la ley de datos personales. Cada trade-off deja un riesgo que está en el registro.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar las columnas «Riesgo que deja» y «Si la restricción cambia».</li></ul></div>
+</section><section class="slide" id="l15">
+  <div class="head"><span class="num">12</span><h2>Registro de riesgos</h2></div>
+  <p class="meta"><span class="code">C6</span> Joaquín · ≈ 40 s · 10:30–11:10</p>
+  <blockquote>Priorizamos por exposición: probabilidad por impacto, de uno a tres cada uno. El primero es R-15, la demora en aprobar ofertas, con 9, porque todavía no definimos quién aprueba ni en qué horario. R-3 subió de 2 a 6 porque le sumamos el mapa vacío: si nadie publica, no hay nada que validar. R-2 bajó a 4 porque el moderador filtra el spam. R-11, la ley de datos, se mantiene. Y R-13, que Supabase pause el proyecto, es de probabilidad baja porque el egress quedó en 13 %. Cada riesgo tiene su mitigación y su disparador.</blockquote>
+  <div class="hint"><span class="t">En la lámina</span><ul><li>Señalar la columna «Cambio desde E1»: muestra que el registro está vivo.</li><li>Cerrar con el recuadro «Prioridad 1».</li></ul></div>
+</section><section class="slide" id="l16">
+  <div class="head"><span class="num">13</span><h2>Decisión de hoy y siguientes pasos</h2></div>
+  <p class="meta"><span class="code">Cierre</span> Por asignar · ≈ 30 s · 11:10–11:40</p>
+  <blockquote>En resumen: elegimos ALT-1, la PWA con API propia, con 4,35 frente a 4,15, y la prueba de concepto lo confirmó con cuatro de cuatro pruebas. Queda abierto la validación con usuarios, el respaldo con pg_dump y el ajuste de calidad en iPhone. Lo siguiente es el MVP en la semana 13, probado en terreno con 3 a 5 usuarios. Quedamos atentos a sus preguntas.</blockquote>
+  
+</section>
+<section class="extra" id="glosario">
+  <div class="head"><span class="num">G</span><h2>Glosario</h2></div>
+  <p class="meta">Términos que aparecen en las láminas y que la comisión puede pedir que expliquen.</p>
+  <div class="tw"><table><thead><tr><th>Término</th><th>Qué significa aquí</th></tr></thead><tbody><tr><td><b>p95</b></td><td>El 95 % de las respuestas tarda menos que ese valor. Meta: 400 ms (RNF-R-1).</td></tr><tr><td><b>Ley de Little (L = λW)</b></td><td>Elementos dentro = tasa de llegada × tiempo de permanencia. Da 5 usuarios simultáneos y 50 ofertas activas.</td></tr><tr><td><b>MAU / DAU</b></td><td>Usuarios activos al mes / al día. Supuestos: 500 y 100.</td></tr><tr><td><b>Egress</b></td><td>Datos que salen de la BD hacia la API. Supabase Free da 5 GB/mes; la PoC midió 0,64 (13 %).</td></tr><tr><td><b>CU-h</b></td><td>Horas de cómputo de Neon. Se estimaron 111 frente a 100 gratuitas: por eso se cambió a Supabase (ADR-001).</td></tr><tr><td><b>Arranque en frío</b></td><td>Demora de la primera respuesta tras un rato sin uso. Meta ≤ 3 s; medido 2,36 s.</td></tr><tr><td><b>Serverless / sin estado</b></td><td>La API corre como funciones que no guardan nada entre solicitudes; todo el estado vive en la BD.</td></tr><tr><td><b>PWA</b></td><td>Aplicación web que se usa como app sin instalarla desde una tienda.</td></tr><tr><td><b>PostGIS / GiST</b></td><td>Extensión geoespacial de PostgreSQL / índice que descarta rápido las filas lejanas: O(log n + k) frente a O(n).</td></tr><tr><td><b>Haversine</b></td><td>Fórmula de distancia sobre una esfera a partir de latitud y longitud. Error &lt; 0,5 %.</td></tr><tr><td><b>geography / WGS-84 (4326)</b></td><td>Tipo de PostGIS que calcula en metros sobre la Tierra / sistema de coordenadas del GPS.</td></tr><tr><td><b>EXIF</b></td><td>Metadatos de la foto; pueden incluir el GPS. Se borran en el teléfono antes de subir.</td></tr><tr><td><b>bcrypt / Argon2</b></td><td>Funciones para guardar contraseñas como hash irreversible.</td></tr><tr><td><b>JWT</b></td><td>Token firmado que identifica al usuario en cada solicitud; expira.</td></tr><tr><td><b>Rate limiting / HTTP 429</b></td><td>Límite de 3 publicaciones cada 10 min por cuenta; la cuarta recibe 429.</td></tr><tr><td><b>TTL / purga</b></td><td>Vida de 24 h de una oferta; la purga horaria borra lo vencido en ≤ 25 h.</td></tr><tr><td><b>RPO / RTO</b></td><td>Cuántos datos se pueden perder (≤ 60 min) / cuánto tarda la recuperación (≤ 30 min).</td></tr><tr><td><b>pg_dump</b></td><td>Exportación completa de la BD; se sube cada hora a un bucket privado de R2.</td></tr><tr><td><b>SLA</b></td><td>Compromiso de disponibilidad del proveedor. Los planes gratuitos no lo tienen.</td></tr><tr><td><b>DPA</b></td><td>Acuerdo de tratamiento de datos con cada proveedor (Vercel, Supabase, Cloudflare).</td></tr><tr><td><b>Ley 21.719</b></td><td>Modifica la Ley 19.628 de datos personales; rige desde el 01-12-2026.</td></tr><tr><td><b>MER (Chen)</b></td><td>Modelo entidad-relación. Entidad débil = sin clave propia (EVENTO_EMISOR); N:M = relación muchos a muchos.</td></tr><tr><td><b>C4 (niveles 1 y 2)</b></td><td>Diagramas de arquitectura: contexto (personas y sistemas externos) y contenedores (piezas desplegables).</td></tr><tr><td><b>ADR</b></td><td>Registro de una decisión de arquitectura con su causa (ADR-001 a ADR-005).</td></tr><tr><td><b>PoC</b></td><td>Prueba de concepto: experimento corto sobre lo más incierto antes de construir.</td></tr><tr><td><b>Matriz ponderada / sensibilidad</b></td><td>Puntaje = Σ peso × nota / cuánto hay que mover los pesos para que cambie la ganadora.</td></tr><tr><td><b>Trade-off</b></td><td>Se sacrifica X para obtener Y, por la restricción Z.</td></tr><tr><td><b>Exposición (P × I)</b></td><td>Probabilidad × impacto, de 1 a 3 cada uno; ordena el registro de riesgos.</td></tr><tr><td><b>Mitigación / disparador</b></td><td>Lo que reduce el riesgo / la alarma que avisa que hay que actuar antes del daño.</td></tr><tr><td><b>MoSCoW / MVP</b></td><td>Prioridad Must, Should, Could, Won&#x27;t / producto mínimo que se entrega en la semana 13.</td></tr></tbody></table></div>
+</section>
+<section class="extra" id="pq">
+  <div class="crit-head"><span class="code">P</span><h2>Preguntas posibles del docente</h2><span class="pct">9 preguntas</span></div>
+  <div class="goal"><span class="t">Cómo usar esta sección</span>Cada pregunta tiene una respuesta corta para decir en voz alta y el detalle para defenderla. Lo marcado como <b>Completar</b> son datos que el equipo tiene y esta guía no: llénenlo antes de exponer. Si no lo tienen, digan que no está medido; la rúbrica premia reconocerlo.</div>
+
+  <h3>Grupo 1 · Costos, letra chica y respaldo</h3>
+
+  <h4>1. Diferenciar costo de desarrollo y costo de operación</h4>
+  <p><b>Respuesta corta:</b> desarrollarlo cuesta unos $14,8 millones valorizados, que no se pagan porque son horas del equipo; operarlo cuesta US$ 0 al mes en niveles gratuitos, o US$ 25 al mes si se quieren respaldos administrados.</p>
+  <div class="tw"><table>
+    <thead><tr><th></th><th>Desarrollo</th><th>Operación</th></tr></thead>
+    <tbody>
+      <tr><td><b>Qué es</b></td><td>Costo de construirlo, una sola vez</td><td>Costo de mantenerlo funcionando, cada mes</td></tr>
+      <tr><td><b>Componentes</b></td><td>960 h-hombre × $15.000 = $14.400.000 · equipos propios $400.000</td><td>Hosting, BD, almacenamiento, CI y teselas</td></tr>
+      <tr><td><b>Monto</b></td><td class="n">$14.800.000 CLP</td><td class="n">US$ 0/mes (semestre)</td></tr>
+      <tr><td><b>¿Se paga?</b></td><td>No: es un costo valorizado, no un desembolso</td><td>No mientras se respeten las cuotas gratuitas</td></tr>
+      <tr><td><b>Escenario seguro</b></td><td>—</td><td>Supabase Pro: US$ 25/mes = US$ 300/año (≈ $300.000 con US$ 1 = $1.000, supuesto del SRS)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Fuente: SRS §7.4 y §9.3. La contingencia del SRS (~US$ 12/mes de Neon) quedó obsoleta con ADR-001.</p>
+  <div class="note warn"><b class="k">Completar</b><p>El valor hora de $15.000 está marcado en el SRS como "cifra por respaldar con una fuente de remuneraciones (p. ej. mifuturo.cl) antes de E2". Confirmen si ya tiene fuente.</p></div>
+
+  <h4>2. Trade-offs de usar backend y BD gratuitos: la letra chica</h4>
+  <p><b>Respuesta corta:</b> lo gratis cuesta en garantías: no hay SLA, Supabase no respalda la base y pausa proyectos inactivos, y Vercel gratuito no permite uso comercial ni cron más de una vez al día. Cada limitación tiene su respuesta en el diseño.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Servicio</th><th>Letra chica</th><th>Qué hicimos</th></tr></thead>
+    <tbody>
+      <tr><td><b>Supabase Free</b></td><td>Pausa el proyecto tras 7 días de baja actividad (se restaura a mano)</td><td>El job horario de purga mantiene actividad (R-13)</td></tr>
+      <tr><td><b>Supabase Free</b></td><td>Sin respaldos administrados; Supabase recomienda exportar con <code>db dump</code> y guardar fuera</td><td><code>pg_dump</code> horario a R2 privado (R-14, RNF-D-2)</td></tr>
+      <tr><td><b>Supabase Free</b></td><td>5 GB de egress, 500 MB de BD, 1 GB de archivos, 50.000 MAU</td><td>PoC: egress 0,64 GB (13 %); BD &lt; 1 MB; fotos en R2; 500 MAU (1 %)</td></tr>
+      <tr><td><b>Vercel Hobby</b></td><td>Solo uso personal y no comercial</td><td>Proyecto académico sin ingresos; si se monetiza hay que pasar a un plan pagado</td></tr>
+      <tr><td><b>Vercel Hobby</b></td><td>Cron una vez al día, con hasta 59 min de desfase</td><td>Purga horaria en GitHub Actions; el cron diario de Vercel es solo respaldo</td></tr>
+      <tr><td><b>Vercel Hobby</b></td><td>Al pasar una cuota, la función queda pausada hasta 30 días</td><td>Uso muy bajo frente a la cuota; monitoreo con UptimeRobot</td></tr>
+      <tr><td><b>Cloudflare R2</b></td><td>Gratis: 10 GB, 1 M escrituras y 10 M lecturas al mes; egress gratis</td><td>Uso estimado bajo el 5 % (ver pregunta 6)</td></tr>
+      <tr><td><b>Teselas OSM</b></td><td>Política de uso razonable; pueden bloquear por exceso</td><td>Caché en el navegador y CARTO como alternativa (R-6)</td></tr>
+      <tr><td><b>Todos</b></td><td>Sin SLA: el proveedor puede cambiar las condiciones</td><td>Despliegue reproducible con Docker Compose para migrar en &lt; 1 día (R-10)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">Supabase, Vercel y R2 verificados en su documentación oficial. Teselas y R-10: SRS §12.</p>
+
+  <h4>3. Caducidad de los datos en Supabase y cómo asegurar el respaldo</h4>
+  <p><b>Respuesta corta:</b> hay dos "caducidades" distintas. Las ofertas caducan a las 24 h por diseño (RF-10). El proyecto de Supabase puede pausarse si queda 7 días sin actividad. Contra lo segundo, la purga horaria lo mantiene activo; contra la pérdida de datos, hacemos pg_dump cada hora a R2.</p>
+  <ul>
+    <li><b>Frecuencia:</b> cada hora desde GitHub Actions → RPO ≤ 60 min (RNF-D-2).</li>
+    <li><b>Destino:</b> bucket privado de R2, separado del de fotos.</li>
+    <li><b>Retención propuesta:</b> 7 días (168 copias de menos de 1 MB: &lt; 170 MB).</li>
+    <li><b>Prueba de restauración:</b> en el sprint 1, cronometrada contra RTO ≤ 30 min.</li>
+    <li><b>Alarma:</b> el job de respaldo falla 2 veces seguidas (disparador de R-14).</li>
+    <li><b>Detalle fino:</b> al restaurar una copia de hace horas pueden volver ofertas ya vencidas; la purga siguiente las elimina, y las consultas filtran por <code>expires_at</code>.</li>
+  </ul>
+  <div class="note warn"><b class="k">Ojo con la ley</b><p>El respaldo contiene correos y hashes, y ofertas que ya se purgaron de la BD siguen hasta 7 días en las copias. Hay que declararlo en el plazo de conservación (§5.3) y mantener el bucket privado.</p></div>
+
+  <h3>Grupo 2 · Matriz de decisión</h3>
+
+  <h4>4. Justificar la ponderación y los puntajes de la matriz</h4>
+  <p><b>Respuesta corta:</b> los pesos salen de las restricciones y de las prioridades del equipo (ADR-002): costo y fricción pesan más. Los puntajes de costo y rendimiento de ALT-1 están medidos en la PoC; el resto son juicios con criterio declarado, y la sensibilidad muestra cuánto aguanta la decisión.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Criterio</th><th>Peso</th><th>Por qué ese peso</th><th>Evidencia del puntaje</th></tr></thead>
+    <tbody>
+      <tr><td>Costo</td><td class="n">25</td><td>No hay presupuesto después del semestre</td><td><b>Medido</b> (PoC egress) + escala explícita de 1 a 5</td></tr>
+      <tr><td>Fricción</td><td class="n">25</td><td>Publicar en ≤ 30 s sin instalar nada (RNF-U-2)</td><td>Juicio: pasos antes de usar (instalar, registrarse, dar teléfono)</td></tr>
+      <tr><td>Calendario</td><td class="n">15</td><td>MVP en la semana 13</td><td>Juicio: dominio del equipo y plazos de tienda</td></tr>
+      <tr><td>Datos</td><td class="n">15</td><td>Minimización, Ley 21.719</td><td>Juicio: qué datos obliga a tratar cada alternativa (ALT-3 exige teléfono → 1)</td></tr>
+      <tr><td>Rendimiento</td><td class="n">10</td><td>RNF-R-1 y RNF-R-4</td><td><b>Medido</b> (PoC: 52 FPS, 2,36 s)</td></tr>
+      <tr><td>Moderación</td><td class="n">10</td><td>RF-9, RF-10, RF-11</td><td>Juicio: control propio de las reglas (ALT-3 depende de Telegram)</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Por qué costo y fricción no pesan más que el 50 % que suman:</b> si pesaran más, la matriz dependería casi solo de dos criterios.</li>
+    <li><b>Sensibilidad:</b> ±10 puntos en cada peso → ALT-1 gana los 12 casos (margen mínimo 0,06).</li>
+    <li><b>Lo honesto:</b> mover ±1 el puntaje de costo o fricción de ALT-1 o ALT-4 sí cambia la ganadora. Por eso el de costo se midió.</li>
+  </ul>
+  <div class="note warn"><b class="k">Completar</b><p>La justificación de cada puntaje cualitativo la tiene quien armó la matriz (C4). Confirmen con Alonso la razón de cada 2, 3 y 4 de calendario, datos y moderación.</p></div>
+
+  <h3>Grupo 3 · Usuarios, nube, ley, financiamiento y PoC</h3>
+
+  <h4>5. ¿Cómo midieron a sus clientes?</h4>
+  <p><b>Respuesta corta:</b> todavía no los medimos directamente. El problema se respalda con fuentes públicas, y el tamaño de la demanda son supuestos declarados que se recalculan cuando la validación entregue datos.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Qué</th><th>Cómo</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Peso del gasto en alimentos (21,2 %)</td><td>INE, IX EPF (EV-1)</td><td>Fuente pública</td></tr>
+      <tr><td>Dispersión de precios (47 % difiere entre app y local)</td><td>SERNAC (EV-2)</td><td>Fuente pública, de la Región Metropolitana</td></tr>
+      <tr><td>Rebajas no publicadas en la web (EV-3)</td><td>Encuesta, n esperado ≥ 40</td><td><b>Completar</b></td></tr>
+      <tr><td>Locales con rebajas de góndola (EV-4)</td><td>Observación de 15 locales</td><td><b>Completar</b></td></tr>
+      <tr><td>Validación del concepto</td><td>Entrevista + prototipo Figma, 5 personas (sem. 10)</td><td><b>Completar</b></td></tr>
+      <tr><td>Población, adopción y DAU</td><td>Supuestos: 25.000 · 2 % · DAU/MAU 0,2</td><td>Supuesto declarado, recalculable</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b class="k">Ojo</b><p>Si la encuesta y la validación ya se hicieron, esta es la respuesta más fuerte del grupo: digan n, resultado y qué cambió. Si no, digan que el 2 % y el 50 % que publica son los supuestos más débiles y que R-3 cubre el riesgo de mapa vacío.</p></div>
+
+  <h4>6. ¿Cuál es el costo en la nube, con más precisión?</h4>
+  <p><b>Respuesta corta:</b> US$ 0 al mes. El recurso más usado es el egress de Supabase, con 13 % de la cuota; todo lo demás queda bajo el 40 %.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Servicio</th><th>Cuota gratuita</th><th>Uso estimado o medido</th><th>% usado</th><th>Si se pasa</th></tr></thead>
+    <tbody>
+      <tr><td>Supabase egress</td><td class="n">5 GB/mes</td><td>0,64 GB (medido)</td><td class="n">13 %</td><td>Supabase Pro US$ 25/mes</td></tr>
+      <tr><td>Supabase BD</td><td class="n">500 MB</td><td>&lt; 1 MB en el pico</td><td class="n">&lt; 1 %</td><td>—</td></tr>
+      <tr><td>Supabase MAU</td><td class="n">50.000</td><td>500</td><td class="n">1 %</td><td>—</td></tr>
+      <tr><td>R2 almacenamiento</td><td class="n">10 GB</td><td>75 MB de fotos + &lt; 170 MB de respaldos</td><td class="n">≈ 2,5 %</td><td>US$ 0,015/GB-mes</td></tr>
+      <tr><td>R2 escrituras</td><td class="n">1 M/mes</td><td>(50 fotos + 24 respaldos) × 30 ≈ 2.200</td><td class="n">&lt; 1 %</td><td>US$ 4,50/millón</td></tr>
+      <tr><td>R2 lecturas</td><td class="n">10 M/mes</td><td>1.500 consultas × ~10 fotos × 30 ≈ 450.000</td><td class="n">≈ 4,5 %</td><td>US$ 0,36/millón</td></tr>
+      <tr><td>GitHub Actions</td><td>Repo público: sin límite</td><td>720 ejecuciones/mes (cada hora)</td><td class="n">—</td><td>Si el repo es privado, revisar la cuota de minutos</td></tr>
+      <tr><td>Vercel Hobby</td><td>Uso no comercial</td><td>Bajo</td><td class="n">—</td><td>Plan pagado si se monetiza</td></tr>
+    </tbody>
+  </table></div>
+  <p class="src">"~10 fotos por consulta" es un supuesto de esta guía; ajústenlo a lo que carga el mapa de verdad. Precios de R2 de su documentación oficial.</p>
+
+  <h4>7. Ley de protección de datos ⚠️</h4>
+  <p><b>Respuesta corta:</b> aplicamos la Ley 19.628, modificada por la 21.719, que entra en vigencia el 1 de diciembre de 2026, durante el piloto. Tratamos solo correo y hash de contraseña, borramos el GPS de las fotos en el teléfono, las ofertas se purgan a las 24 h, y los proveedores están cubiertos por acuerdos de tratamiento de datos (DPA).</p>
+  <div class="tw"><table>
+    <thead><tr><th>Exigencia</th><th>Cómo la cumplimos</th></tr></thead>
+    <tbody>
+      <tr><td>Datos tratados y finalidad</td><td>Correo y hash (acceso y control de abuso); posición del explorador sin guardarla; ubicación del local; fotos</td></tr>
+      <tr><td>Base de licitud</td><td>Términos aceptados al registrarse + interés legítimo en prevenir fraude</td></tr>
+      <tr><td>Minimización</td><td>No se pide nombre, RUT, teléfono ni edad</td></tr>
+      <tr><td>Seguridad</td><td>TLS 1.2+, cifrado en reposo del proveedor, bcrypt/Argon2, EXIF borrado en el cliente</td></tr>
+      <tr><td>Conservación</td><td>Ofertas y fotos: purga ≤ 25 h. Cuentas: hasta la baja. Respaldos: 7 días</td></tr>
+      <tr><td>Derechos del titular</td><td>Solicitudes por correo, respuesta en ≤ 30 días; retiro de una foto a pedido</td></tr>
+      <tr><td>Datos de terceros en fotos</td><td>El moderador rechaza fotos con rostros o patentes antes de publicarlas</td></tr>
+      <tr><td>Encargados</td><td>Vercel, Supabase y Cloudflare con DPA</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note warn"><b class="k">Tres puntos débiles que pueden preguntar</b>
+    <p><b>Transferencia internacional:</b> los proveedores guardan datos fuera de Chile. Revisen en qué región está el proyecto de Supabase y que el DPA cubra la transferencia.</p>
+    <p><b>Menores de edad:</b> el SRS dice que el servicio no está dirigido a menores, pero esta guía define la población como "17 a 30 años". Unifiquen: o la población parte en 18, o se agregan resguardos para menores.</p>
+    <p><b>Disparador de R-11 reactivo:</b> "vulnerabilidad en la autenticación" avisa cuando ya hay un problema. Si preguntan, mencionen como control la fecha del 01-12-2026: política de privacidad publicada antes de esa fecha.</p>
+  </div>
+
+  <h4>8. ¿Cómo se financia este proyecto?</h4>
+  <p><b>Respuesta corta:</b> durante el semestre no necesita financiamiento: el desarrollo son horas académicas y equipos propios, y la operación es gratuita. Después, el plan es un mantenedor voluntario de ~2 h/semana, y si el uso supera lo gratuito: patrocinio municipal o de comerciantes, o liberarlo como código abierto.</p>
+  <ul>
+    <li><b>Semestre:</b> US$ 0 de desembolso; $14,8 M valorizados.</li>
+    <li><b>Después, si alcanza lo gratuito:</b> mantenedor voluntario (SRS §7.3).</li>
+    <li><b>Si no alcanza:</b> reducir el radio o la resolución de imágenes, operar solo en horario comercial, patrocinio de un municipio o agrupación de comerciantes, o publicar el código (MIT) para que otra comunidad lo aloje (SRS §7.4).</li>
+    <li><b>Lo que no hacemos:</b> publicidad con perfilamiento (choca con la minimización de datos) ni cobros a usuarios (fuera del alcance).</li>
+    <li><b>Letra chica:</b> si se monetiza, Vercel Hobby ya no sirve porque es solo no comercial.</li>
+  </ul>
+
+  <h4>9. Pruebas de concepto: especificar el entorno</h4>
+  <p><b>Respuesta corta:</b> cada prueba se corrió sobre la arquitectura real (Vercel + Supabase), con teléfonos reales incluido uno de gama baja, los días 19, 22 y 26 de octubre de 2026.</p>
+  <div class="tw"><table>
+    <thead><tr><th>Prueba</th><th>Entorno conocido</th><th>Completar</th></tr></thead>
+    <tbody>
+      <tr><td>Compresión y EXIF</td><td>7 teléfonos, incluido un Motorola G20 de gama baja; WebP en Android, JPEG en iPhone</td><td>Modelos, versión de SO y navegador; tamaño de las fotos de entrada</td></tr>
+      <tr><td>200 marcadores en Leaflet</td><td>Peor segundo 52 FPS; 81 FPS en el G20</td><td>En qué equipo se midió el peor segundo y con qué herramienta</td></tr>
+      <tr><td>Arranque en frío</td><td>Vercel + Supabase, n = 10, tras 30 min sin tráfico</td><td>Región de Vercel y Supabase; red usada (Wi-Fi o 4G); herramienta de medición</td></tr>
+      <tr><td>Egress</td><td>Supabase, extrapolado a mes: 0,64 GB</td><td>Con qué carga se midió (¿1.500 consultas/día?) y durante cuánto tiempo</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note"><b class="k">Qué datos de entorno se esperan en cada prueba</b><p>Dispositivo, sistema operativo y navegador · red · región del servidor · versión del código · número de repeticiones · herramienta · fecha. Están en <code>poc/resultados.md</code>; copien de ahí lo que falta.</p></div>
+</section>
+<footer>Guiones de modelo, dimensionamiento y ciencias aplicadas: tomados de la guía de estudio (C2). El resto, escrito a partir de RadarOfertas_E2_Revision_de_Diseno.pdf. Preguntas probables y detalle técnico: Guía E2 RadarOfertas.html.</footer>
+</main></body></html>

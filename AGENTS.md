@@ -1,0 +1,53 @@
+# AGENTS.md
+
+Instrucciones para agentes de código que trabajen en este repositorio.
+
+## Qué es el proyecto
+
+RadarOfertas es una PWA comunitaria para publicar y encontrar rebajas presenciales de corta duración en el Gran Concepción. Es el proyecto semestral de Proyecto Informático (Ingeniería Civil Informática, UdeC), hecho por un equipo de seis estudiantes. La fase de diseño está cerrada; ahora se construye el MVP.
+
+Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en el mapa y publica. La oferta nace `pendiente`, un moderador (un usuario con rol) la aprueba y recién entonces aparece en el mapa. Cada oferta vive 24 h y una purga horaria la borra junto con su foto.
+
+## Dónde está cada cosa
+
+| Ruta | Contenido |
+|---|---|
+| `docs/prd/PRD.md` | **Fuente de verdad del producto**: requisitos, reglas de negocio, modelo de datos, alcance del MVP, preguntas abiertas |
+| `docs/e2/` | **Fuente de verdad del diseño**: presentación de E2 (arquitectura, matriz de decisión, PoC, riesgos), guía y guion |
+| `docs/e1/` | SRS de E1. Histórico: donde contradiga a E2 o al PRD, mandan estos |
+| `docs/curso/` | Enunciado y rúbricas. Definen qué se evalúa en E3, E4 y E5 |
+| `docs/adr/` | Registros de decisiones de arquitectura (ADR) |
+| `docs/arquitectura/` | Diagramas C4 y de secuencia |
+| `docs/poc/` | Prueba de concepto y sus resultados |
+| `apps/web/` | PWA en React + Leaflet |
+| `apps/api/` | API en FastAPI (serverless en Vercel) |
+| `db/migrations/`, `db/seeds/` | Esquema de PostgreSQL + PostGIS (Supabase) y datos sintéticos |
+| `.github/workflows/` | CI, purga horaria (RF-10) y `pg_dump` horario a R2 |
+
+Antes de implementar un requisito, léelo en el PRD. Si el PRD lo marca como "Por confirmar" o lo lista en las preguntas abiertas, pregunta antes de decidir por tu cuenta.
+
+## Restricciones que no se negocian
+
+- **Costo US$ 0.** Solo niveles gratuitos (Vercel Hobby, Supabase Free, Cloudflare R2, GitHub Actions). No agregues servicios pagados ni dependencias que exijan tarjeta. Cuida la cuota de egress de Supabase: las fotos van a R2, no a la base.
+- **Ley 21.719 y minimización de datos.** La ley rige desde el 01-12-2026, durante el piloto.
+  - De una cuenta solo se guardan el correo y el hash de la contraseña (bcrypt o Argon2). Nada de nombre, RUT, teléfono, edad ni dirección.
+  - La posición de quien consulta el mapa no se persiste.
+  - No se registran datos personales ni contraseñas en los logs.
+- **EXIF borrado en el cliente.** La foto se comprime y se limpia de metadatos en el navegador antes de subirla (WebP en Android, JPEG en iPhone, ≤ 500 KB). El servidor nunca recibe una foto con GPS.
+- **Purga ≤ 25 h.** Las consultas públicas excluyen lo vencido; la purga borra físicamente ofertas, votos, reportes y fotos a más tardar 25 h después de la creación.
+- **MVP en la semana 13.** Todos los RF Must desplegados y validados con 3 a 5 usuarios antes de E3 (semana 14). Si algo amenaza esa fecha, avisa en vez de ampliar el alcance.
+
+## Convenciones
+
+- Documentación, mensajes de commit y textos de la interfaz en español de Chile. Los identificadores del código pueden ir en inglés o en español; sigue lo que ya exista en el archivo.
+- Commits pequeños, uno por cambio coherente. No hagas commit ni push sin que te lo pidan.
+- No inventes cifras, mediciones, resultados de pruebas ni resultados de validaciones con usuarios. El curso lo trata como falta a la integridad académica. Si un dato no está en `docs/`, escribe "Por confirmar" o pregunta.
+- Cita la fuente cuando escribas un dato en la documentación (por ejemplo, "SRS §4.1" o "E2, lámina 7").
+- Cada cambio de diseño respecto del SRS de E1 se registra en el registro de cambios del PRD con su causa. La E4 exige justificar cada uno.
+- Las decisiones de arquitectura nuevas van como ADR en `docs/adr/`.
+
+## Comandos
+
+### Por definir
+
+Todavía no hay código. Cuando existan `apps/web`, `apps/api` y `docker-compose.yml`, documenta aquí cómo instalar, levantar el entorno local, correr pruebas (Vitest, Pytest) y linters (ESLint, Flake8), y desplegar.

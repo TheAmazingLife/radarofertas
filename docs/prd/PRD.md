@@ -1,0 +1,632 @@
+# PRD · RadarOfertas
+
+| Campo | Valor |
+|---|---|
+| Versión | 0.1 (borrador para iterar) |
+| Fecha | 12-11-2026 |
+| Estado | Diseño cerrado (E1 y E2 entregadas); desarrollo del MVP por empezar |
+| Equipo | Daniel Soto · Cristóbal Figueroa · Alan Ibacache · Alonso Bustos · Martín Figueroa · Joaquín San Martín |
+
+Este documento reúne todo lo que el equipo sabe del producto, para iterarlo y sacar de él las tarjetas del backlog y el roadmap. Es la fuente de verdad del producto; la del diseño es `docs/e2/`.
+
+## 0. Cómo leer este documento
+
+### Fuentes y abreviaturas
+
+| Abreviatura | Documento |
+|---|---|
+| **SRS** | `docs/e1/RadarOfertas-Especificacion-de-requisitos.pdf`, versión 1.0.0 (E1, octubre de 2026) |
+| **E2** | `docs/e2/RadarOfertas_E2_Revision_de_Diseno.pdf`. Se cita por el número impreso en la lámina ("E2 L7") |
+| **Guía E2** | `docs/e2/Guía E2 RadarOfertas.html`, guía de estudio de E2 (criterios C1 a C7, puntos abiertos, preguntas) |
+| **Guion E2** | `docs/e2/Guion E2 RadarOfertas.html` |
+| **Enunciado** | `docs/curso/Enunciado_Proyecto_Semestral.pdf` |
+| **Rúbricas** | `docs/curso/Rubricas_Proyecto_Semestral.pdf` |
+| **ADR-00x** | Decisiones de arquitectura citadas en E2. Sus archivos **no están en el repositorio** (ver P-20) |
+
+Cuando E2 contradice al SRS, manda E2. Las decisiones posteriores a E1 que el SRS todavía no refleja están en el [registro de cambios](#15-registro-de-cambios-respecto-del-srs-de-e1).
+
+### Marcas
+
+- **Hipótesis**: supuesto del equipo que no se ha contrastado con datos.
+- **Por confirmar**: dato o decisión que no está en los documentos, o en que los documentos se contradicen. Cada uno remite a una pregunta abierta `P-n` de la [sección 13](#13-supuestos-y-preguntas-abiertas).
+- **Propuesta**: valor sugerido en la Guía E2 que el equipo no ha adoptado formalmente.
+
+---
+
+## 1. Resumen y problema
+
+### 1.1 Resumen
+
+RadarOfertas es una aplicación web progresiva (PWA), pensada para el celular y sin instalación desde tiendas, donde la comunidad publica y encuentra rebajas presenciales de corta duración en el Gran Concepción. Quien ve una rebaja la fotografía, confirma la ubicación del local en el mapa, elige la categoría y la publica en menos de 30 s. Un moderador la aprueba y desde ese momento aparece en un mapa y en una lista ordenada por cercanía, con un botón para abrir la ruta al local. Cada oferta vence a las 24 h; la comunidad puede confirmar que sigue vigente o reportarla. (SRS, Resumen ejecutivo; E2 L2 y L11)
+
+### 1.2 Problema
+
+Las rebajas de góndola de supermercados, farmacias y almacenes (productos por vencer, saldos, liquidaciones de fin de día) duran horas y no se publican en internet. Quien no pasa por el local en ese momento no se entera y paga el precio normal. (SRS §2.3; E2 L1)
+
+- **Causa**: asimetría informativa. El comercio presencial gestiona saldos y vencimientos cortos con rebajas de góndola que no se digitalizan por su carácter transitorio y local. (SRS §2.3)
+- **Componentes**: (1) no existe un repositorio público georreferenciado de promociones físicas instantáneas; (2) las herramientas actuales tienen alta fricción (publicidad invasiva, días de latencia); (3) nada limpia automáticamente la información obsoleta. (SRS §2.3)
+- **A quién afecta**: familias y estudiantes que destinan una fracción alta de su ingreso a alimentación e higiene. (SRS §2.3)
+- **Consecuencias de no resolverlo**: pérdida de poder adquisitivo en hogares de ingresos medios y bajos; desperdicio de perecibles no vendidos; tiempo y traslados perdidos. (SRS §2.3)
+- **Cómo se hace hoy**: de boca en boca o en grupos de WhatsApp y Facebook, sin coordenadas, búsqueda ni vencimiento. (SRS §2.1)
+
+**Soluciones existentes y por qué no bastan** (SRS §2.3): Tiendeo publica catálogos quincenales en PDF sin stock local; Knasta cubre solo comercio electrónico; los grupos de Facebook y WhatsApp tienen texto sin estructura, sin geolocalización, con spam y sin caducidad.
+
+### 1.3 Evidencia
+
+| ID | Dato | Fuente | Estado |
+|---|---|---|---|
+| EV-1 | En las capitales regionales, el 21,2 % del gasto mensual del hogar ($307.947 de $1.451.782) es alimentos y bebidas no alcohólicas (19,2 % en la VIII EPF) | INE, IX EPF (oct. 2021 – sep. 2022), publicado 26-10-2023 (SRS REF-2) | Fuente pública |
+| EV-2 | Una canasta de 37 productos varió $21.699 según el lugar de compra; brechas por producto de hasta 576 % (limón); el 47 % de 341 precios comparables difirió entre la aplicación y el local | SERNAC, 15-09-2021 (SRS REF-3). **Medido en la Región Metropolitana**, no en Concepción | Fuente pública |
+| EV-3 | Más del 80 % de los encuestados habría comprado con descuento de góndola no publicado en la web del local | Encuesta del equipo, n esperado ≥ 40, planificada para octubre de 2026 (SRS Anexo A.2) | **Hipótesis.** Resultado no documentado (P-18) |
+| EV-4 | Al menos el 50 % de 15 locales del centro tendría rebajas de góndola no publicadas, con vigencia < 24 h | Observación directa del equipo, octubre de 2026 (SRS Anexo A.1) | **Hipótesis.** Resultado no documentado (P-18) |
+| EV-5 | 27,5 millones de accesos a internet (135 por cada 100 habitantes) y 9.698.786 conexiones 5G a dic. 2025 | SUBTEL (SRS REF-7) | Fuente pública |
+
+### 1.4 Lo que sigue siendo hipótesis
+
+- Que las rebajas de góndola no publicadas sean frecuentes en Concepción (EV-3, EV-4). La única cifra sobre precios es de la Región Metropolitana. (SRS §2.3; Guía E2, pregunta 5)
+- Que 30 s sea el tiempo que un contribuyente acepta detenerse frente a la góndola. (SRS RNF-U-2)
+- Toda la cadena de dimensionamiento: población de ~25.000, 2 % de adopción, DAU/MAU = 0,2 y que la mitad de los DAU publique. El último es el supuesto más débil. (SRS §2.3; Guía E2 C2)
+- El ahorro estimado de ~$9.200 mensuales por hogar (10 % del gasto en alimentos comprado con rebaja × 30 % de descuento medio). Ambos porcentajes son supuestos. (SRS §7.4)
+- La validación del concepto con 5 personas estaba planificada para la semana 10 (SRS §2.4, Anexo B.1). Sus resultados no están en los documentos (P-18).
+
+---
+
+## 2. Usuarios y perfiles
+
+### 2.1 Escenario
+
+| Componente | Descripción | Fuente |
+|---|---|---|
+| Dominio | Comercio minorista presencial (supermercados, farmacias, minimarkets, almacenes) y compra peatonal cotidiana | SRS §2.3 |
+| Comunidad usuaria | Consumidores del cuadrante céntrico de Concepción y campus universitarios (UdeC, USS); E2 la define como jóvenes de 17 a 30 años del Gran Concepción. **Por confirmar** cuál rige (P-5) | SRS §2.3; Guía E2 C1 |
+| Condiciones de operación | Celulares con 4G/5G o Wi-Fi pública; uso en la vía pública o dentro del local, con luz y cobertura variables | SRS §2.3 |
+| Recursos | Infraestructura en niveles gratuitos (US$ 0). Después del semestre: mantenedor voluntario con ~2 h/semana (supuesto) | SRS §2.3, §7.3 |
+| Plataformas | Cualquier navegador móvil moderno (Safari iOS, Chrome Android, Firefox Mobile), sin APK ni IPA | SRS §2.5 |
+
+### 2.2 Perfiles
+
+| Perfil | Rol en el sistema | Tipo | Tareas y contexto | ¿Necesita cuenta? | Alfabetización digital |
+|---|---|---|---|---|---|
+| Cazador de ofertas | Usuario Contribuyente | Directo | Inicia sesión, fotografía la góndola, ajusta el pin y categoriza en < 30 s mientras compra | Sí | Media-baja |
+| Ahorrador pragmático | Usuario Explorador | Directo | Abre la PWA en tránsito, consulta mapa o lista por distancia, evalúa la vigencia y sigue la ruta al local | **No** desde ADR-003 (en E1 era "registrado / lector") | Media-baja |
+| Validador comunitario | Usuario registrado | Directo | Al visitar el local presiona "Sigue disponible" o reporta ofertas falsas o agotadas | Sí | Media-baja |
+| Moderador | Usuario con rol `moderador` | Directo | Revisa la cola de ofertas pendientes por antigüedad y las aprueba o rechaza; rechaza fotos con rostros o patentes | Sí, con rol | **Por confirmar** quiénes son (P-1) |
+| Locatario minorista | Persona afectada | Indirecto | No usa el sistema; recibe el flujo de compradores atraídos por las ofertas | — | Variable |
+
+Fuentes: SRS §2.4; Guía E2 C2 y C5; E2 L2 y L8.
+
+En E1 el "Moderador Comunitario Pasivo" solo confirmaba y reportaba. E2 agrega la aprobación previa y la asigna a un USUARIO con rol, "del equipo o de la comunidad" (Guía E2 C2). Este PRD separa las dos funciones: cualquier usuario registrado confirma y reporta; solo el rol `moderador` aprueba. Si el moderador es el equipo, la Guía E2 sugiere llamarlo "Moderador" y no "Moderador Comunitario" (P-1).
+
+**Usuarios para validar**: panel de 5 transeúntes y estudiantes del centro de Concepción que compran presencialmente cada semana, por muestreo de conveniencia. (SRS §2.4)
+
+### 2.3 Volúmenes del piloto
+
+Cadena de supuestos explícitos; si la validación refuta uno, se recalcula la cadena. (SRS §2.3; E2 L3; Guía E2 C2)
+
+| Magnitud | Valor | Origen |
+|---|---|---|
+| Población objetivo | ~25.000 | **Hipótesis**. SRS: estudiantes y transeúntes del centro y del campus, "por verificar con el anuario de matrícula". E2: jóvenes de 17 a 30 años (P-5) |
+| MAU | 500 | 2 % de adopción (**hipótesis**) |
+| DAU | 100 | DAU/MAU = 0,2 (**hipótesis**) |
+| Publicaciones por día | 50 | La mitad de los DAU publica (**hipótesis**, el supuesto más débil) |
+| Ofertas activas | ~50 (pico 150) | Ley de Little, L = 50/día × 1 día. El pico 3× es supuesto de diseño |
+| Consultas geográficas por día | ~1.500 | 100 DAU × 3 sesiones × 5 consultas |
+| Consultas en hora punta | ~300/h ≈ 5/min | 20 % del tráfico diario entre 13 y 14 h |
+| Usuarios concurrentes | 5 → diseño 10, estrés 50 | Little: 60 sesiones/h × 5 min |
+| Fotos | 25 MB/día; 75 MB vivos en el pico | 50 × 500 KB; 150 × 500 KB, en R2 |
+| Base de datos | < 1 MB en el pico | 150 ofertas × ~1 KB + votos + usuarios |
+| Reportes vivos | máx. 450 | 150 × 3 |
+| Confirmaciones vivas | máx. 600 | Sin origen declarado; la Guía E2 sugiere "4 promedio × 150 ofertas" (P-11) |
+| Egress de la BD | 0,64 GB/mes (13 % de 5 GB) | **Medido** en la PoC. Carga de la medición **por confirmar** (P-6) |
+
+Consecuencia (E2 L3): el throughput es trivial (~5 consultas/min). Lo que limitaba eran las cuotas gratuitas. Por cómputo se dejó Neon (111 frente a 100 CU-h, ADR-001); en Supabase la cuota crítica es el egress.
+
+---
+
+## 3. Objetivos y métricas de éxito
+
+### 3.1 Objetivos (SRS §1.2, actualizados)
+
+1. PWA móvil donde un usuario autenticado publique una oferta física con foto y ubicación en menos de 30 s.
+2. Mapa con agrupación de marcadores y lista ordenada por distancia (Haversine / PostGIS), visibles sin cuenta (ADR-003).
+3. Ciclo de vida de 24 h por oferta con purga automática.
+4. Moderación en dos capas: aprobación previa por un moderador y ocultamiento por 3 reportes independientes.
+5. Autenticación con minimización de datos según la Ley 21.719.
+
+### 3.2 Métricas de éxito
+
+| Métrica | Meta | Cómo se mide | Fuente |
+|---|---|---|---|
+| Tiempo para publicar (T1) | Mediana ≤ 30 s | Validación de uso cronometrada, 3–5 personas | SRS RNF-U-2, Anexo B.2 |
+| Tarea principal sin ayuda | ≥ 80 % de los participantes | Validación de uso | SRS RNF-U-2; Enunciado §5.2 |
+| Satisfacción (SUS) | Promedio ≥ 75 | Cuestionario SUS al final de la validación | SRS RNF-U-4 |
+| Latencia de consulta del mapa | p95 ≤ 400 ms, radio 5 km, 10 usuarios concurrentes | k6: 10 VU por 10 min; estrés con 50 VU; 150 ofertas sintéticas (TC-13) | SRS RNF-R-1 |
+| Primera respuesta en frío | ≤ 3 s (PoC: p95 2,36 s) | 20 primeras solicitudes tras 30 min sin tráfico | SRS RNF-R-4; E2 L7 |
+| Visible tras aprobación | ≤ 5 s desde la aprobación | Método **por definir** (P-23) | SRS RF-3; Guía E2 C1 y C5 |
+| Descubrimiento | Usuario a 1 km ve la oferta en mapa y lista en < 2 s | Prueba de aceptación 2 | SRS §10 |
+| Purga | 100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h | TC-05 | SRS RF-10, §2.6 |
+| Costo de operación | US$ 0/mes | Paneles de facturación de los proveedores | SRS §2.6; ADR-002 |
+| Disponibilidad | ≥ 99 % entre 08:00 y 22:00 | UptimeRobot cada 5 min contra `/health` | SRS RNF-D-1 |
+| Espera de aprobación | Mediana ≤ 15 min (disparador de R-15) | Por definir | E2 L12. **Propuesta** |
+
+Los criterios del curso para E3 y E4 piden medir cada RNF con objetivo, método y valor obtenido (Rúbricas R3-C4, R4-C7).
+
+---
+
+## 4. Alcance del MVP
+
+### 4.1 Definición
+
+PWA desplegada públicamente con todos los RF Must que, a la semana 13, permita a usuarios registrados fotografiar un cartel de oferta en el centro de Concepción, ubicarlo y publicarlo en ≤ 30 s; que la oferta, una vez aprobada, aparezca en el mapa y la lista de otro teléfono en ≤ 5 s; que se oculte con 3 reportes; y que desaparezca a las 24 h. (SRS §9.1, actualizado con la aprobación previa de E2)
+
+El SRS declara este conjunto "congelado después de E1" (SRS §9.1). La aprobación previa (RF-15) se agregó después; ver el [registro de cambios](#15-registro-de-cambios-respecto-del-srs-de-e1).
+
+### 4.2 Dentro del MVP (Must)
+
+| ID | Requisito |
+|---|---|
+| RF-1 | Captura y compresión de la foto en el cliente |
+| RF-2 | Geolocalización y ajuste manual del pin |
+| RF-3 | Publicación estructurada |
+| RF-4 | Mapa con agrupación de marcadores |
+| RF-5 | Lista ordenada por cercanía |
+| RF-7 | Ficha de detalle y ruta al local |
+| RF-9 | Reporte y ocultamiento |
+| RF-10 | Caducidad automática (24 h) y purga |
+| RF-11 | Límite de publicaciones por cuenta |
+| RF-13 | Advertencias y suspensión |
+| RF-14 | Registro e inicio de sesión |
+| RF-15 | Aprobación previa por moderador (nuevo en E2; ID provisional) |
+
+Además, aunque no son RF, el MVP necesita el `pg_dump` horario a R2 (RNF-D-2) y la purga horaria desde GitHub Actions, que E2 L10 y L13 asignan al sprint 1.
+
+### 4.3 Fuera del MVP
+
+| Prioridad | Contenido | Cuándo |
+|---|---|---|
+| **Should** | RF-6 filtros por categoría y radio · RF-8 confirmación "Sigue disponible" · RF-12 búsqueda por texto | Sprint 3, después de E3 (SRS Anexo D) |
+| **Could** | Mapa sin conexión (caché de teselas) · modo oscuro · búsqueda por dirección · distinción visual de ofertas muy confirmadas · dominio propio | Solo si hay holgura entre las semanas 14 y 16 (SRS §9.1) |
+| **Won't** | Bloqueo por huella de dispositivo · pagos · reserva de stock · notificaciones push por proximidad · apps nativas en tiendas · panel para comerciantes · comparación de precios de comercio electrónico · histórico indefinido de precios · federación de identidad multiproveedor | Fuera del proyecto (SRS §1.2, §9.1) |
+
+RF-8 es Should, pero el MER de E2 ya modela la relación `confirma` (Guía E2 C2). Crear la tabla en el MVP no obliga a construir la interfaz.
+
+---
+
+## 5. Requisitos funcionales
+
+Detalle completo de flujos en SRS §3.2. Aquí van el enunciado vigente, los criterios de aceptación y los cambios.
+
+| ID | Título | Prioridad | Actores | Criterio de aceptación vigente | Cambio desde E1 |
+|---|---|---|---|---|---|
+| RF-1 | Captura y compresión | M | Contribuyente | Dada una foto de 4,5 MB, cuando el usuario la carga, se procesa en el cliente: redimensión máx. 1280×720, WebP en Android o JPEG en iPhone, **≤ 500 KB**, sin etiquetas EXIF de GPS | Era WebP < 250 KB (ADR-005) |
+| RF-2 | Geolocalización y ajuste manual | M | Contribuyente | Con GPS activo, en ≤ 5 s el pin queda en la posición del dispositivo y se muestra el radio de precisión; si es peor que 50 m, se pide ajustar el pin | — |
+| RF-3 | Publicación estructurada | M | Contribuyente | Dados foto y pin válidos y sesión activa, al publicar la API responde 201, la oferta queda **`pendiente`**, y una vez aprobada aparece en el mapa de otro cliente en **≤ 5 s desde la aprobación**. `expires_at` = `created_at` + 24 h (**por confirmar**, P-2) | La oferta ya no queda activa al publicar (aprobación previa) |
+| RF-4 | Mapa con agrupación | M | Explorador (sin cuenta) | Dadas 8 ofertas aprobadas a < 50 m entre sí, en zoom 14 se ve un clúster con el número 8; al tocarlo se ven los 8 pines | Sin cuenta (ADR-003); solo ofertas `aprobada` |
+| RF-5 | Lista por cercanía | M | Explorador (sin cuenta) | Dadas ofertas a 300 m, 1,2 km y 4,8 km, la lista aparece en ese orden y la distancia difiere ≤ 0,5 % de la geodésica de referencia | Sin cuenta (ADR-003) |
+| RF-6 | Filtros | S | Explorador | Con radio de 1 km se excluyen todas las ofertas más lejanas. Radios: 1, 3, 5, 10 km; también por categoría | — |
+| RF-7 | Ficha y ruta | M | Explorador, validador | Oferta publicada hace 3 h: la ficha muestra "hace 3 h" y "quedan 21 h"; "Ir al local" abre la app de navegación con las coordenadas | Sin cuenta para ver; "quedan 21 h" depende de P-2 |
+| RF-8 | Confirmación "Sigue disponible" | S | Validador (con cuenta) | El contador sube en 1; un segundo voto de la misma cuenta se rechaza | — |
+| RF-9 | Reporte y ocultamiento | M | Validador (con cuenta) | Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta. Motivos: agotada, precio falso, spam, contenido inapropiado | Estado resultante **por confirmar** (P-4) |
+| RF-10 | Caducidad y purga | M | Sistema | Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen | Purga de pendientes y rechazadas **por confirmar** (P-3) |
+| RF-11 | Límite por cuenta | M | Contribuyente, sistema | Con 3 publicaciones en los últimos 5 min, la cuarta recibe HTTP 429 con el tiempo restante; pasados 10 min desde la primera, se acepta. Cuenta suspendida: HTTP 403 | — |
+| RF-12 | Búsqueda por texto | S | Explorador | Buscando "leche" solo se listan las ofertas con "leche" en la descripción, ordenadas por distancia; combinable con RF-6 | — |
+| RF-13 | Advertencias y suspensión | M | Sistema | Con 2 publicaciones ocultadas por reportes en el día, al ocultarse una tercera se suspende la capacidad de publicar. Los reportes "agotada" no suman advertencia (RB-7) | RB-7 cambió; ventana y duración **por confirmar** (P-12, P-13) |
+| RF-14 | Registro e inicio de sesión | M | Todos los que publican, votan o reportan | Con correo y contraseña válidos se crea la cuenta y se abre una sesión autenticada | — |
+| RF-15 | Aprobación previa (ID provisional) | M | Moderador | La oferta nace `pendiente`. El moderador ve la cola ordenada por antigüedad y aprueba (`aprobada`) o rechaza (`rechazada`); se registra quién y cuándo (`revisado_at`). El mapa y la lista solo devuelven `aprobada` | Nuevo en E2 (E2 L2, L11; Guía E2 C5) |
+
+### 5.1 Flujos alternos y excepciones que hay que construir
+
+Tomados de SRS §3.2 salvo indicación.
+
+- **RF-1**: elegir foto desde la galería (FA-1). Archivo corrupto o formato no admitido, por ejemplo HEIC sin decodificador: avisar y pedir otra captura (EX-1). Si falla la cámara en Safari iOS, caer al selector de galería (R-7).
+- **RF-2**: permiso de ubicación denegado: centrar el mapa en la Plaza de la Independencia y exigir pin manual (EX-1). En Android el navegador recibe la foto ya sin GPS, así que la ubicación de la oferta sale del GPS del teléfono y no de la foto (Guía E2 C4, hallazgo de la PoC).
+- **RF-3**: campo obligatorio faltante (EX-1); coordenadas fuera del Gran Concepción → HTTP 422 (EX-2, polígono **por definir**, P-24); sin conexión → el borrador queda en el dispositivo y se ofrece reintentar (EX-3); cuota excedida → RF-11 (EX-4). Descripción o precio de 1 a 140 caracteres; una de 7 categorías.
+- **RF-4**: al mover el mapa fuera del radio cargado, consultar la nueva zona (FA-1); sin ofertas → "No hay ofertas cerca" con invitación a publicar (EX-1); falla de teselas → proveedor alternativo CARTO (EX-2, R-6).
+- **RF-5**: sin GPS, distancias desde el centro predefinido, indicándolo (FA-1).
+- **RF-7**: la oferta venció o se ocultó con la ficha abierta → "Esta oferta ya no está disponible" (EX-1); sin app de navegación → Google Maps en el navegador (EX-2). Mostrar "La disponibilidad no está garantizada" (SRS §7.1).
+- **RF-9**: reporte por contenido inapropiado o ilegal → oculta de inmediato; si un segundo reporte independiente lo ratifica, se suspende a quien publicó (FA-1, RB-5). Reporte duplicado de la misma cuenta → rechazado (EX-1). Dos reportes simultáneos no deben perder la cuenta: `UPDATE … SET n = n + 1 … RETURNING n` (Guía E2 C2).
+- **RF-10**: si falla el borrado de una foto, reintentar en la siguiente ejecución; tras 3 fallos, alerta. La oferta ya es invisible por el filtro de `expires_at` (EX-1).
+- **RF-15**: rechazar fotos con rostros o patentes antes de publicarlas (Guía E2 pregunta 7, R-4). Qué ve el contribuyente mientras espera: "Tu oferta está en revisión" (Guía E2 C5, secuencia).
+
+---
+
+## 6. Requisitos no funcionales
+
+Fuente: SRS §4, salvo cambios marcados.
+
+### 6.1 Rendimiento y capacidad
+
+| ID | Objetivo | Verificación | Cambio desde E1 |
+|---|---|---|---|
+| RNF-R-1 | p95 ≤ 400 ms en consultas de radio 5 km con 10 usuarios concurrentes (servidor activo) | k6, 10 VU por 10 min y estrés con 50 VU, sobre 150 ofertas sintéticas (TC-13) | — |
+| RNF-R-2 | Foto transferida **≤ 500 KB** | Auditoría de red en DevTools sobre 30 cargas | Era ≤ 250 KB (ADR-005). PoC: JPEG de 298–354 KB en iPhone (E2 L7) |
+| RNF-R-3 | BD ≤ 100 MB | `pg_database_size()` diario | Límite del proveedor pasa de 1 GB (Neon) a 500 MB (Supabase Free) |
+| RNF-R-4 | Primera respuesta tras inactividad ≤ 3 s | 20 primeras solicitudes tras 30 min sin tráfico | Justificación: Supabase no escala a cero; el arranque en frío es de Vercel. PoC: p95 2,36 s, p50 1,83 s, n = 10 (E2 L7) |
+
+### 6.2 Disponibilidad y continuidad
+
+| ID | Objetivo | Verificación | Cambio desde E1 |
+|---|---|---|---|
+| RNF-D-1 | ≥ 99 % entre 08:00 y 22:00 (~4,2 h de caída al mes) | UptimeRobot cada 5 min contra `/health`, que no consulta la BD | — |
+| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | `pg_dump` horario a un bucket privado de R2; restauración cronometrada en el sprint 1 | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10) |
+
+Respaldo, según Guía E2 pregunta 3 (**propuesta**): retención de 7 días (168 copias de < 1 MB, < 170 MB); alarma si el job falla 2 veces seguidas; al restaurar pueden volver ofertas vencidas, que la purga siguiente elimina.
+
+### 6.3 Seguridad
+
+| ID | Objetivo | Verificación |
+|---|---|---|
+| RNF-S-1 | Solo correo y hash bcrypt/Argon2; sin datos sensibles; tokens de sesión firmados | Revisión del esquema en cada PR; auditoría de BD y logs sin datos en claro |
+| RNF-S-2 | Máx. 3 publicaciones por cuenta en 10 min (ventana deslizante) | Script de 20 POST concurrentes → 3 aceptados y 17 HTTP 429 (TC-08) |
+| RNF-S-3 | TLS ≥ 1.2 y HSTS en el 100 % del tráfico; cifrado en reposo del proveedor (AES-256) | SSL Labs ≥ A; documentación de cifrado de Supabase y R2 (en E1 decía Neon y R2) |
+| RNF-S-4 | 0 % de etiquetas EXIF de GPS en las fotos | Test unitario sobre el pipeline del cliente (TC-01). PoC: 0 fotos con GPS (Guía E2 C4) |
+| RNF-S-5 | 100 % de consultas SQL parametrizadas; 100 % de campos validados por esquema; 0 hallazgos de severidad alta | Semgrep/Snyk en cada PR; OWASP ZAP baseline antes de E3 |
+| RNF-S-6 (ID provisional) | Límite de 60 consultas/min por IP para el mapa sin cuenta | **Propuesta** en la Guía E2 (R-9); no está en E2 ni en el SRS (P-15) |
+
+La API debe consultar el estado de la cuenta en cada publicación, porque un JWT sigue siendo válido hasta que expira aunque la cuenta se suspenda (Guía E2, puntos abiertos). El diagrama de secuencia de E2 ya lo hace.
+
+### 6.4 Usabilidad y accesibilidad
+
+| ID | Objetivo | Verificación |
+|---|---|---|
+| RNF-U-1 | WCAG 2.1 AA en las 4 vistas principales (contraste 4,5:1, también para luz solar) | Lighthouse CI ≥ 90 y TalkBack en la tarea principal |
+| RNF-U-2 | ≥ 80 % publica sin ayuda; mediana ≤ 30 s | Validación de uso cronometrada (Anexo B.2) |
+| RNF-U-3 | Controles ≥ 48 × 48 px CSS; interfaz en español de Chile | Lighthouse "tap targets" y revisión en un teléfono de 6" |
+| RNF-U-4 | SUS ≥ 75 | Cuestionario SUS (Anexo B.3) |
+
+### 6.5 Compatibilidad
+
+| ID | Objetivo | Verificación |
+|---|---|---|
+| RNF-C-1 | Chrome Android y Safari iOS: 2 últimas versiones mayores; Firefox Android: última | Playwright en Chromium, WebKit y Firefox móviles, más un Android y un iPhone reales |
+| RNF-C-2 | API REST con GeoJSON | Esquema OpenAPI 3.0 validado contra RFC 7946 |
+
+### 6.6 Mantenibilidad y observabilidad
+
+| ID | Objetivo | Verificación |
+|---|---|---|
+| RNF-M-1 | Cobertura ≥ 75 % en lógica de negocio y cálculos | Vitest y Pytest en cada PR |
+| RNF-M-2 | 0 errores de lint | ESLint y Flake8 obligatorios en CI |
+| RNF-M-3 | 100 % de solicitudes registradas en JSON con id, ruta, código y latencia; 0 datos sensibles | Prueba que valida cada línea de log contra el esquema |
+
+### 6.7 Portabilidad y despliegue
+
+| ID | Objetivo | Verificación |
+|---|---|---|
+| RNF-P-1 | Entorno local con Docker Compose (API + PostGIS), sin cuentas en la nube, levantable en ≤ 15 min | Arranque en máquina limpia siguiendo el README |
+| RNF-P-2 | Backend ≤ 512 MB de RAM por proceso (salida a un PaaS gratuito si falla Vercel, R-10) | `docker stats` durante la prueba de estrés |
+| RNF-P-3 | ≤ 5 min desde merge a `main` hasta producción | Duración del pipeline de GitHub Actions |
+
+---
+
+## 7. Reglas de negocio
+
+| ID | Regla | RF | Fuente y cambio |
+|---|---|---|---|
+| RB-1 | Toda oferta vive exactamente 24 h; luego deja de mostrarse y se purga. Punto de partida **por confirmar** (P-2) | RF-3, RF-10 | SRS §6 |
+| RB-2 | 3 reportes independientes por agotada, falsa o spam ocultan la oferta de inmediato | RF-9 | SRS §6. La unicidad la garantiza la PK (`user_id`, `oferta_id`) |
+| RB-3 | No se registra ninguna oferta sin coordenadas validadas dentro del área urbana | RF-2, RF-3 | SRS §6 |
+| RB-4 | Toda oferta lleva foto; no hay publicaciones solo de texto | RF-1, RF-3 | SRS §6 |
+| RB-5 | Un reporte por contenido ofensivo, violento o ilegal oculta de inmediato; un segundo reporte independiente suspende la facultad de publicar de quien la publicó | RF-9, RF-13 | SRS §6 |
+| RB-6 | Máx. 3 ofertas por cuenta en una ventana deslizante de 10 min | RF-11 | SRS §6 |
+| RB-7 | Cada oferta propia ocultada por reportes suma una advertencia, **salvo los reportes "agotada"**, que ocultan la oferta pero no advierten a quien publicó. Con 2 advertencias se notifica; con la tercera se suspende la capacidad de publicar | RF-13 | SRS §6, modificada en E2 L12 y Guía E2 C6. Debe reflejarse en el SRS |
+| RB-8 | Las consultas iniciales usan 5 km; el usuario puede elegir 1, 3, 5 o 10 km | RF-4, RF-5, RF-6 | SRS §6 |
+| RB-9 (provisional) | La oferta nace `pendiente`; solo un usuario con rol `moderador` la aprueba o rechaza; el mapa y la lista solo muestran `aprobada` | RF-15 | E2 L2, L11 |
+| RB-10 (provisional) | No se publican medicamentos con receta; solo farmacia de mostrador e higiene | RF-3, RF-15 | SRS §7.1. Cómo se aplica (categorías, moderador) **por confirmar** (P-25) |
+
+---
+
+## 8. Modelo de datos
+
+El modelo conceptual es el MER de E2 (notación de Chen). La tabla del SRS §5.1 es el modelo relacional que resulta de él. (E2 L2; Guía E2 C2)
+
+Idea central: casi todo nace y muere en un día. Persisten la cuenta (`USUARIO`) y su historial (`EVENTO_EMISOR`).
+
+### 8.1 Entidades
+
+| Entidad | Ciclo | Atributos | Notas |
+|---|---|---|---|
+| `USUARIO` | Persiste | `id`, `email` (único), `password_hash`, `rol` (usuario / moderador), `estado` (activo / suspendido), `created_at` | Solo correo y hash (RNF-S-1) |
+| `OFERTA` | 24 h | `id`, `descripcion`, `precio_ref`, `ubicacion` geography(Point, 4326), `imagen_key`, `estado` (pendiente / aprobada / rechazada), `categoria_id`, `user_id`, `created_at`, `expires_at` (derivado de `created_at`) | Falta representar el ocultamiento por reportes (P-4). Se purga con sus votos y su foto |
+| `CATEGORIA` | Fija, 7 filas | `id`, `nombre`, `icono_slug`, `orden_ui` | Los 7 nombres no están listados en los documentos; solo aparece "Farmacias y Cuidado Personal" (SRS RF-3) (P-25) |
+| `EVENTO_EMISOR` | Persiste (entidad débil) | `user_id` + `created_at` (clave parcial), `tipo` (publicación / advertencia / suspensión) | Sirve a la ventana de RF-11 y a las advertencias de RF-13. Guarda el evento, no el contenido. Plazo de retención **por confirmar** (P-14) |
+
+### 8.2 Relaciones
+
+| Relación | Entidades | Cardinalidad | Participación | Atributos | Tabla resultante |
+|---|---|---|---|---|---|
+| publica | USUARIO — OFERTA | 1:N | OFERTA total | — | `oferta.user_id` |
+| aprueba | USUARIO (moderador) — OFERTA | 1:N | parcial | `revisado_at` | `oferta.revisado_por`, `oferta.revisado_at` (nombres por confirmar) |
+| clasifica | CATEGORIA — OFERTA | 1:N | OFERTA total | — | `oferta.categoria_id` |
+| reporta | USUARIO — OFERTA | N:M | parcial | `motivo`, `created_at` | `reporte`, PK (`user_id`, `oferta_id`) |
+| confirma | USUARIO — OFERTA | N:M | parcial | `created_at` | `confirmacion`, PK (`user_id`, `oferta_id`) |
+| registra (identificadora) | USUARIO — EVENTO_EMISOR | 1:N | EVENTO_EMISOR total | — | `evento_emisor.user_id` |
+
+### 8.3 Índices
+
+| Índice | Consulta que sirve | Estado |
+|---|---|---|
+| GiST sobre `oferta.ubicacion` | Ofertas aprobadas a menos de r km | Provisional: con ~150 filas puede no aportar. Medir p95 con y sin índice a 10², 10³ y 10⁴ filas (SRS CI-1; Guía E2 C2) |
+| B-tree sobre `oferta.expires_at` | Filtro de vigencia y selección de la purga | — |
+| PK (`user_id`, `oferta_id`) en `reporte` y `confirmacion` | Un voto por cuenta | — |
+| (`user_id`, `created_at`) en `evento_emisor` | Publicaciones de los últimos 10 min | — |
+
+### 8.4 Retención
+
+| Dato | Plazo | Fuente |
+|---|---|---|
+| Ofertas aprobadas, fotos, reportes, confirmaciones | Invisibles a las 24 h; borradas en ≤ 25 h | SRS §5.1, RF-10 |
+| Ofertas pendientes y rechazadas, y sus fotos | **Por confirmar** (P-3) | Guía E2, puntos abiertos |
+| Cuentas | Mientras estén activas o hasta la baja voluntaria | SRS §5.3 |
+| `EVENTO_EMISOR` | **Por confirmar** (P-14) | Guía E2, puntos abiertos |
+| Respaldos `pg_dump` | 7 días (**propuesta**) | Guía E2 pregunta 3 |
+| Métricas agregadas sin identificadores | Para evaluar el proyecto | SRS §5.1 |
+
+### 8.5 Datos de desarrollo
+
+20 ofertas sintéticas alrededor del Campus Concepción de la UdeC para pruebas (SRS §5.1). Las pruebas de carga usan 150 ofertas sintéticas (RNF-R-1). Para la validación, R-3 propone sembrar ofertas reales de los 15 locales observados (E2 L12).
+
+---
+
+## 9. Arquitectura y stack
+
+### 9.1 Decisión
+
+ALT-1, PWA con API propia, con 4,35 puntos frente a 4,15 de ALT-4 (monolito Django + HTMX en Oracle Always Free), 2,95 de ALT-2 (app nativa con Supabase) y 2,75 de ALT-3 (bot de Telegram + uMap). Con ±10 puntos en cada peso ALT-1 gana los 12 casos, con margen mínimo de 0,06; mover ±1 un puntaje de costo o fricción de ALT-1 o ALT-4 sí cambia la ganadora. ALT-4 queda como plan B. (E2 L5, L6, L13)
+
+Pesos (ADR-002): costo 25 %, fricción y accesibilidad 25 %, calendario 15 %, minimización de datos 15 %, rendimiento del mapa 10 %, moderación y caducidad 10 %.
+
+### 9.2 Contenedores (C4 nivel 2)
+
+| Contenedor | Tecnología | Responsabilidad |
+|---|---|---|
+| PWA móvil | React + Leaflet (Leaflet.markercluster) | Dibuja el mapa y la lista; muestra la cola al moderador; borra EXIF y comprime la foto antes de subirla |
+| API REST | FastAPI serverless en Vercel, sin estado | JWT, límite de tasa, aprobación, moderación, consultas geoespaciales, endpoint de purga protegido con token |
+| Base de datos | PostgreSQL + PostGIS en Supabase | `geography` Point con GiST; solo correo y hash |
+| Purga y respaldo | GitHub Actions cada hora | Invoca la purga (RF-10) y hace `pg_dump` a un bucket privado de R2. Cron diario de Vercel como respaldo |
+
+| Origen → destino | Qué | Protocolo |
+|---|---|---|
+| Personas → PWA | Publican, consultan, aprueban, reportan | HTTPS |
+| PWA → API | Consume la API | HTTPS, JSON + JWT |
+| API → BD | Lee y escribe | SQL sobre TLS |
+| API → R2 | Sube y purga fotos | S3 API, HTTPS |
+| PWA → teselas | Mapa base (OpenStreetMap, CARTO) | HTTPS, PNG |
+| PWA → navegación | Abre la ruta (Google Maps, Waze, Apple Maps) | Enlace URI |
+| Purga → API | Invoca la purga | HTTPS con token |
+| Purga → BD | `pg_dump` | SQL sobre TLS |
+| Purga → R2 | Sube el respaldo | S3 API, HTTPS |
+
+Fuente: Guía E2 C5; E2 L8 a L10. La lectura de fotos desde R2 (URL pública o firmada) no está en ningún diagrama (P-9).
+
+Componentes de la API (C4 nivel 3, **propuesta** no presentada en E2): autenticación · publicación y consulta · límite de tasa sobre `EVENTO_EMISOR` · cola de aprobación · moderación · endpoint de purga. (Guía E2 C5)
+
+### 9.3 Secuencia: publicar y aprobar
+
+1. La PWA borra EXIF y comprime a ≤ 500 KB.
+2. `POST /ofertas` con JWT. La API consulta el estado de la cuenta y sus publicaciones de los últimos 10 min.
+3. Cuenta suspendida → 403. Tres o más publicaciones → 429 con tiempo de espera.
+4. Si puede publicar: `PutObject` de la foto en R2; `INSERT` de la oferta `pendiente` y del `EVENTO_EMISOR`; 201; "Tu oferta está en revisión".
+5. El moderador abre la cola: `GET /ofertas?estado=pendiente`, ordenada por `created_at`.
+6. `PATCH` aprobar → `estado = aprobada` → visible en ≤ 5 s. `PATCH` rechazar → `estado = rechazada`.
+
+Fuente: Guía E2 C5 (PlantUML/Mermaid). Las rutas son las del diagrama; el contrato OpenAPI está pendiente (SRS Anexo I).
+
+### 9.4 Arquitectura frente a los RNF críticos (E2 L10)
+
+| RNF | Decisión | Contenedor | Prueba |
+|---|---|---|---|
+| RNF-R-1 p95 ≤ 400 ms | Consulta con GiST sobre API sin estado | API, BD | TC-13 (k6) |
+| RNF-R-4 ≤ 3 s en frío | Supabase no escala a cero; PoC 2,36 s | BD, API | TC-13 |
+| RNF-S-4 0 % EXIF con GPS | Borrado en el cliente | PWA | TC-01 |
+| RNF-S-2 3 en 10 min | Ventana deslizante; 429 | API | TC-08 |
+| RF-10, RNF-R-3 | Purga horaria; cron diario de Vercel de respaldo | Purga, BD | TC-05, TC-18 |
+| RNF-D-2 RPO ≤ 60 min | `pg_dump` horario a R2 privado | Purga | Sprint 1 |
+| RF-3 visible ≤ 5 s | El mapa solo devuelve aprobadas | API, BD | Por definir (P-23) |
+
+### 9.5 Prueba de concepto (19, 22 y 26-10-2026)
+
+| Prueba | Umbral | Resultado | Veredicto |
+|---|---|---|---|
+| Compresión y borrado de EXIF, 7 teléfonos | < 2 s (p95) | 860 ms en el peor caso (Motorola G20); 0 fotos con GPS | Cumple: la compresión queda en el cliente |
+| 200 marcadores agrupados en Leaflet | ≥ 30 FPS | Peor segundo 52 FPS; 81 FPS en el G20 | Cumple |
+| Primera respuesta tras 30 min sin tráfico (Vercel + Supabase, n = 10) | ≤ 3 s (p95) | 2,36 s (p50 1,83 s) | Cumple |
+| Egress de Supabase | ≤ 2,5 GB/mes | 0,64 GB/mes (13 % de 5 GB) | Cumple; decisiva frente a ALT-4 |
+
+Fuente: E2 L7. Pendiente para el sprint 1: respaldo `pg_dump` y ajuste de calidad con fotos más pesadas en iOS. Los datos de entorno (modelos, SO, red, región, herramienta) están en `poc/resultados.md` según la Guía E2, pero ese archivo no está en el repositorio (P-20).
+
+### 9.6 Ciencias de la ingeniería aplicadas
+
+| ID | Aplicación | Dónde | Cómo se valida |
+|---|---|---|---|
+| CI-1 | Geometría esférica (Haversine) y consulta espacial con PostGIS + GiST, O(log n + k) frente a O(n) | Consulta geoespacial | Error relativo ≤ 0,5 % frente a `ST_Distance` sobre geography; tiempos con 10², 10³ y 10⁴ ofertas con y sin índice |
+| CI-2 | Criptografía aplicada (bcrypt/Argon2, JWT) y ventana deslizante | Autenticación y límite de tasa | 20 POST → 3 aceptados y 17 HTTP 429; hashes no reversibles; rechazo de tokens expirados o adulterados |
+| — | Teoría de colas (ley de Little) para dimensionar | §2.3 | Pruebas de carga k6 |
+
+Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarrolladas con supuestos y límites (Enunciado §4.2.3).
+
+---
+
+## 10. Restricciones
+
+| Restricción | Enunciado vigente | Métrica | Alternativa descartada | Fuente |
+|---|---|---|---|---|
+| Costo (obligatoria) | Objetivo US$ 0/mes en niveles gratuitos. Desde ADR-002 el costo se **puntúa** en la matriz (equivalente mensual a 12 meses) en vez de excluir alternativas | Facturación de US$ 0 en los paneles de Vercel, Supabase y Cloudflare | Google Maps Platform (exige tarjeta); BD pagadas (AWS RDS) | SRS §2.6; ADR-002; E2 L1 |
+| Calendario (obligatoria) | MVP con todos los RF Must desplegado y validado antes de E3 (semana 14); 10 h/semana por integrante | Hitos con desvío ≤ 3 días hábiles | Dos clientes nativos (Swift y Kotlin) | SRS §2.6 |
+| Legal (obligatoria) | Leyes 19.628 y 21.719; minimización (correo y hash); licencias compatibles | Revisión del esquema; inventario de licencias | Perfiles extensos, datos demográficos, integración con plataformas publicitarias | SRS §2.6 |
+| Interoperabilidad | La ruta al local se delega a apps de navegación por URI | Esquemas `geo:`, Google Maps y Waze en iOS y Android | Motor de ruteo propio (OSRM) | SRS §2.6 |
+| Usabilidad | Publicar con una mano en < 30 s | Tiempo medio < 30 s; controles ≥ 48 × 48 px | Formulario extenso de inventario | SRS §2.6 |
+| Sustentabilidad | Purga sin intervención humana | 100 % invisible a las 24 h y borrado en ≤ 25 h | Histórico indefinido de fotos en alta resolución | SRS §2.6 |
+| Constructibilidad | Toda tecnología crítica dominada por un integrante o aprendible en ≤ 2 semanas | Inventario de competencias (React, Leaflet, FastAPI, PostGIS) **por completar** (P-26) | Motor propio de agrupación y teselas vectoriales | SRS §2.6 |
+
+### 10.1 Letra chica de los niveles gratuitos
+
+| Servicio | Límite | Respuesta del diseño |
+|---|---|---|
+| Supabase Free | Pausa el proyecto tras 7 días de baja actividad | El job horario mantiene actividad (R-13) |
+| Supabase Free | Sin respaldos administrados | `pg_dump` horario a R2 privado (R-14, RNF-D-2) |
+| Supabase Free | 5 GB de egress, 500 MB de BD, 1 GB de archivos, 50.000 MAU | Egress medido 0,64 GB; BD < 1 MB; fotos en R2; 500 MAU estimados |
+| Vercel Hobby | Solo uso personal, no comercial | Proyecto académico sin ingresos; si se monetiza, plan pagado |
+| Vercel Hobby | Cron como máximo diario, con hasta 59 min de desfase | Purga horaria en GitHub Actions; cron de Vercel como respaldo |
+| Vercel Hobby | Al exceder una cuota, la función se pausa hasta 30 días | Uso bajo; monitoreo con UptimeRobot |
+| Cloudflare R2 | 10 GB, 1 M escrituras y 10 M lecturas al mes; egress gratis | Uso estimado bajo el 5 % |
+| Teselas OSM | Política de uso razonable | Caché en el navegador y CARTO como alternativa (R-6) |
+| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21) |
+
+Fuente: Guía E2 preguntas 2 y 6; E2 L1.
+
+---
+
+## 11. Privacidad y legal
+
+Normativa: Ley 19.628 modificada por la Ley 21.719 (D.O. 13-12-2024), vigente desde el **01-12-2026**, es decir, durante el piloto. (SRS §5.3)
+
+| Aspecto (Enunciado §5.3) | Decisión | Fuente |
+|---|---|---|
+| Datos tratados y finalidad | Correo y hash para acceso, control de tasa y moderación; posición del explorador solo para la consulta, sin persistirla; coordenadas del local (no del domicilio); fotos que pueden contener datos de terceros por accidente | SRS §5.3 |
+| Base de licitud | Condiciones de servicio aceptadas al registrarse e interés legítimo en prevenir fraude (art. 13) | SRS §5.3 |
+| Consentimiento | Permiso del navegador para la ubicación, que se puede denegar; aceptación expresa de términos y política de privacidad al registrarse | SRS §5.3 |
+| Minimización | No se piden nombre, RUT, teléfono, edad, perfiles sociales ni identificadores publicitarios; no hay rastreo en segundo plano | SRS §5.3 |
+| Seguridad | TLS ≥ 1.2 y HSTS; cifrado en reposo del proveedor; bcrypt/Argon2; JWT firmados; EXIF borrado en el cliente; MFA en el acceso administrativo a la BD; entornos separados con datos sintéticos | SRS §5.3 |
+| Control de acceso por rol | Roles `usuario` y `moderador`; matriz de permisos **por definir** (el enunciado pide control de acceso por rol y registro de auditoría) | Enunciado §5.3; Guía E2 C2 |
+| Conservación | Ofertas y fotos ≤ 25 h; cuentas hasta la baja; respaldos 7 días (**propuesta**, hay que declararlo porque las copias contienen correos, hashes y ofertas ya purgadas) | SRS §5.3; Guía E2 pregunta 3 |
+| Derechos del titular | Solicitudes por el correo de contacto del proyecto, acuse y respuesta en ≤ 30 días corridos; baja de cuenta y retiro inmediato de una foto a pedido. Portabilidad no está cubierta en el SRS (P-27) | SRS §5.3 |
+| Menores de edad | El SRS dice que el servicio no está dirigido a menores; E2 define la población como 17 a 30 años (P-5) | SRS §5.3; Guía E2 pregunta 7 |
+| Datos de terceros en fotos | El moderador rechaza fotos con rostros o patentes antes de publicarlas; aviso al capturar (R-4) | Guía E2 pregunta 7; SRS §12 |
+| Encargados | Vercel, Supabase y Cloudflare con DPA; los servidores de teselas reciben peticiones del navegador | SRS §5.3, actualizado por ADR-001 |
+| Transferencia internacional | Los proveedores guardan datos fuera de Chile; región de Supabase y cobertura del DPA **por confirmar** (P-8) | Guía E2 pregunta 7 |
+| Licencias | Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT), React (MIT), FastAPI (MIT), PostGIS (GPL-2.0), datos OSM (ODbL 1.0). Código del proyecto con licencia MIT | SRS §5.3 |
+| Validaciones con usuarios | Consentimiento informado escrito (SRS Anexo F); sin grabación de rostro ni voz | SRS §5.3, Anexo F |
+
+Antes del 01-12-2026 debe estar publicada la política de privacidad (Guía E2 pregunta 7, control propuesto para R-11).
+
+---
+
+## 12. Riesgos vigentes
+
+Exposición = probabilidad × impacto (Baja 1, Media 2, Alta 3). (E2 L12)
+
+| Riesgo | P · I | Exp. | Cambio desde E1 | Mitigación | Disparador |
+|---|---|---|---|---|---|
+| R-15 · Demora en la aprobación de ofertas | A · A | 9 | Nuevo | Definir turnos de aprobación antes de la semana 13; cola por antigüedad | Mediana de espera > 15 min en una semana |
+| R-3 · Validación sin voluntarios o con el mapa vacío | M · A | 6 | Sube de 2 a 6 | Muestreo en el campus; sembrar ofertas reales de los 15 locales observados | < 3 voluntarios en la semana 12, o < 10 ofertas a 1 km |
+| R-2 · Ofertas falsas o spam | M · M | 4 | Baja de 6 a 4 | 3 reportes de spam o falsa ocultan; "agotada" oculta sin advertencia (RB-7); el moderador filtra el spam evidente | > 10 % de las ofertas semanales rechazadas como spam o falsas |
+| R-11 · Incumplimiento de la Ley 21.719 | M · M | 4 | Sin cambio | bcrypt, DPA de Supabase, política de privacidad | Vulnerabilidad en la autenticación |
+| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota; caché de borde; el job horario mantiene actividad | > 3 GB de egress al día 20 |
+| R-4 · Fotos con rostros o patentes | — | 3 (antes 6) | Baja | El moderador rechaza la foto antes de publicarla; aviso al capturar | Denuncia por privacidad de terceros |
+| R-1 · Denegación de GPS | — | 4 (antes 6) | Baja | Pin manual sobre el mapa centrado | Denegación > 35 % |
+| R-5 · Sobrecarga académica | — | 4 | — | Tareas de ≤ 4 h; reunión semanal | Integrante con avance < 50 % en el sprint |
+| R-14 · Pérdida de datos sin respaldos | — | 2 | Nuevo | `pg_dump` horario a R2 privado | El job de respaldo falla 2 veces seguidas (**propuesta**) |
+| R-9 · El registro espanta usuarios | — | — | Mitigado | Mapa sin cuenta (ADR-003) + 60 consultas/min por IP (**propuesta**) | Rebote en registro > 40 % |
+| R-6 · Bloqueo de teselas OSM | B · M | — | No reevaluado en E2 | Caché local y conmutación a CARTO | HTTP 429 desde OSM |
+| R-7 · Cámara en Safari iOS | M · M | — | No reevaluado en E2 | Selector de galería si falla la captura | Falla de apertura de cámara en iOS |
+| R-8 · Cuota de almacenamiento | B · M | — | No reevaluado en E2 | Foto ≤ 500 KB y purga a 24 h | Uso > 80 % del nivel |
+| R-10 · Cambio de condiciones de un proveedor | B · A | — | No reevaluado en E2 | Docker Compose para migrar en < 1 día | Aviso del proveedor o costo > US$ 0 |
+| ~~R-12 · Neon excede 100 CU-h~~ | — | — | **Cerrado** por ADR-001 | — | — |
+
+Fuentes: E2 L12 (R-15, R-3, R-2, R-11, R-13); Guía E2 C6 (R-4, R-1, R-5, R-14, R-9, R-12); SRS §12 (R-6, R-7, R-8, R-10). Los umbrales nuevos (15 min, 10 %, 10 ofertas a 1 km) son propuestas que el equipo debe poder justificar (P-16).
+
+### 12.1 Trade-offs declarados (E2 L11)
+
+| Se sacrificó | Para obtener | Por la restricción | Riesgo que deja |
+|---|---|---|---|
+| T1 · App nativa: push y presencia en tiendas | Una sola base de código y cero instalación | Calendario | R-7 |
+| T2 · Respaldos administrados y SLA; primera respuesta hasta 3 s | Operación a US$ 0 | Costo | R-13, R-14 |
+| T3 · Inmediatez: la oferta aparece al aprobarse, no al publicarse | Que no lleguen al mapa spam ni fotos con rostros o patentes | Legal (datos de terceros) | R-15 |
+
+Si la restricción cambia: con más plazo, push web antes que app nativa; con US$ 25/mes (Supabase Pro), respaldos diarios de 7 días y sin pausa; con presupuesto para detección automática, el moderador revisaría solo lo dudoso (esto último es una opción evaluable, no un plan; Guía E2 C6).
+
+---
+
+## 13. Supuestos y preguntas abiertas
+
+### 13.1 Supuestos vigentes
+
+- Los navegadores de los usuarios soportan la Geolocation API de HTML5 (SRS §2.5).
+- Habrá más usuarios que publican de buena fe que maliciosos (SRS §2.5).
+- La cadena de dimensionamiento de §2.3 (todas sus cifras salvo el egress son hipótesis).
+- Valor hora de $15.000 CLP para el costo valorizado (960 h → $14.400.000 + $400.000 de equipos = $14.800.000). "Por respaldar con una fuente de remuneraciones" (SRS §9.3) (P-7).
+- Tipo de cambio supuesto de $1.000/USD (SRS §9.3).
+- Mantenedor voluntario con ~2 h/semana después del semestre (SRS §2.3).
+
+### 13.2 Preguntas abiertas
+
+Ordenadas por impacto en el MVP. "Bloquea" indica qué tarjeta no puede cerrarse sin la respuesta.
+
+| ID | Pregunta | Por qué importa | Bloquea | Fuente |
+|---|---|---|---|---|
+| P-1 | ¿Quién aprueba las ofertas y en qué horario? ¿Equipo o comunidad? ¿Cómo se asigna el rol? | Mientras no se defina, R-15 queda en exposición 9. Cambia el nombre del actor | RF-15, R-15 | E2 L12; Guía E2 |
+| P-2 | ¿`expires_at` corre desde la creación o desde la aprobación? | Si el moderador tarda 3 h, la oferta vive 21 h visible. Afecta RB-1, la ficha ("quedan 21 h") y la purga | RF-3, RF-7, RF-10 | Guía E2 |
+| P-3 | ¿Cuándo se purgan las ofertas pendientes y rechazadas, y qué pasa con su foto en R2? | Retención y minimización; costo de R2 | RF-10, RF-15 | Guía E2 |
+| P-4 | ¿Cómo se representa la oferta ocultada por 3 reportes? ¿Estado `oculta` nuevo o pasa a `rechazada`? | El enum de E2 no lo representa; el SRS usaba `HIDDEN_BY_COMMUNITY` | RF-9, RF-13, modelo | Guía E2; SRS RF-9 |
+| P-5 | ¿La población parte en 17 o en 18 años? | Con 17, el servicio sí llega a menores y hacen falta resguardos (Enunciado §5.3 punto 7) | Política de privacidad | Guía E2 pregunta 7 |
+| P-6 | ¿Con qué carga y durante cuánto tiempo se midió el egress de 0,64 GB/mes? | Si fue menor a 1.500 consultas/día, el 13 % y el margen de 3,9× no valen | Ninguna; afecta la defensa de la matriz | Guía E2 |
+| P-7 | ¿Cuál es la fuente del valor hora de $15.000? | El SRS pedía respaldarlo antes de E2 | E4 (análisis económico) | SRS §9.3; Guía E2 pregunta 1 |
+| P-8 | ¿En qué región está el proyecto de Supabase y el DPA cubre la transferencia internacional? | Ley 21.719 | Política de privacidad | Guía E2 pregunta 7 |
+| P-9 | ¿Las fotos de R2 se sirven con URL pública o firmada? | Privacidad de fotos pendientes o rechazadas; ningún diagrama dibuja esa lectura | RF-4, RF-7 | Guía E2 |
+| P-10 | ¿Cuánto dura el JWT y cómo se maneja una cuenta suspendida con token vigente? | El JWT no se revoca solo; la API debe consultar el estado en cada publicación | RF-14, RF-11 | Guía E2 |
+| P-11 | ¿De dónde salen las 600 confirmaciones máximas? | Cifra sin origen; la Guía sugiere "4 promedio × 150" | — | Guía E2 |
+| P-12 | RF-13 dice "2 ocultadas en el día"; RB-7 no tiene ventana. ¿Cuál rige? | Contradicción en el SRS | RF-13 | Guía E2 |
+| P-13 | ¿Cuánto dura la suspensión "temporal"? | Sin duración definida | RF-13 | Guía E2 |
+| P-14 | ¿Cuánto se retiene `EVENTO_EMISOR`? | Si es indefinido, choca con la minimización | Modelo, política de privacidad | Guía E2 |
+| P-15 | ¿Se adopta el límite de 60 consultas/min por IP para el mapa sin cuenta? | Está solo en la Guía E2; una IP es dato personal | RNF-S-6 | Guía E2 C6 |
+| P-16 | ¿Se adoptan los umbrales de los disparadores (15 min de espera, 10 % de spam, 10 ofertas a 1 km, 2 fallos de respaldo)? | Son propuestas que el equipo debe poder justificar | — | Guía E2 |
+| P-17 | ¿Se confirma el cambio a RB-7 ("agotada" no advierte) y se refleja en el SRS? | Cambio de regla de negocio | RF-13 | Guía E2 |
+| P-18 | ¿Se hicieron la encuesta (EV-3), la observación de 15 locales (EV-4) y la validación del concepto (semana 10)? ¿Dónde están los resultados? | Son la evidencia primaria del problema; no aparecen en los documentos | — | SRS §2.3, §2.4; Guía E2 pregunta 5 |
+| P-19 | ¿La aprobación previa entra al MVP "congelado" de E1 como RF Must? ¿Con qué ID? | El SRS congeló el MVP; E2 la agregó | RF-15 | SRS §9.1; E2 L11 |
+| P-20 | ¿Dónde están los ADR-001 a ADR-005, `poc/resultados.md`, `alternativas.md` y los diagramas Structurizr/PlantUML? | E2 los cita; no están en el repositorio. La E4 exige la bitácora de ADR completa y fechada | `docs/adr/`, `docs/poc/`, `docs/arquitectura/` | E2; Guía E2 |
+| P-21 | ¿El repositorio será público o privado? | Cuota de minutos de GitHub Actions para el job horario | Workflows | Guía E2 pregunta 6 |
+| P-22 | ¿Las exposiciones orales duran 10 o 12 minutos? | El enunciado dice 10 + 5; la rúbrica evalúa "dentro de los 12 minutos" | E3 | Enunciado §6; Rúbricas R2/R3; Guion E2 |
+| P-23 | ¿Cómo se mide "visible en ≤ 5 s desde la aprobación"? | La prueba figura "por definir" | RF-3, RF-15 | Guía E2 C5 |
+| P-24 | ¿Cuál es el polígono del área de servicio (Gran Concepción) para el HTTP 422? | No está definido | RF-3 | SRS RF-3 EX-2 |
+| P-25 | ¿Cuáles son las 7 categorías y cómo se excluyen los medicamentos con receta? | Solo se nombra "Farmacias y Cuidado Personal" | RF-3, seeds | SRS §5.1, §7.1 |
+| P-26 | ¿Está completo el inventario de competencias por tecnología crítica? | El SRS lo dejó "por completar antes de E2" | Restricción de constructibilidad | SRS §2.6 |
+| P-27 | ¿Cómo se atienden los derechos de portabilidad? ¿Cuál es el correo de contacto del proyecto? | El enunciado los pide; el SRS no cubre portabilidad ni da el correo | Política de privacidad | Enunciado §5.3; SRS §5.3 |
+| P-28 | ¿Las observaciones de la comisión en E2 están registradas? | La E3 exige responderlas una a una | E3 | Enunciado §6 (E3); Rúbricas R3-C1 |
+
+---
+
+## 14. Hitos
+
+| Hito | Semana | Alcance | Responsable | Fuente |
+|---|---|---|---|---|
+| Infraestructura, CI/CD y entornos | 10–11 (holgura 12) | Repositorio, pipelines, Vercel, Supabase, R2 | M. Figueroa | SRS Anexo D |
+| Sprint 1 | 11–12 | Publicación, mapa y lista; E2 le suma el respaldo `pg_dump` y el ajuste de calidad de foto en iOS | A. Bustos | SRS Anexo D; E2 L7, L13 |
+| Sprint 2 | 12–13 | Moderación, TTL y control por cuenta; la aprobación previa (RF-15) no estaba planificada en ningún sprint (P-19) | A. Bustos | SRS Anexo D |
+| Pruebas y medición de RNF | 12–14 | k6, Lighthouse, cobertura, purga | A. Ibacache | SRS Anexo D |
+| Turnos de aprobación definidos | antes de 13 | Mitigación de R-15 | Por asignar | E2 L12 |
+| **MVP demostrable** | **13** | RF Must desplegados en producción | A. Bustos | SRS §9.2 |
+| Validación de uso | 13 | 3–5 usuarios: T1 publicar, T2 encontrar "Farmacias" y abrir la ruta; SUS | A. Ibacache | SRS Anexo B.2, Anexo D |
+| **E3 · Revisión crítica de diseño** | **14** | Software en ejecución; respuesta a las observaciones de E2; ≥ 2 iteraciones documentadas; medición de RNF; costo estimado frente a ejecutado | A. Ibacache | SRS §9.2; Enunciado §6 |
+| Sprint 3 | 15–16 | Should (RF-6, RF-8, RF-12), correcciones e iteración | C. Figueroa | SRS Anexo D |
+| Informe final y manuales | 15–17 | Redacción de E4, manuales de instalación y de usuario | M. Figueroa | SRS Anexo D |
+| **E4 · Informe final** | **17** | Registro completo; 3 iteraciones; requisitos finales con cada cambio justificado respecto de E1 | M. Figueroa | SRS §9.2; Enunciado §6 |
+| **E5 · Defensa y demo en vivo** | **17–18** | 15 min estrictos; flujo principal de extremo a extremo; plan de respaldo (entorno local) | D. Soto | SRS §9.2; Enunciado §6 |
+
+Las semanas salen de la carta Gantt del SRS (Anexo D, Tabla 1), hecha antes de E2. Si el desarrollo empieza recién ahora, los sprints 1 y 2 ya no caben en las semanas 11 a 13 como estaban planificados y hay que replanificar (la E3 evalúa esa replanificación, Rúbricas R3-C6). La ruta crítica es E2 → sprints 1–2 → validación de uso → E3 → E4 → E5 (SRS §9.2).
+
+Condiciones no compensables del curso (Rúbricas): demostración en vivo del flujo principal en E5, los siete artefactos de diseño identificables en E4, y E4 y E5 con nota ≥ 4,0.
+
+---
+
+## 15. Registro de cambios respecto del SRS de E1
+
+La E4 exige presentar los requisitos finales y justificar cada cambio respecto de E1 con su causa (Rúbricas R4-C2). La E3 y la E4 piden además iteraciones con disparador, alternativas, decisión y efecto verificado (Enunciado §4.2.2); las columnas de este registro sirven de base para ellas.
+
+| # | Cambio | E1 decía | Ahora | Disparador (evidencia) | Efecto verificado | Fuente | Pendiente |
+|---|---|---|---|---|---|---|---|
+| C-1 | Base de datos | Neon PostgreSQL (Free, 1 GB) | Supabase PostgreSQL + PostGIS (ADR-001) | Dimensionamiento: ~111 CU-h/mes estimadas frente a 100 gratuitas; la BD nunca se suspende con una consulta cada ~34 s (R-12) | PoC: egress 0,64 GB/mes (13 %); primera respuesta p95 2,36 s | SRS §2.3; E2 L3, L7 | Actualizar SRS §2.3, §4, §5.3, §7.4, §9.3, REF-8 |
+| C-2 | Respaldos | Restauración instantánea de 6 h de Neon | `pg_dump` horario a un bucket privado de R2 (Supabase Free no respalda) | Consecuencia de C-1 | Restauración por cronometrar en el sprint 1 | E2 L10, L11 | RNF-D-2; prueba de restauración |
+| C-3 | Pausa del proveedor | — | Supabase pausa tras 7 días de baja actividad; el job horario mantiene actividad (R-13) | Consecuencia de C-1 | — | Guía E2 pregunta 2 | — |
+| C-4 | Restricción de costo | "Exactamente US$ 0"; excluía alternativas | El costo se puntúa (25 %, escala a 12 meses) (ADR-002) | Excluir por costo dejaba fuera a ALT-2 sin compararla | Matriz y sensibilidad de E2 | E2 L5; Guía E2 C4 | Actualizar SRS §2.6 |
+| C-5 | Mapa sin cuenta | Explorador "usuario registrado / lector"; autenticación para todo | El mapa, la lista y la ficha se ven sin cuenta; la cuenta se pide para publicar, confirmar y reportar (ADR-003) | R-9 (fricción del registro) | — | Guía E2 C1, C6 | Perfiles (SRS §2.4); RNF-S-6 (P-15) |
+| C-6 | ALT-4 | Monolito en VPS de US$ 6–12/mes | Evaluada en Oracle Always Free (ADR-004); queda como plan B (4,15) | Compararla con un VPS pagado no era justo | Subió a rival más cercana | E2 L4; Guía E2 C3 | — |
+| C-7 | Foto | WebP < 250 KB | ≤ 500 KB; WebP en Android, JPEG en iPhone (ADR-005) | iPhone no genera WebP en el navegador | PoC: JPEG de 298–354 KB; 860 ms en el peor caso | E2 L1, L7 | RF-1, RNF-R-2, R-8; dimensionamiento de fotos (75 MB en el pico) |
+| C-8 | Aprobación previa | La oferta queda activa al publicarse | Nace `pendiente`; un USUARIO con rol `moderador` la aprueba; el mapa solo muestra `aprobada`. RF-3 "visible en ≤ 5 s" se cuenta desde la aprobación | Datos de terceros en fotos (rostros, patentes) y spam; restricción legal (T3) | — | E2 L2, L11; Guía E2 | Nuevo RF-15 (P-19); P-1 a P-4; R-15 |
+| C-9 | RB-7 | Toda oferta ocultada por reportes suma advertencia | Los reportes "agotada" ocultan pero no advierten | Agotarse es mala suerte de horario, no spam | — | E2 L12; Guía E2 C6 | Confirmar y reflejar en el SRS (P-17) |
+| C-10 | Registro de riesgos | R-1 a R-12 | R-12 cerrado; nuevos R-13, R-14, R-15; R-3 sube a 6; R-2 baja a 4; R-4 baja a 3; R-1 baja a 4 | C-1, C-8 y PoC | — | E2 L12; Guía E2 C6 | Actualizar SRS §12 |
+| C-11 | Moderador | "Moderador Comunitario Pasivo" que confirma y reporta | Además aprueba o rechaza; es un USUARIO con rol | C-8 | — | Guía E2 C2 | P-1 |
+| C-12 | Modelo de datos | Tabla relacional (SRS §5.1); `Reporte` y `Confirmacion` con `id` propio y (oferta_id, user_id) único | MER de Chen; `USUARIO.rol`; `OFERTA.estado` con pendiente/aprobada/rechazada; relación `aprueba` con `revisado_at`; PK compuesta en `reporte` y `confirmacion`; `EVENTO_EMISOR` como entidad débil | C-8 y revisión de E2 | — | E2 L2; Guía E2 C2 | P-4, P-14 |
+| C-13 | Población | Estudiantes y transeúntes del centro y del campus, ~25.000 | Jóvenes de 17 a 30 años del Gran Concepción, ~25.000 | — | — | Guía E2 C1 | P-5 |
+
+Cambios que no son de diseño pero sí de cifras: la contingencia de ~US$ 12/mes (Neon Launch) del SRS §7.4 y §9.3 quedó obsoleta; el escenario de pago ahora es Supabase Pro a US$ 25/mes (Guía E2 pregunta 1).
