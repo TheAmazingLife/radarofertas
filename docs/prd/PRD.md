@@ -628,6 +628,23 @@ Decisiones técnicas del plan de la especificación 001 (`specs/001-cuentas-sesi
 | Dónde vive la sesión | El token viaja en la cabecera `Authorization` y se guarda en el navegador; cerrar sesión lo borra en el cliente | La PWA y la API quedan en subdominios distintos y Safari iOS bloquea las cookies entre ellos. Si el despliegue (006) los deja bajo un mismo dominio, conviene pasar a una cookie `HttpOnly` |
 | Vigencia del rol y del estado | La API lee la cuenta de la base de datos en cada solicitud protegida | Un JWT no se revoca solo al suspender la cuenta (Guía E2, puntos abiertos) |
 
+Precisiones del 13-11-2026 al afinar la especificación 002 (`specs/002-captura-foto-pin/spec.md`, sección Clarifications), decididas por D. Soto:
+
+| Tema | Decisión | Causa |
+|---|---|---|
+| Redimensión de RF-1 | El "máx. 1280×720" se aplica como 1280 px en el lado mayor, sea la foto horizontal o vertical | Un cartel se fotografía casi siempre en vertical; con una caja fija de 1280 × 720 quedaría en unos 540 × 720 |
+| Precisión peor que 50 m (RF-2) | Se avisa y la persona mueve el pin o confirma que está bien; no se obliga a moverlo | El pin puede estar ya sobre el local |
+| GPS sin posición a los 5 s (RF-2) | Se trata como el permiso denegado (EX-1), con opción de reintentar | El SRS no cubría el caso |
+| Pin fuera del área de servicio | Lo valida solo la publicación (RF-3 EX-2); la captura no advierte | El rectángulo lo fija el plan de la 003 (P-24) |
+
+Decisiones técnicas del plan de la especificación 002 (`specs/002-captura-foto-pin/research.md`), que precisan lo que el PRD dejaba abierto:
+
+| Tema | Decisión | Causa |
+|---|---|---|
+| Formato de la foto (RF-1, C-7) | Se decide por capacidad del navegador: WebP si lo genera, JPEG si no. Da WebP en Android y JPEG en iPhone, como en C-7 | Cubre los navegadores que la regla no nombra y no depende del `User-Agent` (D3) |
+| Detección de la ubicación (RF-2) | La posición se pide al entrar al paso de ubicación, sin un botón previo | Ahorra un toque frente a la meta de 30 s de RNF-U-2 (D5) |
+| Prueba de RNF-S-4 (TC-01) | La prueba automática cubre un detector de GPS en EXIF, que además revisa cada foto procesada antes de entregarla. Que el canvas de cada navegador no copie metadatos se valida a mano en dispositivos | Vitest corre sin canvas; la automatización en navegadores reales queda para después de E3 (D4) |
+
 Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías) y P-21 (repositorio público o privado).
 
 Efectos sobre otras secciones, por reflejar al iterar: P-36 quita la "caché de borde" de las mitigaciones de R-13 para las consultas de ofertas (§12); P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS.
