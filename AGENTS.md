@@ -63,7 +63,7 @@ docker compose down -v           # borra el volumen para reaplicar las migracion
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements-dev.txt   # Windows
 .venv/bin/python -m pip install -r requirements-dev.txt       # macOS y Linux
-cp .env.example .env
+cp .env.example .env                       # y completar JWT_SECRET
 
 python -m uvicorn app.main:app --reload    # http://localhost:8000/health
 python -m flake8
@@ -71,6 +71,10 @@ python -m pytest --cov=app
 ```
 
 Los tres últimos comandos se corren con el Python del entorno virtual.
+
+`JWT_SECRET` es la clave con que se firman las sesiones: 32 caracteres o más, distinta en cada entorno y nunca en el repositorio. Sin ella la API no emite ni valida sesiones.
+
+Las pruebas de integración necesitan la base de datos (`docker compose up db`). Si no responde, en local se omiten y Pytest lo informa como "skipped"; en CI fallan.
 
 ### PWA (`apps/web`)
 

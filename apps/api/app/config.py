@@ -11,6 +11,11 @@ class Settings(BaseSettings):
     database_url: str = "postgresql://radar:radar@localhost:5432/radarofertas"
     # Orígenes que pueden llamar a la API desde el navegador, separados por coma.
     cors_origins: str = "http://localhost:5173"
+    # Clave con que se firman los tokens de sesión. Sin valor por defecto a
+    # propósito: si falta, la API se niega a emitir o validar sesiones.
+    jwt_secret: str = ""
+    # Duración de la sesión (PRD P-10, decidida el 12-11-2026).
+    sesion_dias: int = 7
 
     @property
     def cors_origins_list(self) -> list[str]:

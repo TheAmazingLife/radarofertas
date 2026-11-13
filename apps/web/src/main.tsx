@@ -1,8 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import 'leaflet/dist/leaflet.css'
 import './index.css'
 import App from './App'
+import { SesionProvider } from './sesion/SesionContext'
 
 const raiz = document.getElementById('root')
 if (!raiz) {
@@ -11,6 +13,10 @@ if (!raiz) {
 
 createRoot(raiz).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <SesionProvider>
+        <App />
+      </SesionProvider>
+    </BrowserRouter>
   </StrictMode>,
 )
