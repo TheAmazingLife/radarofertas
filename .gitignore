@@ -1,1 +1,22 @@
 .DS_Store
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+
+# Vercel
+.vercel/
