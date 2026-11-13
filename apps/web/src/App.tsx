@@ -1,13 +1,39 @@
+import { Link, Route, Routes } from 'react-router-dom'
 import Mapa from './components/Mapa'
+import InicioSesion from './paginas/InicioSesion'
+import Privacidad from './paginas/Privacidad'
+import Registro from './paginas/Registro'
+import Terminos from './paginas/Terminos'
+import { useSesion } from './sesion/SesionContext'
 
 export default function App() {
+  const { cuenta, cerrar } = useSesion()
+
   return (
     <div className="app">
       <header className="app__barra">
-        <h1 className="app__titulo">RadarOfertas</h1>
+        <h1 className="app__titulo">
+          <Link to="/">RadarOfertas</Link>
+        </h1>
+        {cuenta ? (
+          <button className="app__accion" type="button" onClick={cerrar}>
+            Cerrar sesión
+          </button>
+        ) : (
+          <Link className="app__accion" to="/ingresar">
+            Ingresar
+          </Link>
+        )}
       </header>
-      <main className="app__mapa">
-        <Mapa />
+      <main className="app__contenido">
+        <Routes>
+          {/* El mapa se ve sin cuenta (ADR-003). */}
+          <Route path="/" element={<Mapa />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route path="/ingresar" element={<InicioSesion />} />
+          <Route path="/terminos" element={<Terminos />} />
+          <Route path="/privacidad" element={<Privacidad />} />
+        </Routes>
       </main>
     </div>
   )
