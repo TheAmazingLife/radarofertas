@@ -12,6 +12,24 @@ jobs:
     defaults:
       run:
         working-directory: apps/api
+    # Base de datos para las pruebas de integración: la misma imagen que
+    # docker-compose.yml.
+    services:
+      db:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: radarofertas
+          POSTGRES_USER: radar
+          POSTGRES_PASSWORD: radar
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U radar -d radarofertas"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://radar:radar@localhost:5432/radarofertas
+      JWT_SECRET: clave-solo-para-ci-con-mas-de-32-caracteres
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,6 +38,11 @@ jobs:
           cache: pip
           cache-dependency-path: apps/api/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
+      - name: Aplicar las migraciones
+        run: |
+          for archivo in ../../db/migrations/*.sql; do
+            psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f "$archivo"
+          done
       - run: flake8
       - run: pytest --cov=app --cov-report=term-missing
 
