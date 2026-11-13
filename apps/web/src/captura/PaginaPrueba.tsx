@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CapturaOferta } from './CapturaOferta'
+import { MEDIDA_PROCESAMIENTO } from './procesarFoto'
 import type { ResultadoCaptura } from './tipos'
 
 // Página de prueba de la captura. Solo existe en desarrollo (ver App.tsx) y
@@ -9,7 +10,12 @@ import type { ResultadoCaptura } from './tipos'
 
 type Vista =
   | { tipo: 'capturando'; inicial?: ResultadoCaptura; paso: 'foto' | 'ubicacion' }
-  | { tipo: 'listo'; resultado: ResultadoCaptura }
+  | { tipo: 'listo'; resultado: ResultadoCaptura; tiempoMs: number | null }
+
+function ultimoTiempoMs(): number | null {
+  const medidas = performance.getEntriesByName(MEDIDA_PROCESAMIENTO)
+  return medidas.length ? medidas[medidas.length - 1].duration : null
+}
 
 export default function PaginaPrueba() {
   const [vista, setVista] = useState<Vista>({ tipo: 'capturando', paso: 'foto' })
@@ -32,7 +38,9 @@ export default function PaginaPrueba() {
         <CapturaOferta
           inicial={vista.inicial}
           pasoInicial={vista.paso}
-          onListo={(resultado) => setVista({ tipo: 'listo', resultado })}
+          onListo={(resultado) =>
+            setVista({ tipo: 'listo', resultado, tiempoMs: ultimoTiempoMs() })
+          }
         />
       </div>
     )
@@ -57,6 +65,8 @@ export default function PaginaPrueba() {
         <dd>
           {foto.ancho} × {foto.alto} px
         </dd>
+        <dt>Procesamiento</dt>
+        <dd>{vista.tiempoMs === null ? 'Sin medida' : `${Math.round(vista.tiempoMs)} ms`}</dd>
         <dt>Latitud</dt>
         <dd>{ubicacion.lat.toFixed(6)}</dd>
         <dt>Longitud</dt>

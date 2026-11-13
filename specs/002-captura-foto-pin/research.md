@@ -104,6 +104,18 @@ Decisiones técnicas del plan y sus alternativas. Donde una decisión depende de
 
 **Qué se mide**: tiempo de procesamiento (SC-003), peso (SC-002) y ausencia de GPS (SC-001) con fotos reales, y el ajuste de calidad en iPhone con fotos pesadas. Los resultados se anotan en este archivo, con modelo de teléfono, navegador y fecha. Hasta entonces: **Por confirmar**.
 
+**Comprobación del 13-11-2026 en un computador** (no reemplaza la medición en teléfonos): `procesarFoto` se ejecutó en Microsoft Edge 157 de escritorio, sin ventana, sobre Windows 11, con imágenes sintéticas generadas en un canvas a las que se les insertó un bloque EXIF con la etiqueta de GPS.
+
+| Entrada | Salida | Peso | GPS en la salida | Tiempo |
+|---|---|---|---|---|
+| JPEG 4000 × 3000, degradado con texto, con GPS | WebP 1280 × 960 | 14.558 bytes | No | 155 ms |
+| JPEG 3000 × 4000, degradado con texto, con GPS | WebP 960 × 1280 | 16.920 bytes | No | 119 ms |
+| JPEG 4000 × 3000 de ruido aleatorio (12,2 MB), con GPS | WebP 1280 × 960 | 473.648 bytes | No | 672 ms |
+| JPEG 800 × 600, con GPS | WebP 800 × 600 | 8.288 bytes | No | 28 ms |
+| Texto con extensión de imagen | Error `ilegible` | — | — | — |
+
+Una ejecución por caso. El caso de ruido es el peor para un compresor y obliga a recorrer el ciclo de calidad. Son imágenes sintéticas en un computador: no dicen nada del tiempo en un teléfono ni de si un cartel real se lee, y no cubren Safari ni JPEG. SC-001 a SC-004 siguen **por confirmar** con las validaciones 12 a 18 del quickstart.
+
 ## D8. Pruebas de componentes
 
 **Decisión**: las pruebas automáticas cubren los módulos puros (tamaño, ciclo de calidad, detector de EXIF, estado de la ubicación). Los componentes se validan a mano con el quickstart.

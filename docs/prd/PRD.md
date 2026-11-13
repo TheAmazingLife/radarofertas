@@ -637,6 +637,14 @@ Precisiones del 13-11-2026 al afinar la especificación 002 (`specs/002-captura-
 | GPS sin posición a los 5 s (RF-2) | Se trata como el permiso denegado (EX-1), con opción de reintentar | El SRS no cubría el caso |
 | Pin fuera del área de servicio | Lo valida solo la publicación (RF-3 EX-2); la captura no advierte | El rectángulo lo fija el plan de la 003 (P-24) |
 
+Decisiones técnicas del plan de la especificación 002 (`specs/002-captura-foto-pin/research.md`), que precisan lo que el PRD dejaba abierto:
+
+| Tema | Decisión | Causa |
+|---|---|---|
+| Formato de la foto (RF-1, C-7) | Se decide por capacidad del navegador: WebP si lo genera, JPEG si no. Da WebP en Android y JPEG en iPhone, como en C-7 | Cubre los navegadores que la regla no nombra y no depende del `User-Agent` (D3) |
+| Detección de la ubicación (RF-2) | La posición se pide al entrar al paso de ubicación, sin un botón previo | Ahorra un toque frente a la meta de 30 s de RNF-U-2 (D5) |
+| Prueba de RNF-S-4 (TC-01) | La prueba automática cubre un detector de GPS en EXIF, que además revisa cada foto procesada antes de entregarla. Que el canvas de cada navegador no copie metadatos se valida a mano en dispositivos | Vitest corre sin canvas; la automatización en navegadores reales queda para después de E3 (D4) |
+
 Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías) y P-21 (repositorio público o privado).
 
 Efectos sobre otras secciones, por reflejar al iterar: P-36 quita la "caché de borde" de las mitigaciones de R-13 para las consultas de ofertas (§12); P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS.
