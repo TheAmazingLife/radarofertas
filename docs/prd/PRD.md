@@ -511,7 +511,7 @@ Exposición = probabilidad × impacto (Baja 1, Media 2, Alta 3). (E2 L12)
 | R-15 · Demora en la aprobación de ofertas | A · A | 9 | Nuevo | Definir turnos de aprobación antes de la semana 13; cola por antigüedad | Mediana de espera > 15 min en una semana |
 | R-3 · Validación sin voluntarios o con el mapa vacío | M · A | 6 | Sube de 2 a 6 | Muestreo en el campus; sembrar ofertas reales de los 15 locales observados | < 3 voluntarios en la semana 12, o < 10 ofertas a 1 km |
 | R-2 · Ofertas falsas o spam | M · M | 4 | Baja de 6 a 4 | 3 reportes de spam o falsa ocultan; "agotada" oculta sin advertencia (RB-7); el moderador filtra el spam evidente | > 10 % de las ofertas semanales rechazadas como spam o falsas |
-| R-11 · Incumplimiento de la Ley 21.719 | M · M | 4 | Sin cambio | bcrypt, DPA de Supabase, política de privacidad | Vulnerabilidad en la autenticación |
+| R-11 · Incumplimiento de la Ley 21.719 | M · M | 4 | Sin cambio | Hash Argon2id (E2 decía bcrypt; ver §13.3), DPA de Supabase, política de privacidad | Vulnerabilidad en la autenticación |
 | R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota; caché de borde; el job horario mantiene actividad | > 3 GB de egress al día 20 |
 | R-4 · Fotos con rostros o patentes | — | 3 (antes 6) | Baja | El moderador rechaza la foto antes de publicarla; aviso al capturar | Denuncia por privacidad de terceros |
 | R-1 · Denegación de GPS | — | 4 (antes 6) | Baja | Pin manual sobre el mapa centrado | Denegación > 35 % |
@@ -619,6 +619,14 @@ Recomendaciones de la auditoría aceptadas por D. Soto. Cierran la pregunta indi
 | P-33 | El rechazo no registra motivo ni se informa a quien publicó; se decide junto con RF-13 | Provisional para E3 | 004 |
 | P-36 | El mapa se actualiza al volver a la aplicación y con un botón de recarga; las respuestas con ofertas no usan caché de borde. Los "≤ 5 s" de RF-3 se cuentan desde la recarga | Definitiva | 005 |
 | P-40 | Haversine se aplica en el cliente para la distancia que muestra la lista, validada contra la distancia geodésica de la base de datos (CI-1) | Definitiva | 005 |
+
+Decisiones técnicas del plan de la especificación 001 (`specs/001-cuentas-sesion/research.md`), que precisan lo que el PRD dejaba abierto:
+
+| Tema | Decisión | Causa |
+|---|---|---|
+| Hash de contraseñas | Argon2id. El PRD admitía "bcrypt o Argon2" (RNF-S-1); la mitigación de R-11 en E2 L12 nombraba bcrypt | Es la primera recomendación vigente de OWASP y no tiene el límite de 72 bytes de bcrypt |
+| Dónde vive la sesión | El token viaja en la cabecera `Authorization` y se guarda en el navegador; cerrar sesión lo borra en el cliente | La PWA y la API quedan en subdominios distintos y Safari iOS bloquea las cookies entre ellos. Si el despliegue (006) los deja bajo un mismo dominio, conviene pasar a una cookie `HttpOnly` |
+| Vigencia del rol y del estado | La API lee la cuenta de la base de datos en cada solicitud protegida | Un JWT no se revoca solo al suspender la cuenta (Guía E2, puntos abiertos) |
 
 Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías) y P-21 (repositorio público o privado).
 
