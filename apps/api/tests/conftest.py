@@ -30,7 +30,19 @@ def client() -> TestClient:
     return TestClient(app)
 
 
+HOSTS_DE_PRUEBA = {"localhost", "127.0.0.1", "db"}
+
+
 def _conectar() -> psycopg.Connection:
+    # Las pruebas vacían la tabla `usuario`: nunca deben correr contra una base
+    # que no sea la local o la del CI.
+    host = psycopg.conninfo.conninfo_to_dict(get_settings().database_url).get("host")
+    if host not in HOSTS_DE_PRUEBA:
+        pytest.exit(
+            f"DATABASE_URL apunta a '{host}'. Las pruebas borran datos y solo "
+            "corren contra la base local o la del CI.",
+            returncode=2,
+        )
     return psycopg.connect(
         get_settings().database_url,
         autocommit=True,

@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import jwt
 
+from app.config import get_settings
 from app.seguridad import (
     ALGORITMO,
     emitir_token,
@@ -15,7 +16,9 @@ from app.seguridad import (
     verificar_password,
 )
 
-CLAVE_DE_PRUEBAS = "clave-solo-para-pruebas-con-mas-de-32-caracteres"
+# La misma clave con que firma la aplicación: en CI viene de la variable de
+# entorno y en local de conftest.py.
+CLAVE_DE_PRUEBAS = get_settings().jwt_secret
 
 
 def test_el_hash_es_argon2id_y_no_contiene_la_password():
