@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.1 (borrador para iterar) |
+| Versión | 0.2 (auditoría del 12-11-2026: preguntas P-29 a P-42 y calendario de E3) |
 | Fecha | 12-11-2026 |
-| Estado | Diseño cerrado (E1 y E2 entregadas); desarrollo del MVP por empezar |
+| Estado | Diseño cerrado (E1 y E2 entregadas); desarrollo del MVP por empezar. **E3 es el 17-11-2026** (ver §14) |
 | Equipo | Daniel Soto · Cristóbal Figueroa · Alan Ibacache · Alonso Bustos · Martín Figueroa · Joaquín San Martín |
 
 Este documento reúne todo lo que el equipo sabe del producto, para iterarlo y sacar de él las tarjetas del backlog y el roadmap. Es la fuente de verdad del producto; la del diseño es `docs/e2/`.
@@ -582,7 +582,27 @@ Ordenadas por impacto en el MVP. "Bloquea" indica qué tarjeta no puede cerrarse
 | P-25 | ¿Cuáles son las 7 categorías y cómo se excluyen los medicamentos con receta? | Solo se nombra "Farmacias y Cuidado Personal" | RF-3, seeds | SRS §5.1, §7.1 |
 | P-26 | ¿Está completo el inventario de competencias por tecnología crítica? | El SRS lo dejó "por completar antes de E2" | Restricción de constructibilidad | SRS §2.6 |
 | P-27 | ¿Cómo se atienden los derechos de portabilidad? ¿Cuál es el correo de contacto del proyecto? | El enunciado los pide; el SRS no cubre portabilidad ni da el correo | Política de privacidad | Enunciado §5.3; SRS §5.3 |
-| P-28 | ¿Las observaciones de la comisión en E2 están registradas? | La E3 exige responderlas una a una | E3 | Enunciado §6 (E3); Rúbricas R3-C1 |
+| P-28 | ~~¿Las observaciones de la comisión en E2 están registradas?~~ **Cerrada el 12-11-2026**: la comisión aún no las entrega (§16.2); la corrección de E1 está en el §16.1. Se reabre si llegan | La E3 exige responderlas una a una | — | Enunciado §6 (E3); Rúbricas R3-C1 |
+
+Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos de E1 ni E2; salen de contrastar el PRD con sus fuentes.
+
+| ID | Pregunta | Por qué importa | Bloquea | Fuente |
+|---|---|---|---|---|
+| P-29 | ¿Qué RF Must entran a la demostración de E3 (17-11-2026) y cuáles se comprometen para después? | Quedan 5 días y no hay código. La E3 acepta software "aun parcial" y pregunta por los criterios de reducción de alcance | Todo el backlog | Enunciado §6 (E3); §14.1 |
+| P-30 | ¿Cuál es el flujo detallado de RF-13, RF-14 y RF-15? | SRS §3.2 no detalla RF-13 ni RF-14 (tampoco RF-6, RF-8, RF-12); RF-15 es nuevo. Tres Must sin flujos alternos ni excepciones | RF-13, RF-14, RF-15 | SRS §3.2 |
+| P-31 | ¿RF-14 incluye verificación de correo, recuperación de contraseña y baja de cuenta? | Sin verificación, la suspensión (RF-13) y el límite (RF-11) se evaden creando otra cuenta. Verificar o recuperar exige un servicio de correo que no está en el stack de US$ 0. La baja voluntaria la promete SRS §5.3 | RF-14, RF-13 | SRS §5.3; Guía E2 C2 |
+| P-32 | ¿Cómo se entera el moderador de que hay ofertas pendientes, y qué pasa con lo publicado fuera de su horario? | La meta es una mediana de 15 min, pero las notificaciones push están en Won't y no hay ningún aviso | RF-15, R-15 | E2 L12; SRS §9.1 |
+| P-33 | ¿Qué retorno recibe quien publica: vista de sus ofertas, motivo de rechazo, aviso de las 2 advertencias? ¿Un rechazo del moderador suma advertencia? | RB-7 dice "se notifica" sin canal; el modelo no guarda motivo de rechazo; el spam que filtra el moderador hoy no tiene consecuencia | RF-13, RF-15, modelo | SRS §6; Guía E2 C5 |
+| P-34 | ¿Se mantiene RB-5 (un reporte de contenido inapropiado oculta; dos suspenden) ahora que hay aprobación previa? | La Guía E2 responde que ocultar con un solo reporte "le daría demasiado poder a un usuario"; contradice RB-5 y RF-9 FA-1 | RF-9, RF-13 | SRS §6; Guía E2, preguntas probables |
+| P-35 | Si una oferta se oculta con reportes de motivos distintos (2 "agotada" y 1 "spam"), ¿suma advertencia? | RB-7 exime los reportes "agotada", pero RB-2 suma los tres motivos en un mismo umbral | RF-9, RF-13 | SRS §6; E2 L12 |
+| P-36 | ¿Cómo se refresca el mapa para cumplir "visible en ≤ 5 s", y es compatible con la caché de borde de R-13? | Una caché de 30 a 60 s (SRS R-12) rompe los 5 s y el ocultamiento inmediato de RF-9. P-23 solo pregunta cómo medirlo | RF-3, RF-4, RF-9 | SRS R-12; E2 L12 |
+| P-37 | ¿Cómo viaja la posición del explorador a la API sin quedar en los logs? | RNF-M-3 registra la ruta de cada solicitud; si latitud y longitud van en la URL quedan en los logs de la API y de Vercel, contra la restricción de no persistir la posición | RF-4, RF-5, RNF-M-3 | SRS §5.3, RNF-M-3 |
+| P-38 | ¿El `pg_dump` respalda las ofertas, o solo `usuario`, `evento_emisor` y `categoria`? | Con retención de 7 días, las ofertas purgadas siguen en las copias y se incumple la purga ≤ 25 h. **Propuesta**: respaldar solo lo que persiste | RNF-D-2, RF-10 | Guía E2 pregunta 3 |
+| P-39 | ¿Con qué frecuencia corre la purga? | Con ejecución horaria no hay holgura: cualquier atraso del cron supera las 25 h. **Propuesta**: cada 15 a 30 min. Verificar además que `pg_dump` desde GitHub Actions alcance la BD de Supabase Free | RF-10, workflows | SRS RF-10 |
+| P-40 | ¿Dónde se ejecuta Haversine en el sistema? | Si la API ordena con `ST_Distance`, CI-1 valida una fórmula que el sistema no usa. El enunciado no acepta el uso instrumental de una biblioteca | CI-1, RF-5 | Enunciado §4.2.3; Guía E2 C2 |
+| P-41 | ¿El T1 de 30 s incluye el registro o el inicio de sesión? | SRS Anexo B.2 define T1 como "registro o login y publicar"; la métrica de §3.2 mide solo publicar | Validación de uso | SRS Anexo B.2, RNF-U-2 |
+| P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 23 RNF, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
+| P-43 | ¿Tras cuánto tiempo de inactividad se elimina una cuenta, y cómo? | Lo observó la corrección de E1 (C6); el SRS solo contempla la baja voluntaria | Política de privacidad, modelo | §16.1; SRS §5.3 |
 
 ---
 
@@ -603,7 +623,36 @@ Ordenadas por impacto en el MVP. "Bloquea" indica qué tarjeta no puede cerrarse
 | **E4 · Informe final** | **17** | Registro completo; 3 iteraciones; requisitos finales con cada cambio justificado respecto de E1 | M. Figueroa | SRS §9.2; Enunciado §6 |
 | **E5 · Defensa y demo en vivo** | **17–18** | 15 min estrictos; flujo principal de extremo a extremo; plan de respaldo (entorno local) | D. Soto | SRS §9.2; Enunciado §6 |
 
-Las semanas salen de la carta Gantt del SRS (Anexo D, Tabla 1), hecha antes de E2. Si el desarrollo empieza recién ahora, los sprints 1 y 2 ya no caben en las semanas 11 a 13 como estaban planificados y hay que replanificar (la E3 evalúa esa replanificación, Rúbricas R3-C6). La ruta crítica es E2 → sprints 1–2 → validación de uso → E3 → E4 → E5 (SRS §9.2).
+Las semanas salen de la carta Gantt del SRS (Anexo D, Tabla 1), hecha antes de E2. La ruta crítica es E2 → sprints 1–2 → validación de uso → E3 → E4 → E5 (SRS §9.2).
+
+### 14.1 Situación al 12-11-2026
+
+- **E3 es el martes 17-11-2026** (fecha confirmada por D. Soto el 12-11-2026). Quedan 5 días, con el fin de semana incluido.
+- No hay código en el repositorio. Los sprints 1 y 2 y el hito "MVP demostrable" de la tabla no se cumplieron en las semanas planificadas.
+- La bitácora del SRS (Anexo C) fecha la semana 9 en el 08-10-2026; con E3 el 17-11, la numeración de semanas se corrió respecto de esa bitácora. Las fechas de E4 y E5 están **por confirmar**.
+- La Ley 21.719 rige desde el 01-12-2026. La política de privacidad y los términos no tienen responsable ni fecha en la tabla.
+
+Lo que la E3 evalúa y hoy falta (Enunciado §6; Rúbricas R3):
+
+| Exigencia | Estado |
+|---|---|
+| Software en ejecución, aun parcial, con el flujo principal en vivo | Sin código |
+| Historial del repositorio con contribución distribuida e integración continua | Un commit; sin CI |
+| Cuadro de respuesta a cada observación de la revisión anterior | La comisión no ha entregado observaciones de E2; la corrección de E1 está registrada, con todas sus observaciones abiertas (§16.1) |
+| Al menos dos iteraciones con disparador, alternativas, decisión y efecto verificado | C-1 y C-7 tienen efecto verificado por la PoC; falta escribir las alternativas consideradas |
+| Medición de los RNF con objetivo, método y valor obtenido | Sin mediciones salvo las de la PoC (P-42) |
+| Validación con usuarios representativos, no integrantes del equipo | Sin ejecutar; R-3 |
+| Costo estimado frente a ejecutado y replanificación explícita | Por escribir |
+
+### 14.2 Línea de corte para E3 (**propuesta**, el equipo decide: P-29)
+
+| Tramo | Contenido |
+|---|---|
+| Para el 17-11 | Flujo principal desplegado de extremo a extremo: registro e inicio de sesión mínimos (RF-14), foto comprimida y sin EXIF (RF-1), pin (RF-2), publicación `pendiente` (RF-3), aprobación mínima (RF-15), mapa (RF-4) y lista (RF-5). CI con lint y pruebas. ADR y resultados de la PoC en el repositorio (P-20). Respuesta a las observaciones de E1 que se alcancen a cerrar (§16.1), partiendo por el detalle de RF-14 |
+| Comprometido después de E3 | RF-7, RF-9, RF-10 con purga y respaldo, RF-11, RF-13; medición completa de RNF; validación de uso con 3 a 5 usuarios si no alcanza a hacerse antes; política de privacidad publicada antes del 01-12-2026 |
+| Candidatos a salir del MVP | Borrador sin conexión (RF-3 EX-3); RF-9 FA-1 si se elimina RB-5 (P-34) |
+
+Sacar del MVP un RF Must es un cambio respecto del SRS y se anota en el §15 con su causa.
 
 Condiciones no compensables del curso (Rúbricas): demostración en vivo del flujo principal en E5, los siete artefactos de diseño identificables en E4, y E4 y E5 con nota ≥ 4,0.
 
@@ -630,3 +679,28 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 | C-13 | Población | Estudiantes y transeúntes del centro y del campus, ~25.000 | Jóvenes de 17 a 30 años del Gran Concepción, ~25.000 | — | — | Guía E2 C1 | P-5 |
 
 Cambios que no son de diseño pero sí de cifras: la contingencia de ~US$ 12/mes (Neon Launch) del SRS §7.4 y §9.3 quedó obsoleta; el escenario de pago ahora es Supabase Pro a US$ 25/mes (Guía E2 pregunta 1).
+
+---
+
+## 16. Observaciones recibidas y su respuesta
+
+### 16.1 Corrección de E1 (SRS)
+
+Texto de la corrección entregado por D. Soto el 12-11-2026. Los criterios C1 a C8 son los de la rúbrica R1; no se recibió observación para C5. La columna "Estado" refleja lo que hay en el repositorio a esa fecha; ninguna acción se da por hecha sin evidencia.
+
+| Criterio | Observación (resumen) | Estado al 12-11-2026 | Acción pendiente | Relacionado |
+|---|---|---|---|---|
+| C1 · Problema | La evidencia es indirecta: no mide cuántas rebajas quedan sin publicar ni cuánto pierden los consumidores. EV-3 y EV-4 siguen como hipótesis | Abierta. Los resultados de la encuesta y la observación no están en los documentos | Incorporar los resultados si existen; si no se ejecutaron, declararlo y decidir si se hacen antes de E4 | P-18; §1.3 |
+| C1 · Problema | Los componentes 1 (falta de repositorio georreferenciado) y 3 (falta de caducidad automática) describen la ausencia de la solución, no el problema | Abierta. El §1.2 los repite tal como están en el SRS | Reformularlos como partes del problema (por ejemplo: la información no llega a quien está cerca; la que circula queda obsoleta sin que nadie lo note). Redacción **por confirmar** con el equipo | §1.2 |
+| C2 · Delimitación | El dimensionamiento se apoya en supuestos sin fuente: ~25.000 personas "por verificar", 2 % de adopción, DAU/MAU 0,2 y 0,5 publicaciones por usuario | Abierta. E2 mantuvo los cuatro supuestos | Respaldar la población con el anuario de matrícula que el SRS comprometió; respaldar las tasas con referencias o con la validación de uso, y recalcular la cadena | P-5, P-18; §2.3 |
+| C3 · RF | RF-13 y RF-14 son Must y no tienen bloque de detalle | Abierta | Escribir el detalle (actores, precondiciones, flujo, alternos, criterios) de RF-13 y RF-14, y el de RF-15 | P-30, P-31 |
+| C4 · RNF | Los umbrales necesitan justificación explícita: referencia o vínculo con el calendario de demostraciones. El texto recibido no dice a qué umbrales se refiere | Abierta. **Por confirmar** qué umbrales señala la corrección completa | Identificar los umbrales observados y agregar su justificación en el §6 | P-42; §6 |
+| C6 · Legal | La enumeración de derechos del titular omite la portabilidad | Abierta | Definir el procedimiento de portabilidad y el correo de contacto | P-27; §11 |
+| C6 · Legal | No hay plazo de eliminación para cuentas inactivas | Abierta. El §8.4 dice "mientras estén activas o hasta la baja voluntaria" | Fijar el plazo de inactividad y el procedimiento de borrado | P-43; §8.4 |
+| C7 · Planificación | Incoherencia temporal: la Gantt ubica el levantamiento en las semanas 3 a 5; SRS §2.3 y el Anexo A lo planifican para octubre (semanas 9 a 10) | Abierta | Corregir la Gantt al replanificar | §14.1; P-18 |
+| C7 · Planificación | El valor hora de $15.000 es un supuesto "por respaldar" | Abierta | Citar una fuente de remuneraciones | P-7 |
+| C8 · Estructura | Las tablas del cuerpo no tienen número ni título; el Anexo E remite a un Anexo H que no existe; revisar inconsistencias | Abierta. Aplica al SRS; el informe final (E4) debe evitarlo | Numerar y titular las tablas en E4; corregir la referencia al anexo | E4 |
+
+### 16.2 Observaciones de la comisión en E2
+
+Al 12-11-2026 la comisión no ha entregado observaciones de E2 (informado por D. Soto). No hay nada que responder todavía; si llegan antes de E3, se registran aquí con su acción y fundamentación, porque la E3 pide ese cuadro (Enunciado §6, E3; Rúbricas R3-C1). Mientras tanto, la respuesta a la revisión anterior se apoya en la corrección de E1 (§16.1).
