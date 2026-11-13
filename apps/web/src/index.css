@@ -1,0 +1,48 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.app__barra {
+  display: flex;
+  align-items: center;
+  min-height: 48px; /* RNF-U-3: controles de al menos 48 × 48 px */
+  padding: 0 16px;
+  background: #0b5c4a;
+  color: #ffffff;
+}
+
+.app__titulo {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.app__mapa {
+  flex: 1;
+  min-height: 0;
+}
+
+.mapa {
+  height: 100%;
+  width: 100%;
+}
