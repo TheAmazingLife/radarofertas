@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: RadarOfertas · Cuentas y sesión
+  version: 0.1.0
+  description: >
+    Contrato de la especificación 001 (RF-14). El cierre de sesión no tiene
+    endpoint: el cliente descarta el token.
+
+paths:
+  /auth/registro:
+    post:
+      summary: Crear una cuenta y abrir la sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudRegistro'
+      responses:
+        '201':
+          description: Cuenta creada con rol usuario y estado activo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SesionAbierta'
+        '409':
+          description: El correo ya está registrado; el mensaje sugiere iniciar sesión
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: Correo mal formado, contraseña fuera de rango o términos sin aceptar
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/sesion:
+    post:
+      summary: Iniciar sesión
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudSesion'
+      responses:
+        '200':
+          description: Sesión abierta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SesionAbierta'
+        '401':
+          description: >
+            Credenciales incorrectas. La respuesta es idéntica si el correo no
+            existe o si la contraseña no coincide.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /auth/yo:
+    get:
+      summary: Cuenta de la sesión actual
+      security:
+        - sesion: []
+      responses:
+        '200':
+          description: Datos vigentes de la cuenta, leídos de la base de datos
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cuenta'
+        '401':
+          description: Falta el token, o es inválido, vencido o de una cuenta que ya no existe
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+components:
+  securitySchemes:
+    sesion:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    SolicitudRegistro:
+      type: object
+      required: [email, password, acepta_terminos]
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        password:
+          type: string
+          minLength: 8
+          maxLength: 128
+        acepta_terminos:
+          type: boolean
+          description: Debe ser true. No se guarda.
+
+    SolicitudSesion:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    SesionAbierta:
+      type: object
+      required: [token, expira_en, cuenta]
+      properties:
+        token:
+          type: string
+          description: JWT que el cliente envía como Authorization Bearer
+        expira_en:
+          type: string
+          format: date-time
+          description: Vencimiento de la sesión, 7 días después de abrirla
+        cuenta:
+          $ref: '#/components/schemas/Cuenta'
+
+    Cuenta:
+      type: object
+      required: [id, email, rol, estado]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+          description: Solo el correo de la propia cuenta; nunca el de otra
+        rol:
+          type: string
+          enum: [usuario, moderador]
+        estado:
+          type: string
+          enum: [activo, suspendido]
+
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          description: Mensaje en español de Chile, o la lista de errores de validación
