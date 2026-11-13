@@ -10,6 +10,15 @@
 
 **Fuentes**: PRD §5 (RF-1, RF-2), §5.1, §6.1 (RNF-R-2), §6.3 (RNF-S-4), §9.5 (PoC); constitución, principio III. Esta especificación cita los requisitos del PRD y no los reemplaza.
 
+## Clarifications
+
+### Session 2026-11-13
+
+- Q: ¿Cómo se aplica el "máximo 1280 × 720" de RF-1 a una foto vertical? → A: El límite es de 1280 px en el lado mayor, sea la foto horizontal o vertical. Precisa RF-1; se anota en el PRD §13.3.
+- Q: Con una precisión peor que 50 m, ¿se obliga a mover el pin? → A: No. Se muestra el aviso y la persona puede mover el pin o confirmar que está bien donde quedó.
+- Q: ¿Qué pasa si hay permiso pero el GPS no entrega posición en 5 s? → A: Lo mismo que con el permiso denegado: mapa en la Plaza de la Independencia y pin manual, con la opción de reintentar la detección.
+- Q: ¿La 002 advierte un pin fuera del Gran Concepción? → A: No. Lo valida solo la publicación (003, RF-3 EX-2).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Tomar la foto de la rebaja (Priority: P1)
@@ -22,7 +31,7 @@ Frente a la góndola, quien publica toma una foto del cartel con la cámara de s
 
 **Acceptance Scenarios**:
 
-1. **Given** una foto de 4,5 MB, **When** la persona la captura, **Then** se procesa en el teléfono: como máximo 1280 × 720, en WebP en Android o JPEG en iPhone, con 500 KB o menos y sin etiquetas EXIF de GPS (RF-1).
+1. **Given** una foto de 4,5 MB, **When** la persona la captura, **Then** se procesa en el teléfono: 1280 px como máximo en su lado mayor, en WebP en Android o JPEG en iPhone, con 500 KB o menos y sin etiquetas EXIF de GPS (RF-1).
 2. **Given** la foto procesada, **When** termina el procesamiento, **Then** se muestra una vista previa y la persona puede confirmarla o repetirla.
 3. **Given** la pantalla de captura, **When** se abre, **Then** se muestra un aviso para no fotografiar rostros ni patentes (R-4).
 
@@ -34,14 +43,15 @@ Quien publica pide detectar su ubicación, ve el pin en el mapa con el radio de 
 
 **Why this priority**: ninguna oferta se registra sin coordenadas (RB-3).
 
-**Independent Test**: con ubicación simulada concedida, denegada y de baja precisión, comprobar dónde queda el pin y qué se le pide a la persona.
+**Independent Test**: con ubicación simulada concedida, denegada, sin respuesta y de baja precisión, comprobar dónde queda el pin y qué se le pide a la persona.
 
 **Acceptance Scenarios**:
 
 1. **Given** el GPS activo, **When** la persona pide detectar su ubicación, **Then** en 5 s o menos el pin queda en la posición del dispositivo y se muestra el radio de precisión (RF-2).
-2. **Given** una precisión peor que 50 m, **When** se muestra el pin, **Then** se pide ajustarlo antes de confirmar (RF-2).
+2. **Given** una precisión peor que 50 m, **When** se muestra el pin, **Then** se avisa de la baja precisión y la persona puede mover el pin o confirmar que está bien donde quedó (RF-2).
 3. **Given** el permiso de ubicación denegado, **When** se abre el paso de ubicación, **Then** el mapa se centra en la Plaza de la Independencia y se exige poner el pin a mano (RF-2 EX-1).
 4. **Given** el pin en el mapa, **When** la persona lo arrastra y confirma, **Then** las coordenadas confirmadas son las del pin, no las del GPS.
+5. **Given** el permiso concedido pero sin posición a los 5 s, **When** se cumple ese plazo, **Then** el mapa se centra en la Plaza de la Independencia, se exige poner el pin a mano y se ofrece reintentar la detección.
 
 ---
 
@@ -64,21 +74,21 @@ Si la persona ya tomó la foto, o la cámara falla, la elige desde su galería y
 - Una foto que, aun comprimida, supera los 500 KB: se reduce más la calidad hasta cumplir; nunca se envía una foto por sobre el límite.
 - Una foto de la galería tomada en otro lugar: su GPS se borra igual. La ubicación de la oferta siempre sale del pin, no de la foto (Guía E2 C4, hallazgo de la PoC).
 - Teléfono de gama baja: el procesamiento no debe bloquear la pantalla.
-- Pin fuera del Gran Concepción: lo valida la publicación (003, RF-3 EX-2); aquí conviene advertirlo.
+- Pin fuera del Gran Concepción: lo valida la publicación (003, RF-3 EX-2); aquí no se advierte.
 
 ## Requirements *(mandatory)*
 
 ### Functional Requirements
 
 - **FR-001**: La persona DEBE poder capturar una foto con la cámara o elegirla de su galería (RF-1, FA-1).
-- **FR-002**: La foto DEBE procesarse en el teléfono antes de cualquier envío: como máximo 1280 × 720, WebP en Android o JPEG en iPhone, y 500 KB o menos (RF-1, RNF-R-2).
+- **FR-002**: La foto DEBE procesarse en el teléfono antes de cualquier envío: 1280 px como máximo en su lado mayor, WebP en Android o JPEG en iPhone, y 500 KB o menos (RF-1, RNF-R-2).
 - **FR-003**: La foto procesada NO DEBE contener etiquetas EXIF de GPS. El servidor nunca recibe una foto con GPS (RNF-S-4; constitución III).
 - **FR-004**: El sistema DEBE mostrar una vista previa y permitir repetir la foto.
 - **FR-005**: El sistema DEBE avisar al capturar que no se fotografíen rostros ni patentes (R-4).
 - **FR-006**: Ante un archivo ilegible, el sistema DEBE avisar y pedir otra foto (RF-1 EX-1); si la cámara falla, DEBE ofrecer la galería (R-7).
 - **FR-007**: El sistema DEBE ubicar el pin en la posición del dispositivo en 5 s o menos y mostrar el radio de precisión (RF-2).
-- **FR-008**: Si la precisión es peor que 50 m, el sistema DEBE pedir que se ajuste el pin antes de confirmar (RF-2).
-- **FR-009**: Sin permiso de ubicación, el sistema DEBE centrar el mapa en la Plaza de la Independencia y exigir el pin manual (RF-2 EX-1).
+- **FR-008**: Si la precisión es peor que 50 m, el sistema DEBE avisarlo y pedir que la persona ajuste el pin o confirme que está bien ubicado; no se obliga a moverlo (RF-2).
+- **FR-009**: Sin permiso de ubicación, o si el dispositivo no entrega una posición en 5 s, el sistema DEBE centrar el mapa en la Plaza de la Independencia y exigir el pin manual (RF-2 EX-1); en el segundo caso DEBE ofrecer reintentar la detección.
 - **FR-010**: La persona DEBE poder arrastrar el pin; las coordenadas que se entregan a la publicación son las del pin confirmado.
 - **FR-011**: La posición del dispositivo NO DEBE guardarse ni enviarse por separado; solo se entregan las coordenadas del pin, que corresponden al local.
 - **FR-012**: El resultado (foto procesada y coordenadas confirmadas) DEBE quedar disponible para la publicación (003).
