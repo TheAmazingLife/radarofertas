@@ -51,7 +51,7 @@ radarofertas/
 
 La fase de diseño está cerrada (E1 y E2 entregadas). Existe la base del proyecto: esqueleto de la API y de la PWA, esquema inicial de la base de datos e integración continua. Todavía no hay requisitos funcionales implementados. El alcance para E3 (17-11-2026) está en el [PRD, §14.2](docs/prd/PRD.md).
 
-Para instalar y correr el proyecto, ver la sección "Comandos" de [AGENTS.md](AGENTS.md).
+Para instalar y correr el proyecto, ver la sección "Comandos" de [AGENTS.md](AGENTS.md). Quién hace qué y cómo integrar sin pisarse está en el [plan de desarrollo](docs/plan-desarrollo.md).
 
 ## Equipo
 

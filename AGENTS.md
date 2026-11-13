@@ -13,6 +13,8 @@ Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en
 | Ruta | Contenido |
 |---|---|
 | `docs/prd/PRD.md` | **Fuente de verdad del producto**: requisitos, reglas de negocio, modelo de datos, alcance del MVP, preguntas abiertas |
+| `docs/plan-desarrollo.md` | **Cómo se trabaja hasta E3**: quién hace qué, de quién es cada archivo, contratos entre especificaciones y reglas para integrar |
+| `specs/` | Una especificación de Spec Kit por funcionalidad, con su plan y sus tareas |
 | `docs/e2/` | **Fuente de verdad del diseño**: presentación de E2 (arquitectura, matriz de decisión, PoC, riesgos), guía y guion |
 | `docs/e1/` | SRS de E1. Histórico: donde contradiga a E2 o al PRD, mandan estos |
 | `docs/curso/` | Enunciado y rúbricas. Definen qué se evalúa en E3, E4 y E5 |

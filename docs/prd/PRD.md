@@ -682,6 +682,28 @@ Lo que la E3 evalúa y hoy falta (Enunciado §6; Rúbricas R3):
 
 Sacar del MVP un RF Must es un cambio respecto del SRS y se anota en el §15 con su causa.
 
+### 14.3 Asignación para E3 (acordada el 12-11-2026)
+
+Reemplaza, hasta E3, a los responsables de sprint de la tabla del §14. Las especificaciones están en `specs/`.
+
+| Trabajo | Responsable | Para cuándo |
+|---|---|---|
+| 001 · Cuentas y sesión (RF-14) | D. Soto | Integrada a `main` el 12-11-2026 |
+| 002 · Captura de foto y ubicación (RF-1, RF-2) | J. San Martín | E3 |
+| 003 · Publicar una oferta (RF-3) | A. Bustos | E3 |
+| 004 · Cola de aprobación (RF-15) | A. Ibacache | E3 |
+| 005 · Mapa y lista (RF-4, RF-5) | C. Figueroa | E3 |
+| 006 · Despliegue e integración continua | M. Figueroa | E3 |
+| Datos de prueba y catálogo provisional de categorías (`db/seeds/`, P-25) | A. Ibacache | Lo antes posible: destraba 003, 004 y 005 |
+| Plan de pruebas y medición de los RNF críticos (P-42) | A. Ibacache | E3 |
+| Validación con usuarios: protocolo y SUS (SRS Anexo B) | A. Ibacache, con D. Soto en el reclutamiento | Antes de E3 si se alcanza; si no, compromiso con fecha |
+| ADR-001 a ADR-005 y resultados de la PoC en el repositorio (P-20) | C. Figueroa y A. Bustos | E3 |
+| Turnos de moderación (R-15) | D. Soto | E3 |
+| Presentación de E3 y respuesta a la corrección de E1 (§16.1) | D. Soto | E3 |
+| Texto de los términos y de la política de privacidad | Por asignar | Antes del 01-12-2026 |
+
+La 003 es la más pesada y depende de la 002; si se atrasa, es la que arriesga la demostración. J. San Martín apoya a A. Bustos al terminar la 002.
+
 Condiciones no compensables del curso (Rúbricas): demostración en vivo del flujo principal en E5, los siete artefactos de diseño identificables en E4, y E4 y E5 con nota ≥ 4,0.
 
 ---

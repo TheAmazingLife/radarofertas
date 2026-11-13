@@ -4,14 +4,18 @@ Una carpeta por funcionalidad de la línea de corte de E3 (PRD §14.2). Cada esp
 
 | # | Especificación | RF | Depende de | Preguntas del PRD por resolver | Responsable |
 |---|---|---|---|---|---|
-| 001 | [Cuentas y sesión](001-cuentas-sesion/spec.md) | RF-14 | Base | — | Por asignar |
-| 002 | [Captura de foto y ubicación](002-captura-foto-pin/spec.md) | RF-1, RF-2 | Base (solo cliente) | — | Por asignar |
-| 003 | [Publicar una oferta](003-publicar-oferta/spec.md) | RF-3 | 001 y 002 | P-25 | Por asignar |
-| 004 | [Cola de aprobación](004-cola-aprobacion/spec.md) | RF-15 | 001; ofertas de 003 | — | Por asignar |
-| 005 | [Mapa y lista](005-mapa-lista/spec.md) | RF-4, RF-5 | Base (se prueba con seeds) | — | Por asignar |
-| 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | Base | P-21 | Por asignar |
+| 001 | [Cuentas y sesión](001-cuentas-sesion/spec.md) | RF-14 | Base | — | Daniel Soto (integrada) |
+| 002 | [Captura de foto y ubicación](002-captura-foto-pin/spec.md) | RF-1, RF-2 | Base (solo cliente) | — | Joaquín San Martín |
+| 003 | [Publicar una oferta](003-publicar-oferta/spec.md) | RF-3 | 001 y 002 | P-25 | Alonso Bustos |
+| 004 | [Cola de aprobación](004-cola-aprobacion/spec.md) | RF-15 | 001; ofertas de 003 | — | Alan Ibacache |
+| 005 | [Mapa y lista](005-mapa-lista/spec.md) | RF-4, RF-5 | Base (se prueba con seeds) | — | Cristóbal Figueroa |
+| 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | Base | P-21 | Martín Figueroa |
 
-002, 005 y 006 pueden partir de inmediato. 003 y 004 necesitan que 001 defina cómo se identifica una solicitud; mientras tanto avanzan con una cuenta y ofertas de prueba.
+La 001 ya está integrada a `main`, así que las cinco restantes pueden partir. La 003 depende de la 002 para la foto y el pin; mientras tanto avanza con una foto y unas coordenadas de prueba.
+
+Asignación acordada el 12-11-2026. El trabajo que no es una especificación (datos de prueba, plan de pruebas, validación con usuarios, presentación de E3) está en el PRD §14.3.
+
+Antes de empezar, lee el [plan de desarrollo](../docs/plan-desarrollo.md): dice qué archivos son de cada especificación, qué contrato entrega o recibe cada una y cómo se integran las migraciones.
 
 ## Cómo trabajar una especificación
 
