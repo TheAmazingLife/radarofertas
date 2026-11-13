@@ -20,8 +20,14 @@ def test_el_log_no_incluye_la_cadena_de_consulta(caplog):
     with caplog.at_level(logging.INFO, logger="radarofertas.solicitudes"):
         client.get("/health?lat=-36.827&lon=-73.050")
 
-    linea = json.loads(caplog.records[-1].getMessage())
+    # Solo las líneas de la API; el cliente de pruebas registra las suyas aparte.
+    mensajes = [
+        registro.getMessage()
+        for registro in caplog.records
+        if registro.name == "radarofertas.solicitudes"
+    ]
+    linea = json.loads(mensajes[-1])
     assert set(linea) == {"id", "metodo", "ruta", "codigo", "latencia_ms"}
     assert linea["ruta"] == "/health"
     assert linea["codigo"] == 200
-    assert "-36.827" not in caplog.text
+    assert all("-36.827" not in mensaje for mensaje in mensajes)
