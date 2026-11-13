@@ -588,7 +588,7 @@ Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos
 
 | ID | Pregunta | Por qué importa | Bloquea | Fuente |
 |---|---|---|---|---|
-| P-29 | ¿Qué RF Must entran a la demostración de E3 (17-11-2026) y cuáles se comprometen para después? | Quedan 5 días y no hay código. La E3 acepta software "aun parcial" y pregunta por los criterios de reducción de alcance | Todo el backlog | Enunciado §6 (E3); §14.1 |
+| P-29 | ~~¿Qué RF Must entran a la demostración de E3 (17-11-2026) y cuáles se comprometen para después?~~ **Cerrada el 12-11-2026**: el equipo adoptó la línea de corte del §14.2 | Quedan 5 días y no hay código. La E3 acepta software "aun parcial" y pregunta por los criterios de reducción de alcance | Todo el backlog | Enunciado §6 (E3); §14.1 |
 | P-30 | ¿Cuál es el flujo detallado de RF-13, RF-14 y RF-15? | SRS §3.2 no detalla RF-13 ni RF-14 (tampoco RF-6, RF-8, RF-12); RF-15 es nuevo. Tres Must sin flujos alternos ni excepciones | RF-13, RF-14, RF-15 | SRS §3.2 |
 | P-31 | ¿RF-14 incluye verificación de correo, recuperación de contraseña y baja de cuenta? | Sin verificación, la suspensión (RF-13) y el límite (RF-11) se evaden creando otra cuenta. Verificar o recuperar exige un servicio de correo que no está en el stack de US$ 0. La baja voluntaria la promete SRS §5.3 | RF-14, RF-13 | SRS §5.3; Guía E2 C2 |
 | P-32 | ¿Cómo se entera el moderador de que hay ofertas pendientes, y qué pasa con lo publicado fuera de su horario? | La meta es una mediana de 15 min, pero las notificaciones push están en Won't y no hay ningún aviso | RF-15, R-15 | E2 L12; SRS §9.1 |
@@ -644,7 +644,7 @@ Lo que la E3 evalúa y hoy falta (Enunciado §6; Rúbricas R3):
 | Validación con usuarios representativos, no integrantes del equipo | Sin ejecutar; R-3 |
 | Costo estimado frente a ejecutado y replanificación explícita | Por escribir |
 
-### 14.2 Línea de corte para E3 (**propuesta**, el equipo decide: P-29)
+### 14.2 Línea de corte para E3 (adoptada por el equipo el 12-11-2026; cierra P-29)
 
 | Tramo | Contenido |
 |---|---|

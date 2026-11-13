@@ -48,6 +48,53 @@ Antes de implementar un requisito, léelo en el PRD. Si el PRD lo marca como "Po
 
 ## Comandos
 
+Requisitos: Python 3.12 o superior, Node 22 o superior y Docker (para la base de datos local).
+
+### Entorno local
+
+```bash
+docker compose up --build        # PostGIS en :5432 y API en :8000; aplica db/migrations
+docker compose down -v           # borra el volumen para reaplicar las migraciones
+```
+
+### API (`apps/api`)
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements-dev.txt   # Windows
+.venv/bin/python -m pip install -r requirements-dev.txt       # macOS y Linux
+cp .env.example .env
+
+python -m uvicorn app.main:app --reload    # http://localhost:8000/health
+python -m flake8
+python -m pytest --cov=app
+```
+
+Los tres últimos comandos se corren con el Python del entorno virtual.
+
+### PWA (`apps/web`)
+
+```bash
+npm install
+cp .env.example .env.local
+npm run dev        # http://localhost:5173
+npm run lint
+npm run typecheck
+npm test
+npm run build      # también verifica los tipos
+```
+
+La PWA se escribe en TypeScript (`.ts` y `.tsx`), con `strict` activado.
+
+### Integración continua
+
+`.github/workflows/ci.yml` corre Flake8 y Pytest para la API, y ESLint, la verificación de tipos, Vitest y el build para la PWA, en cada push a `main` y en cada pull request.
+
+### Spec Kit
+
+El trabajo por funcionalidad sigue el flujo de Spec Kit: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks` y `/speckit-implement`. La constitución está en `.specify/memory/constitution.md` y las especificaciones en `specs/`. Los scripts están en Python y necesitan que `python` esté en la terminal.
+
 ### Por definir
 
-Todavía no hay código. Cuando existan `apps/web`, `apps/api` y `docker-compose.yml`, documenta aquí cómo instalar, levantar el entorno local, correr pruebas (Vitest, Pytest) y linters (ESLint, Flake8), y desplegar.
+- Despliegue en Vercel (API y PWA), proyecto de Supabase y bucket de R2.
+- Workflows de purga horaria y de `pg_dump`.
