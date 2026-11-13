@@ -32,6 +32,7 @@ services:
     environment:
       DATABASE_URL: postgresql://radar:radar@db:5432/radarofertas
       CORS_ORIGINS: http://localhost:5173
+      JWT_SECRET: clave-solo-local-no-usar-en-produccion-0123456789  # solo local
     ports: ["8000:8000"]
     mem_limit: 512m  # RNF-P-2
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
