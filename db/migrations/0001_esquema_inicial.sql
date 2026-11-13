@@ -5,8 +5,13 @@
 -- pregunta (P-n) y NO se resuelven aquí: se resuelven en el PRD y luego en
 -- una migración nueva.
 
-create extension if not exists postgis;
-create extension if not exists pgcrypto;
+-- En Supabase las extensiones van en el esquema `extensions`, para que sus
+-- tablas internas (spatial_ref_sys) no queden expuestas por la API de datos.
+-- En la imagen local de PostGIS la extensión ya viene creada en `public` y
+-- esta línea no hace nada.
+create schema if not exists extensions;
+create extension if not exists postgis with schema extensions;
+create extension if not exists pgcrypto with schema extensions;
 
 -- USUARIO: persiste. Solo correo y hash (RNF-S-1, Ley 21.719).
 -- No agregar nombre, RUT, teléfono, edad ni dirección.
