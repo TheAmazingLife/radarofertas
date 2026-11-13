@@ -604,6 +604,26 @@ Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos
 | P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 23 RNF, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
 | P-43 | ¿Tras cuánto tiempo de inactividad se elimina una cuenta, y cómo? | Lo observó la corrección de E1 (C6); el SRS solo contempla la baja voluntaria | Política de privacidad, modelo | §16.1; SRS §5.3 |
 
+### 13.3 Decisiones del 12-11-2026
+
+Recomendaciones de la auditoría aceptadas por D. Soto. Cierran la pregunta indicada para E3; las marcadas como provisionales se revisan después. Donde el resto del PRD todavía diga "por confirmar" sobre estas preguntas, rige esta tabla.
+
+| Pregunta | Decisión | Alcance | Especificación |
+|---|---|---|---|
+| P-1 | Moderan integrantes del equipo, por turnos. El actor se llama "Moderador". El calendario de turnos sigue pendiente (mitigación de R-15) | E3 y piloto | 004 |
+| P-2 | Las 24 h de `expires_at` corren desde la creación, como en el SRS (RB-1) | Definitiva | 003 |
+| P-8 | El proyecto de Supabase se crea en São Paulo, por latencia. Falta confirmar que el DPA cubre la transferencia internacional | Definitiva, con verificación pendiente | 006 |
+| P-9 | Las fotos se sirven por dirección pública con nombre no adivinable | Provisional para E3 | 005 |
+| P-10 | La sesión dura 7 días; el estado de la cuenta se consulta en cada publicación | Definitiva | 001 |
+| P-24 | El área de servicio es un rectángulo que cubre el Gran Concepción; sus límites se fijan en el plan de 003 | Provisional para E3 | 003 |
+| P-33 | El rechazo no registra motivo ni se informa a quien publicó; se decide junto con RF-13 | Provisional para E3 | 004 |
+| P-36 | El mapa se actualiza al volver a la aplicación y con un botón de recarga; las respuestas con ofertas no usan caché de borde. Los "≤ 5 s" de RF-3 se cuentan desde la recarga | Definitiva | 005 |
+| P-40 | Haversine se aplica en el cliente para la distancia que muestra la lista, validada contra la distancia geodésica de la base de datos (CI-1) | Definitiva | 005 |
+
+Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías) y P-21 (repositorio público o privado).
+
+Efectos sobre otras secciones, por reflejar al iterar: P-36 quita la "caché de borde" de las mitigaciones de R-13 para las consultas de ofertas (§12); P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS.
+
 ---
 
 ## 14. Hitos
