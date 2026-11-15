@@ -285,8 +285,9 @@ def publicar(
     clave = nueva_clave(tipo)
     try:
         fotos.guardar(clave, datos, tipo)
-    except Exception:
-        logger.error("No se pudo guardar una foto")
+    except Exception as error:
+        # El tipo ayuda a diagnosticar R2; el mensaje no hace falta.
+        logger.error("No se pudo guardar una foto: %s", type(error).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="No pudimos guardar la foto. Inténtalo de nuevo.",

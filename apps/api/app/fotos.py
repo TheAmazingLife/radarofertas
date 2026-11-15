@@ -121,7 +121,8 @@ def _cliente_r2(endpoint_url: str, access_key_id: str, secret_access_key: str):
         aws_access_key_id=access_key_id,
         aws_secret_access_key=secret_access_key,
         region_name="auto",
-        # Recomendado por Cloudflare para boto3 >= 1.36. Por confirmar (D3).
+        # Sumas de verificación solo cuando se exigen (boto3 >= 1.36). Puesto
+        # de memoria, no lo pide la página de Cloudflare: por confirmar (D3).
         config=Config(
             request_checksum_calculation="when_required",
             response_checksum_validation="when_required",
@@ -154,6 +155,7 @@ def almacen() -> Almacen:
         )
         return AlmacenR2(cliente, ajustes.r2_bucket)
     # En Vercel el disco es temporal: las fotos se perderían sin aviso (D2).
+    # VERCEL=1 solo llega si el proyecto expone las variables de sistema.
     if os.environ.get("VERCEL"):
         raise _no_disponible()
     return AlmacenLocal(Path(ajustes.fotos_dir))
