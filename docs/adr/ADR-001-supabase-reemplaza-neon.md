@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** |
+| Estado | **Aceptada**. Lo que se respalda (consecuencia negativa 1) lo reemplaza [ADR-007](ADR-007-respaldo-solo-lo-que-persiste.md) |
 | Fecha | 2026-10-18 |
 | Decide | Alonso Bustos (líder técnico) |
 | Iteración | 1 (para E3, criterio C1) |
