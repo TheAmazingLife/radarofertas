@@ -96,6 +96,10 @@ La PWA se escribe en TypeScript (`.ts` y `.tsx`), con `strict` activado.
 
 `.github/workflows/ci.yml` corre Flake8 y Pytest para la API, y ESLint, la verificación de tipos, Vitest y el build para la PWA, en cada push a `main` y en cada pull request.
 
+La API se prueba contra un PostGIS temporal con las migraciones aplicadas.
+
+La protección de `main` (exigir los dos trabajos antes de integrar) y el despliegue automático todavía no están configurados. El registro de lo que se ha validado está en `specs/006-despliegue-ci/quickstart.md`.
+
 ### Spec Kit
 
 El trabajo por funcionalidad sigue el flujo de Spec Kit: especificar, planificar, generar tareas e implementar. La constitución está en `.specify/memory/constitution.md` y las especificaciones en `specs/`. Los scripts están en Python y necesitan que `python` esté en la terminal.

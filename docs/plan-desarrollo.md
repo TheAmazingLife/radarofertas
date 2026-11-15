@@ -20,6 +20,8 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 - La 002, captura de foto y ubicación (pull request #2, 13-11).
 - La 003, publicar una oferta, con el catálogo provisional de 7 categorías (migración `0003`) y el almacenamiento de fotos en disco local o en R2 (pull requests #3 a #5, 15-11).
 - ADR-001 a ADR-007 y los resultados de la PoC (pull request #7, 15-11).
+- La 005, mapa y lista (pull request #8, 15-11).
+- La corrección del entorno local: `docker compose up` no levantaba la base (pull request #11, 15-11).
 - Todavía no hay nada desplegado.
 
 ### 1.2 Avance por trabajo
@@ -30,8 +32,8 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 | 002 · Captura | En `main`. Quedan la confirmación formal del contrato con la 003 (T001) y las validaciones en un Android y un iPhone reales (T025) | Cumplido |
 | 003 · Publicar | En `main`. Quedan las validaciones en teléfonos (T024), R2 contra el bucket real (T026) y enviar sus decisiones al PRD (T027) | Integrada el 15, un día después de la fecha de su contrato |
 | 004 · Cola de aprobación | **Sin iniciar**: no hay rama, plan ni tareas; `routers/moderacion.py` está vacío | Atrasada. **Bloquea la demostración** |
-| 005 · Mapa y lista | Completa en la rama `005-mapa-lista` (17 de 19 tareas), con pull request por integrar. Falta la validación manual (T018) y enviar D1 al PRD (T019) | Contrato un día tarde; se integra hoy si el CI está en verde |
-| 006 · Despliegue | 5 de 31 tareas en la rama `006-despliegue-ci`: plan, contratos, `npm run typecheck` en el CI y el procedimiento de migraciones. Los proyectos de Vercel, el bucket de R2 y los despliegues no están marcados como hechos | Atrasada: la API y la PWA debían estar desplegadas el 14. **Bloquea la demostración** |
+| 005 · Mapa y lista | En `main` (pull request #8, 15-11). Validada en local con ofertas de prueba: filtro por estado y vigencia, orden, agrupación, lista y aviso sin ubicación. Falta probar en un teléfono (abrir un grupo, mover el mapa, ubicación concedida) y enviar D1 al PRD (T019) | Integrada el 15, un día después de la fecha de su contrato |
+| 006 · Despliegue | 7 de 32 tareas en la rama `006-despliegue-ci`: plan, contratos, `npm run typecheck` en el CI y el procedimiento de migraciones. Los proyectos de Vercel, el bucket de R2 y los despliegues no están marcados como hechos | Atrasada: la API y la PWA debían estar desplegadas el 14. **Bloquea la demostración** |
 | Datos de prueba | **Sin iniciar**: `db/seeds/` está vacío en todas las ramas. Las categorías provisionales sí están, en la migración `0003` | Atrasados: eran para el 13 |
 | Plan de pruebas, mediciones y validación con usuarios | Sin iniciar; dependen del despliegue | — |
 | ADR y PoC en el repositorio | Hecho | Cumplido |
@@ -45,10 +47,20 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 ### 1.4 Pendientes de coordinación
 
 - **PRD (D. Soto)**: anotar las decisiones de la 003 (su T027) y la D1 de la 005, que responde P-37; registrar en el §15 que la purga (RF-10) y el respaldo (RNF-D-2) no llegan a E3, con su causa (006, T026); definir el calendario de turnos de moderación (P-1).
-- **Protección de `main`**: no está configurada, así que la regla del §8 (CI en verde y una revisión) no se exige de forma automática. Requiere permisos de administración (006, T015).
+- **Protección de `main`**: no está configurada, así que la regla del §8 (CI en verde y una revisión) no se exige de forma automática. Requiere permisos de administración y, con el repositorio privado, un plan de GitHub que la permita (§1.5).
 - **Migraciones en Supabase**: `0003` está pendiente de aplicar, y la fecha y la verificación de `0001` y `0002` están **por confirmar** (`db/migrations/README.md`, en la rama de la 006).
 - **CARTO**: las condiciones de uso gratuito del mapa base alternativo están **por confirmar** (005, research D9); toca la restricción de costo US$ 0.
 - **Validación con usuarios antes de E3**: sin despliegue el domingo, corresponde aplicar el recorte 3 del §10. Lo confirma el equipo.
+
+### 1.5 Riesgos del despliegue
+
+Detectados el 15-11-2026 al revisar la 006. Los tres vienen de que el repositorio es privado (P-21) o de la letra chica de los niveles gratuitos. El detalle y las fuentes están en `specs/006-despliegue-ci/research.md` (D5, D12 y D13).
+
+| Riesgo | Qué afecta | Qué hay que hacer |
+|---|---|---|
+| **Vercel Hobby con repositorio privado solo despliega los commits del dueño de la cuenta**, según la guía de Vercel | "Integrar es publicar" (RNF-P-3): las integraciones de los demás pueden no desplegarse | Decidirlo **antes de crear los proyectos**: que integre a `main` siempre el dueño de la cuenta de Vercel, desplegar con la CLI, o volver público el repositorio (reabre P-21). Se comprueba con el primer despliegue (006, T032) |
+| **GitHub Free no permite proteger ramas en repositorios privados**, según la documentación de GitHub | La regla del §8 no se puede exigir de forma automática (006, T015) | Confirmar el plan de la cuenta dueña del repositorio. Si es Free: obtener Pro, volver público el repositorio o dejar la regla como acuerdo del equipo y anotarlo en el PRD |
+| **El subdominio `r2.dev` es solo para desarrollo** y tiene límite de tasa, según la documentación de Cloudflare | Alcanza para E3; no para el piloto | Para el piloto, decidir el dominio propio. **Por confirmar** al crear el bucket: si Cloudflare pide un medio de pago para activar R2, lo que chocaría con la restricción de no usar servicios que exijan tarjeta |
 
 ## 2. Quién hace qué
 
