@@ -36,7 +36,7 @@ API en `apps/api/app/routers/consultas.py` y `apps/api/tests/test_consultas.py`;
 
 - [X] T003 Contrato `specs/005-mapa-lista/contracts/consultas.openapi.yaml`
 - [X] T004 `POST /ofertas/cercanas` en `apps/api/app/routers/consultas.py`: validación (research D4), consulta (D3) y GeoJSON (D2), con `Cache-Control: no-store`
-- [ ] T005 Pruebas en `apps/api/tests/test_consultas.py`: solo aprobadas y vigentes, radio, orden, forma GeoJSON sin datos de la cuenta, `foto_url`, 422 y posición fuera de los logs (SC-006)
+- [X] T005 Pruebas en `apps/api/tests/test_consultas.py`: solo aprobadas y vigentes, radio, orden, forma GeoJSON sin datos de la cuenta, `foto_url`, 422 y posición fuera de los logs (SC-006)
 
 **Checkpoint**: PR 1 con CI en verde; avisar al equipo la forma de la respuesta.
 
@@ -44,20 +44,20 @@ API en `apps/api/app/routers/consultas.py` y `apps/api/tests/test_consultas.py`;
 
 ## Phase 3: User Story 1 - Ver las ofertas cercanas en el mapa (P1) 🎯 MVP · PR 2
 
-- [ ] T006 [P] [US1] `apps/web/src/mapa/haversine.ts` y su prueba (research D5)
-- [ ] T007 [P] [US1] `apps/web/src/mapa/api.ts`: `buscarCercanas()` sin sesión, con `ErrorApi`, y su prueba
-- [ ] T008 [US1] `apps/web/src/mapa/useOfertasCercanas.ts`: posición con respaldo, consulta, recarga, `visibilitychange` (D7, D8)
-- [ ] T009 [US1] `apps/web/src/mapa/Agrupador.tsx` con Leaflet.markercluster (D6) y `mapa/mapa.css`
-- [ ] T010 [US1] `apps/web/src/components/Mapa.tsx`: marcadores agrupados, botón "Recargar", nueva consulta en `moveend` fuera del círculo cargado (FR-005), enlace a la lista
+- [X] T006 [P] [US1] `apps/web/src/mapa/haversine.ts` y su prueba (research D5)
+- [X] T007 [P] [US1] `apps/web/src/mapa/api.ts`: `buscarCercanas()` sin sesión, con `ErrorApi`, y su prueba
+- [X] T008 [US1] `apps/web/src/mapa/useOfertasCercanas.ts`: posición con respaldo, consulta, recarga, `visibilitychange` (D7, D8)
+- [X] T009 [US1] `apps/web/src/mapa/Agrupador.tsx` con Leaflet.markercluster (D6) y `mapa/mapa.css`
+- [X] T010 [US1] `apps/web/src/components/Mapa.tsx`: marcadores agrupados, botón "Recargar", nueva consulta en `moveend` fuera del círculo cargado (FR-005), enlace a la lista
 
 ---
 
 ## Phase 4: User Story 2 - Ver la lista ordenada por cercanía (P1) · PR 3
 
-- [ ] T011 [P] [US2] `apps/web/src/mapa/formato.ts` (distancia y tiempo restante) y su prueba
-- [ ] T012 [US2] Prueba de precisión de Haversine contra `distancia_m` de PostGIS a 300 m, 1,2 km y 4,8 km, ≤ 0,5 % (FR-007). Valores obtenidos de PostGIS, con su origen anotado
-- [ ] T013 [US2] `apps/web/src/lista/Lista.tsx` y `lista/lista.css`: tarjetas con miniatura, categoría, descripción, distancia y tiempo restante
-- [ ] T014 [US2] Ruta `/lista` en `apps/web/src/App.tsx` (una línea)
+- [X] T011 [P] [US2] `apps/web/src/mapa/formato.ts` (distancia y tiempo restante) y su prueba
+- [X] T012 [US2] Prueba de precisión de Haversine contra `distancia_m` de PostGIS a 300 m, 1,2 km y 4,8 km, ≤ 0,5 % (FR-007). Valores obtenidos de PostGIS, con su origen anotado
+- [X] T013 [US2] `apps/web/src/lista/Lista.tsx` y `lista/lista.css`: tarjetas con miniatura, categoría, descripción, distancia y tiempo restante
+- [X] T014 [US2] Ruta `/lista` en `apps/web/src/App.tsx` (una línea)
 
 ---
 
