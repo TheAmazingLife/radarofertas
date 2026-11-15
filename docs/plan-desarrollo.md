@@ -2,18 +2,53 @@
 
 | Campo | Valor |
 |---|---|
-| Fecha | 12-11-2026 |
+| Fecha | 12-11-2026. Estado actualizado el 15-11-2026 (§1) |
 | Meta | Demostrar en E3, el martes 17-11-2026, el flujo publicar → aprobar → ver en el mapa, funcionando en una dirección pública |
-| Estado | Las asignaciones (§2) están acordadas. El calendario (§3), el orden de recorte (§10) y las reglas de trabajo son una **propuesta** para que el equipo la confirme o la ajuste |
+| Estado | Las asignaciones (§2) están acordadas. El calendario (§3), el orden de recorte (§10) y las reglas de trabajo son una **propuesta** para que el equipo la confirme o la ajuste. Al 15-11-2026 el plan va atrasado: ver §1.2 y §1.3 |
 
 Este documento explica quién hace qué, en qué orden, qué archivos son de cada uno y cómo integrar sin pisarse. El qué construir está en el PRD (`docs/prd/PRD.md`) y en cada especificación (`specs/`); los comandos, en `AGENTS.md`.
 
-## 1. Qué hay hoy en `main`
+## 1. Estado al 15-11-2026
+
+Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, las ramas remotas y los `tasks.md`). No se consultó GitHub: el estado del CI y de las revisiones de cada pull request está **por confirmar**.
+
+### 1.1 Qué hay en `main`
 
 - La base del proyecto: API (FastAPI), PWA (React + TypeScript), esquema de la base de datos, entorno local con Docker e integración continua.
 - Spec Kit con la constitución del proyecto y las seis especificaciones de la línea de corte de E3 (PRD §14.2).
 - La especificación 001 completa: registro, inicio de sesión y la identidad que usan las demás.
-- Un proyecto de Supabase con las migraciones aplicadas. Todavía no hay nada desplegado.
+- La 002, captura de foto y ubicación (pull request #2, 13-11).
+- La 003, publicar una oferta, con el catálogo provisional de 7 categorías (migración `0003`) y el almacenamiento de fotos en disco local o en R2 (pull requests #3 a #5, 15-11).
+- ADR-001 a ADR-007 y los resultados de la PoC (pull request #7, 15-11).
+- Todavía no hay nada desplegado.
+
+### 1.2 Avance por trabajo
+
+| Trabajo | Estado | Frente al calendario (§3) |
+|---|---|---|
+| 001 · Cuentas | En `main`. Quedan la cobertura (T032) y la medición de latencia desplegada (T033) | Cumplido |
+| 002 · Captura | En `main`. Quedan la confirmación formal del contrato con la 003 (T001) y las validaciones en un Android y un iPhone reales (T025) | Cumplido |
+| 003 · Publicar | En `main`. Quedan las validaciones en teléfonos (T024), R2 contra el bucket real (T026) y enviar sus decisiones al PRD (T027) | Integrada el 15, un día después de la fecha de su contrato |
+| 004 · Cola de aprobación | **Sin iniciar**: no hay rama, plan ni tareas; `routers/moderacion.py` está vacío | Atrasada. **Bloquea la demostración** |
+| 005 · Mapa y lista | Completa en la rama `005-mapa-lista` (17 de 19 tareas), con pull request por integrar. Falta la validación manual (T018) y enviar D1 al PRD (T019) | Contrato un día tarde; se integra hoy si el CI está en verde |
+| 006 · Despliegue | 5 de 31 tareas en la rama `006-despliegue-ci`: plan, contratos, `npm run typecheck` en el CI y el procedimiento de migraciones. Los proyectos de Vercel, el bucket de R2 y los despliegues no están marcados como hechos | Atrasada: la API y la PWA debían estar desplegadas el 14. **Bloquea la demostración** |
+| Datos de prueba | **Sin iniciar**: `db/seeds/` está vacío en todas las ramas. Las categorías provisionales sí están, en la migración `0003` | Atrasados: eran para el 13 |
+| Plan de pruebas, mediciones y validación con usuarios | Sin iniciar; dependen del despliegue | — |
+| ADR y PoC en el repositorio | Hecho | Cumplido |
+
+### 1.3 Qué bloquea la demostración
+
+1. **La 004.** Sin aprobar no existe el flujo publicar → aprobar → ver, y el §10 no permite recortarla. Hace falta una versión mínima: listar las pendientes, aprobar y rechazar, con una página simple.
+2. **El despliegue.** La meta exige una dirección pública. De él dependen además las pruebas en teléfonos reales, las fotos en R2 y la validación con usuarios.
+3. **No hay ninguna oferta aprobada con la que probar.** Sin datos de prueba y sin la 004, nadie ha visto todavía el mapa con ofertas.
+
+### 1.4 Pendientes de coordinación
+
+- **PRD (D. Soto)**: anotar las decisiones de la 003 (su T027) y la D1 de la 005, que responde P-37; registrar en el §15 que la purga (RF-10) y el respaldo (RNF-D-2) no llegan a E3, con su causa (006, T026); definir el calendario de turnos de moderación (P-1).
+- **Protección de `main`**: no está configurada, así que la regla del §8 (CI en verde y una revisión) no se exige de forma automática. Requiere permisos de administración (006, T015).
+- **Migraciones en Supabase**: `0003` está pendiente de aplicar, y la fecha y la verificación de `0001` y `0002` están **por confirmar** (`db/migrations/README.md`, en la rama de la 006).
+- **CARTO**: las condiciones de uso gratuito del mapa base alternativo están **por confirmar** (005, research D9); toca la restricción de costo US$ 0.
+- **Validación con usuarios antes de E3**: sin despliegue el domingo, corresponde aplicar el recorte 3 del §10. Lo confirma el equipo.
 
 ## 2. Quién hace qué
 
@@ -44,6 +79,17 @@ Cada integrante dispone de unas 10 h a la semana (SRS §9.3). Con ese margen no 
 | **Mar 17** | E3. Solo se integran correcciones de defectos que bloqueen la demostración |
 
 Si el sábado en la noche falta el contrato de alguna especificación, se avisa ese mismo día y se aplica el orden de recorte del §10.
+
+### 3.1 Ajuste al 15-11-2026 (propuesta)
+
+El calendario de arriba no se cumplió el sábado ni el domingo (§1.2). Para llegar al martes, lo que queda se ordena así; el equipo lo confirma o lo ajusta:
+
+| Cuándo | Qué debe quedar hecho |
+|---|---|
+| **Dom 15, noche** | La 005 y la 006 integradas a `main`. La 004 mínima con rama y responsable confirmado. Datos de prueba en `db/seeds/` con ofertas en los tres estados. Proyectos de Vercel y bucket de R2 creados |
+| **Lun 16, mediodía** | La 004 mínima en `main`. La API y la PWA desplegadas, con `0003` aplicada en Supabase. Primera prueba del flujo completo en local |
+| **Lun 16, tarde** | Flujo completo en la dirección pública desde teléfonos reales, incluidas las validaciones de EXIF y compresión de la 002 (T025). Corrección de defectos y ensayo. Recortes anotados en el PRD |
+| **Mar 17** | E3. Solo correcciones de defectos que bloqueen la demostración |
 
 ## 4. De quién es cada archivo
 
@@ -100,17 +146,17 @@ Cuando corras `/speckit-plan`, el plan tiene que decir qué comparte con otras r
 
 | Decisión | Quién | Por qué no puede esperar |
 |---|---|---|
-| Las 7 categorías, o un catálogo provisional marcado como tal (P-25) | A. Ibacache propone; el equipo confirma | Sin categorías no se puede guardar ninguna oferta |
-| Dónde se guardan las fotos en el entorno local: un bucket de R2 de desarrollo o un almacenamiento local compatible | A. Bustos y M. Figueroa | La 003 no puede subir fotos sin esto, y la 004 y la 005 no pueden mostrarlas |
-| La forma del contrato 002 → 003 | J. San Martín y A. Bustos | Ver §5 |
+| ~~Las 7 categorías, o un catálogo provisional marcado como tal (P-25)~~: **resuelta con un catálogo provisional**, en la migración `0003` (pull request #3, 15-11-2026) | A. Ibacache propone; el equipo confirma | Sin categorías no se puede guardar ninguna oferta |
+| ~~Dónde se guardan las fotos en el entorno local~~: **resuelta, en disco local** (`FOTOS_BACKEND=local`; R2 en Vercel). Detalle en `specs/003-publicar-oferta/contracts/fotos.md` | A. Bustos y M. Figueroa | La 003 no puede subir fotos sin esto, y la 004 y la 005 no pueden mostrarlas |
+| La forma del contrato 002 → 003: escrita en `specs/002-captura-foto-pin/contracts/captura.md` y en uso por la 003, pero su confirmación formal sigue pendiente (002, T001) | J. San Martín y A. Bustos | Ver §5 |
 | ~~Repositorio público o privado (P-21)~~: **decidida el 15-11-2026, privado** | El equipo | La cuota de minutos del CI se administra con ese supuesto (PRD §13.3) |
 
 ## 7. Base de datos
 
 - **Cada uno desarrolla contra su base local** (`docker compose up db`). La de Supabase es la de la demostración y no se usa para probar. Quien no pueda instalar Docker pide a M. Figueroa la cadena de un proyecto de Supabase de desarrollo.
 - **Las pruebas automáticas vacían tablas.** Se niegan a correr contra una base que no sea la local o la del CI; no hay que saltarse esa protección.
-- **Una migración integrada no se edita nunca.** `0001` y `0002` ya están aplicadas en Supabase. Todo cambio va en un archivo nuevo.
-- **Números reservados**, para que dos ramas no creen el mismo: `0003` es de la especificación 003, `0004` de la 004, `0005` de la 005 y `0006` de la 006. Si alguien necesita una segunda, avisa y toma la siguiente libre desde `0007`.
+- **Una migración integrada no se edita nunca.** `0001` y `0002` ya están aplicadas en Supabase; `0003` está integrada pero pendiente de aplicar (§1.4). Todo cambio va en un archivo nuevo.
+- **Números reservados**, para que dos ramas no creen el mismo: `0003` es de la especificación 003 (ya usado, por el catálogo de categorías), `0004` de la 004, `0005` de la 005 y `0006` de la 006. Si alguien necesita una segunda, avisa y toma la siguiente libre desde `0007`.
 - **Una migración se integra sola**, en su propio pull request, apenas esté lista: es lo que más rompe a los demás si llega tarde.
 - **Toda tabla nueva activa la seguridad por filas** en su misma migración, como hace `0002`. Sin eso, Supabase la deja legible por su API de datos.
 - **Quien aplica las migraciones a Supabase es M. Figueroa**, después de que el pull request esté integrado, y avisa al equipo.
