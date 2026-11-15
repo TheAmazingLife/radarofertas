@@ -7,7 +7,22 @@ Artefacto del **líder técnico** (enunciado §8.1: "diagramas formales, matriz 
 - **E3:** criterio C1 de la rúbrica. Cada iteración debe tener disparador, alternativas consideradas, decisión y efecto verificado.
 - **E4:** va como anexo "Bitácora de decisiones de diseño".
 
-Está en la raíz y no dentro de una entrega porque cruza E2 → E4. Cuando exista el repositorio del software, se puede mover a `docs/adr/` conservando la numeración.
+Está aparte de las entregas porque cruza E2 → E4.
+
+## Traslado al repositorio (15-11-2026)
+
+Los ADR-001 a ADR-005 se escribieron fuera del repositorio, en la carpeta de trabajo del equipo, en las fechas de su índice. El 15-11-2026 se copiaron aquí **sin cambios**, conservando la numeración (PRD, P-20). Ese mismo día se actualizó solo su campo Estado, porque el equipo ya estaba informado. Junto con ellos llegaron los resultados de la prueba de concepto que citan como evidencia.
+
+Las rutas que aparecen dentro de los ADR-001 a ADR-005 son las de esa carpeta. Equivalen a:
+
+| Ruta citada en los ADR | Dónde está ahora |
+|---|---|
+| `E2-pdr/poc/resultados.md` | [`docs/poc/resultados.md`](../poc/resultados.md) |
+| `E2-pdr/poc/datos/` | [`docs/poc/datos/`](../poc/datos/) |
+| `E2-pdr/RadarOfertas_E2_Revision_de_Diseno.pdf` (presentación final) | [`docs/e2/`](../e2/) |
+| `E2-pdr/informe/main.typ`, `E2-pdr/presentacion_e2_17-10.pdf`, `E2-pdr/registro_lider_tecnico.md`, y el kit desplegable de la PoC (`api/`, `public/`, `sql/`, `herramientas/`, `README.md`) | Fuera del repositorio |
+
+Según las reglas de abajo, la decisión de un ADR no se edita. Se actualizan solo el campo Estado, cuando otro ADR la reemplaza, y la sección "Efecto verificado", con lo medido.
 
 ## Índice
 

@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** (pendiente de informar al equipo y de verificar con usuarios) |
+| Estado | **Aceptada** (pendiente de verificar con usuarios) |
 | Fecha | 2026-10-19 |
 | Decide | Alonso Bustos (líder técnico) |
 | Iteración | 3 (para E3, criterio C1) |
