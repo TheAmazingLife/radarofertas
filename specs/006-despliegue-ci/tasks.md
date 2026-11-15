@@ -37,8 +37,8 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 **⚠️ CRÍTICO**: sin la base de producción no hay nada que publicar. Va antes de las historias.
 
 - [X] T004 `db/migrations/README.md` **nuevo**: el procedimiento de aplicación (orden alfabético, editor SQL de Supabase o `psql`, verificación posterior) y la tabla de migraciones aplicadas con `0001`, `0002` y `0003` en estado "pendiente" (research.md D4)
-- [ ] T005 Aplicar `0001`, `0002` y `0003` en el proyecto de Supabase `sa-east-1`, en orden, y anotar en `db/migrations/README.md` la fecha, quién y cómo se verificó
-- [ ] T006 Verificar que la cadena del pooler (`:6543`) funciona con `prepare_threshold=None`, anotar en `contracts/entornos.md` si hace falta `?sslmode=require` (research.md D3) y confirmar que el proyecto de Supabase está en `sa-east-1` (FR-012)
+- [X] T005 Aplicar `0001`, `0002` y `0003` en el proyecto de Supabase `sa-east-1`, en orden, y anotar en `db/migrations/README.md` la fecha, quién y cómo se verificó. **Verificado el 15-11-2026** por D. Soto: las tres ya estaban aplicadas (las seis tablas, las 7 categorías y la seguridad por filas activa). La `0003` la aplicaron M. Figueroa y D. Soto; la fecha exacta está **por confirmar**
+- [X] T006 Verificar que la cadena del pooler (`:6543`) funciona con `prepare_threshold=None`, anotar en `contracts/entornos.md` si hace falta `?sslmode=require` (research.md D3) y confirmar que el proyecto de Supabase está en `sa-east-1` (FR-012). **Hecho el 15-11-2026**: el puerto 6543 funciona con `prepare_threshold=None`, no hace falta `sslmode` (la conexión ya va cifrada) y el proyecto está en `sa-east-1`. Ojo: con ese mismo host, el puerto 5432 es el pooler en modo sesión y no sirve para la API
 
 **Checkpoint**: la base de producción tiene el mismo esquema que el entorno local y el registro dice qué está aplicado.
 
@@ -54,7 +54,7 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 
 - [ ] T007 [P] [US1] Crear el proyecto de Vercel de la **API**: directorio raíz `apps/api`, sin framework, con *Enable access to System Environment Variables* marcado y los previews desactivados (contracts/entornos.md)
 - [ ] T008 [P] [US1] Crear el proyecto de Vercel de la **PWA**: directorio raíz `apps/web`, framework Vite, salida `dist`, `VITE_API_URL` cargada **antes** del primer build y los previews desactivados
-- [ ] T009 [P] [US1] Crear el bucket de R2 de fotos (`radarofertas-fotos`), habilitar el acceso público por `r2.dev`, comprobar que no permite listar y generar el token de API (research.md D5)
+- [X] T009 [P] [US1] Crear el bucket de R2 de fotos (`radarofertas-fotos`), habilitar el acceso público por `r2.dev`, comprobar que no permite listar y generar el token de API (research.md D5). **Hecho el 15-11-2026** por D. Soto: responde en `https://pub-422508011643422eb6e280cfc5134d7e.r2.dev`, no lista objetos y el token (de cuenta, limitado al bucket) guarda y borra. **Por confirmar**: si Cloudflare pidió un medio de pago al activar R2 (T020)
 - [ ] T010 [US1] Cargar en el proyecto de la API las variables de [contracts/entornos.md](contracts/entornos.md): `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS` con la dirección pública de la PWA, `FOTOS_BACKEND=r2`, `FOTOS_URL_BASE` y las cuatro de R2
 - [ ] T011 [US1] Desplegar la API y comprobar `GET /health` público: responde 200 y no consulta la base (RNF-D-1)
 - [ ] T012 [US1] Desplegar la PWA y comprobar que carga por HTTPS desde un teléfono con datos móviles (US1 escenario 1, SC-001; `quickstart.md` §1.1)
@@ -108,7 +108,7 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 ### Implementation for User Story 4
 
 - [ ] T023 [US4] Probar `docker compose up --build` en una máquina limpia (o con el volumen borrado) y medir el tiempo hasta que `/health` responde: 15 minutos o menos (RNF-P-1, SC-006)
-- [ ] T024 [US4] Verificar que la imagen de PostGIS local tiene la misma versión mayor que la de Supabase y corregir `docker-compose.yml` solo si no coincide (supuesto de la spec)
+- [X] T024 [US4] Verificar que la imagen de PostGIS local tiene la misma versión mayor que la de Supabase y corregir `docker-compose.yml` solo si no coincide (supuesto de la spec). **Hecho el 15-11-2026**: PostgreSQL 17 en ambos (17.11 en Supabase). PostGIS difiere en la versión menor: 3.3.7 en Supabase y 3.5 en local; no se cambió `docker-compose.yml`
 - [X] T025 [US4] Si algo del entorno local falla, corregir `docker-compose.yml` o el README y anotar el defecto encontrado: el archivo nunca se había probado (spec, historia 4). **Hecho el 15-11-2026** (pull request #11): el servicio `db` no arrancaba porque la `0001` instala PostGIS en el esquema `extensions`, que no estaba en la ruta de búsqueda local; se agregó al `command` del servicio. Defecto anotado en `db/migrations/README.md`
 
 **Checkpoint**: el entorno local sirve como plan de respaldo de la demostración (E5).

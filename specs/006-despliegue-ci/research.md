@@ -40,7 +40,7 @@ Decisiones técnicas del plan y sus alternativas. La tabla inicial la respondió
 
 **Razón**: `db.py` ya desactiva las sentencias preparadas porque el pooler en modo transacción no las admite (ADR-001, consecuencia negativa 2). `FOTOS_BACKEND=r2` es obligatorio: con `local`, `fotos.py` responde 503 en Vercel a propósito, porque el disco de la función es temporal y las fotos se perderían sin aviso. La opción "Enable access to System Environment Variables" no viene marcada por defecto y sin ella `VERCEL` no llega al proceso (research D2 de la 003).
 
-**Por confirmar**: si la cadena del pooler debe llevar `?sslmode=require` o si Supabase lo exige por defecto; se verifica al crear el proyecto y se anota en [contracts/entornos.md](contracts/entornos.md).
+**Verificado el 15-11-2026**: la cadena del pooler no necesita `?sslmode=require`; la conexión ya va cifrada sin indicarlo. El puerto tiene que ser el **6543** (modo transacción): con el mismo host, el 5432 es el pooler en modo sesión, donde cada instancia de la función retiene una conexión.
 
 ## D4. Migraciones: procedimiento y registro escrito, sin tabla de control
 

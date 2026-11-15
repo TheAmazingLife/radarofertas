@@ -16,7 +16,7 @@ Enfoque: dos proyectos de Vercel —uno para la PWA y otro para la API— que ya
 
 **Primary Dependencies**: las ya instaladas. No se agrega ninguna dependencia de código: el despliegue usa Vercel, Supabase, Cloudflare R2 y GitHub Actions, que ya están decididos (PRD §9, constitución, "Stack y estándares")
 
-**Storage**: PostgreSQL 17 + PostGIS 3.5 en Supabase, `sa-east-1` (FR-012; el código ya declara `regions: ["gru1"]` en `apps/api/vercel.json`). Fotos en un bucket de R2 público por `r2.dev` (research D5; [contracts/fotos.md de la 003](../003-publicar-oferta/contracts/fotos.md))
+**Storage**: PostgreSQL 17 + PostGIS 3.3.7 en Supabase (verificado el 15-11-2026; el entorno local usa PostGIS 3.5), `sa-east-1` (FR-012; el código ya declara `regions: ["gru1"]` en `apps/api/vercel.json`). Fotos en un bucket de R2 público por `r2.dev` (research D5; [contracts/fotos.md de la 003](../003-publicar-oferta/contracts/fotos.md))
 
 **Testing**: las pruebas que ya existen —Flake8, Pytest con PostGIS, ESLint, `tsc --noEmit`, Vitest y build— corren en el CI y son la puerta de `main`. El despliegue se valida con [quickstart.md](quickstart.md): dirección pública, salud, CORS, tiempo de despliegue y vuelta atrás
 

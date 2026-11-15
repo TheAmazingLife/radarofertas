@@ -22,7 +22,7 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 - ADR-001 a ADR-007 y los resultados de la PoC (pull request #7, 15-11).
 - La 005, mapa y lista (pull request #8, 15-11).
 - La corrección del entorno local: `docker compose up` no levantaba la base (pull request #11, 15-11).
-- Todavía no hay nada desplegado.
+- Todavía no hay nada desplegado. La base de Supabase y el bucket de R2 ya están listos y verificados (§1.2).
 
 ### 1.2 Avance por trabajo
 
@@ -33,7 +33,7 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 | 003 · Publicar | En `main`. Quedan las validaciones en teléfonos (T024), R2 contra el bucket real (T026) y enviar sus decisiones al PRD (T027) | Integrada el 15, un día después de la fecha de su contrato |
 | 004 · Cola de aprobación | **Sin iniciar**: no hay rama, plan ni tareas; `routers/moderacion.py` está vacío | Atrasada. **Bloquea la demostración** |
 | 005 · Mapa y lista | En `main` (pull request #8, 15-11). Validada en local con ofertas de prueba: filtro por estado y vigencia, orden, agrupación, lista y aviso sin ubicación. Falta probar en un teléfono (abrir un grupo, mover el mapa, ubicación concedida) y enviar D1 al PRD (T019) | Integrada el 15, un día después de la fecha de su contrato |
-| 006 · Despliegue | 7 de 32 tareas en la rama `006-despliegue-ci`: plan, contratos, `npm run typecheck` en el CI y el procedimiento de migraciones. Los proyectos de Vercel, el bucket de R2 y los despliegues no están marcados como hechos | Atrasada: la API y la PWA debían estar desplegadas el 14. **Bloquea la demostración** |
+| 006 · Despliegue | En `main` (pull request #12, 15-11), con 11 de 32 tareas. Listo y verificado: la base de Supabase (migraciones `0001` a `0003`, conexión por el pooler) y el bucket de R2 (la API guardó y leyó una foto real). Faltan los dos proyectos de Vercel, sus variables y el despliegue | Atrasada: la API y la PWA debían estar desplegadas el 14. **Bloquea la demostración** |
 | Datos de prueba | **Sin iniciar**: `db/seeds/` está vacío en todas las ramas. Las categorías provisionales sí están, en la migración `0003` | Atrasados: eran para el 13 |
 | Plan de pruebas, mediciones y validación con usuarios | Sin iniciar; dependen del despliegue | — |
 | ADR y PoC en el repositorio | Hecho | Cumplido |
@@ -48,7 +48,7 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 
 - **PRD (D. Soto)**: anotar las decisiones de la 003 (su T027) y la D1 de la 005, que responde P-37; registrar en el §15 que la purga (RF-10) y el respaldo (RNF-D-2) no llegan a E3, con su causa (006, T026); definir el calendario de turnos de moderación (P-1).
 - **Protección de `main`**: no está configurada, así que la regla del §8 (CI en verde y una revisión) no se exige de forma automática. Requiere permisos de administración y, con el repositorio privado, un plan de GitHub que la permita (§1.5).
-- **Migraciones en Supabase**: `0003` está pendiente de aplicar, y la fecha y la verificación de `0001` y `0002` están **por confirmar** (`db/migrations/README.md`, en la rama de la 006).
+- **Migraciones en Supabase**: `0001` a `0003` están aplicadas, verificado el 15-11-2026. La `0003` la aplicaron M. Figueroa y D. Soto; las fechas exactas están **por confirmar** (`db/migrations/README.md`). La base de producción tiene una cuenta registrada: si es de prueba, hay que borrarla antes de la demostración.
 - **CARTO**: las condiciones de uso gratuito del mapa base alternativo están **por confirmar** (005, research D9); toca la restricción de costo US$ 0.
 - **Validación con usuarios antes de E3**: sin despliegue el domingo, corresponde aplicar el recorte 3 del §10. Lo confirma el equipo.
 
@@ -61,6 +61,31 @@ Detectados el 15-11-2026 al revisar la 006. Los tres vienen de que el repositori
 | **Vercel Hobby con repositorio privado solo despliega los commits del dueño de la cuenta**, según la guía de Vercel | "Integrar es publicar" (RNF-P-3): las integraciones de los demás pueden no desplegarse | Decidirlo **antes de crear los proyectos**: que integre a `main` siempre el dueño de la cuenta de Vercel, desplegar con la CLI, o volver público el repositorio (reabre P-21). Se comprueba con el primer despliegue (006, T032) |
 | **GitHub Free no permite proteger ramas en repositorios privados**, según la documentación de GitHub | La regla del §8 no se puede exigir de forma automática (006, T015) | Confirmar el plan de la cuenta dueña del repositorio. Si es Free: obtener Pro, volver público el repositorio o dejar la regla como acuerdo del equipo y anotarlo en el PRD |
 | **El subdominio `r2.dev` es solo para desarrollo** y tiene límite de tasa, según la documentación de Cloudflare | Alcanza para E3; no para el piloto | Para el piloto, decidir el dominio propio. **Por confirmar** al crear el bucket: si Cloudflare pide un medio de pago para activar R2, lo que chocaría con la restricción de no usar servicios que exijan tarjeta |
+
+### 1.6 Qué queda pendiente
+
+Al cierre del domingo 15-11-2026. Las tareas `T…` de despliegue son de `specs/006-despliegue-ci/tasks.md`.
+
+**Camino crítico de la demostración**, en este orden:
+
+1. Decidir cómo se sortea el riesgo de Vercel con el repositorio privado (§1.5) y crear los dos proyectos de Vercel (T007, T008).
+2. Cargar las variables de la API (T010): la cadena de Supabase con el puerto **6543**, `FOTOS_BACKEND=r2` y los datos del bucket, que ya están verificados (`specs/006-despliegue-ci/contracts/entornos.md`).
+3. Desplegar y comprobar: `/health`, la PWA desde un teléfono, CORS y una oferta real con su foto (T011 a T014), y que se despliega una integración hecha por alguien que no es el dueño de la cuenta (T032).
+4. La 004 mínima: listar pendientes, aprobar y rechazar. Sigue sin rama.
+5. Datos de prueba en `db/seeds/`. Siguen sin iniciar.
+6. Prueba del flujo completo en teléfonos reales, con las validaciones de EXIF y compresión (002, T025; 003, T024).
+
+**Importante, pero no bloquea la demostración**:
+
+- Protección de `main` (T015, T016), sujeta al plan de GitHub (§1.5).
+- Facturación en US$ 0 y sin tarjeta en los tres proveedores (T020). Incluye confirmar si Cloudflare pidió un medio de pago al activar R2.
+- Direcciones públicas y matriz de variables en `AGENTS.md` (T022) y aviso al equipo (T028).
+- PRD (D. Soto): C-15 por la purga y el respaldo (T026), decisiones de la 003, D1 de la 005 (P-37) y turnos de moderación (P-1).
+- Documentos de la 006 (T029 a T031).
+- Defecto de la 003, para A. Bustos: con `R2_ENDPOINT_URL` mal escrita, publicar responde 500 y no el 503 de los demás fallos de almacenamiento.
+- En el mapa, el popup del pin no muestra la foto (005, FR-011), y las condiciones de uso de CARTO siguen por confirmar.
+
+**Recortable si el martes se acerca**, en el orden de `tasks.md` de la 006: la prueba del entorno local en una máquina limpia (T023), la cuota de minutos de Actions (T021), la prueba de vuelta atrás (T018) y la medición del tiempo de despliegue (T017). La validación con usuarios ya corresponde al recorte 3 del §10.
 
 ## 2. Quién hace qué
 
@@ -167,7 +192,7 @@ Cuando corras `/speckit-plan`, el plan tiene que decir qué comparte con otras r
 
 - **Cada uno desarrolla contra su base local** (`docker compose up db`). La de Supabase es la de la demostración y no se usa para probar. Quien no pueda instalar Docker pide a M. Figueroa la cadena de un proyecto de Supabase de desarrollo.
 - **Las pruebas automáticas vacían tablas.** Se niegan a correr contra una base que no sea la local o la del CI; no hay que saltarse esa protección.
-- **Una migración integrada no se edita nunca.** `0001` y `0002` ya están aplicadas en Supabase; `0003` está integrada pero pendiente de aplicar (§1.4). Todo cambio va en un archivo nuevo.
+- **Una migración integrada no se edita nunca.** `0001`, `0002` y `0003` ya están aplicadas en Supabase (verificado el 15-11-2026). Todo cambio va en un archivo nuevo.
 - **Números reservados**, para que dos ramas no creen el mismo: `0003` es de la especificación 003 (ya usado, por el catálogo de categorías), `0004` de la 004, `0005` de la 005 y `0006` de la 006. Si alguien necesita una segunda, avisa y toma la siguiente libre desde `0007`.
 - **Una migración se integra sola**, en su propio pull request, apenas esté lista: es lo que más rompe a los demás si llega tarde.
 - **Toda tabla nueva activa la seguridad por filas** en su misma migración, como hace `0002`. Sin eso, Supabase la deja legible por su API de datos.
