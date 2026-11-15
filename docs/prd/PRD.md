@@ -471,7 +471,7 @@ Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarroll
 | Vercel Hobby | Al exceder una cuota, la función se pausa hasta 30 días | Uso bajo; monitoreo con UptimeRobot |
 | Cloudflare R2 | 10 GB, 1 M escrituras y 10 M lecturas al mes; egress gratis | Uso estimado bajo el 5 % |
 | Teselas OSM | Política de uso razonable | Caché en el navegador y CARTO como alternativa (R-6) |
-| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21) |
+| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21, decidida el 15-11-2026: privado, §13.3) |
 
 Fuente: Guía E2 preguntas 2 y 6; E2 L1.
 
@@ -654,7 +654,13 @@ Decisiones del 15-11-2026, al traer los ADR al repositorio y resolver sus contra
 | P-36 | Queda registrada como ADR, porque reemplaza la caché de borde de ADR-003 | Definitiva | ADR-006 |
 | P-38 | El `pg_dump` respalda solo `usuario`, `evento_emisor` y `categoria`; las ofertas, los reportes y las confirmaciones no se respaldan. El procedimiento de restauración se fija al construir el job | Definitiva | ADR-007 |
 
-Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías) y P-21 (repositorio público o privado).
+Decisión del equipo el 15-11-2026 sobre el entorno de trabajo:
+
+| Pregunta | Decisión | Alcance | Fuente |
+|---|---|---|---|
+| P-21 | El repositorio queda privado. La cuota de minutos de GitHub Actions se administra con ese supuesto y, si alguien de la comisión o de la evaluación necesita acceso, se lo invita. Verificado el 15-11-2026: una consulta anónima al remoto responde 404 y `git ls-remote` funciona con credenciales | Definitiva | `docs/plan-desarrollo.md` §6 |
+
+Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías).
 
 Efectos sobre otras secciones, por reflejar al iterar: P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS. El efecto de P-36 sobre R-13 (§12) quedó reflejado el 15-11-2026.
 

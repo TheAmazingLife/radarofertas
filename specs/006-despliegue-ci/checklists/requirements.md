@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Queda 1 marcador [NEEDS CLARIFICATION]: P-21 (repositorio público o privado), que decide el equipo. P-8 se resolvió el 12-11-2026 (PRD §13.3).
+- No quedan marcadores: P-21 (repositorio privado) se decidió el 15-11-2026 y P-8 el 12-11-2026 (PRD §13.3).
 - Los requisitos citan el PRD (`docs/prd/PRD.md`) por su identificador; ante una diferencia, manda el PRD.
