@@ -55,6 +55,16 @@ Ninguno todavía. El CI actual no necesita credenciales: usa la base del servici
 
 **Por confirmar**: el nombre exacto de cada opción en el panel de Vercel y si el nivel Hobby permite desactivar los previews; se comprueba al crear los proyectos y se corrige esta tabla.
 
+## Valores ya verificados (15-11-2026)
+
+| Dato | Valor | Cómo se verificó |
+|---|---|---|
+| `FOTOS_URL_BASE` de producción | `https://pub-422508011643422eb6e280cfc5134d7e.r2.dev` (no es secreta) | La API en local guardó una foto en el bucket y se leyó por esa dirección; el bucket no lista objetos |
+| `R2_BUCKET` | `radarofertas-fotos` | La misma prueba |
+| Puerto de `DATABASE_URL` | **6543**, sin `sslmode` | Consultas de solo lectura por el pooler, con la misma forma de conexión de `db.py` |
+| Región de Supabase | `sa-east-1` | El host del pooler |
+| Versiones en Supabase | PostgreSQL 17.11 y PostGIS 3.3.7 | Consulta a la base |
+
 ## Reglas que no se negocian
 
 1. **Ningún valor secreto en el repositorio**, ni en su historial (FR-009, SC-005). Los `.env.example` llevan valores locales o vacíos.

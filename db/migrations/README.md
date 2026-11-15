@@ -1,6 +1,6 @@
 # Migraciones
 
-Los archivos `.sql` de esta carpeta son el esquema de RadarOfertas: PostgreSQL 17 + PostGIS 3.5. Se aplican **en orden alfabético** y se registran aquí abajo.
+Los archivos `.sql` de esta carpeta son el esquema de RadarOfertas: PostgreSQL 17 + PostGIS (3.3.7 en Supabase y 3.5 en el entorno local, verificado el 15-11-2026). Se aplican **en orden alfabético** y se registran aquí abajo.
 
 ## Reglas (plan de desarrollo §7)
 
@@ -37,9 +37,9 @@ La única fuente de verdad sobre qué tiene la base de Supabase. Se actualiza en
 
 | Archivo | Aplicada en producción | Quién | Cómo se verificó |
 |---|---|---|---|
-| `0001_esquema_inicial.sql` | Sí, según `docs/plan-desarrollo.md` §7 (fecha exacta **por confirmar**) | M. Figueroa | **Por confirmar** |
-| `0002_seguridad_por_filas.sql` | Sí, según `docs/plan-desarrollo.md` §7 (fecha exacta **por confirmar**) | M. Figueroa | **Por confirmar** |
-| `0003_categorias_provisionales.sql` | Pendiente | M. Figueroa | — |
+| `0001_esquema_inicial.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
+| `0002_seguridad_por_filas.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
+| `0003_categorias_provisionales.sql` | Sí (fecha y quién la aplicó **por confirmar**) | **Por confirmar** | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 
 Las filas "por confirmar" se cierran la primera vez que alguien consulte la base de producción; no se inventan fechas (constitución V).
 
