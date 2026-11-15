@@ -77,7 +77,7 @@ Si la sesión venció o la cuenta está suspendida, la publicación se rechaza c
 - **FR-006**: El sistema DEBE rechazar las fotos de más de 500 KB o de un formato distinto de WebP o JPEG.
 - **FR-007**: El sistema DEBE validar en el servidor todos los campos por tipo y largo, aunque el cliente ya lo haga (RNF-S-5).
 - **FR-008**: El sistema DEBE rechazar con una explicación las coordenadas fuera del área de servicio (RF-3 EX-2). El área de servicio es, de forma provisional para E3, un rectángulo que cubre el Gran Concepción (P-24, decidida el 12-11-2026); sus límites exactos se fijan en el plan y se anotan en el PRD.
-- **FR-009**: La categoría DEBE ser una de las 7 del catálogo (RF-3). El catálogo es [NEEDS CLARIFICATION: los 7 nombres y cómo se excluyen los medicamentos con receta; pregunta P-25 del PRD].
+- **FR-009**: La categoría DEBE ser una de las 7 del catálogo (RF-3). Para E3 se usa un catálogo **provisional** (decidido el 15-11-2026 por A. Bustos; P-25 sigue abierta): Alimentos y abarrotes, Frutas y verduras, Carnes, lácteos y congelados, Panadería y pastelería, Farmacias y cuidado personal, Hogar y limpieza, y Otros. Solo "Farmacias y cuidado personal" viene del SRS (RF-3); los otros seis nombres y cómo se excluyen los medicamentos con receta (RB-10) quedan por confirmar con el equipo (research.md D8).
 - **FR-010**: Toda oferta DEBE tener una fecha de vencimiento a 24 h (RB-1), contadas desde la creación de la oferta, no desde su aprobación (P-2, decidida el 12-11-2026). El tiempo que la oferta espera en la cola se descuenta de su vigencia visible.
 - **FR-011**: Cada publicación aceptada DEBE dejar un evento de publicación asociado a la cuenta, sin el contenido de la oferta (PRD §8.1).
 - **FR-012**: Si falla un paso de la publicación, NO DEBE quedar una oferta sin foto ni una foto sin oferta.
@@ -104,6 +104,6 @@ Si la sesión venció o la cuenta está suspendida, la publicación se rechaza c
 - Depende de 001 (identidad y estado de la cuenta) y de 002 (foto procesada y coordenadas). Mientras 001 no esté lista, se puede avanzar con una cuenta de prueba.
 - **Quedan para después de E3** (PRD §14.2): el límite de 3 publicaciones en 10 min (RF-11) y las advertencias (RF-13). El evento de publicación se registra desde ya para que RF-11 pueda apoyarse en él.
 - El borrador sin conexión (RF-3 EX-3) es candidato a salir del MVP; aquí solo se garantiza que un reintento no pierde la foto ni el pin mientras la aplicación siga abierta.
-- Para la demostración de E3 hace falta un catálogo de categorías y un área de servicio; si P-24 y P-25 no se resuelven a tiempo, se usan valores provisionales marcados como tales.
+- Para la demostración de E3 hace falta un catálogo de categorías y un área de servicio; si P-24 y P-25 no se resuelven a tiempo, se usan valores provisionales marcados como tales. Así se hizo el 15-11-2026: el área de servicio es un rectángulo aproximado de Tomé a Lota y el catálogo es provisional (research.md D7 y D8).
 - "Descripción o precio" es un solo texto de 1 a 140 caracteres, como en el SRS (RF-3). Si el precio se guarda además como número queda a criterio del plan.
 - Cómo ve quien publica el estado de sus ofertas, y si se le informa un rechazo, es la pregunta P-33; no se construye aquí.

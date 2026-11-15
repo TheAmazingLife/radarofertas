@@ -1,0 +1,3 @@
+prueba,modelo,user_agent,repeticion,valor,unidad,detalle
+mapa_media,"Samsung s24 fe","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,33.3,fps,"200 marcadores; sin animación; recorrido 6 tramos"
+mapa_peor_segundo,"Samsung s24 fe","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,0,fps,"200 marcadores; sin animación"

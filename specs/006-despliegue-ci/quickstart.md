@@ -1,0 +1,83 @@
+# Quickstart: validar el despliegue
+
+**Fecha**: 2026-11-15 | **Plan**: [plan.md](plan.md) | **Variables**: [contracts/entornos.md](contracts/entornos.md)
+
+Cómo comprobar que la especificación funciona, en orden. Cada paso tiene un resultado esperado; si no se cumple, la historia correspondiente no está lista. Las direcciones se toman de `AGENTS.md` una vez creados los proyectos.
+
+## Antes de empezar
+
+| Requisito | Cómo se comprueba |
+|---|---|
+| Proyectos de Vercel creados y con las variables cargadas | [contracts/entornos.md](contracts/entornos.md), tabla por tabla |
+| Base de Supabase con el esquema aplicado | `db/migrations/README.md` sin filas "pendiente" |
+| Bucket de R2 público y con el token cargado | La dirección del bucket abre en el navegador |
+| `main` protegida con los dos trabajos del CI | GitHub → Settings → Branches |
+
+## 1. La aplicación está publicada (historia 1)
+
+| # | Paso | Resultado esperado |
+|---|---|---|
+| 1.1 | Abrir la dirección pública de la PWA en un teléfono con datos móviles, sin wi-fi | Carga por HTTPS y muestra el mapa (SC-001) |
+| 1.2 | Abrir `https://<api>/health` | Responde 200 con el estado, sin consultar la base (RNF-D-1) |
+| 1.3 | Publicar una oferta desde el teléfono | La foto llega a R2 y la oferta aparece `pendiente` (003) |
+| 1.4 | Copiar la dirección de la foto publicada y abrirla en una ventana privada | Se ve la foto; no se puede listar el bucket |
+| 1.5 | Llamar a la API desde un origen que no está en `CORS_ORIGINS` | El navegador rechaza la llamada; desde la PWA publicada, la acepta |
+
+**Si falla 1.3 o 1.4**: revisar que `FOTOS_BACKEND=r2` y las cuatro variables de R2 estén cargadas. Con `local`, la API responde 503 a propósito.
+
+## 2. Cada cambio se verifica y se despliega solo (historia 2)
+
+| # | Paso | Resultado esperado |
+|---|---|---|
+| 2.1 | Abrir un pull request con un error de lint en la PWA | El trabajo de la PWA falla y el botón de integrar está bloqueado |
+| 2.2 | Abrir un pull request correcto | Los dos trabajos en verde, con el resultado visible en el pull request (SC-002) |
+| 2.3 | Integrarlo a `main` y anotar la hora | — |
+| 2.4 | Esperar el despliegue y anotar la hora en que quedó publicado | **5 minutos o menos** (RNF-P-3, SC-003) |
+| 2.5 | Repetir 2.3 y 2.4 dos veces más | Tres mediciones; el valor va a `docs/` con su fuente (research D11) |
+
+**Si 2.1 no bloquea la integración**: la protección de `main` no tiene los trabajos como verificaciones obligatorias (FR-007).
+
+## 3. Los secretos y los costos están bajo control (historia 3)
+
+| # | Paso | Resultado esperado |
+|---|---|---|
+| 3.1 | `git grep -nE '(JWT_SECRET\|ACCESS_KEY\|SECRET_ACCESS)[[:space:]]*=[[:space:]]*[^[:space:]]{8,}' -- . ':!*.example'` | Solo valores de prueba identificables como tales |
+| 3.2 | `git log --all -S 'pooler.supabase.com'` | Sin resultados (SC-005) |
+| 3.3 | Revisar la facturación de Vercel, Supabase y Cloudflare | US$ 0 y sin tarjeta asociada (SC-004) |
+| 3.4 | Pedirle a alguien que no participó que, solo con `AGENTS.md`, diga qué variables necesita | Las nombra todas sin preguntar |
+
+## 4. El entorno local funciona en cualquier sistema (historia 4)
+
+| # | Paso | Resultado esperado |
+|---|---|---|
+| 4.1 | En una máquina sin el repositorio (Windows, macOS o Linux), seguir el README | API en `:8000` y PostGIS en `:5432` en **15 minutos o menos** (SC-006) |
+| 4.2 | `curl http://localhost:8000/health` | Responde 200 |
+| 4.3 | Verificar que el esquema quedó aplicado | Las tablas de `db/migrations/` existen |
+
+**Advertencia**: el `docker-compose.yml` nunca se probó en una máquina limpia (spec, historia 4). Es el único paso que no se puede hacer en la máquina de quien desarrolla, y el único que puede fallar por algo ajeno al código.
+
+## 5. Un despliegue fallido no deja producción a medias (caso límite)
+
+| # | Paso | Resultado esperado |
+|---|---|---|
+| 5.1 | Integrar un cambio visible y esperar el despliegue | El cambio se ve en producción |
+| 5.2 | Promover el despliegue anterior desde el panel de Vercel | El cambio desaparece; la dirección pública sigue respondiendo |
+| 5.3 | Verificar `/health` y la carga de la PWA | Ambos funcionan con la versión anterior |
+| 5.4 | Revertir el cambio en `main` con un pull request | El repositorio y producción vuelven a coincidir |
+| 5.5 | Anotar la fecha de esta prueba en este archivo | — |
+
+## 6. La documentación quedó al día (FR-011)
+
+| # | Paso | Resultado esperado |
+|---|---|---|
+| 6.1 | Leer la sección de despliegue de `AGENTS.md` | Tiene las dos direcciones públicas y la matriz de variables |
+| 6.2 | Buscar "Por confirmar" en `specs/006-despliegue-ci/` | Solo quedan los que de verdad no se pueden cerrar (límite de `r2.dev`, opciones del panel) |
+| 6.3 | Revisar el PRD §15 | C-15 está anotado con su causa (research D1) |
+
+## Registro de la validación
+
+Se llena cuando se corre, no antes. No se inventan valores (constitución V).
+
+| Fecha | Qué se validó | Resultado | Quién |
+|---|---|---|---|
+| | | | |

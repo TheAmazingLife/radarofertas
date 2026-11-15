@@ -127,7 +127,14 @@ Pendiente:
 
 ### Spec Kit
 
-El trabajo por funcionalidad sigue el flujo de Spec Kit: `/speckit-specify`, `/speckit-plan`, `/speckit-tasks` y `/speckit-implement`. La constitución está en `.specify/memory/constitution.md` y las especificaciones en `specs/`. Los scripts están en Python y necesitan que `python` esté en la terminal.
+El trabajo por funcionalidad sigue el flujo de Spec Kit: especificar, planificar, generar tareas e implementar. La constitución está en `.specify/memory/constitution.md` y las especificaciones en `specs/`. Los scripts están en Python y necesitan que `python` esté en la terminal.
+
+El proyecto tiene dos integraciones de Spec Kit instaladas (`.specify/integration.json`), con los mismos pasos pero distinto nombre de invocación:
+
+- **OpenCode** (`.opencode/commands/`): `/speckit.specify`, `/speckit.plan`, `/speckit.tasks` y `/speckit.implement`. Además acepta `/speckit.clarify`, `/speckit.analyze`, `/speckit.checklist`, `/speckit.constitution` y `/speckit.converge`.
+- **Claude Code** (`.claude/skills/`, integración predeterminada): los mismos pasos con guion, `/speckit-specify`, `/speckit-plan`, etc.
+
+Usa la invocación del agente con que estés trabajando. Para actualizar Spec Kit: `specify integration upgrade <integración>`.
 
 ### Por definir
 

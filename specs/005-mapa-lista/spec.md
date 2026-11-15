@@ -118,4 +118,4 @@ Si no hay ofertas cerca o el mapa base no carga, la persona entiende qué pasa.
 - **Quedan para después de E3** (PRD §14.2): la ficha de detalle y la ruta al local (RF-7), los filtros (RF-6) y la búsqueda (RF-12). Tocar un pin o una tarjeta no abre todavía la ficha.
 - El índice espacial es una decisión provisional; se mide con y sin él (CI-1), después de E3.
 - Los controles miden al menos 48 × 48 px y los textos van en español de Chile (RNF-U-3).
-- El límite de 60 consultas por minuto por IP para el mapa sin cuenta es una propuesta sin adoptar (P-15) y no se construye aquí.
+- El límite de 60 consultas por minuto por IP para el mapa sin cuenta lo adoptó ADR-003 (P-15, PRD §13.3), pero se construye después de E3 y no aquí.

@@ -103,7 +103,7 @@ Cuando corras `/speckit-plan`, el plan tiene que decir qué comparte con otras r
 | Las 7 categorías, o un catálogo provisional marcado como tal (P-25) | A. Ibacache propone; el equipo confirma | Sin categorías no se puede guardar ninguna oferta |
 | Dónde se guardan las fotos en el entorno local: un bucket de R2 de desarrollo o un almacenamiento local compatible | A. Bustos y M. Figueroa | La 003 no puede subir fotos sin esto, y la 004 y la 005 no pueden mostrarlas |
 | La forma del contrato 002 → 003 | J. San Martín y A. Bustos | Ver §5 |
-| Repositorio público o privado (P-21) | El equipo | Define la cuota de minutos del CI y qué documentos quedan a la vista |
+| ~~Repositorio público o privado (P-21)~~: **decidida el 15-11-2026, privado** | El equipo | La cuota de minutos del CI se administra con ese supuesto (PRD §13.3) |
 
 ## 7. Base de datos
 

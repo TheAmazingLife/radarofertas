@@ -1,0 +1,11 @@
+prueba,modelo,user_agent,repeticion,valor,unidad,detalle
+mapa_media,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59.4,fps,"200 marcadores; con animación; recorrido 6 tramos"
+mapa_peor_segundo,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,52,fps,"200 marcadores; con animación"
+mapa_media,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59.8,fps,"200 marcadores; sin animación; recorrido 6 tramos"
+mapa_peor_segundo,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59,fps,"200 marcadores; sin animación"
+mapa_media,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59.8,fps,"200 marcadores; sin animación; recorrido 6 tramos"
+mapa_peor_segundo,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59,fps,"200 marcadores; sin animación"
+mapa_media,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59.9,fps,"200 marcadores; sin animación; recorrido 6 tramos"
+mapa_peor_segundo,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59,fps,"200 marcadores; sin animación"
+mapa_media,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59.6,fps,"200 marcadores; sin animación; recorrido 6 tramos"
+mapa_peor_segundo,"Samsung A55","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,58,fps,"200 marcadores; sin animación"

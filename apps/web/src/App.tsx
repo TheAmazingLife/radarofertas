@@ -5,6 +5,8 @@ import InicioSesion from './paginas/InicioSesion'
 import Privacidad from './paginas/Privacidad'
 import Registro from './paginas/Registro'
 import Terminos from './paginas/Terminos'
+import Publicar from './publicar/Publicar'
+import RequiereSesion from './sesion/RequiereSesion'
 import { useSesion } from './sesion/SesionContext'
 
 // Página de prueba de la captura (002). Solo en desarrollo; se quita cuando
@@ -38,6 +40,7 @@ export default function App() {
           <Route path="/ingresar" element={<InicioSesion />} />
           <Route path="/terminos" element={<Terminos />} />
           <Route path="/privacidad" element={<Privacidad />} />
+          <Route path="/publicar" element={<RequiereSesion><Publicar /></RequiereSesion>} />
           {import.meta.env.DEV && (
             <Route
               path="/captura"
