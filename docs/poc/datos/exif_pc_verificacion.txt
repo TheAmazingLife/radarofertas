@@ -1,0 +1,19 @@
+# Prueba 1 · verificación del borrado de GPS en el PC (2026-10-19T12:08:29-03:00)
+# Entrada sintética 4000x3000 (3,9 MB) con GPS escrito por exiftool; misma función comprimir() de public/index.html en Chromium 155.0.8059.79 headless.
+## Entrada (GPS):
+[System]        Directory                       : /home/aibe/.claude/jobs/76ebd2a2/tmp/gps
+[IFD0]          Make                            : Samsung
+[IFD0]          Camera Model Name               : PoC
+[ExifIFD]       Date/Time Original              : 2026:10:19 12:00:00
+[GPS]           GPS Version ID                  : 2.3.0.0
+[GPS]           GPS Latitude Ref                : South
+[GPS]           GPS Latitude                    : 36 deg 49' 37.20"
+[GPS]           GPS Longitude Ref               : West
+[GPS]           GPS Longitude                   : 73 deg 3' 0.00"
+[Composite]     GPS Latitude                    : 36 deg 49' 37.20" S
+[Composite]     GPS Longitude                   : 73 deg 3' 0.00" W
+[Composite]     GPS Position                    : 36 deg 49' 37.20" S, 73 deg 3' 0.00" W
+## Salida exif_pc_salida.webp (exiftool -a -G1 | grep -i gps):
+(sin campos GPS)
+## Salida, grupos de metadatos presentes:
+[Composite] [ExifTool] [File] [ICC-header] [ICC_Profile] [RIFF] [System] 

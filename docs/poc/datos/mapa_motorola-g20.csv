@@ -1,0 +1,3 @@
+prueba,modelo,user_agent,repeticion,valor,unidad,detalle
+mapa_media,"Motorola G20","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,87.5,fps,"200 marcadores; con animación; recorrido 6 tramos; valida=sí"
+mapa_peor_segundo,"Motorola G20","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,81,fps,"200 marcadores; con animación; valida=sí"
