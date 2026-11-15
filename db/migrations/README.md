@@ -39,7 +39,7 @@ La única fuente de verdad sobre qué tiene la base de Supabase. Se actualiza en
 |---|---|---|---|
 | `0001_esquema_inicial.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 | `0002_seguridad_por_filas.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
-| `0003_categorias_provisionales.sql` | Sí (fecha y quién la aplicó **por confirmar**) | **Por confirmar** | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
+| `0003_categorias_provisionales.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa y D. Soto | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 
 Las filas "por confirmar" se cierran la primera vez que alguien consulte la base de producción; no se inventan fechas (constitución V).
 

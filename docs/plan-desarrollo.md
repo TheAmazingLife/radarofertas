@@ -48,7 +48,7 @@ Revisión hecha el domingo 15-11-2026 a las 18:30 sobre el repositorio (`main`, 
 
 - **PRD (D. Soto)**: anotar las decisiones de la 003 (su T027) y la D1 de la 005, que responde P-37; registrar en el §15 que la purga (RF-10) y el respaldo (RNF-D-2) no llegan a E3, con su causa (006, T026); definir el calendario de turnos de moderación (P-1).
 - **Protección de `main`**: no está configurada, así que la regla del §8 (CI en verde y una revisión) no se exige de forma automática. Requiere permisos de administración y, con el repositorio privado, un plan de GitHub que la permita (§1.5).
-- **Migraciones en Supabase**: `0001` a `0003` están aplicadas, verificado el 15-11-2026. Quién aplicó la `0003` y cuándo está **por confirmar** (`db/migrations/README.md`). La base de producción tiene una cuenta registrada: si es de prueba, hay que borrarla antes de la demostración.
+- **Migraciones en Supabase**: `0001` a `0003` están aplicadas, verificado el 15-11-2026. La `0003` la aplicaron M. Figueroa y D. Soto; las fechas exactas están **por confirmar** (`db/migrations/README.md`). La base de producción tiene una cuenta registrada: si es de prueba, hay que borrarla antes de la demostración.
 - **CARTO**: las condiciones de uso gratuito del mapa base alternativo están **por confirmar** (005, research D9); toca la restricción de costo US$ 0.
 - **Validación con usuarios antes de E3**: sin despliegue el domingo, corresponde aplicar el recorte 3 del §10. Lo confirma el equipo.
 
