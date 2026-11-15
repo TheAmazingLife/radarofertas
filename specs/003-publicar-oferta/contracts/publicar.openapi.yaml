@@ -1,0 +1,218 @@
+openapi: 3.0.3
+info:
+  title: RadarOfertas · Publicar una oferta
+  version: 0.1.0
+  description: >
+    Contrato de la especificación 003 (RF-3). Las rutas viven en
+    `apps/api/app/routers/ofertas.py`, que se registra antes que
+    `consultas.py` (005): `/ofertas/categorias` y `/ofertas/fotos/{clave}`
+    tienen prioridad sobre cualquier `/ofertas/{id}` de la 005.
+    Todo error trae `detail` como texto listo para mostrar.
+
+paths:
+  /ofertas:
+    post:
+      summary: Publicar una oferta; nace pendiente
+      description: >
+        Exige una sesión de una cuenta activa (`cuenta_activa`, contrato de la
+        001). La API vuelve a validar todo lo que valida el cliente
+        (RNF-S-5). La oferta se crea en estado `pendiente`, con
+        `expires_at = created_at + 24 h` (RB-1, P-2), y se registra un evento
+        `publicacion` en `evento_emisor`, sin contenido. Si llega un `id` que
+        ya publicó la misma cuenta, se responde la oferta existente con 200 y
+        no se crea otra (doble toque o reintento).
+      security:
+        - bearer: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SolicitudPublicar'
+            encoding:
+              foto:
+                contentType: image/webp, image/jpeg
+      responses:
+        '201':
+          description: Oferta creada en estado pendiente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfertaPublicada'
+        '200':
+          description: >
+            El `id` ya lo había publicado esta misma cuenta: es la misma
+            oferta; no se creó otra ni otro evento
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OfertaPublicada'
+        '401':
+          description: Sin sesión o con un token inválido o vencido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '403':
+          description: La cuenta está suspendida (RF-11 EX-1; PRD §9.3)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '409':
+          description: El `id` pertenece a una oferta de otra cuenta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '413':
+          description: La foto pesa más de 500 KB (FR-006)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '415':
+          description: La foto no es WebP ni JPEG; se mira el contenido, no el Content-Type (FR-006)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '422':
+          description: >
+            Falta un campo o no es válido: descripción vacía o de más de 140
+            caracteres, categoría inexistente, coordenadas no numéricas o
+            fuera del área de servicio (RF-3 EX-1 y EX-2), `id` que no es un
+            UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '503':
+          description: >
+            No se pudo guardar la foto o la oferta. No queda ni una oferta sin
+            foto ni una foto sin oferta (FR-012); se puede reintentar con el
+            mismo `id`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /ofertas/categorias:
+    get:
+      summary: Catálogo de categorías, en el orden de la interfaz
+      description: >
+        Público, sin cuenta. Catálogo provisional de la migración `0003`
+        (P-25). Lo usa el formulario de publicar y lo puede reutilizar la 005.
+      responses:
+        '200':
+          description: Las 7 categorías ordenadas por `orden_ui`
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Categoria'
+
+  /ofertas/fotos/{clave}:
+    get:
+      summary: Foto guardada en disco (solo con FOTOS_BACKEND=local)
+      description: >
+        Existe para el desarrollo y el CI. En producción (FOTOS_BACKEND=r2) las
+        fotos se sirven desde la dirección pública de R2 y esta ruta responde
+        404. La dirección de cada foto se arma con `url_publica(imagen_key)`
+        (ver fotos.md).
+      parameters:
+        - name: clave
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^[A-Za-z0-9_-]{22}\.(webp|jpg)$'
+      responses:
+        '200':
+          description: La foto
+          content:
+            image/webp: {}
+            image/jpeg: {}
+        '404':
+          description: No existe, la clave no es válida o el almacenamiento no es local
+
+components:
+  securitySchemes:
+    bearer:
+      type: http
+      scheme: bearer
+
+  schemas:
+    SolicitudPublicar:
+      type: object
+      required: [foto, descripcion, categoria_id, lat, lon]
+      properties:
+        foto:
+          type: string
+          format: binary
+          description: WebP o JPEG de 500 KB o menos, ya sin EXIF (constitución III)
+        descripcion:
+          type: string
+          minLength: 1
+          maxLength: 140
+          description: >
+            Descripción o precio. Se le quitan los espacios alrededor y se
+            cuenta en caracteres (puntos de código), igual que la base de datos
+        categoria_id:
+          type: integer
+          description: Id de una fila de `GET /ofertas/categorias`
+        lat:
+          type: number
+          description: Latitud del pin confirmado (WGS 84). Dentro del área de servicio
+        lon:
+          type: number
+          description: Longitud del pin confirmado (WGS 84). Dentro del área de servicio
+        id:
+          type: string
+          format: uuid
+          description: >
+            Opcional. Lo genera el cliente una vez por borrador para que un
+            doble toque o un reintento no dupliquen la oferta
+
+    OfertaPublicada:
+      type: object
+      required: [id, estado, created_at, expires_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum: [pendiente, aprobada, rechazada]
+          description: >
+            Al crearla, siempre `pendiente`. En un reintento con el mismo `id`
+            (200), el estado actual de esa oferta
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: Exactamente created_at + 24 h (RB-1, P-2)
+
+    Categoria:
+      type: object
+      required: [id, nombre, icono_slug, orden_ui]
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        icono_slug:
+          type: string
+        orden_ui:
+          type: integer
+
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+          example: La ubicación está fuera del área de servicio (Gran Concepción). Mueve el pin al local.

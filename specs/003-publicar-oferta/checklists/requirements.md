@@ -13,7 +13,7 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
+- [x] No [NEEDS CLARIFICATION] markers remain
 - [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Queda 1 marcador [NEEDS CLARIFICATION]: P-25 (las 7 categorías), que define el equipo. P-2 y P-24 se resolvieron el 12-11-2026 (PRD §13.3).
+- El marcador de P-25 (las 7 categorías) se cerró el 15-11-2026 con un catálogo provisional (research.md D8); los nombres siguen por confirmar con el equipo. P-2 y P-24 se resolvieron el 12-11-2026 (PRD §13.3).
 - Los requisitos citan el PRD (`docs/prd/PRD.md`) por su identificador; ante una diferencia, manda el PRD.
