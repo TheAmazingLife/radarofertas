@@ -14,6 +14,10 @@ services:
       POSTGRES_DB: radarofertas
       POSTGRES_USER: radar
       POSTGRES_PASSWORD: radar  # solo local
+    # La migración 0001 instala PostGIS en el esquema `extensions`, como en
+    # Supabase, y allá ese esquema ya viene en la ruta de búsqueda. Aquí hay
+    # que agregarlo: sin esto, `geography` no se encuentra y la 0001 falla.
+    command: ["postgres", "-c", "search_path=\"$$user\",public,extensions"]
     ports: ["5432:5432"]
     volumes:
       # Las migraciones se aplican en orden alfabético al crear el volumen.

@@ -1,0 +1,141 @@
+openapi: 3.0.3
+info:
+  title: RadarOfertas · Ofertas cercanas (mapa y lista)
+  version: 0.1.0
+  description: >
+    Contrato de la especificación 005 (RF-4, RF-5). La ruta vive en
+    `apps/api/app/routers/consultas.py`. No pide cuenta (ADR-003). La
+    posición viaja en el cuerpo y no en la URL, y no se guarda ni se registra
+    (FR-008, research D1). Las respuestas no pasan por caché de borde
+    (ADR-006). Todo error trae `detail`.
+
+paths:
+  /ofertas/cercanas:
+    post:
+      summary: Ofertas aprobadas y vigentes dentro de un radio
+      description: >
+        Devuelve solo ofertas con `estado = 'aprobada'` y
+        `expires_at > now()` (RB-9, RB-1) cuya ubicación está a `radio_km` o
+        menos del punto, ordenadas de la más cercana a la más lejana por la
+        distancia geodésica de PostGIS. Como máximo 500.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConsultaCercanas'
+            example:
+              lat: -36.827
+              lon: -73.0503
+              radio_km: 5
+      responses:
+        '200':
+          description: Colección GeoJSON, posiblemente vacía
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/geo+json:
+              schema:
+                $ref: '#/components/schemas/OfertasCercanas'
+        '422':
+          description: Coordenadas no válidas o radio no permitido
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail: {}
+
+components:
+  schemas:
+    ConsultaCercanas:
+      type: object
+      required: [lat, lon]
+      additionalProperties: false
+      properties:
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lon:
+          type: number
+          minimum: -180
+          maximum: 180
+        radio_km:
+          type: integer
+          enum: [1, 3, 5, 10]
+          default: 5
+          description: RB-8
+
+    OfertasCercanas:
+      type: object
+      required: [type, features]
+      properties:
+        type:
+          type: string
+          enum: [FeatureCollection]
+        features:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfertaPublicada'
+
+    OfertaPublicada:
+      type: object
+      required: [type, geometry, properties]
+      properties:
+        type:
+          type: string
+          enum: [Feature]
+        geometry:
+          type: object
+          required: [type, coordinates]
+          properties:
+            type:
+              type: string
+              enum: [Point]
+            coordinates:
+              description: '[lon, lat] en WGS 84 (RFC 7946)'
+              type: array
+              minItems: 2
+              maxItems: 2
+              items:
+                type: number
+        properties:
+          type: object
+          required: [id, descripcion, categoria, foto_url, created_at, expires_at, distancia_m]
+          properties:
+            id:
+              type: string
+              format: uuid
+            descripcion:
+              type: string
+              maxLength: 140
+            categoria:
+              type: object
+              required: [id, nombre, icono_slug]
+              properties:
+                id:
+                  type: integer
+                nombre:
+                  type: string
+                icono_slug:
+                  type: string
+            foto_url:
+              type: string
+              format: uri
+              description: Dirección pública con nombre no adivinable (P-9)
+            created_at:
+              type: string
+              format: date-time
+            expires_at:
+              type: string
+              format: date-time
+            distancia_m:
+              type: number
+              description: >
+                Distancia geodésica de PostGIS desde el punto consultado. Es la
+                referencia de CI-1; la lista muestra la distancia Haversine que
+                calcula el cliente (P-40)
