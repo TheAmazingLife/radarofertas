@@ -109,7 +109,7 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 
 - [ ] T023 [US4] Probar `docker compose up --build` en una máquina limpia (o con el volumen borrado) y medir el tiempo hasta que `/health` responde: 15 minutos o menos (RNF-P-1, SC-006)
 - [ ] T024 [US4] Verificar que la imagen de PostGIS local tiene la misma versión mayor que la de Supabase y corregir `docker-compose.yml` solo si no coincide (supuesto de la spec)
-- [ ] T025 [US4] Si algo del entorno local falla, corregir `docker-compose.yml` o el README y anotar el defecto encontrado: el archivo nunca se había probado (spec, historia 4)
+- [X] T025 [US4] Si algo del entorno local falla, corregir `docker-compose.yml` o el README y anotar el defecto encontrado: el archivo nunca se había probado (spec, historia 4). **Hecho el 15-11-2026** (pull request #11): el servicio `db` no arrancaba porque la `0001` instala PostGIS en el esquema `extensions`, que no estaba en la ruta de búsqueda local; se agregó al `command` del servicio. Defecto anotado en `db/migrations/README.md`
 
 **Checkpoint**: el entorno local sirve como plan de respaldo de la demostración (E5).
 
@@ -118,11 +118,12 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 ## Phase 7: Polish & Cross-Cutting Concerns
 
 - [ ] T026 [P] Anotar **C-15** en el registro de cambios del PRD §15: la purga (RF-10) y el respaldo (RNF-D-2) salen del MVP de E3, con su causa (constitución VI; research.md D1) — lo redacta D. Soto
-- [ ] T027 [P] Avisar a C. Figueroa (005) que la posición de quien consulta no puede viajar en la URL, por los registros de Vercel (constitución II; research.md D10)
+- [X] T027 [P] Avisar a C. Figueroa (005) que la posición de quien consulta no puede viajar en la URL, por los registros de Vercel (constitución II; research.md D10). **Resuelto por la 005** (pull request #8, 15-11-2026): la posición viaja en el cuerpo de `POST /ofertas/cercanas` (`specs/005-mapa-lista/research.md`, D1)
 - [ ] T028 [P] Avisar a la 003, 004 y 005 las direcciones públicas y el `FOTOS_URL_BASE` de producción (plan de desarrollo §5)
 - [ ] T029 Actualizar `specs/006-despliegue-ci/spec.md`: FR-004 con la lectura pública sin listado (P-9), un FR de vuelta atrás y otro de registros sin posición, para que la spec diga lo que el plan resolvió
 - [ ] T030 Correr [quickstart.md](quickstart.md) completo y llenar su tabla de registro con lo que de verdad se obtuvo
 - [ ] T031 Actualizar `specs/README.md` con la 006 planificada y sus artefactos
+- [ ] T032 [US1] Antes de dar por cumplido FR-008, comprobar que Vercel despliega una integración a `main` cuyo autor **no** es el dueño de la cuenta de Vercel; si la bloquea, aplicar una de las salidas de research.md D13 y avisar a D. Soto
 
 ---
 

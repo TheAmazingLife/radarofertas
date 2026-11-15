@@ -37,7 +37,7 @@ Enfoque: dos proyectos de Vercel —uno para la PWA y otro para la API— que ya
 | Principio | Evaluación | Estado |
 |---|---|---|
 | I. Costo US$ 0 | Vercel Hobby, Supabase Free, R2 Free y GitHub Actions, los cuatro ya decididos. No se contrata nada ni se agrega dependencia con tarjeta. El bucket es uno solo y público; el de respaldos llega con el `pg_dump` | Cumple |
-| II. Minimización de datos | No se activa reenvío de registros y se deja escrito que la posición no viaja en la URL (research D10). La forma de la consulta es de la 005 y P-37 sigue abierta: queda como aviso al equipo, no como garantía de esta spec | Cumple con reserva |
+| II. Minimización de datos | No se activa reenvío de registros y se deja escrito que la posición no viaja en la URL (research D10). La 005 ya envía la posición en el cuerpo de un `POST` (pull request #8), así que no llega a los registros de la plataforma | Cumple |
 | III. Fotos limpias desde el cliente | La API no procesa la foto; solo la guarda en R2. Nada de este plan mueve el procesamiento al servidor | Cumple |
 | IV. Caducidad y purga en 25 h o menos | **No se cumple en E3**: la purga (RF-10) se difiere, como ya fija el PRD §14.2. Se mitiga registrando la salida del MVP como C-15 en el §15, que es lo que exige el principio VI (research D1) | Excepción justificada |
 | V. El PRD manda y no se inventan datos | Todo dato del proveedor que no está en `docs/` queda "Por confirmar" (D3, D5, D11, D12). Las decisiones nuevas de P-9, P-37 y C-15 se envían a D. Soto para el §13.3 y el §15; no se editan aquí | Cumple |
@@ -77,7 +77,7 @@ apps/web/
 db/migrations/
 └── README.md                    # NUEVO: procedimiento de aplicación y registro de lo aplicado en producción
 
-docker-compose.yml               # Sin cambios: se verifica, no se edita
+docker-compose.yml               # Corregido en el pull request #11: `extensions` en la ruta de búsqueda
 
 AGENTS.md                        # + las direcciones públicas y las variables de cada entorno
 ```
@@ -90,7 +90,7 @@ AGENTS.md                        # + las direcciones públicas y las variables d
 - **La matriz de variables por entorno**, en [contracts/entornos.md](contracts/entornos.md): qué variable va en local, en el CI y en Vercel, cuáles son secretas y cómo se obtiene cada una. Es lo que evita publicar con `FOTOS_BACKEND=local`.
 - **`FOTOS_URL_BASE` de producción**: la dirección pública del bucket, que la 003 usa en `url_publica()` y que la 004 y la 005 necesitan para mostrar las fotos.
 - **El aviso de CORS**: la lista de orígenes aceptados son dos y no incluye previews (research D6). Si la 005 monta un servidor de desarrollo en otro puerto, hay que agregarlo.
-- **El aviso de la posición en la URL** (research D10): la 005 no debe mandar coordenadas como parámetros de una solicitud `GET`.
+- **El aviso de la posición en la URL** (research D10): ninguna especificación debe mandar coordenadas como parámetros de una solicitud `GET`. La 005 ya lo cumple.
 - **El procedimiento de migraciones** en `db/migrations/README.md`: lo aplica M. Figueroa en Supabase y lo registra en la tabla del mismo archivo.
 
 **Orden de entrega**:

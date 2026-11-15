@@ -14,7 +14,7 @@ Los archivos `.sql` de esta carpeta son el esquema de RadarOfertas: PostgreSQL 1
 
 | Entorno | Cómo | Quién |
 |---|---|---|
-| Local | Solo, al crear el volumen: `docker-compose.yml` monta esta carpeta en `docker-entrypoint-initdb.d`. Para reaplicarlas: `docker compose down -v` | Cada integrante |
+| Local | Solo, al crear el volumen: `docker-compose.yml` monta esta carpeta en `docker-entrypoint-initdb.d`. Para reaplicarlas: `docker compose down -v`. La `0001` instala PostGIS en el esquema `extensions`, como en Supabase; por eso el servicio `db` arranca con ese esquema en la ruta de búsqueda (defecto corregido el 15-11-2026, pull request #11) | Cada integrante |
 | CI | El trabajo `api` de `.github/workflows/ci.yml` corre cada `.sql` con `psql` sobre el servicio `db`, en cada pull request y en cada integración a `main` | GitHub Actions |
 | Producción | A mano, en el proyecto de Supabase `sa-east-1` | M. Figueroa |
 

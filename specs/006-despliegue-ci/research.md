@@ -61,7 +61,7 @@ Decisiones técnicas del plan y sus alternativas. La tabla inicial la respondió
 
 **Razón**: cierra P-9 para E3 con lo mínimo. La 003 ya asume este modelo: guarda la clave en `imagen_key` y sirve la foto en desarrollo por `GET /ofertas/fotos/{clave}`. Servir las fotos por la API en producción consumiría egress y CPU de Vercel por cada imagen y obligaría a la 005 a pasar por la API para pintar el mapa.
 
-**Por confirmar**: el límite de tasa del subdominio `r2.dev` y si Cloudflare lo recomienda solo para desarrollo; se confirma al crear el bucket y se anota junto con la decisión de pasar a un dominio propio si el piloto lo necesita. El bucket de respaldos (`pg_dump`, RNF-D-2) es privado y otro bucket: no se toca aquí.
+**Revisado el 15-11-2026**: la documentación de Cloudflare dice que el subdominio `r2.dev` tiene límite de tasa, responde 429 al excederlo y es solo para desarrollo; para producción pide conectar un dominio propio (<https://developers.cloudflare.com/r2/buckets/public-buckets/>). Alcanza para la demostración de E3; para el piloto hay que decidir el dominio propio, que hoy es un Could (PRD §4.3). **Por confirmar**: el valor del límite, y si Cloudflare pide un medio de pago para activar R2 aunque el uso sea gratuito (constitución I); se comprueba al crear el bucket (T009, T020). El bucket de respaldos (`pg_dump`, RNF-D-2) es privado y otro bucket: no se toca aquí.
 
 **Alternativas consideradas**:
 
@@ -70,7 +70,7 @@ Decisiones técnicas del plan y sus alternativas. La tabla inicial la respondió
 
 ## D6. Sin previews: un solo entorno por aplicación
 
-**Decisión**: se desactivan los despliegues de preview de Vercel. Solo existen producción (desde `main`) y el entorno local. `CORS_ORIGINS` queda con dos orígenes fijos: la dirección pública de la PWA y `http://localhost:5173`.
+**Decisión**: se desactivan los despliegues de preview de Vercel. Solo existen producción (desde `main`) y el entorno local. `CORS_ORIGINS` queda con un origen fijo por entorno: en producción, solo la dirección pública de la PWA; en local, `http://localhost:5173` ([contracts/entornos.md](contracts/entornos.md)). La API publicada no acepta llamadas desde un servidor de desarrollo.
 
 **Razón**: cada preview tiene su propia dirección y el navegador la rechazaría por CORS; permitirla exigiría un comodín `*.vercel.app` en `CORS_ORIGINS`, que abre la API a cualquier vista previa. Con seis personas integrando en cinco días, un comodín es una superficie de ataque gratuita. Además, cada preview consume minutos de Actions y de compilación de Vercel, que ahora se pagan contra la cuota del repositorio privado (P-21).
 
@@ -103,11 +103,11 @@ Decisiones técnicas del plan y sus alternativas. La tabla inicial la respondió
 
 ## D10. El registro de la plataforma no recibe la posición de quien consulta
 
-**Decisión**: no se activa ningún reenvío de registros (Log Drains) en Vercel, y la 006 deja escrito que la posición de quien consulta no puede viajar en la URL de las solicitudes. La forma de la consulta del mapa es de la 005, y P-37 (cómo se envía la posición) sigue abierta.
+**Decisión**: no se activa ningún reenvío de registros (Log Drains) en Vercel, y la 006 deja escrito que la posición de quien consulta no puede viajar en la URL de las solicitudes. La forma de la consulta del mapa es de la 005, que la resolvió el 15-11-2026: la posición viaja en el cuerpo de `POST /ofertas/cercanas` (`specs/005-mapa-lista/research.md`, D1; pull request #8). Falta que D. Soto anote la respuesta a P-37 en el PRD.
 
 **Razón**: la constitución II prohíbe que la posición quede en la URL o en los logs. Desplegar significa que la plataforma registra la ruta de cada solicitud: si la 005 manda latitud y longitud como parámetros de una solicitud `GET`, quedan retenidas en los registros de Vercel, no solo en los de la API. La 006 es quien opera la plataforma, así que la restricción se escribe aquí y se avisa a la 005.
 
-**Consecuencia**: si el equipo decide que la 005 use `GET` con coordenadas en la URL, esta decisión se incumple. Se avisa el mismo día a C. Figueroa (plan de desarrollo §5).
+**Consecuencia**: si una especificación posterior manda coordenadas en la URL de un `GET`, esta decisión se incumple. La 005 ya la cumple.
 
 ## D11. El tiempo de despliegue se mide, no se estima
 
@@ -123,4 +123,16 @@ Decisiones técnicas del plan y sus alternativas. La tabla inicial la respondió
 
 **Razón**: FR-007 y el escenario 2 de la historia 2. El CI ya corre en cada pull request, pero hoy nada impide integrar con el CI en rojo.
 
-**Por confirmar**: si la configuración de ramas protegidas de un repositorio privado exige algún plan de GitHub; se verifica al configurarla. La cuota de minutos del repositorio privado también está por confirmar (P-21, §13.3 del PRD).
+**Revisado el 15-11-2026**: según la documentación de GitHub, las ramas protegidas y los conjuntos de reglas solo están disponibles en repositorios **privados** con GitHub Pro, Team o Enterprise; con GitHub Free, solo en repositorios públicos (<https://docs.github.com/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches>). Como el repositorio es privado (P-21), FR-007 depende del plan de la cuenta dueña. **Por confirmar**: qué plan tiene esa cuenta. Si es Free, las salidas son obtener Pro (por ejemplo, con el beneficio para estudiantes), volver público el repositorio (reabre P-21) o dejar FR-007 como acuerdo del equipo sin bloqueo automático y registrarlo en el PRD. La cuota de minutos del repositorio privado también está por confirmar (P-21, §13.3 del PRD).
+
+## D13. Vercel Hobby y el repositorio privado
+
+**Riesgo detectado el 15-11-2026, sin decisión todavía.** La guía de Vercel indica que, con un repositorio privado, quien empuja el commit debe ser el dueño del equipo Hobby (o miembro de un equipo Pro); los commits de otros colaboradores no se despliegan (<https://vercel.com/kb/guide/commits-not-triggering-deployments>). Con seis personas integrando a `main`, FR-008 ("integrar es publicar") puede no cumplirse para las integraciones que no haga el dueño de la cuenta de Vercel.
+
+**Por confirmar**: si una integración hecha con el botón de GitHub cuenta como commit de quien integra; se comprueba con el primer despliegue (T032).
+
+**Salidas posibles**, para que el equipo elija:
+
+- *Que integre a `main` siempre el dueño de la cuenta de Vercel*: no cambia nada más, pero concentra las integraciones en una persona.
+- *Desplegar con la CLI de Vercel o un deploy hook*: deja de ser automático al integrar; hay que medir RNF-P-3 de otra forma.
+- *Volver público el repositorio*: quita la restricción y la de D12, pero reabre P-21.

@@ -54,7 +54,7 @@ Cómo comprobar que la especificación funciona, en orden. Cada paso tiene un re
 | 4.2 | `curl http://localhost:8000/health` | Responde 200 |
 | 4.3 | Verificar que el esquema quedó aplicado | Las tablas de `db/migrations/` existen |
 
-**Advertencia**: el `docker-compose.yml` nunca se probó en una máquina limpia (spec, historia 4). Es el único paso que no se puede hacer en la máquina de quien desarrolla, y el único que puede fallar por algo ajeno al código.
+**Advertencia**: el `docker-compose.yml` no se ha probado en una máquina limpia (spec, historia 4). El 15-11-2026 se corrigió un defecto que impedía arrancar la base (pull request #11) y se probó desde un volumen vacío en un computador del equipo, pero no en una máquina sin el repositorio ni midiendo el tiempo: 4.1 sigue pendiente.
 
 ## 5. Un despliegue fallido no deja producción a medias (caso límite)
 
@@ -80,4 +80,6 @@ Se llena cuando se corre, no antes. No se inventan valores (constitución V).
 
 | Fecha | Qué se validó | Resultado | Quién |
 |---|---|---|---|
-| | | | |
+| 15-11-2026 | 2.2: pull request de `006-despliegue-ci` con los dos trabajos del CI | Ambos aprobaron. **Por confirmar**: enlace a la corrida de Actions | M. Figueroa |
+| 15-11-2026 | Prueba negativa del CI en la rama temporal `prueba-ci-fallida`, con una prueba de Vitest que falla a propósito | Actions marcó el trabajo de la PWA como fallido; el pull request se cerró sin integrar. No valida 2.1: `main` no está protegida. **Por confirmar**: el enlace a la corrida y el número de pruebas aprobadas | M. Figueroa |
+| 15-11-2026 | 4.2 y 4.3, desde un volumen vacío y con la corrección del pull request #11 | `/health` respondió 200 y las migraciones `0001` a `0003` quedaron aplicadas. Sin medición de tiempo ni máquina limpia (4.1 pendiente) | D. Soto |

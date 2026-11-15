@@ -11,8 +11,8 @@ rama → pull request → CI (API y PWA) → integrar a main → Vercel compila 
 ```
 
 1. **Pull request**: el CI corre los dos trabajos y el resultado se ve en el pull request (FR-006, RNF-M-2).
-2. **Integración**: `main` está protegida con esos dos trabajos como verificaciones obligatorias; con uno en rojo, no se integra (FR-007).
-3. **Despliegue**: Vercel compila y publica los dos proyectos al detectar el cambio en `main`, sin pasos manuales (FR-008). El tiempo se mide y se anota (research D11).
+2. **Integración**: `main` está protegida con esos dos trabajos como verificaciones obligatorias; con uno en rojo, no se integra (FR-007). **Todavía no está configurada** y depende del plan de GitHub de la cuenta dueña (research D12).
+3. **Despliegue**: Vercel compila y publica los dos proyectos al detectar el cambio en `main`, sin pasos manuales (FR-008). El tiempo se mide y se anota (research D11). Con el repositorio privado, Vercel Hobby puede no desplegar las integraciones que no haga el dueño de la cuenta (research D13).
 4. **Verificación**: `/health` responde y la PWA carga desde un teléfono ([quickstart.md](../quickstart.md)).
 
 **No hay entorno de staging.** Los previews están desactivados (research D6): lo que se prueba en la nube es producción. Los cambios riesgosos se prueban en local antes de integrar.
@@ -46,7 +46,7 @@ rama → pull request → CI (API y PWA) → integrar a main → Vercel compila 
 | `FOTOS_URL_BASE` | La dirección pública del bucket; la 003 la usa en `url_publica()` |
 | Escritura | La API, con el token de R2 de las variables de entorno |
 
-**Por confirmar**: el límite de tasa del subdominio `r2.dev` y si Cloudflare lo recomienda solo para desarrollo. Se confirma al crear el bucket.
+El subdominio `r2.dev` tiene límite de tasa y Cloudflare lo recomienda solo para desarrollo: alcanza para E3, no para el piloto (research D5). **Por confirmar**: el valor del límite.
 
 ## Vuelta atrás
 
@@ -67,7 +67,7 @@ Cuando un despliegue deja producción inutilizable:
 | Aplicar las migraciones en Supabase y registrarlas | M. Figueroa | plan de desarrollo §7 |
 | Proteger `main` | M. Figueroa | FR-007 |
 | Anotar C-15 (purga fuera del MVP) en el PRD §15 | D. Soto | research D1 |
-| Avisar a la 005 que la posición no va en la URL | A. Bustos | research D10 |
+| ~~Avisar a la 005 que la posición no va en la URL~~: resuelto por la 005 el 15-11-2026 | — | research D10 |
 | Medir el tiempo de despliegue y anotarlo | M. Figueroa | research D11 |
 
 ## Lo que esta especificación **no** cubre

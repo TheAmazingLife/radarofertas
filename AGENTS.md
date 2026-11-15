@@ -96,34 +96,9 @@ La PWA se escribe en TypeScript (`.ts` y `.tsx`), con `strict` activado.
 
 `.github/workflows/ci.yml` corre Flake8 y Pytest para la API, y ESLint, la verificación de tipos, Vitest y el build para la PWA, en cada push a `main` y en cada pull request.
 
+La API se prueba contra un PostGIS temporal con las migraciones aplicadas.
 
-#### Validación de CI
-
-Verificaciones de la API:
-- Flake8 para análisis estático.
-- Pytest para pruebas automatizadas.
-- PostgreSQL/PostGIS temporal con migraciones aplicadas.
-
-Verificaciones de la PWA:
-- `npm run lint`: análisis estático con ESLint.
-- `npm run typecheck`: verificación de TypeScript.
-- `npm test`: pruebas automatizadas con Vitest.
-- `npm run build`: compilación para producción.
-
-Validación comprobada el 15-11-2026:
-- PR de `006-despliegue-ci`: ambos trabajos aprobaron.
-- Prueba negativa en rama temporal `prueba-ci-fallida`:
-  45 pruebas de la PWA aprobaron y una falló intencionalmente.
-- GitHub Actions detectó correctamente el fallo de Vitest
-  y marcó el trabajo de la PWA como fallido.
-- El PR experimental se cerró sin integrarse.
-- Se comprobó la detección de errores, pero todavía no se ha
-  validado el bloqueo automático del merge mediante protección de ramas.
-
-Pendiente:
-- Configurar la protección de `main` para exigir los dos checks
-  antes de permitir un merge. Requiere permisos de administración.
-- Verificar el despliegue automático después de integrar a `main`.
+La protección de `main` (exigir los dos trabajos antes de integrar) y el despliegue automático todavía no están configurados. El registro de lo que se ha validado está en `specs/006-despliegue-ci/quickstart.md`.
 
 ### Spec Kit
 
