@@ -44,6 +44,8 @@ radarofertas/
 │   └── seeds/
 ├── .github/workflows/
 ├── .specify/           Spec Kit: constitución, plantillas y scripts
+├── .opencode/commands/ Comandos de Spec Kit para OpenCode
+├── .claude/skills/     Habilidades de Spec Kit para Claude Code
 └── docker-compose.yml  Entorno local: API + PostGIS
 ```
 
