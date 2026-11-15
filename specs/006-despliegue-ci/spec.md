@@ -96,7 +96,7 @@ Un integrante levanta la API y la base de datos en su computador, en Windows, ma
 - **FR-010**: El entorno local DEBE levantarse en Windows, macOS y Linux en 15 minutos o menos siguiendo la documentación (RNF-P-1).
 - **FR-011**: La documentación de comandos (`AGENTS.md`) DEBE actualizarse con el despliegue y las direcciones públicas.
 - **FR-012**: La base de datos de producción DEBE crearse en la región de São Paulo, por latencia (P-8, decidida el 12-11-2026). Queda pendiente confirmar que el acuerdo de tratamiento de datos del proveedor cubre la transferencia internacional (Ley 21.719).
-- **FR-013**: El repositorio DEBE ser [NEEDS CLARIFICATION: ¿público o privado? Pregunta P-21 del PRD; define la cuota de minutos de la integración continua y si se exponen los documentos del curso].
+- **FR-013**: El repositorio es privado (P-21, decidida el 15-11-2026; PRD §13.3). La cuota de minutos de la integración continua se administra con ese supuesto y se invita a quien necesite acceso.
 
 ### Key Entities
 

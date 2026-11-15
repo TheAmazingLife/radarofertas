@@ -21,7 +21,7 @@ Este documento reúne todo lo que el equipo sabe del producto, para iterarlo y s
 | **Guion E2** | `docs/e2/Guion E2 RadarOfertas.html` |
 | **Enunciado** | `docs/curso/Enunciado_Proyecto_Semestral.pdf` |
 | **Rúbricas** | `docs/curso/Rubricas_Proyecto_Semestral.pdf` |
-| **ADR-00x** | Decisiones de arquitectura citadas en E2. Sus archivos **no están en el repositorio** (ver P-20) |
+| **ADR-00x** | Decisiones de arquitectura, en `docs/adr/` (índice en `docs/adr/README.md`). ADR-001 a ADR-005 son de E2; desde ADR-006, del desarrollo |
 
 Cuando E2 contradice al SRS, manda E2. Las decisiones posteriores a E1 que el SRS todavía no refleja están en el [registro de cambios](#15-registro-de-cambios-respecto-del-srs-de-e1).
 
@@ -198,7 +198,7 @@ Detalle completo de flujos en SRS §3.2. Aquí van el enunciado vigente, los cri
 
 | ID | Título | Prioridad | Actores | Criterio de aceptación vigente | Cambio desde E1 |
 |---|---|---|---|---|---|
-| RF-1 | Captura y compresión | M | Contribuyente | Dada una foto de 4,5 MB, cuando el usuario la carga, se procesa en el cliente: redimensión máx. 1280×720, WebP en Android o JPEG en iPhone, **≤ 500 KB**, sin etiquetas EXIF de GPS | Era WebP < 250 KB (ADR-005) |
+| RF-1 | Captura y compresión | M | Contribuyente | Dada una foto de 4,5 MB, cuando el usuario la carga, se procesa en el cliente: lado mayor ≤ 1280 px, WebP en Android o JPEG en iPhone, **≤ 500 KB**, sin etiquetas EXIF de GPS | Era WebP < 250 KB y máx. 1280×720 (ADR-005) |
 | RF-2 | Geolocalización y ajuste manual | M | Contribuyente | Con GPS activo, en ≤ 5 s el pin queda en la posición del dispositivo y se muestra el radio de precisión; si es peor que 50 m, se pide ajustar el pin | — |
 | RF-3 | Publicación estructurada | M | Contribuyente | Dados foto y pin válidos y sesión activa, al publicar la API responde 201, la oferta queda **`pendiente`**, y una vez aprobada aparece en el mapa de otro cliente en **≤ 5 s desde la aprobación**. `expires_at` = `created_at` + 24 h (**por confirmar**, P-2) | La oferta ya no queda activa al publicar (aprobación previa) |
 | RF-4 | Mapa con agrupación | M | Explorador (sin cuenta) | Dadas 8 ofertas aprobadas a < 50 m entre sí, en zoom 14 se ve un clúster con el número 8; al tocarlo se ven los 8 pines | Sin cuenta (ADR-003); solo ofertas `aprobada` |
@@ -248,9 +248,9 @@ Fuente: SRS §4, salvo cambios marcados.
 | ID | Objetivo | Verificación | Cambio desde E1 |
 |---|---|---|---|
 | RNF-D-1 | ≥ 99 % entre 08:00 y 22:00 (~4,2 h de caída al mes) | UptimeRobot cada 5 min contra `/health`, que no consulta la BD | — |
-| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | `pg_dump` horario a un bucket privado de R2; restauración cronometrada en el sprint 1 | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10) |
+| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | `pg_dump` horario a un bucket privado de R2, solo de `usuario`, `evento_emisor` y `categoria` (ADR-007); restauración cronometrada al construir el job (después de E3) | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10). Las ofertas no se respaldan: así la purga ≤ 25 h alcanza también a las copias (ADR-007) |
 
-Respaldo, según Guía E2 pregunta 3 (**propuesta**): retención de 7 días (168 copias de < 1 MB, < 170 MB); alarma si el job falla 2 veces seguidas; al restaurar pueden volver ofertas vencidas, que la purga siguiente elimina.
+Respaldo: retención de 7 días (ADR-001; 168 copias de < 1 MB, < 170 MB, según la Guía E2, pregunta 3). Solo incluye `usuario`, `evento_emisor` y `categoria`: como las ofertas no se respaldan, una restauración no las trae de vuelta (ADR-007). Alarma si el job falla 2 veces seguidas (**propuesta**, P-16).
 
 ### 6.3 Seguridad
 
@@ -261,7 +261,7 @@ Respaldo, según Guía E2 pregunta 3 (**propuesta**): retención de 7 días (168
 | RNF-S-3 | TLS ≥ 1.2 y HSTS en el 100 % del tráfico; cifrado en reposo del proveedor (AES-256) | SSL Labs ≥ A; documentación de cifrado de Supabase y R2 (en E1 decía Neon y R2) |
 | RNF-S-4 | 0 % de etiquetas EXIF de GPS en las fotos | Test unitario sobre el pipeline del cliente (TC-01). PoC: 0 fotos con GPS (Guía E2 C4) |
 | RNF-S-5 | 100 % de consultas SQL parametrizadas; 100 % de campos validados por esquema; 0 hallazgos de severidad alta | Semgrep/Snyk en cada PR; OWASP ZAP baseline antes de E3 |
-| RNF-S-6 (ID provisional) | Límite de 60 consultas/min por IP para el mapa sin cuenta | **Propuesta** en la Guía E2 (R-9); no está en E2 ni en el SRS (P-15) |
+| RNF-S-6 (ID provisional) | Límite de 60 consultas/min por IP para el mapa sin cuenta; HTTP 429 con `Retry-After` | Adoptado en ADR-003 (decisión 3); se construye después de E3. La IP no se registra en los logs; dónde vive el contador se define al construirlo (P-15, §13.3) |
 
 La API debe consultar el estado de la cuenta en cada publicación, porque un JWT sigue siendo válido hasta que expira aunque la cuenta se suspenda (Guía E2, puntos abiertos). El diagrama de secuencia de E2 ya lo hace.
 
@@ -359,7 +359,7 @@ Idea central: casi todo nace y muere en un día. Persisten la cuenta (`USUARIO`)
 | Ofertas pendientes y rechazadas, y sus fotos | **Por confirmar** (P-3) | Guía E2, puntos abiertos |
 | Cuentas | Mientras estén activas o hasta la baja voluntaria | SRS §5.3 |
 | `EVENTO_EMISOR` | **Por confirmar** (P-14) | Guía E2, puntos abiertos |
-| Respaldos `pg_dump` | 7 días (**propuesta**) | Guía E2 pregunta 3 |
+| Respaldos `pg_dump` | 7 días, y solo `usuario`, `evento_emisor` y `categoria` | ADR-001; ADR-007 |
 | Métricas agregadas sin identificadores | Para evaluar el proyecto | SRS §5.1 |
 
 ### 8.5 Datos de desarrollo
@@ -433,7 +433,7 @@ Fuente: Guía E2 C5 (PlantUML/Mermaid). Las rutas son las del diagrama; el contr
 | Primera respuesta tras 30 min sin tráfico (Vercel + Supabase, n = 10) | ≤ 3 s (p95) | 2,36 s (p50 1,83 s) | Cumple |
 | Egress de Supabase | ≤ 2,5 GB/mes | 0,64 GB/mes (13 % de 5 GB) | Cumple; decisiva frente a ALT-4 |
 
-Fuente: E2 L7. Pendiente para el sprint 1: respaldo `pg_dump` y ajuste de calidad con fotos más pesadas en iOS. Los datos de entorno (modelos, SO, red, región, herramienta) están en `poc/resultados.md` según la Guía E2, pero ese archivo no está en el repositorio (P-20).
+Fuente: E2 L7. Pendiente para el sprint 1: respaldo `pg_dump` y ajuste de calidad con fotos más pesadas en iOS. Los datos de entorno (modelos, SO, red, región, herramienta) están en `docs/poc/resultados.md`, con los datos crudos en `docs/poc/datos/`.
 
 ### 9.6 Ciencias de la ingeniería aplicadas
 
@@ -471,7 +471,7 @@ Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarroll
 | Vercel Hobby | Al exceder una cuota, la función se pausa hasta 30 días | Uso bajo; monitoreo con UptimeRobot |
 | Cloudflare R2 | 10 GB, 1 M escrituras y 10 M lecturas al mes; egress gratis | Uso estimado bajo el 5 % |
 | Teselas OSM | Política de uso razonable | Caché en el navegador y CARTO como alternativa (R-6) |
-| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21) |
+| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21, decidida el 15-11-2026: privado, §13.3) |
 
 Fuente: Guía E2 preguntas 2 y 6; E2 L1.
 
@@ -489,7 +489,7 @@ Normativa: Ley 19.628 modificada por la Ley 21.719 (D.O. 13-12-2024), vigente de
 | Minimización | No se piden nombre, RUT, teléfono, edad, perfiles sociales ni identificadores publicitarios; no hay rastreo en segundo plano | SRS §5.3 |
 | Seguridad | TLS ≥ 1.2 y HSTS; cifrado en reposo del proveedor; bcrypt/Argon2; JWT firmados; EXIF borrado en el cliente; MFA en el acceso administrativo a la BD; entornos separados con datos sintéticos | SRS §5.3 |
 | Control de acceso por rol | Roles `usuario` y `moderador`; matriz de permisos **por definir** (el enunciado pide control de acceso por rol y registro de auditoría) | Enunciado §5.3; Guía E2 C2 |
-| Conservación | Ofertas y fotos ≤ 25 h; cuentas hasta la baja; respaldos 7 días (**propuesta**, hay que declararlo porque las copias contienen correos, hashes y ofertas ya purgadas) | SRS §5.3; Guía E2 pregunta 3 |
+| Conservación | Ofertas y fotos ≤ 25 h; cuentas hasta la baja; respaldos 7 días, sin ofertas (ADR-001, ADR-007); hay que declararlo porque las copias contienen correos y hashes | SRS §5.3; Guía E2 pregunta 3; ADR-007 |
 | Derechos del titular | Solicitudes por el correo de contacto del proyecto, acuse y respuesta en ≤ 30 días corridos; baja de cuenta y retiro inmediato de una foto a pedido. Portabilidad no está cubierta en el SRS (P-27) | SRS §5.3 |
 | Menores de edad | El SRS dice que el servicio no está dirigido a menores; E2 define la población como 17 a 30 años (P-5) | SRS §5.3; Guía E2 pregunta 7 |
 | Datos de terceros en fotos | El moderador rechaza fotos con rostros o patentes antes de publicarlas; aviso al capturar (R-4) | Guía E2 pregunta 7; SRS §12 |
@@ -512,12 +512,12 @@ Exposición = probabilidad × impacto (Baja 1, Media 2, Alta 3). (E2 L12)
 | R-3 · Validación sin voluntarios o con el mapa vacío | M · A | 6 | Sube de 2 a 6 | Muestreo en el campus; sembrar ofertas reales de los 15 locales observados | < 3 voluntarios en la semana 12, o < 10 ofertas a 1 km |
 | R-2 · Ofertas falsas o spam | M · M | 4 | Baja de 6 a 4 | 3 reportes de spam o falsa ocultan; "agotada" oculta sin advertencia (RB-7); el moderador filtra el spam evidente | > 10 % de las ofertas semanales rechazadas como spam o falsas |
 | R-11 · Incumplimiento de la Ley 21.719 | M · M | 4 | Sin cambio | Hash Argon2id (E2 decía bcrypt; ver §13.3), DPA de Supabase, política de privacidad | Vulnerabilidad en la autenticación |
-| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota; caché de borde; el job horario mantiene actividad | > 3 GB de egress al día 20 |
+| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota, medido sin caché de borde (las respuestas con ofertas no la usan: ADR-006); el job horario mantiene actividad | > 3 GB de egress al día 20 |
 | R-4 · Fotos con rostros o patentes | — | 3 (antes 6) | Baja | El moderador rechaza la foto antes de publicarla; aviso al capturar | Denuncia por privacidad de terceros |
 | R-1 · Denegación de GPS | — | 4 (antes 6) | Baja | Pin manual sobre el mapa centrado | Denegación > 35 % |
 | R-5 · Sobrecarga académica | — | 4 | — | Tareas de ≤ 4 h; reunión semanal | Integrante con avance < 50 % en el sprint |
 | R-14 · Pérdida de datos sin respaldos | — | 2 | Nuevo | `pg_dump` horario a R2 privado | El job de respaldo falla 2 veces seguidas (**propuesta**) |
-| R-9 · El registro espanta usuarios | — | — | Mitigado | Mapa sin cuenta (ADR-003) + 60 consultas/min por IP (**propuesta**) | Rebote en registro > 40 % |
+| R-9 · El registro espanta usuarios | — | — | Mitigado | Mapa sin cuenta (ADR-003) + 60 consultas/min por IP (ADR-003; se construye después de E3) | Rebote en registro > 40 % |
 | R-6 · Bloqueo de teselas OSM | B · M | — | No reevaluado en E2 | Caché local y conmutación a CARTO | HTTP 429 desde OSM |
 | R-7 · Cámara en Safari iOS | M · M | — | No reevaluado en E2 | Selector de galería si falla la captura | Falla de apertura de cámara en iOS |
 | R-8 · Cuota de almacenamiento | B · M | — | No reevaluado en E2 | Foto ≤ 500 KB y purga a 24 h | Uso > 80 % del nivel |
@@ -645,9 +645,24 @@ Decisiones técnicas del plan de la especificación 002 (`specs/002-captura-foto
 | Detección de la ubicación (RF-2) | La posición se pide al entrar al paso de ubicación, sin un botón previo | Ahorra un toque frente a la meta de 30 s de RNF-U-2 (D5) |
 | Prueba de RNF-S-4 (TC-01) | La prueba automática cubre un detector de GPS en EXIF, que además revisa cada foto procesada antes de entregarla. Que el canvas de cada navegador no copie metadatos se valida a mano en dispositivos | Vitest corre sin canvas; la automatización en navegadores reales queda para después de E3 (D4) |
 
-Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías) y P-21 (repositorio público o privado).
+Decisiones del 15-11-2026, al traer los ADR al repositorio y resolver sus contradicciones con este PRD. Las tomó A. Bustos (líder técnico):
 
-Efectos sobre otras secciones, por reflejar al iterar: P-36 quita la "caché de borde" de las mitigaciones de R-13 para las consultas de ofertas (§12); P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS.
+| Pregunta | Decisión | Alcance | Fuente |
+|---|---|---|---|
+| P-15 | Rige ADR-003: se adopta el límite de 60 consultas/min por IP (RNF-S-6). Se construye después de E3. La IP no se registra en los logs; dónde vive el contador se define al construirlo | Definitiva; fuera de la línea de corte de E3 | ADR-003 |
+| P-20 | ADR-001 a ADR-005 en `docs/adr/`; resultados y datos crudos de la PoC en `docs/poc/`. Siguen sin aparecer `alternativas.md` y los diagramas Structurizr/PlantUML | Cerrada en parte | `docs/adr/README.md` |
+| P-36 | Queda registrada como ADR, porque reemplaza la caché de borde de ADR-003 | Definitiva | ADR-006 |
+| P-38 | El `pg_dump` respalda solo `usuario`, `evento_emisor` y `categoria`; las ofertas, los reportes y las confirmaciones no se respaldan. El procedimiento de restauración se fija al construir el job | Definitiva | ADR-007 |
+
+Decisión del equipo el 15-11-2026 sobre el entorno de trabajo:
+
+| Pregunta | Decisión | Alcance | Fuente |
+|---|---|---|---|
+| P-21 | El repositorio queda privado. La cuota de minutos de GitHub Actions se administra con ese supuesto y, si alguien de la comisión o de la evaluación necesita acceso, se lo invita. Verificado el 15-11-2026: una consulta anónima al remoto responde 404 y `git ls-remote` funciona con credenciales | Definitiva | `docs/plan-desarrollo.md` §6 |
+
+Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías).
+
+Efectos sobre otras secciones, por reflejar al iterar: P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS. El efecto de P-36 sobre R-13 (§12) quedó reflejado el 15-11-2026.
 
 ---
 
@@ -732,18 +747,19 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 | # | Cambio | E1 decía | Ahora | Disparador (evidencia) | Efecto verificado | Fuente | Pendiente |
 |---|---|---|---|---|---|---|---|
 | C-1 | Base de datos | Neon PostgreSQL (Free, 1 GB) | Supabase PostgreSQL + PostGIS (ADR-001) | Dimensionamiento: ~111 CU-h/mes estimadas frente a 100 gratuitas; la BD nunca se suspende con una consulta cada ~34 s (R-12) | PoC: egress 0,64 GB/mes (13 %); primera respuesta p95 2,36 s | SRS §2.3; E2 L3, L7 | Actualizar SRS §2.3, §4, §5.3, §7.4, §9.3, REF-8 |
-| C-2 | Respaldos | Restauración instantánea de 6 h de Neon | `pg_dump` horario a un bucket privado de R2 (Supabase Free no respalda) | Consecuencia de C-1 | Restauración por cronometrar en el sprint 1 | E2 L10, L11 | RNF-D-2; prueba de restauración |
+| C-2 | Respaldos | Restauración instantánea de 6 h de Neon | `pg_dump` horario a un bucket privado de R2 (Supabase Free no respalda), solo de `usuario`, `evento_emisor` y `categoria` (ADR-007) | Consecuencia de C-1. El alcance, por P-38: un respaldo completo de 7 días incumplía la purga ≤ 25 h | Restauración por cronometrar al construir el job (después de E3) | E2 L10, L11; ADR-001; ADR-007 | RNF-D-2; prueba de restauración |
 | C-3 | Pausa del proveedor | — | Supabase pausa tras 7 días de baja actividad; el job horario mantiene actividad (R-13) | Consecuencia de C-1 | — | Guía E2 pregunta 2 | — |
 | C-4 | Restricción de costo | "Exactamente US$ 0"; excluía alternativas | El costo se puntúa (25 %, escala a 12 meses) (ADR-002) | Excluir por costo dejaba fuera a ALT-2 sin compararla | Matriz y sensibilidad de E2 | E2 L5; Guía E2 C4 | Actualizar SRS §2.6 |
-| C-5 | Mapa sin cuenta | Explorador "usuario registrado / lector"; autenticación para todo | El mapa, la lista y la ficha se ven sin cuenta; la cuenta se pide para publicar, confirmar y reportar (ADR-003) | R-9 (fricción del registro) | — | Guía E2 C1, C6 | Perfiles (SRS §2.4); RNF-S-6 (P-15) |
+| C-5 | Mapa sin cuenta | Explorador "usuario registrado / lector"; autenticación para todo | El mapa, la lista y la ficha se ven sin cuenta; la cuenta se pide para publicar, confirmar y reportar (ADR-003) | R-9 (fricción del registro) | — | Guía E2 C1, C6 | Perfiles (SRS §2.4); RNF-S-6, después de E3 |
 | C-6 | ALT-4 | Monolito en VPS de US$ 6–12/mes | Evaluada en Oracle Always Free (ADR-004); queda como plan B (4,15) | Compararla con un VPS pagado no era justo | Subió a rival más cercana | E2 L4; Guía E2 C3 | — |
-| C-7 | Foto | WebP < 250 KB | ≤ 500 KB; WebP en Android, JPEG en iPhone (ADR-005) | iPhone no genera WebP en el navegador | PoC: JPEG de 298–354 KB; 860 ms en el peor caso | E2 L1, L7 | RF-1, RNF-R-2, R-8; dimensionamiento de fotos (75 MB en el pico) |
+| C-7 | Foto | WebP < 250 KB; máx. 1280×720 | ≤ 500 KB; WebP en Android, JPEG en iPhone; lado mayor ≤ 1280 px (ADR-005) | iPhone no genera WebP en el navegador | PoC: JPEG de 298–354 KB; 860 ms en el peor caso | E2 L1, L7 | RF-1, RNF-R-2, R-8; dimensionamiento de fotos (75 MB en el pico) |
 | C-8 | Aprobación previa | La oferta queda activa al publicarse | Nace `pendiente`; un USUARIO con rol `moderador` la aprueba; el mapa solo muestra `aprobada`. RF-3 "visible en ≤ 5 s" se cuenta desde la aprobación | Datos de terceros en fotos (rostros, patentes) y spam; restricción legal (T3) | — | E2 L2, L11; Guía E2 | Nuevo RF-15 (P-19); P-1 a P-4; R-15 |
 | C-9 | RB-7 | Toda oferta ocultada por reportes suma advertencia | Los reportes "agotada" ocultan pero no advierten | Agotarse es mala suerte de horario, no spam | — | E2 L12; Guía E2 C6 | Confirmar y reflejar en el SRS (P-17) |
 | C-10 | Registro de riesgos | R-1 a R-12 | R-12 cerrado; nuevos R-13, R-14, R-15; R-3 sube a 6; R-2 baja a 4; R-4 baja a 3; R-1 baja a 4 | C-1, C-8 y PoC | — | E2 L12; Guía E2 C6 | Actualizar SRS §12 |
 | C-11 | Moderador | "Moderador Comunitario Pasivo" que confirma y reporta | Además aprueba o rechaza; es un USUARIO con rol | C-8 | — | Guía E2 C2 | P-1 |
 | C-12 | Modelo de datos | Tabla relacional (SRS §5.1); `Reporte` y `Confirmacion` con `id` propio y (oferta_id, user_id) único | MER de Chen; `USUARIO.rol`; `OFERTA.estado` con pendiente/aprobada/rechazada; relación `aprueba` con `revisado_at`; PK compuesta en `reporte` y `confirmacion`; `EVENTO_EMISOR` como entidad débil | C-8 y revisión de E2 | — | E2 L2; Guía E2 C2 | P-4, P-14 |
 | C-13 | Población | Estudiantes y transeúntes del centro y del campus, ~25.000 | Jóvenes de 17 a 30 años del Gran Concepción, ~25.000 | — | — | Guía E2 C1 | P-5 |
+| C-14 | Caché de borde | Caché de 30–60 s en la consulta geográfica (mitigación de R-12) | Las respuestas con ofertas no usan caché; el mapa se refresca al volver a la aplicación y con un botón (ADR-006) | Rompía los ≤ 5 s de RF-3 y el ocultamiento inmediato de RF-9 (P-36). La PoC ya había medido el egress sin caché: 0,64 GB/mes (13 %) | — | ADR-006; PRD §13.3 | Actualizar SRS §12 (R-12) |
 
 Cambios que no son de diseño pero sí de cifras: la contingencia de ~US$ 12/mes (Neon Launch) del SRS §7.4 y §9.3 quedó obsoleta; el escenario de pago ahora es Supabase Pro a US$ 25/mes (Guía E2 pregunta 1).
 

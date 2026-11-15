@@ -20,3 +20,6 @@ coverage/
 
 # Vercel
 .vercel/
+
+# Spec Kit: caché del catálogo de integraciones, propia de cada máquina
+.specify/integrations/.cache/

@@ -1,0 +1,3 @@
+prueba,modelo,user_agent,repeticion,valor,unidad,detalle
+mapa_media,"Xiaomi redmi note 14pro","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,61.2,fps,"200 marcadores; sin animación; recorrido 6 tramos"
+mapa_peor_segundo,"Xiaomi redmi note 14pro","Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Mobile Safari/537.36",1,59,fps,"200 marcadores; sin animación"
