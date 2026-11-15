@@ -45,7 +45,9 @@ almacen().guardar(clave: str, datos: bytes, tipo: str) -> None   # solo la usa l
 | `R2_BUCKET` | vacío | Nombre del bucket. Solo con `r2` |
 | `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` | vacío | Token de R2 con lectura y escritura sobre ese bucket. Secretos: nunca en el repositorio |
 
-**En Vercel hay que poner `FOTOS_BACKEND=r2`.** Si la API detecta que corre en Vercel (variable `VERCEL`) con el backend `local`, la publicación responde 503 en vez de guardar la foto en un directorio temporal que se pierde.
+**En Vercel hay que poner `FOTOS_BACKEND=r2`.** Si la API detecta que corre en Vercel (variable de sistema `VERCEL`) con el backend `local`, la publicación responde 503 en vez de guardar la foto en un directorio temporal que se pierde. Vercel solo entrega `VERCEL` si el proyecto tiene marcada "Enable access to System Environment Variables": conviene marcarla.
+
+`FOTOS_BACKEND` debe ser exactamente `local` o `r2`: cualquier otro valor impide que la API arranque.
 
 ## Con el backend local
 

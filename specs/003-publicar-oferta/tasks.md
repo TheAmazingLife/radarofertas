@@ -103,7 +103,7 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 
 - [X] T022 Verificación: `flake8` y `CI=1 pytest -rs --cov=app` con la base arriba (ninguna "skipped"); `npm run lint`, `typecheck`, `test` y `build`
 - [X] T023 Prueba de humo con uvicorn real y el backend local por defecto: registrarse, publicar con `curl`, revisar la fila con `psql` y abrir la foto
-- [ ] T024 Validaciones manuales de quickstart.md en el navegador
+- [ ] T024 Validaciones manuales de quickstart.md en el navegador. Hecho en parte el 15-11-2026 con Chromium sin interfaz (Playwright) en un computador: validaciones 1 a 4, 6 a 8, 10 y 11 sin fallas. Faltan la 5 (necesita el mapa de la 005), la 9 y la prueba en teléfonos reales
 - [ ] T025 Comprobar los cuatro límites del rectángulo sobre OpenStreetMap (research.md D7)
 - [ ] T026 Backend R2 contra el bucket real, cuando exista (006). **Por confirmar**
 - [ ] T027 Enviar a D. Soto las decisiones de research.md para el PRD §13.3 (P-24, P-25 y D1 a D13), y avisar al equipo lo compartido (plan.md)

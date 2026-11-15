@@ -14,7 +14,7 @@ Decisiones técnicas del plan y sus alternativas. Las tres primeras de la tabla 
 
 **Decisión**: `POST /ofertas` recibe en una sola solicitud `multipart/form-data` la foto y los campos. La API valida, sube la foto al almacenamiento y crea la oferta.
 
-**Razón**: es la secuencia del PRD §9.3 (paso 4: `PutObject` en R2 desde la API, luego `INSERT`). Una sola solicitud deja la validación entera en el servidor (FR-007), y la API puede comprobar el tipo real de la foto antes de guardarla (FR-006). La foto pesa 500 KB o menos (constitución III), muy por debajo del límite de cuerpo de una función de Vercel; el límite exacto del plan Hobby se verifica en el despliegue (006), **por confirmar**.
+**Razón**: es la secuencia del PRD §9.3 (paso 4: `PutObject` en R2 desde la API, luego `INSERT`). Una sola solicitud deja la validación entera en el servidor (FR-007), y la API puede comprobar el tipo real de la foto antes de guardarla (FR-006). La foto pesa 500 KB o menos (constitución III), muy por debajo del límite de 4,5 MB para el cuerpo de una solicitud a una función de Vercel (documentación de Vercel, "Functions limitations", consultada el 15-11-2026).
 
 **Alternativas consideradas**:
 
@@ -29,7 +29,7 @@ Decisiones técnicas del plan y sus alternativas. Las tres primeras de la tabla 
 
 Con el backend local, la API sirve las fotos en `GET /ofertas/fotos/{clave}`, para que la 004 y la 005 las vean en desarrollo con la misma `url_publica()` que en producción.
 
-**Riesgo cubierto**: en Vercel el disco es temporal. Si alguien despliega sin `FOTOS_BACKEND=r2`, las fotos se perderían sin aviso. La API detecta Vercel (variable `VERCEL`, que la plataforma define) y en ese caso responde 503 en vez de guardar.
+**Riesgo cubierto**: en Vercel el disco es temporal. Si alguien despliega sin `FOTOS_BACKEND=r2`, las fotos se perderían sin aviso. La API detecta Vercel por la variable de sistema `VERCEL` (vale `1` en compilación y en ejecución según la documentación de Vercel, "System environment variables", consultada el 15-11-2026) y en ese caso responde 503 en vez de guardar. **Ojo**: Vercel solo entrega esa variable si el proyecto tiene marcada la opción "Enable access to System Environment Variables"; sin ella, la guardia no actúa. Se agregó en la implementación; no estaba en el plan del 15-11-2026.
 
 **Alternativas consideradas**:
 
@@ -38,11 +38,11 @@ Con el backend local, la API sirve las fotos en `GET /ofertas/fotos/{clave}`, pa
 
 ## D3. `boto3`, importado solo cuando se usa R2
 
-**Decisión**: `AlmacenR2` usa `boto3` con `endpoint_url` de R2 y `region_name="auto"`. Se importa dentro de la función que crea el cliente, no al cargar el módulo, y el cliente se reutiliza entre solicitudes de una misma instancia.
+**Decisión**: `AlmacenR2` usa `boto3` con `endpoint_url` de R2 y `region_name="auto"`, como el ejemplo de Cloudflare ("R2 · boto3", consultado el 15-11-2026). Se importa dentro de la función que crea el cliente, no al cargar el módulo, y el cliente se reutiliza entre solicitudes de una misma instancia.
 
 **Razón**: `boto3` es pesado de importar; las consultas públicas (005) comparten el proceso y no deben pagar ese arranque en frío (RNF-R-4).
 
-**Por confirmar**: desde la versión 1.36, `boto3` calcula sumas de verificación nuevas por defecto, y la documentación de Cloudflare para R2 recomienda configurarlas como `when_required`. El cliente se crea con `request_checksum_calculation="when_required"` y `response_checksum_validation="when_required"` (por eso `requirements.txt` pide `boto3>=1.36`). Si basta o sobra se confirma cuando exista el bucket (006). Hasta entonces, el backend R2 solo está probado con un cliente falso.
+**Por confirmar**: el cliente se crea con `request_checksum_calculation="when_required"` y `response_checksum_validation="when_required"`, para que `boto3` solo calcule sumas de verificación cuando la operación las exige. Se hizo de memoria, porque versiones recientes de `boto3` cambiaron ese comportamiento por defecto y hubo reportes de incompatibilidad con R2; la página de Cloudflare para `boto3` no lo menciona. Esas opciones existen desde `boto3` 1.36 (por eso `requirements.txt` pide `boto3>=1.36`). Si hacen falta o sobran se confirma cuando exista el bucket (006). Hasta entonces, el backend R2 solo está probado con un cliente falso.
 
 **Alternativas consideradas**: *firmar las solicitudes a mano con `httpx`*: menos peso, pero implementar SigV4 es código de seguridad propio sin necesidad.
 
@@ -69,7 +69,7 @@ Con el backend local, la API sirve las fotos en `GET /ofertas/fotos/{clave}`, pa
 
 ## D6. Validar la foto por su contenido
 
-**Decisión**: se leen como máximo 500 KB + 1 byte; si hay más, 413 sin seguir leyendo. El tipo se decide por los bytes iniciales (JPEG: `FF D8 FF`; WebP: `RIFF....WEBP`), no por el `Content-Type` que manda el cliente; cualquier otra cosa, 415.
+**Decisión**: la API lee como máximo 500 KB + 1 byte de la foto recibida; si hay más, 413. (El servidor ya recibió el archivo completo; lo que se evita es cargarlo entero en memoria.) El tipo se decide por los bytes iniciales (JPEG: `FF D8 FF`; WebP: `RIFF....WEBP`), no por el `Content-Type` que manda el cliente; cualquier otra cosa, 415.
 
 **Razón**: FR-006 y RNF-S-5. El cliente (002) ya garantiza ambas cosas, pero el servidor no puede confiar en él. El límite es el mismo `PESO_MAXIMO` de `apps/web/src/captura/comprimir.ts`.
 
@@ -105,7 +105,7 @@ Con el backend local, la API sirve las fotos en `GET /ofertas/fotos/{clave}`, pa
 
 ## D9. Idempotencia con un id generado por el cliente
 
-**Decisión**: el cliente genera un UUID por borrador y lo manda como campo `id`. Si esa misma cuenta ya publicó ese `id`, la API responde 200 con la oferta existente, sin guardar otra foto ni otro evento. Si el `id` es de otra cuenta, 409. Si dos solicitudes con el mismo `id` llegan a la vez, la segunda choca con la llave primaria, borra su foto y responde la existente. El campo es opcional: sin `id`, la base genera uno.
+**Decisión**: el cliente genera un UUID por borrador y lo manda como campo `id`. Si esa misma cuenta ya publicó ese `id`, la API responde 200 con la oferta existente, sin guardar otra foto ni otro evento. Si el `id` es de otra cuenta, 409. Si dos solicitudes con el mismo `id` llegan a la vez, la segunda choca con la llave primaria, borra su foto y responde la existente. El campo es opcional: sin `id`, la API genera uno.
 
 **Razón**: el caso borde "doble toque en Publicar" y FR-013 (reintentar tras una falla de conexión). Si la respuesta se perdió pero la oferta sí se creó, el reintento no la duplica. El botón deshabilitado mientras se envía cubre el doble toque en la misma pantalla, pero no el reintento.
 

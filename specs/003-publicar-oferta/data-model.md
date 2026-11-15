@@ -10,7 +10,7 @@ Tabla `oferta`. Una fila por publicación aceptada.
 
 | Campo | Tipo | Regla | Origen |
 |---|---|---|---|
-| `id` | uuid | El que manda el cliente (idempotencia, research D9) o uno que genera la base | FR-013 |
+| `id` | uuid | El que manda el cliente (idempotencia, research D9) o uno que genera la API | FR-013 |
 | `descripcion` | texto | Sin espacios alrededor; de 1 a 140 caracteres. Se guarda tal cual: no se interpreta HTML | FR-002, RNF-S-5 |
 | `precio_ref` | entero | Queda nulo (research D12) | — |
 | `ubicacion` | geography(Point, 4326) | `ST_SetSRID(ST_MakePoint(lon, lat), 4326)`. Dentro del área de servicio | FR-008, RB-3 |

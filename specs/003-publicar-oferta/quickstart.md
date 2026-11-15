@@ -35,7 +35,7 @@ En Chrome con las herramientas de desarrollo en modo teléfono. La ubicación se
 |---|---|---|---|
 | 1 | Sin sesión, abrir `/publicar` | Lleva a `/ingresar`; al ingresar, vuelve a `/publicar` | FR-001 |
 | 2 | Capturar foto y pin en Concepción, elegir categoría, escribir "Protector solar 2x1" y publicar | "Tu oferta está en revisión" | FR-002, FR-004 |
-| 3 | Revisar con `psql`: `select estado, expires_at - created_at from oferta;` y `select tipo from evento_emisor;` | `pendiente`, `24:00:00`, `publicacion` | FR-003, FR-010, FR-011 |
+| 3 | Revisar con `psql`: `select estado, expires_at - created_at from oferta;` y `select tipo from evento_emisor;` | `pendiente`, `1 day` (24 h exactas), `publicacion` | FR-003, FR-010, FR-011 |
 | 4 | Abrir `http://localhost:8000/ofertas/fotos/<imagen_key>` | Se ve la foto | FR-005 |
 | 5 | Abrir el mapa en otra ventana | La oferta no aparece | FR-003, RB-9 |
 | 6 | Publicar con la descripción vacía o sin categoría | Mensaje en el campo; no sale ninguna solicitud | FR-002, historia 2 |
