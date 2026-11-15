@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** (pendiente de verificar con usuarios) |
+| Estado | **Aceptada** (pendiente de verificar con usuarios). La caché de borde (decisión 3) la reemplaza [ADR-006](ADR-006-consultas-sin-cache-de-borde.md) |
 | Fecha | 2026-10-19 |
 | Decide | Alonso Bustos (líder técnico) |
 | Iteración | 3 (para E3, criterio C1) |

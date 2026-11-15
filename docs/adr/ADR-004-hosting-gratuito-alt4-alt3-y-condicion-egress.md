@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Aceptada** |
+| Estado | **Aceptada**. [ADR-006](ADR-006-consultas-sin-cache-de-borde.md) precisa la condición de reapertura: el egress se mide sin caché de borde |
 | Fecha | 2026-10-19 |
 | Decide | Alonso Bustos (líder técnico) |
 | Iteración | 4 (para E3, criterio C1) |
