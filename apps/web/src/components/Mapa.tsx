@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { MapContainer, TileLayer, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, useMap, useMapEvents } from 'react-leaflet'
 import { Link } from 'react-router-dom'
 import { CENTRO_PREDEFINIDO, ZOOM_INICIAL, type Coordenadas } from '../lib/config'
 import Agrupador from '../mapa/Agrupador'
+import CapaBase from '../mapa/CapaBase'
 import { distanciaM } from '../mapa/haversine'
 import '../mapa/mapa.css'
 import { useOfertasCercanas } from '../mapa/useOfertasCercanas'
@@ -47,8 +48,18 @@ function Seguimiento({ origen, centroConsultado, radioKm, consultar }: Seguimien
 // Mapa de ofertas aprobadas y vigentes con marcadores agrupados (RF-4).
 // Se ve sin cuenta (ADR-003).
 export default function Mapa() {
-  const { origen, centroConsultado, radioKm, ofertas, cargando, error, consultar, recargar } =
-    useOfertasCercanas()
+  const {
+    origen,
+    esCentroPorDefecto,
+    centroConsultado,
+    radioKm,
+    ofertas,
+    cargando,
+    error,
+    consultar,
+    recargar,
+  } = useOfertasCercanas()
+  const sinOfertas = !cargando && !error && ofertas.length === 0
 
   return (
     <div className="mapa-vista">
@@ -57,10 +68,7 @@ export default function Mapa() {
         center={[CENTRO_PREDEFINIDO.lat, CENTRO_PREDEFINIDO.lon]}
         zoom={ZOOM_INICIAL}
       >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-        />
+        <CapaBase />
         <Agrupador ofertas={ofertas} />
         <Seguimiento
           origen={origen}
@@ -88,6 +96,23 @@ export default function Mapa() {
           </p>
         )}
       </div>
+      {(esCentroPorDefecto || sinOfertas) && (
+        <div className="mapa-vista__avisos">
+          {esCentroPorDefecto && (
+            // Sin permiso de ubicación se explora desde el centro predefinido (RF-4).
+            <p className="aviso mapa-vista__aviso">
+              No tenemos tu ubicación: mostramos las ofertas alrededor de la Plaza de la
+              Independencia.
+            </p>
+          )}
+          {sinOfertas && (
+            // RF-4 EX-1: el mapa vacío no debe parecer una falla.
+            <p className="aviso mapa-vista__aviso" role="status">
+              No hay ofertas cerca. <Link to="/publicar">Publica una</Link>.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   )
 }

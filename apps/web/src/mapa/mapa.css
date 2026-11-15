@@ -33,6 +33,25 @@
   box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
 }
 
+/* Avisos abajo, sobre la atribución del mapa base. */
+.mapa-vista__avisos {
+  position: absolute;
+  z-index: 1000;
+  left: 12px;
+  right: 12px;
+  bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mapa-vista__aviso {
+  margin: 0;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 35%);
+  pointer-events: auto;
+}
+
 .mapa__pin {
   background: none;
   border: 0;

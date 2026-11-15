@@ -63,12 +63,12 @@ API en `apps/api/app/routers/consultas.py` y `apps/api/tests/test_consultas.py`;
 
 ## Phase 5: User Story 3 - Explorar sin dar la ubicación (P2) · PR 4, recortable
 
-- [ ] T015 [US3] Aviso del centro predefinido en la lista y en el mapa (FR-003, RF-5 FA-1)
+- [X] T015 [US3] Aviso del centro predefinido en la lista y en el mapa (FR-003, RF-5 FA-1)
 
 ## Phase 6: User Story 4 - Cuando no hay nada que mostrar (P2) · PR 4, recortable
 
-- [ ] T016 [P] [US4] "No hay ofertas cerca" con enlace a `/publicar` en el mapa y la lista (FR-009)
-- [ ] T017 [P] [US4] `apps/web/src/mapa/CapaBase.tsx`: respaldo CARTO tras 3 errores de teselas, con su atribución (FR-010, FR-014)
+- [X] T016 [P] [US4] "No hay ofertas cerca" con enlace a `/publicar` en el mapa y la lista (FR-009)
+- [X] T017 [P] [US4] `apps/web/src/mapa/CapaBase.tsx`: respaldo CARTO tras 3 errores de teselas, con su atribución (FR-010, FR-014)
 
 ---
 
