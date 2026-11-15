@@ -1,6 +1,9 @@
 """Configuración leída de variables de entorno (ver .env.example)."""
 
+import tempfile
 from functools import lru_cache
+from pathlib import Path
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -16,6 +19,19 @@ class Settings(BaseSettings):
     jwt_secret: str = ""
     # Duración de la sesión (PRD P-10, decidida el 12-11-2026).
     sesion_dias: int = 7
+    # Fotos de las ofertas (especificación 003, contracts/fotos.md).
+    # `local`: disco, para desarrollo y CI. `r2`: Cloudflare R2, en producción.
+    fotos_backend: Literal["local", "r2"] = "local"
+    # Solo con `local`. Las ofertas viven 24 h: basta el directorio temporal.
+    fotos_dir: str = str(Path(tempfile.gettempdir()) / "radarofertas-fotos")
+    # Prefijo de la dirección pública de cada foto (url_publica). En producción,
+    # la dirección pública del bucket de R2.
+    fotos_url_base: str = "http://localhost:8000/ofertas/fotos"
+    # Solo con `r2`. Las claves son secretas: nunca en el repositorio.
+    r2_endpoint_url: str = ""
+    r2_bucket: str = ""
+    r2_access_key_id: str = ""
+    r2_secret_access_key: str = ""
 
     @property
     def cors_origins_list(self) -> list[str]:
