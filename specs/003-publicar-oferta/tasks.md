@@ -25,8 +25,8 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 
 ## Phase 1: Setup
 
-- [ ] T001 Entorno local: PostGIS con las migraciones aplicadas, entorno virtual de la API con Python 3.12 y `npm ci` en `apps/web` (AGENTS.md)
-- [ ] T002 Crear `.specify/feature.json` apuntando a `specs/003-publicar-oferta` (local, no se sube)
+- [X] T001 Entorno local: PostGIS con las migraciones aplicadas, entorno virtual de la API con Python 3.12 y `npm ci` en `apps/web` (AGENTS.md)
+- [X] T002 Crear `.specify/feature.json` apuntando a `specs/003-publicar-oferta` (local, no se sube)
 
 ---
 
@@ -34,12 +34,12 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 
 **⚠️ CRITICAL**: 004 y 005 dependen de las categorías; la 003 no compila sin las dependencias. Cada una en su propio pull request.
 
-- [ ] T003 Rama `003-categorias-provisionales`: `db/migrations/0003_categorias_provisionales.sql` con las 7 categorías provisionales, ids 1 a 7 (research.md D8)
-- [ ] T004 [P] Rama `003-dependencias-api`: `python-multipart` y `boto3>=1.36` en `apps/api/requirements.txt` (research.md D1 y D3)
-- [ ] T005 Contratos: `specs/003-publicar-oferta/contracts/publicar.openapi.yaml` y `contracts/fotos.md`
-- [ ] T006 Variables `FOTOS_BACKEND`, `FOTOS_DIR`, `FOTOS_URL_BASE` y `R2_*` al final de `apps/api/app/config.py` y de `apps/api/.env.example`, con su comentario
-- [ ] T007 [P] Pruebas de `apps/api/tests/test_fotos.py`: `tipo_de` (JPEG, WebP, PNG, vacío), `nueva_clave` (formato, no se repite), `url_publica`, `AlmacenLocal` (guardar, leer, borrar dos veces, clave inválida), `AlmacenR2` con un cliente falso (argumentos exactos de `put_object` y `delete_object`), `almacen()` según `FOTOS_BACKEND` y la guardia de Vercel
-- [ ] T008 Implementar `apps/api/app/fotos.py`: `PESO_MAXIMO`, `tipo_de`, `nueva_clave`, `clave_valida`, `url_publica`, `AlmacenLocal`, `AlmacenR2` (importa `boto3` solo al crear el cliente) y la dependencia `almacen()` (research.md D2 a D6)
+- [X] T003 Rama `003-categorias-provisionales`: `db/migrations/0003_categorias_provisionales.sql` con las 7 categorías provisionales, ids 1 a 7 (research.md D8)
+- [X] T004 [P] Rama `003-dependencias-api`: `python-multipart` y `boto3>=1.36` en `apps/api/requirements.txt` (research.md D1 y D3)
+- [X] T005 Contratos: `specs/003-publicar-oferta/contracts/publicar.openapi.yaml` y `contracts/fotos.md`
+- [X] T006 Variables `FOTOS_BACKEND`, `FOTOS_DIR`, `FOTOS_URL_BASE` y `R2_*` al final de `apps/api/app/config.py` y de `apps/api/.env.example`, con su comentario
+- [X] T007 [P] Pruebas de `apps/api/tests/test_fotos.py`: `tipo_de` (JPEG, WebP, PNG, vacío), `nueva_clave` (formato, no se repite), `url_publica`, `AlmacenLocal` (guardar, leer, borrar dos veces, clave inválida), `AlmacenR2` con un cliente falso (argumentos exactos de `put_object` y `delete_object`), `almacen()` según `FOTOS_BACKEND` y la guardia de Vercel
+- [X] T008 Implementar `apps/api/app/fotos.py`: `PESO_MAXIMO`, `tipo_de`, `nueva_clave`, `clave_valida`, `url_publica`, `AlmacenLocal`, `AlmacenR2` (importa `boto3` solo al crear el cliente) y la dependencia `almacen()` (research.md D2 a D6)
 
 **Checkpoint**: `flake8` y `pytest` en verde.
 
@@ -53,14 +53,14 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 
 ### Tests for User Story 1
 
-- [ ] T009 [US1] En `apps/api/tests/test_ofertas.py`, con el almacenamiento reemplazado por un `AlmacenLocal` en un directorio temporal: publicación correcta (201; fila `pendiente` con `user_id`, ubicación, categoría y `expires_at - created_at` = 24 h exactas; evento `publicacion`; foto guardada con la clave de `imagen_key`); `GET /ofertas/categorias` devuelve las 7 en orden; `GET /ofertas/fotos/{clave}` sirve la foto y responde 404 a una clave inválida o inexistente; HTML en la descripción se guarda como texto; los logs no contienen la descripción ni las coordenadas
+- [X] T009 [US1] En `apps/api/tests/test_ofertas.py`, con el almacenamiento reemplazado por un `AlmacenLocal` en un directorio temporal: publicación correcta (201; fila `pendiente` con `user_id`, ubicación, categoría y `expires_at - created_at` = 24 h exactas; evento `publicacion`; foto guardada con la clave de `imagen_key`); `GET /ofertas/categorias` devuelve las 7 en orden; `GET /ofertas/fotos/{clave}` sirve la foto y responde 404 a una clave inválida o inexistente; HTML en la descripción se guarda como texto; los logs no contienen la descripción ni las coordenadas
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Implementar en `apps/api/app/routers/ofertas.py` `GET /ofertas/categorias`, `GET /ofertas/fotos/{clave}` y `POST /ofertas`: validar, guardar la foto, insertar oferta y evento en una transacción y responder 201 con `{id, estado, created_at, expires_at}` (data-model.md, research.md D4)
-- [ ] T011 [P] [US1] `apps/web/src/publicar/api.ts`: `obtenerCategorias()` y `publicarOferta()` con `pedirConSesion` y cuerpo `FormData`; pruebas en `api.test.ts`
-- [ ] T012 [US1] `apps/web/src/publicar/Publicar.tsx`, `FormularioOferta.tsx` y `publicar.css`: pasos captura → formulario → enviada, con `<CapturaOferta>` de `../captura` en un contenedor con alto definido
-- [ ] T013 [US1] Agregar en `apps/web/src/App.tsx` la ruta `/publicar` dentro de `<RequiereSesion>`, con sus imports
+- [X] T010 [US1] Implementar en `apps/api/app/routers/ofertas.py` `GET /ofertas/categorias`, `GET /ofertas/fotos/{clave}` y `POST /ofertas`: validar, guardar la foto, insertar oferta y evento en una transacción y responder 201 con `{id, estado, created_at, expires_at}` (data-model.md, research.md D4)
+- [X] T011 [P] [US1] `apps/web/src/publicar/api.ts`: `obtenerCategorias()` y `publicarOferta()` con `pedirConSesion` y cuerpo `FormData`; pruebas en `api.test.ts`
+- [X] T012 [US1] `apps/web/src/publicar/Publicar.tsx`, `FormularioOferta.tsx` y `publicar.css`: pasos captura → formulario → enviada, con `<CapturaOferta>` de `../captura` en un contenedor con alto definido
+- [X] T013 [US1] Agregar en `apps/web/src/App.tsx` la ruta `/publicar` dentro de `<RequiereSesion>`, con sus imports
 
 **Checkpoint**: la historia 1 funciona de punta a punta en local.
 
@@ -74,14 +74,14 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 
 ### Tests for User Story 2
 
-- [ ] T014 [P] [US2] En `apps/api/tests/test_ofertas.py`: descripción vacía, solo espacios y de 141 caracteres (y 140 con emojis aceptada); categoría inexistente o no numérica; pin fuera del rectángulo, en el borde y `NaN`; foto ausente, de más de 500 KB (413) y PNG (415); falla del almacenamiento → 503 sin oferta; falla de la base → 503 y foto borrada; falla de la base y del borrado → 503 igual; mismo `id` dos veces → una fila y un evento; `id` de otra cuenta → 409; `id` mal formado → 422
-- [ ] T015 [P] [US2] `apps/web/src/publicar/validar.test.ts` y `areaServicio.test.ts`: mensajes por campo, conteo por caracteres y los cuatro bordes del rectángulo
+- [X] T014 [P] [US2] En `apps/api/tests/test_ofertas.py`: descripción vacía, solo espacios y de 141 caracteres (y 140 con emojis aceptada); categoría inexistente o no numérica; pin fuera del rectángulo, en el borde y `NaN`; foto ausente, de más de 500 KB (413) y PNG (415); falla del almacenamiento → 503 sin oferta; falla de la base → 503 y foto borrada; falla de la base y del borrado → 503 igual; mismo `id` dos veces → una fila y un evento; `id` de otra cuenta → 409; `id` mal formado → 422
+- [X] T015 [P] [US2] `apps/web/src/publicar/validar.test.ts` y `areaServicio.test.ts`: mensajes por campo, conteo por caracteres y los cuatro bordes del rectángulo
 
 ### Implementation for User Story 2
 
-- [ ] T016 [P] [US2] `apps/web/src/publicar/areaServicio.ts` (`AREA_SERVICIO`, `dentroDelArea`) y `validar.ts` (`largoDescripcion`, `validarOferta`), marcados como provisionales donde corresponde
-- [ ] T017 [US2] En `FormularioOferta.tsx`: mensajes por campo, contador de 140, botones "Cambiar foto" y "Mover el pin" (con `inicial` y `pasoInicial="ubicacion"`), "Publicar" deshabilitado mientras envía; el error de la API se muestra tal cual
-- [ ] T018 [US2] Idempotencia en la PWA: el borrador lleva un `id` que se manda en cada intento (research.md D9)
+- [X] T016 [P] [US2] `apps/web/src/publicar/areaServicio.ts` (`AREA_SERVICIO`, `dentroDelArea`) y `validar.ts` (`largoDescripcion`, `validarOferta`), marcados como provisionales donde corresponde
+- [X] T017 [US2] En `FormularioOferta.tsx`: mensajes por campo, contador de 140, botones "Cambiar foto" y "Mover el pin" (con `inicial` y `pasoInicial="ubicacion"`), "Publicar" deshabilitado mientras envía; el error de la API se muestra tal cual
+- [X] T018 [US2] Idempotencia en la PWA: el borrador lleva un `id` que se manda en cada intento (research.md D9)
 
 **Checkpoint**: las historias 1 y 2 funcionan.
 
@@ -93,16 +93,16 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 
 **Independent Test**: quickstart.md, validaciones 1, 10 y 11.
 
-- [ ] T019 [P] [US3] En `apps/api/tests/test_ofertas.py`: sin token → 401; cuenta suspendida → 403; en ambos casos no se guarda foto ni oferta
-- [ ] T020 [US3] `apps/web/src/publicar/borrador.ts` y `borrador.test.ts`: borrador en memoria de módulo con la cuenta dueña; se descarta al publicar o si ingresa otra cuenta (research.md D10)
-- [ ] T021 [US3] En `Publicar.tsx`: si `cuenta.estado === 'suspendido'`, avisar antes de capturar; un 403 de la API se muestra tal cual
+- [X] T019 [P] [US3] En `apps/api/tests/test_ofertas.py`: sin token → 401; cuenta suspendida → 403; en ambos casos no se guarda foto ni oferta
+- [X] T020 [US3] `apps/web/src/publicar/borrador.ts` y `borrador.test.ts`: borrador en memoria de módulo con la cuenta dueña; se descarta al publicar o si ingresa otra cuenta (research.md D10)
+- [X] T021 [US3] En `Publicar.tsx`: si `cuenta.estado === 'suspendido'`, avisar antes de capturar; un 403 de la API se muestra tal cual
 
 ---
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T022 Verificación: `flake8` y `CI=1 pytest -rs --cov=app` con la base arriba (ninguna "skipped"); `npm run lint`, `typecheck`, `test` y `build`
-- [ ] T023 Prueba de humo con uvicorn real y el backend local por defecto: registrarse, publicar con `curl`, revisar la fila con `psql` y abrir la foto
+- [X] T022 Verificación: `flake8` y `CI=1 pytest -rs --cov=app` con la base arriba (ninguna "skipped"); `npm run lint`, `typecheck`, `test` y `build`
+- [X] T023 Prueba de humo con uvicorn real y el backend local por defecto: registrarse, publicar con `curl`, revisar la fila con `psql` y abrir la foto
 - [ ] T024 Validaciones manuales de quickstart.md en el navegador
 - [ ] T025 Comprobar los cuatro límites del rectángulo sobre OpenStreetMap (research.md D7)
 - [ ] T026 Backend R2 contra el bucket real, cuando exista (006). **Por confirmar**
