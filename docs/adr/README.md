@@ -35,6 +35,7 @@ Según las reglas de abajo, la decisión de un ADR no se edita. Se actualizan so
 | [ADR-005](ADR-005-limite-foto-500kb.md) | 2026-10-19 | El límite de la foto publicada sube de 250 KB a 500 KB (RNF-R-2); JPEG en iOS | Aceptada | Iteración 5 |
 | [ADR-006](ADR-006-consultas-sin-cache-de-borde.md) | 2026-11-12 | Las respuestas con ofertas no usan caché de borde (P-36) | Aceptada | Iteración 6 |
 | [ADR-007](ADR-007-respaldo-solo-lo-que-persiste.md) | 2026-11-15 | El respaldo `pg_dump` incluye solo lo que persiste (P-38) | Aceptada | Iteración 7 |
+| [ADR-008](ADR-008-tailwind-para-los-estilos-de-la-pwa.md) | 2026-11-16 | Tailwind CSS para los estilos de la PWA, adoptado por pantalla | **Propuesta** | Iteración 8 (por confirmar) |
 
 ## Reglas
 
