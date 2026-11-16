@@ -12,6 +12,7 @@ import { useSesion } from './sesion/SesionContext'
 import Cola from './moderacion/Cola'
 
 const PruebaCaptura = lazy(() => import('./captura/PaginaPrueba'))
+const MuestraTema = lazy(() => import('./tema/MuestraTema'))
 
 export default function App() {
   const { cuenta, cerrar } = useSesion()
@@ -60,6 +61,7 @@ export default function App() {
               }
             />
           )}
+          {import.meta.env.DEV && <Route path="/tema" element={<Suspense fallback={null}><MuestraTema /></Suspense>} />}
         </Routes>
       </main>
     </div>
