@@ -1,16 +1,9 @@
 /*
- * Tema de Tailwind (ADR-008, propuesta).
+ * Tema de Tailwind (ADR-008, propuesta). Es la única hoja de estilos propia de
+ * la PWA: todas las pantallas se escriben con utilidades.
  *
- * Solo se importan el tema y las utilidades. El reset global de Tailwind
- * (Preflight) queda fuera a propósito: cambiaría el aspecto de las pantallas
- * que ya existen y de Leaflet.
- *
- * Las utilidades viven en una capa (`@layer utilities`). El CSS sin capa de
- * `index.css` y de cada carpeta les gana siempre, así que:
- *   - las pantallas actuales no cambian;
- *   - una regla global como `a { color: … }` de `index.css` pesa más que
- *     `text-primary` puesto en un enlace. Al migrar una pantalla, se quitan
- *     sus clases antiguas en vez de mezclarlas con utilidades.
+ * Se importa Tailwind completo, con su reset (Preflight). El CSS de Leaflet no
+ * está en ninguna capa, así que le gana al reset y el mapa no cambia.
  *
  * Los tokens vienen de `docs/mockups/urban_alert_minimalist/DESIGN.md`
  * (bloque de metadatos), con los mismos nombres que usa el código exportado
@@ -18,12 +11,26 @@
  * trae por defecto, por eso no se redefinen.
  */
 
-@layer theme, base, components, utilities;
+@import 'tailwindcss';
 
-@import 'tailwindcss/theme.css' layer(theme);
-@import 'tailwindcss/utilities.css' layer(utilities);
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-on-surface);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
 
 @theme {
+  /* Inter se empaqueta con la aplicación (main.tsx); no se pide a terceros. */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
   /* Superficies y texto */
   --color-background: #fcf9f8;
   --color-on-background: #1c1b1b;

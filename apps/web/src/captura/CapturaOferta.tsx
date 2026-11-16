@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { PasoFoto } from './PasoFoto'
 import { PasoUbicacion } from './PasoUbicacion'
 import type { CapturaOfertaProps, FotoProcesada } from './tipos'
-import './captura.css'
+
+const CAPTURA = 'mx-auto flex h-full min-h-0 w-full max-w-2xl flex-col'
 
 /**
  * Captura de foto y ubicación (RF-1 y RF-2). Entrega el resultado por
@@ -23,7 +24,7 @@ export function CapturaOferta({
 
   if (paso === 'ubicacion' && foto) {
     return (
-      <div className="captura">
+      <div className={CAPTURA}>
         <PasoUbicacion
           inicial={inicial?.ubicacion}
           onConfirmar={(ubicacion) => onListo({ foto, ubicacion })}
@@ -34,7 +35,7 @@ export function CapturaOferta({
   }
 
   return (
-    <div className="captura">
+    <div className={CAPTURA}>
       <PasoFoto
         inicial={foto ?? undefined}
         onConfirmar={(nueva) => {

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import L from 'leaflet'
+import type L from 'leaflet'
 import { Circle, MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
 import { CENTRO_PREDEFINIDO, ZOOM_INICIAL } from '../lib/config'
 import type { Coordenadas } from '../lib/config'
@@ -12,20 +12,14 @@ import {
 } from './estadoUbicacion'
 import type { EstadoUbicacion } from './estadoUbicacion'
 import { ErrorUbicacion, pedirPosicion } from './geolocalizar'
+import { AVISO, BOTON_PRIMARIO, BOTON_TEXTO, ERROR, TITULO } from '../ui/estilos'
+import { PIN_OFERTA } from '../ui/pin'
 
 // Paso de ubicación (RF-2). Estados en data-model.md; decisiones en
 // research.md D5. La posición del dispositivo no sale de este componente: no
 // se guarda, no se envía ni se registra (FR-011).
 
 const ZOOM_CON_PIN = 17
-
-// Pin propio, dibujado con CSS: las imágenes por defecto de Leaflet no
-// resuelven bien su ruta al empaquetar. El área de toque mide 48 × 48 px.
-const ICONO_PIN = L.divIcon({
-  className: 'captura__pin',
-  iconSize: [48, 48],
-  iconAnchor: [24, 44],
-})
 
 interface Props {
   inicial?: Coordenadas
@@ -125,17 +119,15 @@ export function PasoUbicacion({ inicial, onConfirmar, onVolver }: Props) {
     estado.fase !== 'detectando' && !(estado.fase === 'manual' && estado.motivo === 'denegado')
 
   return (
-    <section className="captura__paso">
-      <h2 className="captura__titulo">Ubicación del local</h2>
-      <p
-        className={estado.fase === 'imprecisa' ? 'error captura__aviso' : 'aviso captura__aviso'}
-        role="status"
-      >
+    <section className="flex min-h-0 flex-1 flex-col gap-space-md p-gutter">
+      <h2 className={TITULO}>Ubicación del local</h2>
+      <p className={estado.fase === 'imprecisa' ? ERROR : AVISO} role="status">
         {mensaje(estado)}
       </p>
 
-      <div className="captura__mapa">
+      <div className="min-h-[200px] flex-1 overflow-hidden rounded-2xl shadow-sm">
         <MapContainer
+          className="h-full w-full"
           center={[centroInicial.lat, centroInicial.lon]}
           zoom={inicial ? ZOOM_CON_PIN : ZOOM_INICIAL}
         >
@@ -150,13 +142,13 @@ export function PasoUbicacion({ inicial, onConfirmar, onVolver }: Props) {
               center={[pin.lat, pin.lon]}
               radius={precision}
               interactive={false}
-              pathOptions={{ color: '#0b5c4a', weight: 1, fillOpacity: 0.12 }}
+              pathOptions={{ color: '#006c49', weight: 1, fillOpacity: 0.12 }}
             />
           )}
           {pin && (
             <Marker
               position={[pin.lat, pin.lon]}
-              icon={ICONO_PIN}
+              icon={PIN_OFERTA}
               draggable
               keyboard={false}
               eventHandlers={arrastre}
@@ -165,23 +157,23 @@ export function PasoUbicacion({ inicial, onConfirmar, onVolver }: Props) {
         </MapContainer>
       </div>
 
-      <div className="captura__acciones captura__acciones--columna">
+      <div className="flex flex-col gap-space-xs">
         <button
-          className="boton"
+          className={BOTON_PRIMARIO}
           type="button"
           disabled={!puedeConfirmar(estado)}
           onClick={() => pin && onConfirmar(pin)}
         >
           {estado.fase === 'imprecisa' ? 'El pin está bien, confirmar' : 'Confirmar ubicación'}
         </button>
-        <div className="captura__acciones">
+        <div className="flex justify-around gap-space-sm">
           {onVolver && (
-            <button className="captura__enlace" type="button" onClick={onVolver}>
+            <button className={BOTON_TEXTO} type="button" onClick={onVolver}>
               Cambiar la foto
             </button>
           )}
           {sePuedeReintentar && (
-            <button className="captura__enlace" type="button" onClick={reintentar}>
+            <button className={BOTON_TEXTO} type="button" onClick={reintentar}>
               {estado.fase === 'manual' ? 'Reintentar' : 'Volver a detectar'}
             </button>
           )}

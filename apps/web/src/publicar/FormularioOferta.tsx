@@ -1,3 +1,17 @@
+import {
+  Apple,
+  Beef,
+  Camera,
+  Croissant,
+  House,
+  MapPin,
+  Package,
+  Pill,
+  Send,
+  ShieldCheck,
+  ShoppingBasket,
+} from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { ResultadoCaptura } from '../captura'
@@ -7,6 +21,30 @@ import type { Categoria } from './api'
 import type { Borrador } from './borrador'
 import { hayErrores, LARGO_MAXIMO, largoDescripcion, validarOferta } from './validar'
 import type { ErroresOferta } from './validar'
+import {
+  AVISO,
+  BOTON_SECUNDARIO,
+  CONTROL,
+  ERROR,
+  FORMULARIO,
+  PAGINA,
+  SECCION,
+  TITULO,
+} from '../ui/estilos'
+
+// Icono de cada categoría según su `icono_slug` (migración 0003; catálogo
+// provisional, P-25). Un slug que no esté aquí usa el de "Otros".
+const ICONOS: Record<string, LucideIcon> = {
+  abarrotes: ShoppingBasket,
+  'frutas-verduras': Apple,
+  'carnes-lacteos': Beef,
+  panaderia: Croissant,
+  farmacia: Pill,
+  hogar: House,
+  otros: Package,
+}
+
+const ROTULO = 'text-title-md text-on-surface'
 
 // Formulario de publicar (RF-3, historias 1 y 2). La foto y el pin ya vienen
 // del borrador; aquí se eligen la categoría y la descripción, y se envía.
@@ -95,105 +133,132 @@ export function FormularioOferta({
   }
 
   return (
-    <section className="pagina publicar">
-      <h2>Publicar la rebaja</h2>
+    <section className={PAGINA}>
+      <h2 className={TITULO}>Publicar la rebaja</h2>
 
-      <form className="formulario" onSubmit={enviar} noValidate>
-        <div className="publicar__foto">
-          {miniatura && <img src={miniatura} alt="Foto de la rebaja" />}
-          <div className="publicar__acciones">
-            <button className="boton publicar__secundario" type="button" onClick={onCambiarFoto}>
+      <form className={FORMULARIO} onSubmit={enviar} noValidate>
+        <div className={SECCION}>
+          {miniatura && (
+            <img
+              className="mx-auto max-h-60 max-w-full rounded-xl object-contain"
+              src={miniatura}
+              alt="Foto de la rebaja"
+            />
+          )}
+          <div className="grid grid-cols-2 gap-space-sm">
+            <button className={BOTON_SECUNDARIO} type="button" onClick={onCambiarFoto}>
+              <Camera aria-hidden="true" size={20} />
               Cambiar foto
             </button>
-            <button className="boton publicar__secundario" type="button" onClick={onMoverPin}>
+            <button className={BOTON_SECUNDARIO} type="button" onClick={onMoverPin}>
+              <MapPin aria-hidden="true" size={20} />
               Mover el pin
             </button>
           </div>
           {errores.ubicacion && (
-            <p className="error" role="alert">
+            <p className={ERROR} role="alert">
               {errores.ubicacion}
             </p>
           )}
         </div>
 
-        <label className="campo" htmlFor={`${ids}-categoria`}>
-          Categoría
-        </label>
-        {categorias ? (
-          <select
-            id={`${ids}-categoria`}
-            className="publicar__control"
-            value={categoriaId ?? ''}
-            aria-invalid={Boolean(errores.categoria)}
-            aria-describedby={errores.categoria ? `${ids}-categoria-error` : undefined}
-            onChange={(e) =>
-              onCambiar({ categoriaId: e.target.value ? Number(e.target.value) : null })
-            }
-          >
-            <option value="">Elige una categoría</option>
-            {categorias.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nombre}
-              </option>
-            ))}
-          </select>
-        ) : errorCategorias ? (
-          <div className="error" role="alert">
-            <p className="publicar__sin-margen">{errorCategorias}</p>
-            <button
-              className="boton publicar__secundario"
-              type="button"
-              onClick={() => {
-                setErrorCategorias(null)
-                setIntentoCategorias((n) => n + 1)
-              }}
-            >
-              Reintentar
-            </button>
-          </div>
-        ) : (
-          <p className="aviso publicar__sin-margen">Cargando categorías…</p>
-        )}
-        {errores.categoria && (
-          <p className="error" id={`${ids}-categoria-error`} role="alert">
-            {errores.categoria}
-          </p>
-        )}
-
-        <label className="campo" htmlFor={`${ids}-descripcion`}>
-          Descripción o precio
-        </label>
-        <textarea
-          id={`${ids}-descripcion`}
-          className="publicar__control"
-          rows={3}
-          placeholder="Ej.: Protector solar 2x1"
-          value={descripcion}
-          aria-invalid={Boolean(errores.descripcion)}
-          aria-describedby={`${ids}-contador`}
-          onChange={(e) => onCambiar({ descripcion: e.target.value })}
-        />
-        <small
-          id={`${ids}-contador`}
-          className={`publicar__contador${largo > LARGO_MAXIMO ? ' publicar__contador--excedido' : ''}`}
+        <fieldset
+          className={SECCION}
+          aria-describedby={errores.categoria ? `${ids}-categoria-error` : undefined}
         >
-          {largo} de {LARGO_MAXIMO} caracteres
-        </small>
-        {errores.descripcion && (
-          <p className="error" role="alert">
-            {errores.descripcion}
-          </p>
-        )}
+          <legend className={`${ROTULO} float-left w-full`}>Categoría</legend>
+          {categorias ? (
+            <div className="grid grid-cols-2 gap-space-sm">
+              {categorias.map((c) => {
+                const Icono = ICONOS[c.icono_slug] ?? Package
+                return (
+                  <label
+                    key={c.id}
+                    className="flex min-h-14 cursor-pointer items-center gap-2 rounded-xl bg-surface-container-lowest p-2.5 text-label-md text-on-surface shadow-sm transition has-checked:bg-on-surface has-checked:text-surface has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary"
+                  >
+                    <input
+                      className="sr-only"
+                      type="radio"
+                      name={`${ids}-categoria`}
+                      value={c.id}
+                      checked={categoriaId === c.id}
+                      onChange={() => onCambiar({ categoriaId: c.id })}
+                    />
+                    <Icono aria-hidden="true" className="shrink-0" size={22} />
+                    {c.nombre}
+                  </label>
+                )
+              })}
+            </div>
+          ) : errorCategorias ? (
+            <div className={`${ERROR} flex flex-col items-start gap-space-sm`} role="alert">
+              <p>{errorCategorias}</p>
+              <button
+                className={BOTON_SECUNDARIO}
+                type="button"
+                onClick={() => {
+                  setErrorCategorias(null)
+                  setIntentoCategorias((n) => n + 1)
+                }}
+              >
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <p className={AVISO}>Cargando categorías…</p>
+          )}
+          {errores.categoria && (
+            <p className={ERROR} id={`${ids}-categoria-error`} role="alert">
+              {errores.categoria}
+            </p>
+          )}
+        </fieldset>
+
+        <div className={SECCION}>
+          <label className={ROTULO} htmlFor={`${ids}-descripcion`}>
+            Descripción o precio
+          </label>
+          <textarea
+            id={`${ids}-descripcion`}
+            className={`${CONTROL} resize-y`}
+            rows={3}
+            placeholder="Ej.: Protector solar 2x1"
+            value={descripcion}
+            aria-invalid={Boolean(errores.descripcion)}
+            aria-describedby={`${ids}-contador`}
+            onChange={(e) => onCambiar({ descripcion: e.target.value })}
+          />
+          <small
+            id={`${ids}-contador`}
+            className={`text-body-sm ${largo > LARGO_MAXIMO ? 'font-semibold text-error' : 'text-on-surface-variant'}`}
+          >
+            {largo} de {LARGO_MAXIMO} caracteres
+          </small>
+          {errores.descripcion && (
+            <p className={ERROR} role="alert">
+              {errores.descripcion}
+            </p>
+          )}
+        </div>
 
         {errorApi && (
-          <p className="error" role="alert">
+          <p className={ERROR} role="alert">
             {errorApi}
           </p>
         )}
 
-        <button className="boton" type="submit" disabled={enviando}>
+        <button
+          className="flex min-h-14 cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary-container text-title-md text-on-primary-container shadow-md transition active:scale-[0.99] disabled:cursor-default disabled:opacity-60"
+          type="submit"
+          disabled={enviando}
+        >
+          <Send aria-hidden="true" size={22} />
           {enviando ? 'Publicando…' : 'Publicar'}
         </button>
+        <p className="flex items-start gap-2 text-body-sm text-on-surface-variant">
+          <ShieldCheck aria-hidden="true" className="mt-0.5 shrink-0 text-secondary" size={18} />
+          Un moderador revisará tu oferta antes de que aparezca en el mapa.
+        </p>
       </form>
     </section>
   )
