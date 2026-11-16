@@ -65,7 +65,7 @@ API en `apps/api/app/routers/moderacion.py` y `apps/api/tests/test_moderacion.py
 
 ## Phase 6: Polish
 
-- [ ] T014 Recorrer `quickstart.md` contra la base local
+- [ ] T014 Recorrer `quickstart.md` contra la base local. **Hecho en parte el 16-11-2026** por D. Soto, con la API y la PWA en local: una oferta publicada, aprobada y vista en el mapa (escenario 6), con quién y cuándo en la base (12) y sin correos ni la descripción en la salida de la API (13). Faltan el rechazo (7), la doble revisión (8), la oferta vencida (10) y la cuenta suspendida (11); los escenarios 1 a 5 y 9 están **por confirmar**
 - [x] T015 Anotar en `db/migrations/README.md` que `0004` quedó sin usar (como hizo la 006). **Hecho el 16-11-2026**
 - [x] T016 Enviar a D. Soto, para el PRD: D5 (el moderador puede revisar su propia oferta), D7 (fotos pendientes y rechazadas accesibles por clave hasta la purga, P-3 y P-9) y que P-32 y P-42 siguen abiertas. **Anotado en el PRD §13.3 el 16-11-2026**
 - [ ] T017 Probar en un teléfono real contra el despliegue de la 006: la foto pendiente con R2 y SC-002 (método de P-23). Por confirmar

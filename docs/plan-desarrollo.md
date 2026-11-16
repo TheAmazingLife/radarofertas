@@ -44,7 +44,7 @@ Verificaciones corridas ese día en un computador del equipo, sobre `main`: Flak
 ### 1.3 Qué bloquea la demostración
 
 1. **El despliegue.** La meta exige una dirección pública. De él dependen además las pruebas en teléfonos reales, las fotos en R2 y la validación con usuarios. Lo hace J. San Martín.
-2. **Nadie ha recorrido el flujo completo.** No hay registro de que alguien haya hecho registrarse → publicar → aprobar → ver en el mapa, ni en local ni en una dirección pública. Las pruebas automáticas pasan, pero cubren la API y la lógica de la PWA por separado, no el recorrido en un navegador.
+2. **El flujo completo solo se ha recorrido en local.** D. Soto lo hizo el 16-11-2026 en un computador, con la API y la PWA en local contra la base de Docker y las fotos en disco: registrarse, publicar una oferta, aprobarla con una cuenta moderadora y verla en el mapa, sin fallas. La base confirma una oferta `aprobada` con `revisado_por` y `revisado_at`, y la salida de la API no trae correos ni la descripción. No se probó el rechazo, la doble revisión, la oferta vencida ni la cuenta suspendida en la pantalla (004, T014), ni nada en un teléfono o en una dirección pública.
 3. **No hay datos de prueba.** `db/seeds/` sigue vacío: para probar hay que publicar las ofertas a mano y dar el rol de moderador con un `update` directo en la base (`specs/004-cola-aprobacion/quickstart.md`). En producción ese `update` se hace en Supabase.
 
 ### 1.4 Pendientes de coordinación
@@ -76,7 +76,7 @@ Al lunes 16-11-2026, 14:30. Las tareas `T…` de despliegue son de `specs/006-de
 1. Decidir cómo se sortea el riesgo de Vercel con el repositorio privado (§1.5) y crear los dos proyectos de Vercel (T007, T008). A cargo de J. San Martín, igual que los pasos 2 y 3.
 2. Cargar las variables de la API (T010): la cadena de Supabase con el puerto **6543**, `FOTOS_BACKEND=r2` y los datos del bucket, que ya están verificados (`specs/006-despliegue-ci/contracts/entornos.md`).
 3. Desplegar y comprobar: `/health`, la PWA desde un teléfono, CORS y una oferta real con su foto (T011 a T014), y que se despliega una integración hecha por alguien que no es el dueño de la cuenta (T032).
-4. Mientras tanto, en local: recorrer el flujo registrarse → publicar → aprobar → ver en el mapa (004, T014).
+4. Mientras tanto, en local: el flujo registrarse → publicar → aprobar → ver en el mapa ya se recorrió (16-11). Falta terminar el `quickstart.md` de la 004 (T014): rechazar, doble revisión, oferta vencida y cuenta suspendida.
 5. Datos de prueba en `db/seeds/`. Siguen sin iniciar.
 6. Prueba del flujo completo en teléfonos reales, con las validaciones de EXIF y compresión (002, T025; 003, T024; 004, T017).
 
