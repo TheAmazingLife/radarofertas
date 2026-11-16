@@ -407,10 +407,10 @@ Componentes de la API (C4 nivel 3, **propuesta** no presentada en E2): autentica
 2. `POST /ofertas` con JWT. La API consulta el estado de la cuenta y sus publicaciones de los últimos 10 min.
 3. Cuenta suspendida → 403. Tres o más publicaciones → 429 con tiempo de espera.
 4. Si puede publicar: `PutObject` de la foto en R2; `INSERT` de la oferta `pendiente` y del `EVENTO_EMISOR`; 201; "Tu oferta está en revisión".
-5. El moderador abre la cola: `GET /ofertas?estado=pendiente`, ordenada por `created_at`.
-6. `PATCH` aprobar → `estado = aprobada` → visible en ≤ 5 s. `PATCH` rechazar → `estado = rechazada`.
+5. El moderador abre la cola: `GET /moderacion/cola`, ordenada por `created_at`.
+6. `POST /moderacion/ofertas/{id}/aprobar` → `estado = aprobada` → visible en ≤ 5 s desde la recarga (P-36). `POST /moderacion/ofertas/{id}/rechazar` → `estado = rechazada`.
 
-Fuente: Guía E2 C5 (PlantUML/Mermaid). Las rutas son las del diagrama; el contrato OpenAPI está pendiente (SRS Anexo I).
+Fuente: Guía E2 C5 (PlantUML/Mermaid). Los pasos 5 y 6 se actualizaron el 16-11-2026 con las rutas implementadas, que reemplazan al `GET /ofertas?estado=pendiente` y a los `PATCH` del diagrama (`specs/004-cola-aprobacion/research.md`, D1; contrato en `specs/004-cola-aprobacion/contracts/moderacion.openapi.yaml`). El contrato OpenAPI completo sigue pendiente (SRS Anexo I).
 
 ### 9.4 Arquitectura frente a los RNF críticos (E2 L10)
 
@@ -660,7 +660,44 @@ Decisión del equipo el 15-11-2026 sobre el entorno de trabajo:
 |---|---|---|---|
 | P-21 | El repositorio queda privado. La cuota de minutos de GitHub Actions se administra con ese supuesto y, si alguien de la comisión o de la evaluación necesita acceso, se lo invita. Verificado el 15-11-2026: una consulta anónima al remoto responde 404 y `git ls-remote` funciona con credenciales | Definitiva | `docs/plan-desarrollo.md` §6 |
 
-Siguen abiertas entre las que bloquean especificaciones: P-25 (las 7 categorías).
+Decisiones de los planes de las especificaciones 003, 004 y 005, tomadas el 15-11-2026 por sus responsables y anotadas aquí el 16-11-2026 por D. Soto. Lo marcado "por confirmar" lo está en el `research.md` de origen y sigue así.
+
+Especificación 003 (`specs/003-publicar-oferta/research.md`), A. Bustos:
+
+| Tema | Decisión | Alcance |
+|---|---|---|
+| P-24 · Área de servicio (D7) | Rectángulo Tomé–Lota: latitud de −37,15 a −36,50 y longitud de −73,25 a −72,85, bordes incluidos. Fuera de él, la API responde 422 y la PWA avisa antes de enviar | Provisional para E3. Los cuatro límites son aproximados y falta comprobarlos sobre OpenStreetMap (003, T025) |
+| P-25 · Categorías (D8) | Catálogo de 7 filas en la migración `0003`: Alimentos y abarrotes; Frutas y verduras; Carnes, lácteos y congelados; Panadería y pastelería; Farmacias y cuidado personal; Hogar y limpieza; Otros | Provisional. Seis de los siete nombres son propuestas por confirmar; la exclusión de medicamentos con receta (RB-10) queda en manos del moderador |
+| Cómo viaja la foto (D1) | En la misma solicitud `POST /ofertas`, como `multipart/form-data`; la API la valida y la sube al almacenamiento | Definitiva |
+| Almacenamiento de fotos (D2, D3) | Disco local en desarrollo y en el CI; R2 en producción, elegido con `FOTOS_BACKEND`. En Vercel sin `FOTOS_BACKEND=r2` la API responde 503 en vez de guardar en el disco temporal | Definitiva |
+| Consistencia entre foto y oferta (D4) | Se valida todo, se guarda la foto y después se insertan la oferta y su `EVENTO_EMISOR` en una transacción; si esta falla, se borra la foto. Si además falla ese borrado queda una foto sin oferta, que la purga deberá barrer | Definitiva; el barrido depende de RF-10 (C-15) |
+| Nombre de la foto (D5) | Clave aleatoria de 128 bits, sin relación con la oferta ni con la cuenta. Precisa P-9 | Provisional para E3, como P-9 |
+| Validación de la foto en el servidor (D6) | Máximo 500 KB (413 si lo supera) y tipo decidido por los bytes iniciales, JPEG o WebP (415 si es otro). El servidor no revisa EXIF: esa limpieza es del cliente | Definitiva |
+| Reintento sin duplicar (D9) | El cliente genera el `id` de la oferta; repetir la publicación con el mismo `id` devuelve la oferta existente | Definitiva |
+| Borrador (D10) | Vive en memoria mientras la página esté abierta, para sobrevivir al vencimiento de la sesión. Se pierde al recargar; el borrador sin conexión (RF-3 EX-3) sigue fuera | Definitiva para E3 |
+| Mensajes de error (D11) | La API responde un texto en español de Chile que la PWA muestra tal cual | Definitiva |
+| Precio (D12) | "Descripción o precio" es un solo texto de 1 a 140 caracteres; `precio_ref` queda nulo | Provisional: el tipo de `precio_ref` sigue por confirmar |
+| Registros (D13) | La 003 no escribe en los logs la descripción, las coordenadas ni el id de la cuenta | Definitiva |
+
+Especificación 004 (`specs/004-cola-aprobacion/research.md`), A. Ibacache:
+
+| Tema | Decisión | Alcance |
+|---|---|---|
+| Rutas de la cola (D1) | `GET /moderacion/cola`, `POST /moderacion/ofertas/{id}/aprobar` y `POST /moderacion/ofertas/{id}/rechazar`, sin cuerpo. Reflejado en el §9.3 | Definitiva; `rechazar` recibiría un cuerpo si P-33 agrega motivo |
+| Revisión única (D3, D4) | Una oferta se revisa una sola vez: si dos moderadores deciden a la vez gana el primero y el segundo recibe 409. Una oferta vencida no se revisa | Definitiva |
+| Oferta propia (D5) | Un moderador puede revisar una oferta que publicó él mismo; queda registrado en `revisado_por` | Provisional para E3, **por confirmar** por el equipo |
+| Fotos pendientes y rechazadas (D7) | La cola las muestra con la misma dirección pública que el mapa. Riesgo: siguen accesibles para quien conozca la clave hasta que exista la purga | Riesgo abierto; depende de P-3 y de P-9, y por incorporar al §12 con su exposición |
+| Tope de la cola (D2) | 100 ofertas por respuesta, de la más antigua a la más nueva | Valor propuesto, no medido; **por confirmar** |
+
+Siguen abiertas tras la 004: el aviso al moderador (P-32), sin el cual la mediana de 15 min de R-15 depende de que el moderador abra la cola, y el registro de auditoría (P-42).
+
+Especificación 005 (`specs/005-mapa-lista/research.md`), C. Figueroa:
+
+| Pregunta | Decisión | Alcance |
+|---|---|---|
+| P-37 | La posición viaja en el cuerpo de `POST /ofertas/cercanas` (`{lat, lon, radio_km}`), nunca en la URL, para que no quede en los registros de la API ni de Vercel | Definitiva |
+
+Siguen abiertas entre las que bloquean especificaciones: los nombres definitivos de las categorías y la exclusión de medicamentos con receta (P-25), y el calendario de turnos de moderación (P-1).
 
 Efectos sobre otras secciones, por reflejar al iterar: P-2 confirma RB-1 y el "quedan 21 h" de RF-7 tal como están en el SRS. El efecto de P-36 sobre R-13 (§12) quedó reflejado el 15-11-2026.
 
@@ -760,6 +797,7 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 | C-12 | Modelo de datos | Tabla relacional (SRS §5.1); `Reporte` y `Confirmacion` con `id` propio y (oferta_id, user_id) único | MER de Chen; `USUARIO.rol`; `OFERTA.estado` con pendiente/aprobada/rechazada; relación `aprueba` con `revisado_at`; PK compuesta en `reporte` y `confirmacion`; `EVENTO_EMISOR` como entidad débil | C-8 y revisión de E2 | — | E2 L2; Guía E2 C2 | P-4, P-14 |
 | C-13 | Población | Estudiantes y transeúntes del centro y del campus, ~25.000 | Jóvenes de 17 a 30 años del Gran Concepción, ~25.000 | — | — | Guía E2 C1 | P-5 |
 | C-14 | Caché de borde | Caché de 30–60 s en la consulta geográfica (mitigación de R-12) | Las respuestas con ofertas no usan caché; el mapa se refresca al volver a la aplicación y con un botón (ADR-006) | Rompía los ≤ 5 s de RF-3 y el ocultamiento inmediato de RF-9 (P-36). La PoC ya había medido el egress sin caché: 0,64 GB/mes (13 %) | — | ADR-006; PRD §13.3 | Actualizar SRS §12 (R-12) |
+| C-15 | Purga y respaldo fuera de la demostración de E3 | RF-10 es Must y entraba al MVP demostrable de la semana 13; el respaldo se sumó al sprint 1 en E2 (§14) | La purga (RF-10) y el `pg_dump` (RNF-D-2) no llegan a E3 y quedan comprometidos para después (§14.2). Las consultas públicas sí excluyen lo vencido a las 24 h, pero nada borra físicamente las ofertas ni sus fotos: hasta que exista la purga no se cumple el límite de 25 h | Al 12-11-2026 no había código y quedaban 5 días (§14.1). La purga exige un endpoint, el borrado de las fotos en R2 y un workflow horario: una especificación propia que no cabía antes de E3 | — | PRD §14.2; `specs/006-despliegue-ci/research.md`, D1; constitución IV y VI | Especificación de la purga y del respaldo; P-3 y P-39; borrar a mano las ofertas reales que entren en la demostración; decirlo en E3 |
 
 Cambios que no son de diseño pero sí de cifras: la contingencia de ~US$ 12/mes (Neon Launch) del SRS §7.4 y §9.3 quedó obsoleta; el escenario de pago ahora es Supabase Pro a US$ 25/mes (Guía E2 pregunta 1).
 
