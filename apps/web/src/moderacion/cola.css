@@ -1,0 +1,86 @@
+/* Estilos de la cola de aprobación (004). Las clases .boton, .aviso y .error
+   vienen de index.css; aquí solo va lo propio. Controles de al menos 48 × 48 px
+   (RNF-U-3). */
+
+.cola {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.cola__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cola__titulo {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.cola__criterios {
+  margin: 0;
+}
+
+.cola__ofertas {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cola__tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #dddddd;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.cola__tarjeta p {
+  margin: 0;
+}
+
+/* La foto se ve entera: el moderador busca rostros y patentes. */
+.cola__foto {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  border-radius: 6px;
+  object-fit: contain;
+  background: #f1f1f1;
+}
+
+.cola__categoria {
+  font-size: 0.8rem;
+  color: #4a4a4a;
+}
+
+.cola__descripcion {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cola__detalle {
+  font-size: 0.9rem;
+  color: #4a4a4a;
+}
+
+.cola__acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.cola__rechazar {
+  background: #8a1c13;
+}
