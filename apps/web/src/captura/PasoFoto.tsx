@@ -1,8 +1,24 @@
+import { Camera, Images } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { ErrorFoto, procesarFoto } from './procesarFoto'
 import type { MotivoErrorFoto } from './procesarFoto'
 import type { FotoProcesada } from './tipos'
+import {
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  BOTON_TEXTO,
+  ERROR,
+  SECCION,
+  TITULO,
+} from '../ui/estilos'
+
+const PASO = 'flex min-h-0 flex-1 flex-col gap-space-md p-gutter'
+
+// Botón que abre la cámara o la galería: una etiqueta con su control de
+// archivo adentro, oculto a la vista pero no al teclado.
+const ARCHIVO =
+  'focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-on-surface aria-disabled:cursor-default aria-disabled:opacity-60'
 
 // Paso de foto (RF-1). Estados en data-model.md.
 
@@ -64,20 +80,26 @@ export function PasoFoto({ inicial, onConfirmar, onCancelar }: Props) {
 
   if (foto) {
     return (
-      <section className="captura__paso">
-        <h2 className="captura__titulo">¿Se lee bien la rebaja?</h2>
-        <div className="captura__vista">
-          {vistaPrevia && <img src={vistaPrevia} alt="Vista previa de la foto de la rebaja" />}
+      <section className={PASO}>
+        <h2 className={TITULO}>¿Se lee bien la rebaja?</h2>
+        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-surface-container">
+          {vistaPrevia && (
+            <img
+              className="max-h-full max-w-full object-contain"
+              src={vistaPrevia}
+              alt="Vista previa de la foto de la rebaja"
+            />
+          )}
         </div>
-        <div className="captura__acciones">
+        <div className="grid grid-cols-2 gap-space-sm">
           <button
-            className="boton captura__secundario"
+            className={BOTON_SECUNDARIO}
             type="button"
             onClick={() => setEstado({ fase: 'sin_foto' })}
           >
             Repetir
           </button>
-          <button className="boton" type="button" onClick={() => onConfirmar(foto)}>
+          <button className={BOTON_PRIMARIO} type="button" onClick={() => onConfirmar(foto)}>
             Usar esta foto
           </button>
         </div>
@@ -88,45 +110,66 @@ export function PasoFoto({ inicial, onConfirmar, onCancelar }: Props) {
   const procesando = estado.fase === 'procesando'
 
   return (
-    <section className="captura__paso">
-      <h2 className="captura__titulo">Foto de la rebaja</h2>
-      <p className="aviso captura__aviso">
-        Fotografía el cartel o el producto. No fotografíes rostros ni patentes.
-      </p>
+    <section className={PASO}>
+      <div className="flex flex-col gap-1">
+        <h2 className={TITULO}>Foto de la rebaja</h2>
+        <p className="text-body-md text-on-surface-variant">
+          Tu oferta dura 24 horas desde que la publicas.
+        </p>
+      </div>
 
       {estado.fase === 'error' && (
-        <p className="error" role="alert">
+        <p className={ERROR} role="alert">
           {MENSAJES[estado.motivo]}
         </p>
       )}
 
-      <div className="captura__relleno" aria-live="polite">
-        {procesando && <p>Procesando…</p>}
+      <div className={SECCION}>
+        <div className="flex flex-col items-center gap-space-sm rounded-xl bg-surface-container-lowest p-space-md text-center shadow-sm">
+          <span className="flex size-14 items-center justify-center rounded-full bg-primary-fixed text-primary">
+            <Camera aria-hidden="true" size={30} />
+          </span>
+          <p className="text-body-md text-on-surface-variant">
+            Fotografía el cartel o el producto. No fotografíes rostros ni patentes.
+          </p>
+          <p className="min-h-5 text-label-lg text-on-surface-variant" aria-live="polite">
+            {procesando && 'Procesando…'}
+          </p>
+          <div className="grid w-full grid-cols-2 gap-space-sm">
+            {/* La cámara la abre el sistema del teléfono; si falla, la galería
+                queda siempre a la vista (R-7; research.md D1). */}
+            <label className={`${BOTON_PRIMARIO} ${ARCHIVO}`} aria-disabled={procesando}>
+              <Camera aria-hidden="true" size={20} />
+              Tomar foto
+              <input
+                className="sr-only"
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={elegir}
+                disabled={procesando}
+              />
+            </label>
+            <label className={`${BOTON_SECUNDARIO} ${ARCHIVO}`} aria-disabled={procesando}>
+              <Images aria-hidden="true" size={20} />
+              Galería
+              <input
+                className="sr-only"
+                type="file"
+                accept="image/*"
+                onChange={elegir}
+                disabled={procesando}
+              />
+            </label>
+          </div>
+        </div>
       </div>
 
-      <div className="captura__acciones captura__acciones--columna">
-        {/* La cámara la abre el sistema del teléfono; si falla, la galería
-            queda siempre a la vista (R-7; research.md D1). */}
-        <label className="boton captura__archivo" aria-disabled={procesando}>
-          Tomar foto
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={elegir}
-            disabled={procesando}
-          />
-        </label>
-        <label className="boton captura__secundario captura__archivo" aria-disabled={procesando}>
-          Elegir de la galería
-          <input type="file" accept="image/*" onChange={elegir} disabled={procesando} />
-        </label>
-        {onCancelar && (
-          <button className="captura__enlace" type="button" onClick={onCancelar}>
-            Cancelar
-          </button>
-        )}
-      </div>
+      {onCancelar && (
+        <button className={`${BOTON_TEXTO} self-center`} type="button" onClick={onCancelar}>
+          Cancelar
+        </button>
+      )}
     </section>
   )
 }

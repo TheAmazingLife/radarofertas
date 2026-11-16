@@ -6,6 +6,7 @@
 
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { AVISO } from '../ui/estilos'
 import { useSesion } from './SesionContext'
 
 interface Props {
@@ -19,7 +20,7 @@ export default function RequiereSesion({ children, soloModerador = false }: Prop
   const ubicacion = useLocation()
 
   if (cargando) {
-    return <p className="aviso">Cargando…</p>
+    return <p className={`${AVISO} m-gutter`}>Cargando…</p>
   }
   if (cuenta === null) {
     // Se recuerda de dónde venía para volver después de ingresar.

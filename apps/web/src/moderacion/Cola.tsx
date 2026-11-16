@@ -1,9 +1,19 @@
+import { Check, Clock, MapPin, RefreshCw, X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { ErrorApi } from '../sesion/api'
 import { aprobarOferta, obtenerCola, rechazarOferta } from './api'
 import type { OfertaPendiente } from './api'
 import { formatearEspera } from './espera'
-import './cola.css'
+import {
+  AVISO,
+  BOTON_PELIGRO,
+  BOTON_POSITIVO,
+  BOTON_SECUNDARIO,
+  ENLACE,
+  ERROR,
+  TARJETA,
+  TITULO,
+} from '../ui/estilos'
 
 // Cola de aprobación (especificación 004, RF-15). Se monta dentro de
 // <RequiereSesion soloModerador>, que es solo presentación: quien autoriza es
@@ -63,72 +73,91 @@ export default function Cola() {
   }
 
   return (
-    <section className="cola">
-      <div className="cola__barra">
-        <h2 className="cola__titulo">Ofertas por revisar</h2>
-        <button className="boton" type="button" onClick={() => void cargar()} disabled={cargando}>
+    <section className="mx-auto flex w-full max-w-2xl flex-col gap-space-md p-gutter">
+      <div className="flex items-center justify-between gap-space-sm">
+        <h2 className={TITULO}>Ofertas por revisar</h2>
+        <button
+          className={BOTON_SECUNDARIO}
+          type="button"
+          onClick={() => void cargar()}
+          disabled={cargando}
+        >
+          <RefreshCw aria-hidden="true" className={cargando ? 'animate-spin' : ''} size={18} />
           {cargando ? 'Cargando…' : 'Recargar'}
         </button>
       </div>
 
       {/* Criterios de rechazo (FR-009): R-4, R-2 y RB-10 del PRD. */}
-      <p className="aviso cola__criterios">
+      <p className={AVISO}>
         Rechaza si la foto muestra <strong>rostros o patentes</strong>, si es{' '}
         <strong>spam evidente</strong> o si ofrece <strong>medicamentos con receta</strong>.
       </p>
 
       {error && (
-        <p className="error" role="alert">
+        <p className={ERROR} role="alert">
           {error}
         </p>
       )}
       {aviso && (
-        <p className="aviso" role="status">
+        <p className={AVISO} role="status">
           {aviso}
         </p>
       )}
 
       {!cargando && !error && ofertas.length === 0 && (
-        <p className="aviso">No hay ofertas pendientes.</p>
+        <p className={AVISO}>No hay ofertas pendientes.</p>
       )}
 
-      <ul className="cola__ofertas">
+      <ul className="flex flex-col gap-space-md">
         {ofertas.map((oferta) => (
-          <li key={oferta.id} className="cola__tarjeta">
-            {/* La foto se abre completa en otra pestaña para ver rostros o patentes. */}
+          <li key={oferta.id} className={`${TARJETA} flex flex-col overflow-hidden`}>
+            {/* La foto se ve entera y se abre completa en otra pestaña: el
+                moderador busca rostros y patentes. */}
             <a href={oferta.foto_url} target="_blank" rel="noopener noreferrer">
               <img
-                className="cola__foto"
+                className="max-h-[60vh] w-full bg-surface-container object-contain"
                 src={oferta.foto_url}
                 alt={`Foto de la oferta: ${oferta.descripcion}`}
               />
             </a>
-            <p className="cola__categoria">{oferta.categoria.nombre}</p>
-            <p className="cola__descripcion">{oferta.descripcion}</p>
-            <p className="cola__detalle">
-              {formatearEspera(oferta.espera_segundos)}
-              {' · '}
-              <a href={enOpenStreetMap(oferta.ubicacion)} target="_blank" rel="noopener noreferrer">
-                Ver ubicación
-              </a>
-            </p>
-            <div className="cola__acciones">
-              <button
-                className="boton"
-                type="button"
-                onClick={() => void decidir(oferta, 'aprobar')}
-                disabled={enProceso !== null}
-              >
-                Aprobar
-              </button>
-              <button
-                className="boton cola__rechazar"
-                type="button"
-                onClick={() => void decidir(oferta, 'rechazar')}
-                disabled={enProceso !== null}
-              >
-                Rechazar
-              </button>
+            <div className="flex flex-col gap-space-sm p-space-md">
+              <p className="text-label-md text-primary">{oferta.categoria.nombre}</p>
+              <p className="text-headline-sm wrap-anywhere">{oferta.descripcion}</p>
+              <p className="flex flex-wrap items-center gap-x-space-md gap-y-1 text-body-md text-on-surface-variant">
+                <span className="inline-flex items-center gap-1">
+                  <Clock aria-hidden="true" size={16} />
+                  {formatearEspera(oferta.espera_segundos)}
+                </span>
+                <a
+                  className={`${ENLACE} inline-flex min-h-12 items-center gap-1`}
+                  href={enOpenStreetMap(oferta.ubicacion)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MapPin aria-hidden="true" size={16} />
+                  Ver ubicación
+                </a>
+              </p>
+              <div className="grid grid-cols-2 gap-space-sm">
+                <button
+                  className={BOTON_POSITIVO}
+                  type="button"
+                  onClick={() => void decidir(oferta, 'aprobar')}
+                  disabled={enProceso !== null}
+                >
+                  <Check aria-hidden="true" size={20} />
+                  Aprobar
+                </button>
+                <button
+                  className={BOTON_PELIGRO}
+                  type="button"
+                  onClick={() => void decidir(oferta, 'rechazar')}
+                  disabled={enProceso !== null}
+                >
+                  <X aria-hidden="true" size={20} />
+                  Rechazar
+                </button>
+              </div>
             </div>
           </li>
         ))}

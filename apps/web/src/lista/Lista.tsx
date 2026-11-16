@@ -1,16 +1,36 @@
+import { Clock, Navigation, Plus, RefreshCw } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { formatearDistancia, formatearTiempoRestante } from '../mapa/formato'
 import { distanciaM } from '../mapa/haversine'
 import { useOfertasCercanas } from '../mapa/useOfertasCercanas'
-import './lista.css'
+import {
+  AVISO,
+  BOTON_PRIMARIO,
+  BOTON_SECUNDARIO,
+  ENLACE,
+  ERROR,
+  PASTILLA,
+  TARJETA,
+} from '../ui/estilos'
+
+const UNA_HORA_MS = 60 * 60 * 1000
+
+/** La vigencia se destaca cuando queda menos de una hora. */
+function clasesVigencia(expiresAt: string, ahora: Date): string {
+  const porVencer = new Date(expiresAt).getTime() - ahora.getTime() < UNA_HORA_MS
+  return porVencer
+    ? 'bg-error-container text-on-error-container'
+    : 'bg-tertiary-fixed text-on-tertiary-fixed'
+}
 
 // Lista de ofertas ordenada por cercanía (RF-5). Se ve sin cuenta (ADR-003).
 // La distancia que se muestra y el orden salen de Haversine en el cliente
 // (P-40), medidos desde la persona o, sin su ubicación, desde el centro
 // predefinido (RF-5 FA-1).
 export default function Lista() {
-  const { origen, esCentroPorDefecto, ofertas, cargando, error, recargar } = useOfertasCercanas()
+  const { origen, esCentroPorDefecto, radioKm, ofertas, cargando, error, recargar } =
+    useOfertasCercanas()
 
   const ordenadas = useMemo(() => {
     if (!origen) return []
@@ -20,59 +40,96 @@ export default function Lista() {
   }, [ofertas, origen])
 
   const ahora = new Date()
+  const sinOfertas = !cargando && !error && ordenadas.length === 0
 
   return (
-    <div className="lista">
-      <div className="lista__barra">
-        <Link className="boton lista__enlace" to="/">
-          Ver mapa
-        </Link>
-        <button className="boton" type="button" onClick={recargar} disabled={cargando}>
-          {cargando ? 'Cargando…' : 'Recargar'}
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-space-md p-gutter">
+      <div className="flex items-center justify-between gap-space-sm rounded-xl bg-surface-container-low p-space-sm pl-space-md">
+        <p className="flex items-baseline gap-1.5" role="status">
+          {cargando ? (
+            <span className="text-body-md text-on-surface-variant">Cargando ofertas…</span>
+          ) : (
+            <>
+              <span className="text-title-md font-bold">{ordenadas.length}</span>
+              <span className="text-body-md text-on-surface-variant">
+                {ordenadas.length === 1 ? 'oferta' : 'ofertas'} a {radioKm} km o menos
+              </span>
+            </>
+          )}
+        </p>
+        <button className={BOTON_SECUNDARIO} type="button" onClick={recargar} disabled={cargando}>
+          <RefreshCw aria-hidden="true" className={cargando ? 'animate-spin' : ''} size={18} />
+          Recargar
         </button>
       </div>
 
       {esCentroPorDefecto && (
-        <p className="aviso lista__aviso">
+        <p className={AVISO}>
           No tenemos tu ubicación: las distancias se miden desde la Plaza de la Independencia.
         </p>
       )}
 
       {error && (
-        <p className="error" role="alert">
+        <p className={ERROR} role="alert">
           {error}
         </p>
       )}
 
-      {!cargando && !error && ordenadas.length === 0 && (
-        <p className="aviso lista__aviso">
-          No hay ofertas cerca. <Link to="/publicar">Publica una</Link>.
+      {sinOfertas && (
+        <p className={AVISO}>
+          No hay ofertas cerca.{' '}
+          <Link className={ENLACE} to="/publicar">
+            Publica una
+          </Link>
+          .
         </p>
       )}
 
-      <ul className="lista__ofertas">
+      <ul className="flex flex-col gap-space-md">
         {ordenadas.map(({ oferta, distancia }) => (
-          <li key={oferta.id} className="lista__tarjeta">
-            <img
-              className="lista__foto"
-              src={oferta.fotoUrl}
-              alt={oferta.descripcion}
-              loading="lazy"
-              width={88}
-              height={88}
-            />
-            <div className="lista__datos">
-              <p className="lista__categoria">{oferta.categoria.nombre}</p>
-              <p className="lista__descripcion">{oferta.descripcion}</p>
-              <p className="lista__detalle">
-                <span className="lista__distancia">{formatearDistancia(distancia)}</span>
-                {' · '}
+          <li key={oferta.id} className={`${TARJETA} overflow-hidden`}>
+            <div className="relative h-44 bg-surface-container">
+              <img
+                className="size-full object-cover"
+                src={oferta.fotoUrl}
+                alt={oferta.descripcion}
+                loading="lazy"
+              />
+              <span
+                className={`${PASTILLA} absolute left-2.5 top-2.5 max-w-[60%] bg-surface-container-lowest text-on-surface`}
+              >
+                <span className="truncate">{oferta.categoria.nombre}</span>
+              </span>
+              <span
+                className={`${PASTILLA} absolute right-2.5 top-2.5 ${clasesVigencia(oferta.expiresAt, ahora)}`}
+              >
+                <Clock aria-hidden="true" size={13} />
                 {formatearTiempoRestante(oferta.expiresAt, ahora)}
-              </p>
+              </span>
+              <span
+                className={`${PASTILLA} absolute bottom-2.5 left-2.5 bg-primary text-on-primary shadow-md`}
+              >
+                <Navigation aria-hidden="true" size={13} />
+                {formatearDistancia(distancia)}
+              </span>
             </div>
+            <p className="p-space-md text-headline-sm wrap-anywhere">{oferta.descripcion}</p>
           </li>
         ))}
       </ul>
+
+      {!cargando && !error && ordenadas.length > 0 && (
+        <div className="flex flex-col items-center gap-space-sm rounded-2xl bg-surface-container-low p-space-md text-center">
+          <p className="text-headline-sm">¿Viste una rebaja cerca?</p>
+          <p className="text-body-md text-on-surface-variant">
+            Publícala para que otras personas la encuentren.
+          </p>
+          <Link className={BOTON_PRIMARIO} to="/publicar">
+            <Plus aria-hidden="true" size={20} />
+            Publicar una oferta
+          </Link>
+        </div>
+      )}
     </div>
   )
 }

@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorApi } from '../sesion/api'
 import { useSesion } from '../sesion/SesionContext'
+import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA, TITULO } from '../ui/estilos'
 
 export default function InicioSesion() {
   const { iniciar } = useSesion()
@@ -36,13 +37,14 @@ export default function InicioSesion() {
   }
 
   return (
-    <section className="pagina">
-      <h2>Ingresar</h2>
+    <section className={PAGINA}>
+      <h2 className={TITULO}>Ingresar</h2>
 
-      <form className="formulario" onSubmit={enviar} noValidate>
-        <label className="campo">
+      <form className={FORMULARIO} onSubmit={enviar} noValidate>
+        <label className={CAMPO}>
           Correo
           <input
+            className={CONTROL}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -52,9 +54,10 @@ export default function InicioSesion() {
           />
         </label>
 
-        <label className="campo">
+        <label className={CAMPO}>
           Contraseña
           <input
+            className={CONTROL}
             type="password"
             autoComplete="current-password"
             value={password}
@@ -64,18 +67,21 @@ export default function InicioSesion() {
         </label>
 
         {error && (
-          <p className="error" role="alert">
+          <p className={ERROR} role="alert">
             {error}
           </p>
         )}
 
-        <button className="boton" type="submit" disabled={enviando}>
+        <button className={BOTON_PRIMARIO} type="submit" disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>
 
-      <p>
-        ¿No tienes cuenta? <Link to="/registro">Crear cuenta</Link>
+      <p className="text-body-md text-on-surface-variant">
+        ¿No tienes cuenta?{' '}
+        <Link className={ENLACE} to="/registro">
+          Crear cuenta
+        </Link>
       </p>
     </section>
   )

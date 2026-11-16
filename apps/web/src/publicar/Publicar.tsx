@@ -1,3 +1,4 @@
+import { Hourglass } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CapturaOferta } from '../captura'
@@ -5,8 +6,8 @@ import type { ResultadoCaptura } from '../captura'
 import { useSesion } from '../sesion/SesionContext'
 import { borradorNuevo, descartarBorrador, guardarBorrador, leerBorrador } from './borrador'
 import type { Borrador } from './borrador'
+import { BOTON_PRIMARIO, ENLACE, ERROR, PAGINA, TITULO } from '../ui/estilos'
 import { FormularioOferta } from './FormularioOferta'
-import './publicar.css'
 
 // Pantalla /publicar (especificación 003, RF-3): captura (002) → formulario →
 // "Tu oferta está en revisión". Se monta dentro de <RequiereSesion>.
@@ -25,12 +26,14 @@ export default function Publicar() {
   if (cuenta.estado === 'suspendido') {
     // Se avisa antes de capturar; la API igual lo rechazaría con 403 (historia 3).
     return (
-      <section className="pagina">
-        <h2>Publicar una oferta</h2>
-        <p className="error" role="alert">
+      <section className={PAGINA}>
+        <h2 className={TITULO}>Publicar una oferta</h2>
+        <p className={ERROR} role="alert">
           Tu cuenta está suspendida y no puede publicar ofertas.
         </p>
-        <Link to="/">Volver al mapa</Link>
+        <Link className={ENLACE} to="/">
+          Volver al mapa
+        </Link>
       </section>
     )
   }
@@ -53,19 +56,24 @@ function PublicarConCuenta({ cuentaId }: { cuentaId: string }) {
 
   if (paso.tipo === 'enviada') {
     return (
-      <section className="pagina">
-        <h2>Tu oferta está en revisión</h2>
-        <p>Un moderador la revisará antes de que aparezca en el mapa.</p>
-        <div className="formulario">
-          <button
-            className="boton"
-            type="button"
-            onClick={() => setPaso({ tipo: 'captura', pasoInicial: 'foto' })}
-          >
-            Publicar otra
-          </button>
-          <Link to="/">Volver al mapa</Link>
-        </div>
+      <section className={`${PAGINA} items-center text-center`}>
+        <span className="flex size-16 items-center justify-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed">
+          <Hourglass aria-hidden="true" size={32} />
+        </span>
+        <h2 className={TITULO}>Tu oferta está en revisión</h2>
+        <p className="text-body-lg text-on-surface-variant">
+          Un moderador la revisará antes de que aparezca en el mapa.
+        </p>
+        <button
+          className={`${BOTON_PRIMARIO} w-full`}
+          type="button"
+          onClick={() => setPaso({ tipo: 'captura', pasoInicial: 'foto' })}
+        >
+          Publicar otra
+        </button>
+        <Link className={ENLACE} to="/">
+          Volver al mapa
+        </Link>
       </section>
     )
   }
@@ -75,7 +83,9 @@ function PublicarConCuenta({ cuentaId }: { cuentaId: string }) {
   if (paso.tipo === 'captura' || captura === null) {
     const inicial = paso.tipo === 'captura' ? paso.inicial : undefined
     return (
-      <div className="publicar__captura">
+      // El componente de captura (002) ocupa el alto de su contenedor; el mapa
+      // lo necesita para dibujarse.
+      <div className="flex h-full flex-col">
         <CapturaOferta
           inicial={inicial}
           pasoInicial={paso.tipo === 'captura' ? paso.pasoInicial : 'foto'}

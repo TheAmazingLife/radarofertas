@@ -3,6 +3,7 @@ import type { FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { ErrorApi } from '../sesion/api'
 import { useSesion } from '../sesion/SesionContext'
+import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA, TITULO } from '../ui/estilos'
 
 const LARGO_MINIMO = 8
 
@@ -48,14 +49,17 @@ export default function Registro() {
   }
 
   return (
-    <section className="pagina">
-      <h2>Crear cuenta</h2>
-      <p>Solo te pedimos un correo y una contraseña.</p>
+    <section className={PAGINA}>
+      <h2 className={TITULO}>Crear cuenta</h2>
+      <p className="text-body-md text-on-surface-variant">
+        Solo te pedimos un correo y una contraseña.
+      </p>
 
-      <form className="formulario" onSubmit={enviar} noValidate>
-        <label className="campo">
+      <form className={FORMULARIO} onSubmit={enviar} noValidate>
+        <label className={CAMPO}>
           Correo
           <input
+            className={CONTROL}
             type="email"
             autoComplete="email"
             inputMode="email"
@@ -65,9 +69,10 @@ export default function Registro() {
           />
         </label>
 
-        <label className="campo">
+        <label className={CAMPO}>
           Contraseña
           <input
+            className={CONTROL}
             type="password"
             autoComplete="new-password"
             value={password}
@@ -75,34 +80,50 @@ export default function Registro() {
             minLength={LARGO_MINIMO}
             required
           />
-          <small>Al menos {LARGO_MINIMO} caracteres.</small>
+          <small className="text-body-sm">Al menos {LARGO_MINIMO} caracteres.</small>
         </label>
 
-        <label className="casilla">
+        <label className="flex min-h-12 items-center gap-3 text-body-md">
           <input
+            className="size-6 shrink-0 accent-primary"
             type="checkbox"
             checked={aceptaTerminos}
             onChange={(e) => setAceptaTerminos(e.target.checked)}
           />
           <span>
-            Acepto los <Link to="/terminos">términos</Link> y la{' '}
-            <Link to="/privacidad">política de privacidad</Link>.
+            Acepto los{' '}
+            <Link className={ENLACE} to="/terminos">
+              términos
+            </Link>{' '}
+            y la{' '}
+            <Link className={ENLACE} to="/privacidad">
+              política de privacidad
+            </Link>
+            .
           </span>
         </label>
 
         {error && (
-          <p className="error" role="alert">
-            {error} {yaExiste && <Link to="/ingresar">Ir a ingresar</Link>}
+          <p className={ERROR} role="alert">
+            {error}{' '}
+            {yaExiste && (
+              <Link className={ENLACE} to="/ingresar">
+                Ir a ingresar
+              </Link>
+            )}
           </p>
         )}
 
-        <button className="boton" type="submit" disabled={enviando}>
+        <button className={BOTON_PRIMARIO} type="submit" disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
         </button>
       </form>
 
-      <p>
-        ¿Ya tienes cuenta? <Link to="/ingresar">Ingresar</Link>
+      <p className="text-body-md text-on-surface-variant">
+        ¿Ya tienes cuenta?{' '}
+        <Link className={ENLACE} to="/ingresar">
+          Ingresar
+        </Link>
       </p>
     </section>
   )

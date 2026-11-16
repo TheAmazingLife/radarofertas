@@ -1,0 +1,335 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_stack" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#8f706a", "on-primary-fixed-variant": "#8e1500", "secondary-fixed-dim": "#4edea3", "surface-variant": "#e5e2e1", "error": "#ba1a1a", "surface-dim": "#dcd9d9", "primary-container": "#d53d21", "surface-container-lowest": "#ffffff", "secondary-container": "#6cf8bb", "on-tertiary-container": "#fffbff", "on-tertiary-fixed": "#2a1700", "on-tertiary": "#ffffff", "on-secondary": "#ffffff", "on-secondary-container": "#00714d", "on-tertiary-fixed-variant": "#653e00", "surface": "#fcf9f8", "on-surface": "#1c1b1b", "surface-container": "#f0eded", "tertiary-fixed": "#ffddb8", "primary-fixed": "#ffdad3", "surface-container-highest": "#e5e2e1", "on-primary-container": "#fffbff", "inverse-on-surface": "#f3f0ef", "surface-bright": "#fcf9f8", "on-error": "#ffffff", "tertiary": "#825100", "secondary": "#006c49", "primary": "#b12408", "error-container": "#ffdad6", "secondary-fixed": "#6ffbbe", "on-background": "#1c1b1b", "tertiary-container": "#a36700", "inverse-surface": "#313030", "outline-variant": "#e3beb7", "surface-container-low": "#f6f3f2", "on-primary": "#ffffff", "on-surface-variant": "#5b403b", "on-secondary-fixed": "#002113", "surface-container-high": "#eae7e7", "tertiary-fixed-dim": "#ffb95f", "inverse-primary": "#ffb4a5", "primary-fixed-dim": "#ffb4a5", "background": "#fcf9f8", "on-error-container": "#93000a", "surface-tint": "#b5260b", "on-primary-fixed": "#3e0400", "on-secondary-fixed-variant": "#005236" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-lg": "1.5rem", "margin": "1rem", "margin-desktop": "2rem", "margin-tablet": "1.5rem", "space-sm": "0.5rem", "gutter-sm": "0.75rem", "space-md": "1rem", "space-xs": "0.25rem", "space-xl": "2rem" }, "fontFamily": { "display-price": ["Inter"], "headline-md": ["Inter"], "label-lg": ["Inter"], "label-md": ["Inter"], "headline-lg": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "headline-lg-mobile": ["Inter"], "headline-sm": ["Inter"], "label-sm": ["Inter"] }, "fontSize": { "display-price": ["22px", {"lineHeight": "26px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "headline-md": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "label-lg": ["14px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "headline-lg": ["32px", {"lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "title-md": ["16px", {"lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}], "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.025em", "fontWeight": "800"}], "headline-sm": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "700"}], "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "700"}] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-xs"><button aria-label="Volver" class="w-11 h-11 -ml-2 rounded-full flex items-center justify-center text-on-surface active:bg-surface-variant transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-2xl">arrow_back</span></button><img alt="Avíspate Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VzfEdyl-Us5G_KkGJjEn7iVTi45vysN2wMbIFotgnap6MnWgN9e4q5XcUysaAHwBphRFuH_vYIo89B4pgEFP_Vx68haRs03KWT_lxFj5HPQe1VJUOHznz9uTSZQFQyMhhvK1gpbqjweyHHv_djrhTKmgMt7IFmFm4v58qUHRdXd_NlE2PRZIRbw89f-XJXj5WMeCP-Yf-9Ru3xp2mZHOIZJhqlBAw6a_Hhw6ISyooksQej_EhwsQoriII"><h1 class="font-title-md text-title-md text-on-surface truncate">Detail</h1></div><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 bg-surface min-h-screen pb-safe"><div class="flex flex-col w-full pb-36">
+<!-- Cabecera visual inmersiva -->
+<div class="relative w-full h-72 bg-surface-container-high overflow-hidden shadow-sm">
+<img class="w-full h-full object-cover object-center" data-alt="Close up street photograph of 1L Maravilla cooking oil bottles on a clean supermarket aisle shelf with an eye catching yellow discount clearance clearance tag showing vibrant typography, warm supermarket lighting, highly realistic mobile snapshot style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuADVi73cxaWqyHa84CpTupdFGfhjg3IPZMF9Nbd9QclGa_yKbmtErBE5v1oi172Z7Z5d3gZi1xMPf6py49vnmGOwLZCosME-p_R23Gdfi5pqGJB5fVOE3vf1rhP8osJvzGWHkhaiLFCEB7_UqXGSI7krHs2RchfYB8DkJmWyypvfPm25UbWQPfVCmlT0QSTmP9ijEyZJ9JuUKI4c1OJLLDRWcnyb6S1_3CQTYru12efaAsy8h2BYR8l">
+<div class="absolute inset-0 bg-gradient-to-t from-on-surface/80 via-transparent to-on-surface/40 pointer-events-none"></div>
+<!-- Floating Top Bar Actions -->
+<div class="absolute top-3 inset-x-3 flex items-center justify-between z-10">
+<button aria-label="Cerrar ficha" class="w-11 h-11 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-md flex items-center justify-center text-on-surface active:scale-95 transition-transform" onclick="history.back()" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+<div class="flex items-center gap-2">
+<button aria-label="Guardar oferta" class="w-11 h-11 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-md flex items-center justify-center text-on-surface active:scale-95 transition-transform" id="btn-bookmark" onclick="toggleBookmark()" type="button">
+<span class="material-symbols-outlined text-xl" id="bookmark-icon">bookmark_border</span>
+</button>
+<button aria-label="Compartir oferta" class="w-11 h-11 rounded-full bg-surface-container-lowest/90 backdrop-blur-md shadow-md flex items-center justify-center text-on-surface active:scale-95 transition-transform" onclick="shareDeal()" type="button">
+<span class="material-symbols-outlined text-xl">share</span>
+</button>
+</div>
+</div>
+<!-- Floating Category & Verification Chip -->
+<div class="absolute bottom-3 left-4 right-4 flex items-center justify-between pointer-events-none">
+<span class="px-3 py-1.5 rounded-full bg-surface-container-lowest/95 backdrop-blur-sm shadow-sm font-label-md text-label-md text-on-surface flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-base" style="font-variation-settings: 'FILL' 1;">shopping_cart</span>
+        Supermercado
+      </span>
+<span class="px-2.5 py-1 rounded-full bg-secondary text-on-secondary font-label-sm text-label-sm flex items-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-xs">verified</span>
+        Verificado en terreno
+      </span>
+</div>
+</div>
+<!-- Contenedor Principal de Información -->
+<div class="px-gutter pt-space-md flex flex-col gap-space-md">
+<!-- Jerarquía de Título, Local y Distancia -->
+<div class="flex flex-col gap-1 bg-surface-container-lowest p-4 rounded-xl shadow-sm">
+<div class="flex items-start justify-between gap-2">
+<h2 class="font-headline-sm text-headline-sm text-on-surface leading-tight">
+          Aceite Maravilla 1L en liquidación de stock
+        </h2>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant pt-1">
+<span class="material-symbols-outlined text-primary text-lg">storefront</span>
+<span class="font-title-md text-body-md text-on-surface font-semibold truncate">Jumbo Peñalolén</span>
+<span class="text-outline text-xs">•</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pasillo 4 (Abarrotes)</span>
+</div>
+<div class="flex items-center gap-1.5 text-secondary pt-0.5">
+<span class="material-symbols-outlined text-base">near_me</span>
+<span class="font-label-md text-label-md">A 450 metros de tu posición actual</span>
+</div>
+<!-- Bloque de Precio y Ahorro -->
+<div class="mt-3 pt-3 flex items-baseline justify-between bg-surface-container-low px-3.5 py-2.5 rounded-lg">
+<div class="flex items-baseline gap-2">
+<span class="font-display-price text-display-price text-primary">
+            $1.890
+          </span>
+<span class="font-body-sm text-body-sm line-through text-outline">
+            $3.490
+          </span>
+</div>
+<span class="px-2 py-1 rounded bg-primary-fixed text-on-primary-fixed-variant font-label-sm text-label-sm">
+          AHORRO -46%
+        </span>
+</div>
+</div>
+<!-- Temporizador de Vigencia Crítico -->
+<div class="p-4 rounded-xl bg-tertiary-fixed/30 flex flex-col gap-2.5 shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-tertiary">
+<span class="material-symbols-outlined text-lg">schedule</span>
+<span class="font-label-md text-label-md uppercase tracking-wider">Vence en:</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-tertiary font-mono tracking-tight" id="countdown">
+          05h : 22m : 14s
+        </div>
+</div>
+<!-- Barra de Progreso Lineal (75% transcurrido del ciclo 24h) -->
+<div class="w-full bg-surface-container-highest rounded-full h-2 overflow-hidden">
+<div class="bg-tertiary-container h-full rounded-full transition-all duration-1000" style="width: 77.6%;"></div>
+</div>
+<div class="flex items-start gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-sm text-tertiary shrink-0 mt-0.5">info</span>
+<p class="font-body-sm text-body-sm leading-tight text-on-surface-variant">
+          Los avisos en <strong class="text-on-surface">Avíspate</strong> expiran automáticamente a las 24 horas para garantizar frescura comunitaria y evitar viajes en vano.
+        </p>
+</div>
+</div>
+<!-- Validación Comunitaria en Tiempo Real -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<div class="w-9 h-9 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">groups</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface">Confianza de la comunidad</h3>
+<p class="font-body-sm text-body-sm text-secondary font-medium">89% de efectividad reportada</p>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-lg text-label-lg text-on-surface">34</span>
+<span class="font-body-sm text-body-sm text-outline block -mt-1">vecinos</span>
+</div>
+</div>
+<!-- Feed Rápido de Testimonios Anónimos -->
+<div class="flex flex-col gap-2 pt-1">
+<div class="bg-surface-container-low p-3 rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-secondary inline-block"></span>
+              Vecino anónimo • Hace 10 min
+            </span>
+<span class="text-secondary font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-xs">thumb_up</span> Confirmado
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface italic">
+            "Fui hace 10 min y quedan unas 15 botellas en el pasillo central, apúrense que están llevando de a 3."
+          </p>
+</div>
+<div class="bg-surface-container-low p-3 rounded-lg flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-outline-variant inline-block"></span>
+              Vecina de Grecia • Hace 42 min
+            </span>
+<span class="text-secondary font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-xs">thumb_up</span> Confirmado
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface italic">
+            "Precio coincide exactamente en caja. ¡Buen dato vecina!"
+          </p>
+</div>
+</div>
+<!-- Resumen de Actividad Local -->
+<div class="flex items-center justify-between pt-1 px-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">visibility</span> 142 visualizaciones hoy
+        </span>
+<span class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-sm">local_fire_department</span> Alta demanda
+        </span>
+</div>
+</div>
+<!-- Mini Mapa de Ubicación -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-lg">pin_drop</span>
+<span class="font-title-md text-title-md text-on-surface">Ubicación del producto</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Jumbo Peñalolén</span>
+</div>
+<div class="w-full h-32 bg-surface-container-high rounded-lg overflow-hidden relative shadow-inner" data-location="Jumbo Peñalolén, Santiago, Chile">
+<div class="absolute inset-0 flex items-center justify-center bg-on-surface/5 pointer-events-none">
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-lg animate-bounce">
+<span class="material-symbols-outlined text-xl">shopping_cart</span>
+</div>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+        Av. Los Presidentes 5000, Peñalolén. A minutos de tu ubicación en auto o micro.
+      </p>
+</div>
+</div>
+<!-- Zona Ergonómica Fija Inferior (Thumb Zone) -->
+<div class="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-xl p-4 flex flex-col gap-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.08)] z-40">
+<!-- Botón de Validación Comunitaria Rápida -->
+<button class="w-full h-12 rounded-xl bg-surface-container-lowest text-secondary font-title-md text-title-md flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all" id="btn-affirm" onclick="handleAffirmation()" type="button">
+<span class="material-symbols-outlined text-xl" id="affirm-icon">thumb_up</span>
+<span id="affirm-text">¡Sigue ahí! Confirmar disponibilidad (<span id="affirm-count">34</span>)</span>
+</button>
+<!-- Botón Principal: Cómo Llegar -->
+<a class="w-full h-12 rounded-xl bg-primary text-on-primary font-title-md text-title-md flex items-center justify-center gap-2 shadow-md active:bg-primary-container active:scale-[0.98] transition-all no-underline" href="https://maps.google.com/?q=Jumbo+Penalolen" rel="noopener noreferrer" target="_blank">
+<span class="material-symbols-outlined text-xl">directions_car</span>
+<span>Cómo llegar (Waze / Maps)</span>
+<span class="material-symbols-outlined text-lg">arrow_outward</span>
+</a>
+<!-- Enlace secundario discreto de reporte -->
+<div class="flex items-center justify-center pt-0.5">
+<button class="font-body-sm text-body-sm text-outline hover:text-error active:text-error flex items-center gap-1 transition-colors py-1" onclick="openReportModal()" type="button">
+<span class="material-symbols-outlined text-sm">warning</span>
+        Reportar problema (Agotado, precio falso o spam)
+      </button>
+</div>
+</div>
+<!-- Modal / Bottom Sheet de Reporte -->
+<div class="fixed inset-0 bg-on-surface/50 backdrop-blur-sm z-50 hidden flex-col justify-end" id="report-modal">
+<div class="w-full bg-surface-container-lowest rounded-t-2xl p-5 shadow-2xl flex flex-col gap-4 animate-in slide-in-from-bottom duration-200">
+<div class="flex items-center justify-between pb-1">
+<div class="flex items-center gap-2 text-error">
+<span class="material-symbols-outlined text-2xl">report_problem</span>
+<h4 class="font-headline-sm text-headline-sm text-on-surface">Reportar aviso</h4>
+</div>
+<button class="w-9 h-9 rounded-full bg-surface-container flex items-center justify-center text-on-surface" onclick="closeReportModal()" type="button">
+<span class="material-symbols-outlined text-xl">close</span>
+</button>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+        Tu aporte mantiene la comunidad limpia y confiable. ¿Qué ocurre con este dato?
+      </p>
+<div class="flex flex-col gap-2">
+<button class="h-12 w-full px-4 rounded-xl bg-surface-container-low text-on-surface text-left font-label-lg text-label-lg flex items-center justify-between active:bg-surface-variant" onclick="submitReport('Agotado')" type="button">
+<span>❌ Ya se agotó el stock</span>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</button>
+<button class="h-12 w-full px-4 rounded-xl bg-surface-container-low text-on-surface text-left font-label-lg text-label-lg flex items-center justify-between active:bg-surface-variant" onclick="submitReport('Precio incorrecto')" type="button">
+<span>🏷️ El precio en caja es diferente</span>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</button>
+<button class="h-12 w-full px-4 rounded-xl bg-surface-container-low text-on-surface text-left font-label-lg text-label-lg flex items-center justify-between active:bg-surface-variant" onclick="submitReport('Spam o falso')" type="button">
+<span>🚫 Dato falso, spam o publicidad</span>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</button>
+</div>
+<button class="w-full h-11 rounded-xl bg-surface-container font-label-lg text-label-lg text-on-surface-variant mt-1" onclick="closeReportModal()" type="button">
+        Cancelar
+      </button>
+</div>
+</div>
+<!-- Toast de Notificación Táctil -->
+<div class="fixed top-20 inset-x-4 bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 transform -translate-y-24 opacity-0 transition-all duration-300 pointer-events-none z-50 font-label-md text-label-md" id="toast-msg">
+<span class="material-symbols-outlined text-secondary-fixed">check_circle</span>
+<span id="toast-text">¡Gracias! Confirmación registrada.</span>
+</div>
+</div>
+<script>
+  let secondsLeft = (5 * 3600) + (22 * 60) + 14;
+  let hasAffirmed = false;
+  let affirmCount = 34;
+  let isBookmarked = false;
+
+  function formatTime(sec) {
+    const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${h}h : ${m}m : ${s}s`;
+  }
+
+  setInterval(() => {
+    if (secondsLeft > 0) {
+      secondsLeft--;
+      const el = document.getElementById('countdown');
+      if (el) el.textContent = formatTime(secondsLeft);
+    }
+  }, 1000);
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast-msg');
+    const toastText = document.getElementById('toast-text');
+    if (!toast || !toastText) return;
+    toastText.textContent = msg;
+    toast.classList.remove('-translate-y-24', 'opacity-0');
+    toast.classList.add('translate-y-0', 'opacity-100');
+    setTimeout(() => {
+      toast.classList.remove('translate-y-0', 'opacity-100');
+      toast.classList.add('-translate-y-24', 'opacity-0');
+    }, 2800);
+  }
+
+  function handleAffirmation() {
+    const btn = document.getElementById('btn-affirm');
+    const icon = document.getElementById('affirm-icon');
+    const countEl = document.getElementById('affirm-count');
+
+    if (!hasAffirmed) {
+      hasAffirmed = true;
+      affirmCount++;
+      countEl.textContent = affirmCount;
+      btn.classList.remove('bg-surface-container-lowest', 'text-secondary');
+      btn.classList.add('bg-secondary', 'text-on-secondary');
+      icon.setAttribute('style', "font-variation-settings: 'FILL' 1;");
+      showToast('¡Gracias! Validaste que la oferta sigue activa.');
+    } else {
+      hasAffirmed = false;
+      affirmCount--;
+      countEl.textContent = affirmCount;
+      btn.classList.remove('bg-secondary', 'text-on-secondary');
+      btn.classList.add('bg-surface-container-lowest', 'text-secondary');
+      icon.removeAttribute('style');
+      showToast('Confirmación removida.');
+    }
+  }
+
+  function toggleBookmark() {
+    isBookmarked = !isBookmarked;
+    const icon = document.getElementById('bookmark-icon');
+    if (isBookmarked) {
+      icon.textContent = 'bookmark';
+      icon.setAttribute('style', "font-variation-settings: 'FILL' 1;");
+      showToast('Oferta guardada en tus favoritos.');
+    } else {
+      icon.textContent = 'bookmark_border';
+      icon.removeAttribute('style');
+      showToast('Oferta removida de guardados.');
+    }
+  }
+
+  function shareDeal() {
+    if (navigator.share) {
+      navigator.share({
+        title: 'Aceite Maravilla 1L a $1.890 en Jumbo Peñalolén',
+        text: '¡Aprovecha en Avíspate! Aceite con 46% de descuento.',
+        url: window.location.href,
+      }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(window.location.href);
+      showToast('Enlace de la oferta copiado al portapapeles.');
+    }
+  }
+
+  function openReportModal() {
+    const modal = document.getElementById('report-modal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeReportModal() {
+    const modal = document.getElementById('report-modal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function submitReport(reason) {
+    closeReportModal();
+    showToast(`Reporte enviado: "${reason}". Lo revisaremos enseguida.`);
+  }
+</script></main></body></html>

@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react'
-import { Link, Route, Routes } from 'react-router-dom'
+import { Route, Routes } from 'react-router-dom'
 import Mapa from './components/Mapa'
 import Lista from './lista/Lista'
 import InicioSesion from './paginas/InicioSesion'
@@ -8,43 +8,17 @@ import Registro from './paginas/Registro'
 import Terminos from './paginas/Terminos'
 import Publicar from './publicar/Publicar'
 import RequiereSesion from './sesion/RequiereSesion'
-import { useSesion } from './sesion/SesionContext'
+import Encabezado from './shell/Encabezado'
+import NavInferior from './shell/NavInferior'
 import Cola from './moderacion/Cola'
 
 const PruebaCaptura = lazy(() => import('./captura/PaginaPrueba'))
 
 export default function App() {
-  const { cuenta, cerrar } = useSesion()
-
   return (
-    <div className="app">
-      <header className="app__barra">
-        <h1 className="app__titulo">
-          <Link to="/">RadarOfertas</Link>
-        </h1>
-        
-        {/* Sin sesión, <RequiereSesion> lleva a ingresar y después vuelve a /publicar. */}
-        <Link className="app__accion" to="/publicar">
-          Publicar
-        </Link>
-
-        {cuenta?.rol === 'moderador' && (
-          <Link className="app__accion" to="/moderacion">
-            Moderación
-          </Link>
-        )}
-
-        {cuenta ? (
-          <button className="app__accion" type="button" onClick={cerrar}>
-            Cerrar sesión
-          </button>
-        ) : (
-          <Link className="app__accion" to="/ingresar">
-            Ingresar
-          </Link>
-        )}
-      </header>
-      <main className="app__contenido">
+    <div className="flex h-full flex-col">
+      <Encabezado />
+      <main className="isolate min-h-0 flex-1 overflow-y-auto">
         <Routes>
           <Route path="/" element={<Mapa />} />
           <Route path="/registro" element={<Registro />} />
@@ -67,6 +41,7 @@ export default function App() {
           )}
         </Routes>
       </main>
+      <NavInferior />
     </div>
   )
 }

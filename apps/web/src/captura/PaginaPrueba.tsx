@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { CapturaOferta } from './CapturaOferta'
 import { MEDIDA_PROCESAMIENTO } from './procesarFoto'
 import type { ResultadoCaptura } from './tipos'
+import { AVISO, BOTON_SECUNDARIO, ENLACE, PAGINA, TITULO } from '../ui/estilos'
 
 // Página de prueba de la captura. Solo existe en desarrollo (ver App.tsx) y
 // se quita cuando la 003 monte el componente en /publicar (tasks.md T028).
@@ -34,7 +35,7 @@ export default function PaginaPrueba() {
 
   if (vista.tipo === 'capturando') {
     return (
-      <div className="captura-prueba">
+      <div className="flex h-full flex-col">
         <CapturaOferta
           inicial={vista.inicial}
           pasoInicial={vista.paso}
@@ -50,11 +51,11 @@ export default function PaginaPrueba() {
   const extension = foto.tipo === 'image/webp' ? 'webp' : 'jpg'
 
   return (
-    <section className="captura-prueba__resultado">
-      <h2>Resultado de la captura</h2>
-      <p className="aviso">Página de prueba: solo existe en desarrollo.</p>
-      {url && <img src={url} alt="Foto procesada" />}
-      <dl>
+    <section className={PAGINA}>
+      <h2 className={TITULO}>Resultado de la captura</h2>
+      <p className={AVISO}>Página de prueba: solo existe en desarrollo.</p>
+      {url && <img className="max-w-full rounded-xl" src={url} alt="Foto procesada" />}
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-md [&_dt]:font-semibold">
         <dt>Tipo</dt>
         <dd>{foto.tipo}</dd>
         <dt>Peso</dt>
@@ -72,14 +73,14 @@ export default function PaginaPrueba() {
         <dt>Longitud</dt>
         <dd>{ubicacion.lon.toFixed(6)}</dd>
       </dl>
-      <div className="formulario">
+      <div className="flex flex-col gap-space-sm">
         {url && (
-          <a href={url} download={`foto-procesada.${extension}`}>
+          <a className={ENLACE} href={url} download={`foto-procesada.${extension}`}>
             Descargar la foto procesada
           </a>
         )}
         <button
-          className="boton"
+          className={BOTON_SECUNDARIO}
           type="button"
           onClick={() =>
             setVista({ tipo: 'capturando', inicial: vista.resultado, paso: 'ubicacion' })
@@ -88,7 +89,7 @@ export default function PaginaPrueba() {
           Mover el pin (misma foto)
         </button>
         <button
-          className="boton"
+          className={BOTON_SECUNDARIO}
           type="button"
           onClick={() => setVista({ tipo: 'capturando', paso: 'foto' })}
         >
