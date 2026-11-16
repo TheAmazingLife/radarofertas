@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_tab" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "outline": "#8f706a", "on-primary-fixed-variant": "#8e1500", "secondary-fixed-dim": "#4edea3", "surface-variant": "#e5e2e1", "error": "#ba1a1a", "surface-dim": "#dcd9d9", "primary-container": "#d53d21", "surface-container-lowest": "#ffffff", "secondary-container": "#6cf8bb", "on-tertiary-container": "#fffbff", "on-tertiary-fixed": "#2a1700", "on-tertiary": "#ffffff", "on-secondary": "#ffffff", "on-secondary-container": "#00714d", "on-tertiary-fixed-variant": "#653e00", "surface": "#fcf9f8", "on-surface": "#1c1b1b", "surface-container": "#f0eded", "tertiary-fixed": "#ffddb8", "primary-fixed": "#ffdad3", "surface-container-highest": "#e5e2e1", "on-primary-container": "#fffbff", "inverse-on-surface": "#f3f0ef", "surface-bright": "#fcf9f8", "on-error": "#ffffff", "tertiary": "#825100", "secondary": "#006c49", "primary": "#b12408", "error-container": "#ffdad6", "secondary-fixed": "#6ffbbe", "on-background": "#1c1b1b", "tertiary-container": "#a36700", "inverse-surface": "#313030", "outline-variant": "#e3beb7", "surface-container-low": "#f6f3f2", "on-primary": "#ffffff", "on-surface-variant": "#5b403b", "on-secondary-fixed": "#002113", "surface-container-high": "#eae7e7", "tertiary-fixed-dim": "#ffb95f", "inverse-primary": "#ffb4a5", "primary-fixed-dim": "#ffb4a5", "background": "#fcf9f8", "on-error-container": "#93000a", "surface-tint": "#b5260b", "on-primary-fixed": "#3e0400", "on-secondary-fixed-variant": "#005236" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter": "1rem", "space-lg": "1.5rem", "margin": "1rem", "margin-desktop": "2rem", "margin-tablet": "1.5rem", "space-sm": "0.5rem", "gutter-sm": "0.75rem", "space-md": "1rem", "space-xs": "0.25rem", "space-xl": "2rem" }, "fontFamily": { "display-price": ["Inter"], "headline-md": ["Inter"], "label-lg": ["Inter"], "label-md": ["Inter"], "headline-lg": ["Inter"], "body-lg": ["Inter"], "title-md": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "headline-lg-mobile": ["Inter"], "headline-sm": ["Inter"], "label-sm": ["Inter"] }, "fontSize": { "display-price": ["22px", {"lineHeight": "26px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "headline-md": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.02em", "fontWeight": "700"}], "label-lg": ["14px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "600"}], "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "600"}], "headline-lg": ["32px", {"lineHeight": "38px", "letterSpacing": "-0.03em", "fontWeight": "800"}], "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}], "title-md": ["16px", {"lineHeight": "22px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}], "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}], "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.025em", "fontWeight": "800"}], "headline-sm": ["18px", {"lineHeight": "24px", "letterSpacing": "-0.015em", "fontWeight": "700"}], "label-sm": ["10px", {"lineHeight": "12px", "letterSpacing": "0.04em", "fontWeight": "700"}] } } } };</script><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-gutter flex items-center justify-between gap-space-sm"><div class="flex items-center gap-space-sm"><img alt="Avíspate Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VzfEdyl-Us5G_KkGJjEn7iVTi45vysN2wMbIFotgnap6MnWgN9e4q5XcUysaAHwBphRFuH_vYIo89B4pgEFP_Vx68haRs03KWT_lxFj5HPQe1VJUOHznz9uTSZQFQyMhhvK1gpbqjweyHHv_djrhTKmgMt7IFmFm4v58qUHRdXd_NlE2PRZIRbw89f-XJXj5WMeCP-Yf-9Ru3xp2mZHOIZJhqlBAw6a_Hhw6ISyooksQej_EhwsQoriII"/><div class="flex flex-col"><span class="font-title-md text-title-md text-on-surface leading-none">Avíspate.cl</span><div class="flex items-center gap-1 mt-0.5"><span class="w-2 h-2 rounded-full bg-secondary animate-pulse"></span><span class="font-label-sm text-label-sm text-secondary font-bold uppercase tracking-wider">En vivo</span></div></div></div><div class="flex items-center gap-space-sm"><span class="font-label-md text-label-md text-on-surface-variant font-medium">Map</span><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-16 pb-24 bg-surface min-h-screen"><div class="flex flex-col w-full relative select-none">
+<!-- Interactive Street Map Canvas Mockup with CSS & SVG -->
+<div class="relative w-full h-[660px] overflow-hidden bg-surface-container-low">
+<!-- SVG Urban Map Vector Background -->
+<svg class="absolute inset-0 w-full h-full object-cover pointer-events-none" preserveaspectratio="xMidYMid slice" viewbox="0 0 400 700" xmlns="http://www.w3.org/2000/svg">
+<!-- Soft Urban Land & Parks -->
+<rect fill="#f4f1ea" height="700" width="400"></rect>
+<!-- Park / Green areas -->
+<path d="M-20,120 Q60,100 110,160 T140,310 Q40,360 -10,290 Z" fill="#e2ede3" opacity="0.9"></path>
+<path d="M260,340 C310,310 390,350 420,410 L420,530 C360,560 300,500 250,470 Z" fill="#e2ede3" opacity="0.85"></path>
+<path d="M190,-10 Q280,30 310,110 L210,140 Z" fill="#e2ede3" opacity="0.7"></path>
+<!-- Water / River Canal accent -->
+<path d="M410,-20 Q320,180 280,380 T260,720" fill="none" stroke="#d5e8eb" stroke-linecap="round" stroke-width="28"></path>
+<!-- Secondary Streets Grid -->
+<g stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="7">
+<path d="M-10,80 L410,140"></path>
+<path d="M-10,240 L410,210"></path>
+<path d="M-10,380 L410,360"></path>
+<path d="M-20,510 L410,540"></path>
+<path d="M70,-20 L90,720"></path>
+<path d="M170,-20 L150,720"></path>
+<path d="M250,-20 L270,720"></path>
+<path d="M340,-20 L330,720"></path>
+<!-- Diagonal avenues -->
+<path d="M-20,450 L380,50"></path>
+<path d="M30,720 L390,260"></path>
+</g>
+<!-- Main Arterial Avenues (Warm Off-White / Cream) -->
+<g stroke="#fcfcfc" stroke-linecap="round" stroke-linejoin="round" stroke-width="12">
+<path d="M-20,310 C120,300 240,310 420,290"></path>
+<path d="M210,-20 L180,720"></path>
+</g>
+<g opacity="0.6" stroke="#e5e2e1" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+<path d="M-20,310 C120,300 240,310 420,290" stroke-dasharray="8 6"></path>
+<path d="M210,-20 L180,720" stroke-dasharray="8 6"></path>
+</g>
+<!-- Neighborhood Street Names (Subtle cartography typography) -->
+<text fill="#8f706a" font-size="9" font-weight="600" letter-spacing="1.5" opacity="0.65" transform="rotate(-1, 75, 302)" x="75" y="302">AV. PROVIDENCIA</text>
+<text fill="#8f706a" font-size="8" font-weight="600" letter-spacing="1.2" opacity="0.6" transform="rotate(88, 186, 190)" x="186" y="190">MANUEL MONTT</text>
+<text fill="#006c49" font-size="8" font-weight="700" opacity="0.6" x="28" y="165">PLAZA DEL SOL</text>
+<text fill="#006c49" font-size="8" font-weight="700" opacity="0.6" x="275" y="440">PARQUE BALMACEDA</text>
+</svg>
+<!-- Map Markers & Interactive Community Pins Layer -->
+<div class="absolute inset-0 pointer-events-auto">
+<!-- User Real-Time Location (Pulse + Dot) -->
+<div class="absolute top-[340px] left-[175px] -translate-x-1/2 -translate-y-1/2 flex flex-col items-center cursor-pointer group" id="user-location-marker">
+<div class="relative flex items-center justify-center">
+<span class="absolute w-12 h-12 rounded-full bg-secondary-container/60 animate-ping"></span>
+<span class="absolute w-8 h-8 rounded-full bg-secondary/20"></span>
+<div class="w-4 h-4 rounded-full bg-secondary shadow-md ring-4 ring-surface-container-lowest"></div>
+</div>
+<div class="mt-1 px-space-xs py-0.5 rounded-full bg-surface-container-lowest/90 backdrop-blur-sm shadow-sm flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-bold">Tú estás aquí</span>
+</div>
+</div>
+<!-- Offer Pin 1: Botillería (The closest deal highlighted) -->
+<button class="absolute top-[248px] left-[138px] -translate-x-1/2 -translate-y-full flex flex-col items-center group transition-transform active:scale-90 focus:outline-none" onclick="selectDeal('corona')" type="button">
+<div class="relative flex items-center gap-1 bg-primary text-on-primary pl-1.5 pr-2 py-1 rounded-xl shadow-lg ring-2 ring-surface-container-lowest animate-bounce">
+<span class="material-symbols-outlined text-[16px] leading-none" style="font-variation-settings: 'FILL' 1;">sports_bar</span>
+<span class="font-label-md text-label-md font-bold tracking-tight">$4.990</span>
+<!-- Micro Pill Discount Tag -->
+<span class="bg-secondary-container text-on-secondary-container text-[9px] font-black px-1 rounded-full">-37%</span>
+</div>
+<!-- Pin stem pointer -->
+<div class="w-2.5 h-2.5 bg-primary rotate-45 -mt-1 shadow-sm ring-1 ring-surface-container-lowest"></div>
+</button>
+<!-- Offer Pin 2: Supermercado Deal -->
+<button class="absolute top-[175px] left-[265px] -translate-x-1/2 -translate-y-full flex flex-col items-center group transition-transform active:scale-95 focus:outline-none" onclick="selectDeal('leche')" type="button">
+<div class="flex items-center gap-1 bg-surface-container-lowest text-on-surface pl-1.5 pr-2 py-0.5 rounded-xl shadow-md border-0 ring-1 ring-outline-variant/40">
+<span class="material-symbols-outlined text-primary text-[15px]">shopping_cart</span>
+<span class="font-label-md text-label-md font-bold text-primary">$990</span>
+</div>
+<div class="w-2 h-2 bg-surface-container-lowest rotate-45 -mt-1"></div>
+</button>
+<!-- Offer Pin 3: Farmacia Deal -->
+<button class="absolute top-[430px] left-[95px] -translate-x-1/2 -translate-y-full flex flex-col items-center group transition-transform active:scale-95 focus:outline-none" onclick="selectDeal('farmacia')" type="button">
+<div class="flex items-center gap-1 bg-surface-container-lowest text-on-surface px-2 py-0.5 rounded-xl shadow-md ring-1 ring-outline-variant/40">
+<span class="material-symbols-outlined text-secondary text-[15px]">medication</span>
+<span class="font-label-md text-label-md font-bold text-on-surface">2x1</span>
+</div>
+<div class="w-2 h-2 bg-surface-container-lowest rotate-45 -mt-1"></div>
+</button>
+<!-- Cluster Pin 1: High activity node (+8 deals with pulsing radar) -->
+<button class="absolute top-[135px] left-[95px] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center transition-transform active:scale-90" title="Ver 8 ofertas aquí" type="button">
+<div class="relative flex items-center justify-center w-11 h-11">
+<span class="absolute inset-0 rounded-full bg-primary/25 animate-ping"></span>
+<div class="w-10 h-10 rounded-full bg-primary text-on-primary flex flex-col items-center justify-center shadow-lg ring-4 ring-surface-container-lowest">
+<span class="font-label-lg text-label-lg font-black leading-none">+8</span>
+<span class="text-[8px] font-bold uppercase tracking-tighter opacity-90">Avisos</span>
+</div>
+</div>
+</button>
+<!-- Cluster Pin 2: Medium activity node (+4 deals) -->
+<button class="absolute top-[395px] left-[295px] -translate-x-1/2 -translate-y-1/2 flex items-center justify-center transition-transform active:scale-90" title="Ver 4 ofertas aquí" type="button">
+<div class="relative flex items-center justify-center w-9 h-9">
+<span class="absolute inset-0 rounded-full bg-tertiary-container/20 animate-pulse"></span>
+<div class="w-8 h-8 rounded-full bg-tertiary-container text-on-tertiary-container flex items-center justify-center shadow-md ring-2 ring-surface-container-lowest">
+<span class="font-label-md text-label-md font-extrabold">+4</span>
+</div>
+</div>
+</button>
+</div>
+<!-- Floating Top Controls Overlay (Search & Filters) -->
+<div class="absolute top-3 inset-x-0 px-gutter flex flex-col gap-2.5 z-20 pointer-events-auto">
+<!-- Search Input Pill with Frosted Glass -->
+<div class="w-full flex items-center gap-space-xs bg-surface-container-lowest/90 backdrop-blur-md rounded-full shadow-md px-3 h-12 transition-all focus-within:ring-2 focus-within:ring-primary">
+<span class="material-symbols-outlined text-outline text-[22px] shrink-0">search</span>
+<input class="w-full bg-transparent border-0 outline-none font-body-md text-body-md text-on-surface placeholder:text-outline/70 min-w-0" placeholder="Buscar cerca... (ej. cerveza, leche)" type="text"/>
+<div class="h-5 w-[1px] bg-surface-variant mx-0.5"></div>
+<button aria-label="Abrir filtros" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 active:scale-95 transition-transform shrink-0" type="button">
+<span class="material-symbols-outlined text-[20px]">tune</span>
+</button>
+</div>
+<!-- Horizontal Sliding Category Chips Bar -->
+<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 -mx-gutter px-gutter" style="-webkit-overflow-scrolling: touch;">
+<!-- Chip: Active / Todas -->
+<button class="shrink-0 flex items-center gap-1 px-3.5 h-8 rounded-full bg-on-surface text-surface-container-lowest shadow-sm font-label-md text-label-md transition-transform active:scale-95 font-semibold" type="button">
+<span>🔥</span>
+<span>Todas</span>
+</button>
+<!-- Chip: Botillería -->
+<button class="shrink-0 flex items-center gap-1 px-3 h-8 rounded-full bg-surface-container-lowest/95 backdrop-blur-md text-on-surface-variant shadow-sm font-label-md text-label-md transition-transform active:scale-95 font-medium hover:bg-surface-variant" type="button">
+<span>🍺</span>
+<span>Botillería</span>
+</button>
+<!-- Chip: Supermercado -->
+<button class="shrink-0 flex items-center gap-1 px-3 h-8 rounded-full bg-surface-container-lowest/95 backdrop-blur-md text-on-surface-variant shadow-sm font-label-md text-label-md transition-transform active:scale-95 font-medium hover:bg-surface-variant" type="button">
+<span>🛒</span>
+<span>Super</span>
+</button>
+<!-- Chip: Farmacia -->
+<button class="shrink-0 flex items-center gap-1 px-3 h-8 rounded-full bg-surface-container-lowest/95 backdrop-blur-md text-on-surface-variant shadow-sm font-label-md text-label-md transition-transform active:scale-95 font-medium hover:bg-surface-variant" type="button">
+<span>💊</span>
+<span>Farmacia</span>
+</button>
+<!-- Chip: Comida rápida -->
+<button class="shrink-0 flex items-center gap-1 px-3 h-8 rounded-full bg-surface-container-lowest/95 backdrop-blur-md text-on-surface-variant shadow-sm font-label-md text-label-md transition-transform active:scale-95 font-medium hover:bg-surface-variant" type="button">
+<span>🍔</span>
+<span>Comida</span>
+</button>
+<!-- Chip: Tecnología -->
+<button class="shrink-0 flex items-center gap-1 px-3 h-8 rounded-full bg-surface-container-lowest/95 backdrop-blur-md text-on-surface-variant shadow-sm font-label-md text-label-md transition-transform active:scale-95 font-medium hover:bg-surface-variant" type="button">
+<span>📱</span>
+<span>Tecno</span>
+</button>
+</div>
+</div>
+<!-- Floating Lateral Utility GPS Buttons (Right Thumb Reach) -->
+<div class="absolute right-3.5 top-[210px] flex flex-col gap-2.5 z-20">
+<button class="w-11 h-11 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md text-on-surface flex items-center justify-center transition-all active:scale-90 hover:bg-surface-container" id="btn-recenter" onclick="recenterMap()" title="Centrar en mi ubicación" type="button">
+<span class="material-symbols-outlined text-[22px] text-primary">my_location</span>
+</button>
+<button class="w-11 h-11 rounded-full bg-surface-container-lowest/95 backdrop-blur-md shadow-md text-on-surface flex items-center justify-center transition-all active:scale-90 hover:bg-surface-container" onclick="toggleLayer(this)" title="Cambiar capa de mapa" type="button">
+<span class="material-symbols-outlined text-[22px] text-on-surface-variant">layers</span>
+</button>
+<button class="w-11 h-11 rounded-full bg-secondary text-on-secondary shadow-md flex items-center justify-center transition-all active:scale-90" onclick="alert('Reportar dato rápido aquí')" title="Crear reporte en este punto" type="button">
+<span class="material-symbols-outlined text-[20px]">add_location_alt</span>
+</button>
+</div>
+<!-- Floating Quick Counter Banner (Real-time street vibe) -->
+<div class="absolute left-3.5 top-[125px] z-10 pointer-events-none">
+<div class="px-2.5 py-1 rounded-full bg-surface-container-lowest/85 backdrop-blur-md shadow-sm flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-primary animate-ping"></span>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">24 gangas activas a 1 km</span>
+</div>
+</div>
+</div>
+<!-- Bottom Sheet Preview Card (Positioned ergonomically over bottom zone) -->
+<section class="relative -mt-24 px-3 pb-3 z-30 pointer-events-auto w-full">
+<div class="w-full bg-surface-container-lowest rounded-2xl shadow-xl overflow-hidden transition-all duration-300">
+<!-- Drag Handle Bar for Intuitive Pull -->
+<div class="w-full flex items-center justify-center pt-2.5 pb-1 cursor-grab active:cursor-grabbing">
+<div class="w-10 h-1 rounded-full bg-surface-variant"></div>
+</div>
+<!-- Main Nearest Deal Content -->
+<div class="p-3.5 pt-1.5 flex flex-col gap-2.5">
+<!-- Header row: Category & Temporal / Distance Badges -->
+<div class="flex items-center justify-between gap-2">
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-label-md text-label-md font-bold text-primary truncate">🍺 Botillería Los Amigos</span>
+</div>
+<div class="flex items-center gap-1 shrink-0">
+<!-- Distance Pill -->
+<span class="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[12px] leading-none">near_me</span>
+              250 m
+            </span>
+<!-- Expiration Pill -->
+<span class="flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">
+<span class="material-symbols-outlined text-[12px] leading-none">schedule</span>
+              18h
+            </span>
+</div>
+</div>
+<!-- Deal Middle: Thumbnail + Titles + Big Prices -->
+<div class="flex items-center gap-3">
+<!-- Product Photo Thumbnail with detailed prompt -->
+<div class="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="Close up photograph of a six pack of golden Corona Extra glass beer bottles with lime slices on a rustic wooden street counter, bright outdoor daylight, highly appetizing, commercial grocery style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDtdQa13AQrmJDl83x_MuS1LeaA_7PUSn1YpdMClmHx2gioPTQKSqHkFHiL9HPyiaI0EKtACqb_BSQyVTjlBznHzKrxwLMdbYfLOxSBikhRWYV2DcDDwgov9cETM4RTdCXyr5PblqFT1JKkpZldg0x1Klttws5-bKTCxZzxyYw6KTPZ272zNFqkwosjMCNk3WsbZOlfMT8354hFxGdaMlJfp7hg8x6cO9CwQ4yzr0UK6mQdWxKMNlcg"/>
+<span class="absolute bottom-1 left-1 px-1 rounded bg-on-surface/80 text-surface font-label-sm text-[9px] font-bold">Pack x6</span>
+</div>
+<!-- Product Details & Pricing Hierarchy -->
+<div class="flex-1 min-w-0 flex flex-col justify-between py-0.5">
+<h3 class="font-title-md text-title-md text-on-surface font-bold leading-tight line-clamp-2">
+              Pack Cerveza Corona 6x355ml botella
+            </h3>
+<div class="flex items-baseline gap-2 mt-1">
+<span class="font-display-price text-display-price text-primary font-black leading-none">$4.990</span>
+<span class="font-body-sm text-body-sm text-outline line-through leading-none">$7.990</span>
+<span class="font-label-sm text-label-sm text-secondary font-extrabold uppercase bg-secondary-container/40 px-1 rounded">Ahorras $3.000</span>
+</div>
+</div>
+</div>
+<!-- Bottom Action Row: Social Consensus & Full CTA -->
+<div class="pt-2 flex items-center justify-between gap-2">
+<!-- Social Consensus Pill -->
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<div class="flex items-center justify-center w-6 h-6 rounded-full bg-secondary-container text-on-secondary-container">
+<span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;">thumb_up</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant font-medium">
+<strong class="text-on-surface font-bold">14 vecinos</strong> avisaron que sigue ahí
+            </span>
+</div>
+<!-- Quick Action Button -->
+<button class="h-10 px-4 rounded-xl bg-primary text-on-primary font-label-lg text-label-lg font-bold flex items-center gap-1 shadow-sm active:scale-95 transition-transform shrink-0" onclick="alert('Navegando a detalle de Pack Corona 6x355ml')" type="button">
+<span>Ver oferta</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</section>
+</div>
+<script>
+  function recenterMap() {
+    const userMarker = document.getElementById('user-location-marker');
+    if (userMarker) {
+      userMarker.classList.add('scale-125');
+      setTimeout(() => {
+        userMarker.classList.remove('scale-125');
+      }, 350);
+    }
+  }
+
+  function toggleLayer(btn) {
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (icon.innerText === 'layers') {
+      icon.innerText = 'satellite_alt';
+    } else {
+      icon.innerText = 'layers';
+    }
+  }
+
+  function selectDeal(dealId) {
+    console.log('Marcador seleccionado:', dealId);
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe bg-surface/90 backdrop-blur-xl shadow-[0_-4px_12px_rgba(0,0,0,0.05)]" data-active-classes="text-primary"><div class="flex items-center justify-around h-20 px-gutter"><a aria-current="page" class="flex flex-col items-center justify-center min-w-[64px] min-h-[48px] transition-colors text-primary" data-path="map" href="#"><span class="material-symbols-outlined text-2xl">explore</span><span class="font-label-md text-label-md mt-0.5">Mapa</span></a><div class="relative -top-5 flex items-center justify-center"><a class="flex items-center gap-space-xs px-space-lg h-12 rounded-xl bg-primary-container text-on-primary shadow-[0_8px_20px_rgba(213,61,33,0.35)] active:scale-95 transition-transform" data-path="publish" href="#"><span class="material-symbols-outlined text-xl">bolt</span><span class="font-title-md text-title-md whitespace-nowrap">+ Avisar</span></a></div><a class="flex flex-col items-center justify-center min-w-[64px] min-h-[48px] text-on-surface-variant transition-colors" data-path="feed" href="#"><span class="material-symbols-outlined text-2xl">local_offer</span><span class="font-label-md text-label-md mt-0.5">Lista</span></a></div></nav></body></html>
