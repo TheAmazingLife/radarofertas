@@ -1,0 +1,208 @@
+openapi: 3.0.3
+info:
+  title: RadarOfertas · Cola de aprobación
+  version: 0.1.0
+  description: >
+    Contrato de la especificación 004 (RF-15). Las rutas viven en
+    `apps/api/app/routers/moderacion.py`. Todas exigen la dependencia
+    `moderador` de la 001: sesión válida (401), cuenta activa y rol
+    `moderador` (403). Ninguna respuesta incluye datos de la cuenta que
+    publicó la oferta (FR-008). Las respuestas no pasan por caché de borde
+    (ADR-006). Todo error trae `detail` como texto listo para mostrar.
+
+security:
+  - bearerAuth: []
+
+paths:
+  /moderacion/cola:
+    get:
+      summary: Ofertas pendientes y vigentes, de la más antigua a la más nueva
+      description: >
+        Devuelve las ofertas con `estado = 'pendiente'` y `expires_at > now()`
+        ordenadas por `created_at` (y por `id` si empatan). Como máximo 100
+        (valor propuesto, research D2).
+      responses:
+        '200':
+          description: Lista posiblemente vacía
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OfertaPendiente'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/NoEsModerador'
+        '503':
+          $ref: '#/components/responses/NoDisponible'
+
+  /moderacion/ofertas/{oferta_id}/aprobar:
+    post:
+      summary: Aprobar una oferta pendiente
+      description: >
+        La oferta pasa a `aprobada`; desde ese momento la devuelven las
+        consultas públicas de la 005. Registra quién y cuándo (FR-006).
+      parameters:
+        - $ref: '#/components/parameters/OfertaId'
+      responses:
+        '200':
+          $ref: '#/components/responses/Revisada'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/NoEsModerador'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '409':
+          $ref: '#/components/responses/NoSePuedeRevisar'
+        '422':
+          description: El identificador no es un UUID
+        '503':
+          $ref: '#/components/responses/NoDisponible'
+
+  /moderacion/ofertas/{oferta_id}/rechazar:
+    post:
+      summary: Rechazar una oferta pendiente
+      description: >
+        La oferta pasa a `rechazada` y ninguna consulta pública la devuelve.
+        Registra quién y cuándo. No guarda motivo ni avisa a quien publicó
+        (FR-010, P-33).
+      parameters:
+        - $ref: '#/components/parameters/OfertaId'
+      responses:
+        '200':
+          $ref: '#/components/responses/Revisada'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/NoEsModerador'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '409':
+          $ref: '#/components/responses/NoSePuedeRevisar'
+        '422':
+          description: El identificador no es un UUID
+        '503':
+          $ref: '#/components/responses/NoDisponible'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+
+  parameters:
+    OfertaId:
+      name: oferta_id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  schemas:
+    OfertaPendiente:
+      type: object
+      required:
+        [id, descripcion, categoria, foto_url, ubicacion, created_at, expires_at, espera_segundos]
+      properties:
+        id:
+          type: string
+          format: uuid
+        descripcion:
+          type: string
+        categoria:
+          type: object
+          required: [id, nombre]
+          properties:
+            id:
+              type: integer
+            nombre:
+              type: string
+        foto_url:
+          type: string
+          description: Dirección pública de la foto (`url_publica`, contrato de fotos de la 003)
+        ubicacion:
+          type: object
+          required: [lat, lon]
+          properties:
+            lat:
+              type: number
+            lon:
+              type: number
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+        espera_segundos:
+          type: integer
+          description: Segundos desde `created_at`, calculados por la base de datos (SC-005)
+
+    Revision:
+      type: object
+      required: [id, estado, revisado_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum: [aprobada, rechazada]
+        revisado_at:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required: [detail]
+      properties:
+        detail:
+          type: string
+
+  responses:
+    Revisada:
+      description: La oferta quedó revisada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Revision'
+    SinSesion:
+      description: Sin sesión o token no válido
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoEsModerador:
+      description: La cuenta no tiene el rol `moderador` o está suspendida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoExiste:
+      description: La oferta no existe o ya fue borrada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoSePuedeRevisar:
+      description: >
+        Otro moderador ya la revisó, o venció. La oferta conserva su estado
+        (FR-007).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NoDisponible:
+      description: No se pudo completar la acción; se puede reintentar
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

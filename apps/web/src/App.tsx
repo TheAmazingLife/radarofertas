@@ -9,9 +9,8 @@ import Terminos from './paginas/Terminos'
 import Publicar from './publicar/Publicar'
 import RequiereSesion from './sesion/RequiereSesion'
 import { useSesion } from './sesion/SesionContext'
+import Cola from './moderacion/Cola'
 
-// Página de prueba de la captura (002). Solo en desarrollo; se quita cuando
-// la 003 monte el componente en /publicar.
 const PruebaCaptura = lazy(() => import('./captura/PaginaPrueba'))
 
 export default function App() {
@@ -23,6 +22,13 @@ export default function App() {
         <h1 className="app__titulo">
           <Link to="/">RadarOfertas</Link>
         </h1>
+        
+        {cuenta?.rol === 'moderador' && (
+          <Link className="app__accion" to="/moderacion">
+            Moderación
+          </Link>
+        )}
+
         {cuenta ? (
           <button className="app__accion" type="button" onClick={cerrar}>
             Cerrar sesión
@@ -35,7 +41,6 @@ export default function App() {
       </header>
       <main className="app__contenido">
         <Routes>
-          {/* El mapa se ve sin cuenta (ADR-003). */}
           <Route path="/" element={<Mapa />} />
           <Route path="/registro" element={<Registro />} />
           <Route path="/ingresar" element={<InicioSesion />} />
@@ -43,6 +48,8 @@ export default function App() {
           <Route path="/privacidad" element={<Privacidad />} />
           <Route path="/publicar" element={<RequiereSesion><Publicar /></RequiereSesion>} />
           <Route path="/lista" element={<Lista />} />
+          <Route path="/moderacion" element={<RequiereSesion soloModerador><Cola /></RequiereSesion>} />
+
           {import.meta.env.DEV && (
             <Route
               path="/captura"
