@@ -106,7 +106,7 @@ API en `apps/api/app/` y `apps/api/tests/`; PWA en `apps/web/src/publicar/`. En 
 - [ ] T024 Validaciones manuales de quickstart.md en el navegador. Hecho en parte el 15-11-2026 con Chromium sin interfaz (Playwright) en un computador: validaciones 1 a 4, 6 a 8, 10 y 11 sin fallas. Faltan la 5 (necesita el mapa de la 005), la 9 y la prueba en teléfonos reales
 - [ ] T025 Comprobar los cuatro límites del rectángulo sobre OpenStreetMap (research.md D7)
 - [X] T026 Backend R2 contra el bucket real, cuando exista (006). **Hecho el 15-11-2026**: con la API en local y `FOTOS_BACKEND=r2`, `POST /ofertas` respondió 201, la foto se leyó por la dirección pública del bucket idéntica a la enviada, y `borrar()` la eliminó. Pendiente aparte: con `R2_ENDPOINT_URL` mal escrita la API responde 500 y no el 503 de los demás fallos de almacenamiento
-- [ ] T027 Enviar a D. Soto las decisiones de research.md para el PRD §13.3 (P-24, P-25 y D1 a D13), y avisar al equipo lo compartido (plan.md)
+- [X] T027 Enviar a D. Soto las decisiones de research.md para el PRD §13.3 (P-24, P-25 y D1 a D13), y avisar al equipo lo compartido (plan.md). **Anotadas en el PRD §13.3 el 16-11-2026**
 
 ---
 

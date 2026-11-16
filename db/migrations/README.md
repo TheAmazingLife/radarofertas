@@ -5,7 +5,7 @@ Los archivos `.sql` de esta carpeta son el esquema de RadarOfertas: PostgreSQL 1
 ## Reglas (plan de desarrollo §7)
 
 - **Una migración integrada no se edita nunca.** Todo cambio va en un archivo nuevo.
-- **Números reservados** para que dos ramas no choquen: `0003` es de la 003, `0004` de la 004, `0005` de la 005 y `0006` de la 006. La 006 no necesita ninguna: no cambia el esquema (`specs/006-despliegue-ci/research.md`, D4).
+- **Números reservados** para que dos ramas no choquen: `0003` es de la 003, `0004` de la 004, `0005` de la 005 y `0006` de la 006. La 006 no necesita ninguna: no cambia el esquema (`specs/006-despliegue-ci/research.md`, D4). La `0004` quedó sin usar: la 004 no cambia el esquema, porque `revisado_por` y `revisado_at` existen desde la `0001` (`specs/004-cola-aprobacion/research.md`, D6). La `0005` tampoco se usó (`specs/005-mapa-lista/research.md`, D3).
 - **Toda tabla nueva activa la seguridad por filas** en su misma migración, como hace `0002`. Sin eso, Supabase la deja legible por su API de datos.
 - **Una migración se integra sola**, en su propio pull request, apenas esté lista.
 - **Los datos de prueba no van aquí**: van en `db/seeds/` y nunca se cargan en Supabase.

@@ -11,7 +11,7 @@ Una carpeta por funcionalidad de la línea de corte de E3 (PRD §14.2). Cada esp
 | 005 | [Mapa y lista](005-mapa-lista/spec.md) | RF-4, RF-5 | Base (se prueba con seeds) | — | Cristóbal Figueroa |
 | 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | Base | P-21 | Martín Figueroa |
 
-La 001 ya está integrada a `main`, así que las cinco restantes pueden partir. La 003 depende de la 002 para la foto y el pin; mientras tanto avanza con una foto y unas coordenadas de prueba.
+Al 16-11-2026 las seis tienen su código integrado a `main`. De la 006 falta el despliegue en Vercel, y en todas quedan tareas de validación abiertas en su `tasks.md`. El estado al día está en el [plan de desarrollo](../docs/plan-desarrollo.md), §1.
 
 Asignación acordada el 12-11-2026. El trabajo que no es una especificación (datos de prueba, plan de pruebas, validación con usuarios, presentación de E3) está en el PRD §14.3.
 
