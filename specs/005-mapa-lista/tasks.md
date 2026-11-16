@@ -75,7 +75,7 @@ API en `apps/api/app/routers/consultas.py` y `apps/api/tests/test_consultas.py`;
 ## Phase 7: Polish
 
 - [ ] T018 Recorrer `quickstart.md` contra Supabase de desarrollo o la base local
-- [ ] T019 Enviar a D. Soto la decisión D1 (responde P-37) y lo que se haya recortado
+- [ ] T019 Enviar a D. Soto la decisión D1 (responde P-37) y lo que se haya recortado. **D1 anotada en el PRD §13.3 el 16-11-2026**; falta informar los recortes, si los hubo
 
 ## Dependencies
 

@@ -117,7 +117,7 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T026 [P] Anotar **C-15** en el registro de cambios del PRD §15: la purga (RF-10) y el respaldo (RNF-D-2) salen del MVP de E3, con su causa (constitución VI; research.md D1) — lo redacta D. Soto
+- [X] T026 [P] Anotar **C-15** en el registro de cambios del PRD §15: la purga (RF-10) y el respaldo (RNF-D-2) salen del MVP de E3, con su causa (constitución VI; research.md D1) — lo redacta D. Soto. **Anotado el 16-11-2026**
 - [X] T027 [P] Avisar a C. Figueroa (005) que la posición de quien consulta no puede viajar en la URL, por los registros de Vercel (constitución II; research.md D10). **Resuelto por la 005** (pull request #8, 15-11-2026): la posición viaja en el cuerpo de `POST /ofertas/cercanas` (`specs/005-mapa-lista/research.md`, D1)
 - [ ] T028 [P] Avisar a la 003, 004 y 005 las direcciones públicas y el `FOTOS_URL_BASE` de producción (plan de desarrollo §5)
 - [ ] T029 Actualizar `specs/006-despliegue-ci/spec.md`: FR-004 con la lectura pública sin listado (P-9), un FR de vuelta atrás y otro de registros sin posición, para que la spec diga lo que el plan resolvió
