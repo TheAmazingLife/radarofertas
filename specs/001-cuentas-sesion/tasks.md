@@ -122,7 +122,7 @@ API en `apps/api/` (código en `app/`, pruebas en `tests/`). PWA en `apps/web/sr
 - [X] T029 [P] Agregar a `apps/api/tests/test_auth.py` una prueba que registre e inicie sesión capturando los logs y verifique que ninguna línea contiene el correo, la contraseña ni el token (constitución II; RNF-M-3)
 - [X] T030 [P] Actualizar la sección "Comandos" de `AGENTS.md`: `JWT_SECRET` y que las pruebas de la API necesitan la base de `docker compose`
 - [X] T031 [P] Actualizar `docs/prd/PRD.md`: la mitigación de R-11 nombra bcrypt y se adopta Argon2id; anotar en §13.3 las decisiones D1 y D3 de research.md con su causa
-- [ ] T032 Revisar la cobertura de `apps/api/app/seguridad.py` y `apps/api/app/identidad.py` con `python -m pytest --cov=app` y completar los casos que falten para llegar a 75 % (RNF-M-1)
+- [X] T032 Revisar la cobertura de `apps/api/app/seguridad.py` y `apps/api/app/identidad.py` con `python -m pytest --cov=app` y completar los casos que falten para llegar a 75 % (RNF-M-1). **Medido el 16-11-2026** contra la base local, con las 149 pruebas aprobadas: `seguridad.py` 97 % e `identidad.py` 100 %; no hizo falta agregar casos
 - [ ] T033 Ejecutar la validación de `specs/001-cuentas-sesion/quickstart.md` completa y, cuando la especificación 006 tenga la API desplegada, medir la latencia del registro y del inicio de sesión en Vercel y anotarla en ese archivo (research.md D1). No escribir una cifra que no se haya medido
 
 ---
