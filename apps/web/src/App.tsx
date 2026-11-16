@@ -23,6 +23,11 @@ export default function App() {
           <Link to="/">RadarOfertas</Link>
         </h1>
         
+        {/* Sin sesión, <RequiereSesion> lleva a ingresar y después vuelve a /publicar. */}
+        <Link className="app__accion" to="/publicar">
+          Publicar
+        </Link>
+
         {cuenta?.rol === 'moderador' && (
           <Link className="app__accion" to="/moderacion">
             Moderación
