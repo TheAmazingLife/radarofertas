@@ -52,13 +52,13 @@ Todo lo que se escribe vive en `apps/api/vercel.json`, `apps/web/vercel.json`, `
 
 ### Implementation for User Story 1
 
-- [ ] T007 [P] [US1] Crear el proyecto de Vercel de la **API**: directorio raíz `apps/api`, sin framework, con *Enable access to System Environment Variables* marcado y los previews desactivados (contracts/entornos.md)
-- [ ] T008 [P] [US1] Crear el proyecto de Vercel de la **PWA**: directorio raíz `apps/web`, framework Vite, salida `dist`, `VITE_API_URL` cargada **antes** del primer build y los previews desactivados
+- [X] T007 [P] [US1] Crear el proyecto de Vercel de la **API**: directorio raíz `apps/api`, sin framework, con *Enable access to System Environment Variables* marcado y los previews desactivados (contracts/entornos.md). **Hecho el 17-11-2026** por J. San Martín: `https://radarofertas-api.vercel.app`
+- [X] T008 [P] [US1] Crear el proyecto de Vercel de la **PWA**: directorio raíz `apps/web`, framework Vite, salida `dist`, `VITE_API_URL` cargada **antes** del primer build y los previews desactivados. **Hecho el 17-11-2026** por J. San Martín: `https://radarofertas-web.vercel.app`
 - [X] T009 [P] [US1] Crear el bucket de R2 de fotos (`radarofertas-fotos`), habilitar el acceso público por `r2.dev`, comprobar que no permite listar y generar el token de API (research.md D5). **Hecho el 15-11-2026** por D. Soto: responde en `https://pub-422508011643422eb6e280cfc5134d7e.r2.dev`, no lista objetos y el token (de cuenta, limitado al bucket) guarda y borra. **Por confirmar**: si Cloudflare pidió un medio de pago al activar R2 (T020)
-- [ ] T010 [US1] Cargar en el proyecto de la API las variables de [contracts/entornos.md](contracts/entornos.md): `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS` con la dirección pública de la PWA, `FOTOS_BACKEND=r2`, `FOTOS_URL_BASE` y las cuatro de R2
-- [ ] T011 [US1] Desplegar la API y comprobar `GET /health` público: responde 200 y no consulta la base (RNF-D-1)
+- [X] T010 [US1] Cargar en el proyecto de la API las variables de [contracts/entornos.md](contracts/entornos.md): `DATABASE_URL`, `JWT_SECRET`, `CORS_ORIGINS` con la dirección pública de la PWA, `FOTOS_BACKEND=r2`, `FOTOS_URL_BASE` y las cuatro de R2. **Hecho el 17-11-2026** por J. San Martín; la API publicada lee la base y las fotos de R2 (`quickstart.md`, registro)
+- [X] T011 [US1] Desplegar la API y comprobar `GET /health` público: responde 200 y no consulta la base (RNF-D-1). **Comprobado el 17-11-2026** en `https://radarofertas-api.vercel.app/health` (`quickstart.md`, registro)
 - [ ] T012 [US1] Desplegar la PWA y comprobar que carga por HTTPS desde un teléfono con datos móviles (US1 escenario 1, SC-001; `quickstart.md` §1.1)
-- [ ] T013 [US1] Probar CORS: la PWA publicada llama a la API y la llamada se acepta; desde un origen ajeno, se rechaza (US1 escenario 4, FR-005; `quickstart.md` §1.5)
+- [X] T013 [US1] Probar CORS: la PWA publicada llama a la API y la llamada se acepta; desde un origen ajeno, se rechaza (US1 escenario 4, FR-005; `quickstart.md` §1.5). **Comprobado el 17-11-2026** con solicitudes `OPTIONS` desde `curl`, no desde un navegador (`quickstart.md`, registro)
 - [ ] T014 [US1] Publicar una oferta real desde el teléfono, abrir la dirección de su foto en una ventana privada y borrar la oferta de prueba de la base (`quickstart.md` §1)
 
 **Checkpoint**: el flujo principal funciona en producción, que es lo que la E3 exige.
