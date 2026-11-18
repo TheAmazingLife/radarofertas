@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RadarOfertas MVP · E3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#ddd}
+body{counter-reset:page;padding:24px 0}
+.frame{width:1920px;height:1080px;margin:0 auto;zoom:.5;position:relative;overflow:hidden;box-shadow:0 2px 12px #0003}
+.frame>section{position:absolute;inset:0;width:1920px;height:1080px}
+.notes{width:960px;margin:8px auto 32px;font:15px/1.45 Inter,Arial,sans-serif;color:#333}
+@media print{body{padding:0;background:#fff}.frame{zoom:1;box-shadow:none;page-break-after:always}.notes{display:none}@page{size:1920px 1080px;margin:0}}
+:root {
+  --bg: #FCF9F8;
+  --bg2: #F0EDED;
+  --ink: #1C1B1B;
+  --muted: #4A3632;
+  --red: #B12408;
+  --green: #006C49;
+  --line: #E3BEB7;
+  --card: #FFFFFF;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+
+section {
+  background: var(--bg);
+  padding: 96px 112px 136px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  counter-increment: page;
+}
+section.alt { background: var(--bg2); }
+
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-size: 28px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+h2 { font-size: 80px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; color: var(--ink); }
+h3 { font-size: 44px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; color: var(--ink); }
+p { font-size: 32px; line-height: 1.35; color: var(--muted); }
+.note { font-size: 30px; color: var(--muted); }
+
+.footer {
+  position: absolute; left: 112px; bottom: 52px; width: 1696px;
+  display: flex; justify-content: space-between;
+}
+.footer p { font-size: 24px; color: var(--muted); }
+.footer .pg::after { content: counter(page); }
+
+/* Portada */
+section.cover { background: var(--ink); justify-content: center; gap: 36px; }
+.cover .eyebrow { color: #FFB4A5; font-size: 30px; }
+.cover h1 { font-size: 160px; font-weight: 800; letter-spacing: -6px; line-height: 1; color: var(--bg); }
+.cover .mvp { color: #FF7A5C; }
+.cover .sub { font-size: 56px; font-weight: 600; color: var(--bg); }
+.cover .q { font-size: 40px; color: #E5E2E1; }
+.cover .team { font-size: 34px; color: #E5E2E1; }
+.cover .bar { width: 200px; height: 10px; background: var(--red); }
+.cover .footer p { color: #E5E2E1; font-size: 28px; }
+
+/* Demo */
+section.demo { background: var(--red); justify-content: center; align-items: flex-start; gap: 40px; }
+.demo h1 { font-size: 300px; font-weight: 800; letter-spacing: -10px; line-height: 0.95; color: var(--bg); }
+.demo .flow { font-size: 52px; font-weight: 600; line-height: 1.25; color: var(--bg); }
+.demo .note { font-size: 36px; color: #FFDAD3; }
+.demo .footer p { color: #FFDAD3; }
+
+/* Tablas */
+table { font-size: 32px; color: var(--ink); width: 100%; }
+th { text-align: left; font-weight: 800; }
+td { padding: 16px 20px; }
+tr.hd { background: #FFDAD3; }
+section.alt tr.hd { background: #FFDAD3; }
+
+/* Tarjetas */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; flex: 1; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; }
+.grow { flex: 1; }
+.card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 20px;
+  padding: 44px; display: flex; flex-direction: column; gap: 26px;
+}
+.card .lbl { font-size: 28px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--red); }
+.card p { font-size: 32px; }
+.row { display: flex; flex-direction: column; gap: 6px; }
+.row .k { font-size: 30px; font-weight: 800; color: var(--ink); }
+.row .v { font-size: 32px; color: var(--muted); }
+
+.dense .card { gap: 18px; padding: 36px; }
+.dense .card .v { font-size: 30px; }
+.dense .row .k { font-size: 28px; }
+
+.cols > .card { justify-content: space-between; }
+.xl .big { font-size: 200px; letter-spacing: -7px; }
+.xl3 .big { font-size: 170px; letter-spacing: -6px; }
+.xl3 td { padding: 22px 20px; }
+
+.big { font-size: 150px; font-weight: 800; letter-spacing: -5px; line-height: 1; color: var(--red); }
+.bigl { font-size: 32px; font-weight: 600; color: var(--muted); }
+
+.band {
+  background: var(--ink); border-radius: 20px; padding: 32px 44px;
+}
+.band p { font-size: 34px; color: var(--bg); }
+
+.statement { font-size: 72px; font-weight: 800; letter-spacing: -2px; line-height: 1.15; color: var(--ink); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.anim { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+
+.anim{animation:none}
+</style></head><body>
+<div class="frame"><section id="portada" class="cover" data-transition="fade">
+<p class="eyebrow">Proyecto Informático · Universidad de Concepción</p>
+<div class="bar"></div>
+<h1>RadarOfertas <span class="mvp">MVP</span></h1>
+<p class="sub">E3 · Revisión crítica de diseño</p>
+<p class="q">¿El diseño está construido, verificado y en condiciones de operar?</p>
+<p class="team">D. Soto · J. San Martín · A. Bustos · A. Ibacache · C. Figueroa · M. Figueroa</p>
+<div class="footer"><p>Ingeniería Civil Informática</p><p>19-11-2026</p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Presentar al equipo y la pregunta que responde la E3: no es si el diseño es bueno (eso fue la E2), sino si está construido, verificado y listo para operar. Tiempo: 30 segundos.</div><div class="frame"><section id="observaciones">
+<div class="head">
+<p class="eyebrow">Respuesta a la corrección de E1 · sin observaciones de E2</p>
+<h2>Cada observación, con su acción</h2>
+</div>
+<table style="font-size:30px">
+<tr class="hd"><th style="width:36%">Observación</th><th style="width:44%">Acción adoptada</th><th style="width:20%">Estado</th></tr>
+<tr><td>C1 · Evidencia indirecta</td><td>Validación de uso (lámina 9)</td><td>Abierta · E4</td></tr>
+<tr><td>C1 · Componentes = solución</td><td>Reformularlos como partes del problema</td><td>Abierta · E4</td></tr>
+<tr><td>C2 · Supuestos sin fuente</td><td>Anuario de matrícula y validación</td><td>Abierta · E4</td></tr>
+<tr><td>C3 · RF-13 y RF-14 sin detalle</td><td>RF-14 especificado e implementado</td><td>Parcial</td></tr>
+<tr><td>C4 · Umbrales sin justificar</td><td>Referencia para cada umbral (lámina 8)</td><td>Abierta · E4</td></tr>
+<tr><td>C6 · Portabilidad, inactividad</td><td>Política de privacidad (Ley 21.719)</td><td>Antes del 01-12</td></tr>
+<tr><td>C7 · Gantt y valor hora</td><td>Replanificación con hitos (lámina 11)</td><td>En esta E3</td></tr>
+<tr><td>C8 · Tablas y Anexo H</td><td>Numerar tablas y corregir anexos</td><td>Abierta · E4</td></tr>
+</table>
+<div class="footer"><p>Fuente: corrección de E1 · PRD §16.1</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> El cuadro responde a la corrección de E1 (C1 a C8; no hubo observación de C5). De la E2 no se recibieron observaciones. La E1 tuvo además descuento por retraso. Ser honestos con el estado: la mayoría siguen abiertas y se cierran en el informe final (E4). C7 se responde en esta presentación con la replanificación; el valor hora todavía no tiene fuente.</div><div class="frame"><section id="iteraciones" class="alt dense">
+<div class="head">
+<p class="eyebrow">Iteraciones del diseño</p>
+<h2>Dos decisiones que cambió la evidencia</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Iteración 1 · Base de datos</p>
+<h3>Neon → Supabase (ADR-001)</h3>
+<div class="row"><p class="k">Disparador</p><p class="v">~111 CU-h/mes estimadas frente a 100 gratuitas en Neon</p></div>
+<div class="row"><p class="k">Alternativas</p><p class="v">Neon con mitigaciones · Neon de pago · VPS · Supabase Free</p></div>
+<div class="row"><p class="k">Efecto verificado (PoC)</p><p class="v">Egress 0,64 GB/mes (13 %) · arranque en frío p95 2,36 s</p></div>
+</div>
+<div class="card">
+<p class="lbl">Iteración 2 · Foto</p>
+<h3>Límite 250 → 500 KB (ADR-005)</h3>
+<div class="row"><p class="k">Disparador</p><p class="v">Safari no genera WebP: el iPhone 13 Pro dio un JPEG de 611 KB</p></div>
+<div class="row"><p class="k">Alternativas</p><p class="v">Mantener 250 KB · miniatura · bajar a 150 KB · subir a 500 KB</p></div>
+<div class="row"><p class="k">Efecto verificado (PoC)</p><p class="v">Calidad ajustada: JPEG de 298 KB, p95 168 ms, sin GPS</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: ADR-001, ADR-005, docs/poc/resultados.md</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Lo importante para C1: cada cambio nació de una medición, no de una opinión, y su efecto se volvió a medir. En la foto, primero se midió 611 KB, se ajustó la calidad y se volvió a medir 298 KB. Otros cambios desde la semana 8: aprobación previa (RF-15), explorar sin cuenta (ADR-003) y Tailwind en la PWA (ADR-008).</div><div class="frame"><section id="construccion" class="dense">
+<div class="head">
+<p class="eyebrow">Estado de la construcción</p>
+<h2>El flujo principal está construido</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">RF Must · 7 de 12</p>
+<div class="row"><p class="k">Hechos</p><p class="v">RF-1 foto · RF-2 ubicación · RF-3 publicar · RF-4 mapa · RF-5 lista · RF-14 cuentas · RF-15 aprobación</p></div>
+<div class="row"><p class="k">Hasta el 30-11</p><p class="v">RF-7 ficha y ruta · RF-9 reportes · RF-10 purga · RF-11 límite · RF-13 suspensión</p></div>
+</div>
+<div class="card">
+<p class="lbl">Quién hizo qué</p>
+<div class="row"><p class="v"><b>Daniel</b> · cuentas, captura, interfaz y 006</p></div>
+<div class="row"><p class="v"><b>Alonso</b> · publicar, categorías, ADR y PoC</p></div>
+<div class="row"><p class="v"><b>Cristóbal</b> · mapa y lista por cercanía</p></div>
+<div class="row"><p class="v"><b>Alan</b> · cola de aprobación</p></div>
+<div class="row"><p class="v"><b>Martín</b> · plan de despliegue y CI</p></div>
+<div class="row"><p class="v"><b>Joaquín</b> · repositorio, PRD y despliegue</p></div>
+</div>
+</div>
+<div class="band"><p>15 pull requests integrados · 6 especificaciones · CI con lint, tipos, pruebas y build</p></div>
+<div class="footer"><p>Fuente: PRD §5 y §14.2 · historial de GitHub</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Los RF que quedan fuera están en la línea de corte acordada el 12-11-2026: no sirven al flujo publicar → aprobar → ver. Contribución según los pull requests integrados: Daniel 8, Alonso 4, Cristóbal 1, Alan 1 y Martín 1. Joaquín configuró el despliegue en Vercel, que no queda en el historial de git. Daniel integró la 001, la 002 y las correcciones e infraestructura de la 006. El CI corre Flake8 y Pytest en la API, y ESLint, tipos, Vitest y build en la PWA, en cada cambio.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
+<h1>Demo</h1>
+<p class="flow">Registrarse → publicar con foto → aprobar como moderador → ver en el mapa y la lista</p>
+<p class="note">Software en ejecución, con datos guardados en PostgreSQL + PostGIS</p>
+<div class="footer"><p>RadarOfertas MVP · E3</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Guion de la demo (3 a 4 minutos): 1) crear una cuenta, 2) publicar una oferta con foto y pin, mostrar que queda pendiente, 3) entrar como moderador y aprobarla, 4) verla en el mapa y en la lista por cercanía. Tener el entorno local listo como respaldo. Datos de prueba cargados antes de empezar.</div><div class="frame"><section id="ciencias" class="alt dense">
+<div class="head">
+<p class="eyebrow">Aplicación de las ciencias de la ingeniería</p>
+<h2>Dos ciencias aplicadas y medidas</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">CI-1 · Geometría esférica</p>
+<div class="row"><p class="k">Formulación (Haversine)</p><p class="v">d = 2r · arcsin √(sin²(Δφ/2) + cos φ₁ cos φ₂ sin²(Δλ/2))</p></div>
+<div class="row"><p class="k">Método</p><p class="v">Error frente a ST_Distance de PostGIS (meta ≤ 0,5 %) · índice GiST: O(log n + k) frente a O(n)</p></div>
+<div class="row"><p class="k">Resultado</p><p class="v">Error máximo 0,20 %: cumple. La lista por cercanía (RF-5) calcula la distancia en el cliente</p></div>
+</div>
+<div class="card">
+<p class="lbl">CI-2 · Criptografía aplicada</p>
+<div class="row"><p class="k">Formulación</p><p class="v">Argon2id con sal propia · JWT firmado con vencimiento · ventana deslizante de 3 en 10 min</p></div>
+<div class="row"><p class="k">Método</p><p class="v">Pruebas de hash y de tokens vencidos, adulterados o firmados con otra clave</p></div>
+<div class="row"><p class="k">Resultado</p><p class="v">15 de 15 aprobadas. Solo se guardan correo y hash (Ley 21.719)</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: PRD §9 · pruebas de haversine.ts y seguridad.py</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> CI-1: el error se midió contra 3 distancias de referencia de PostGIS (300 m, 1,2 km y 4,8 km). Los tiempos de la consulta con y sin índice GiST (10², 10³ y 10⁴ ofertas) se miden con las mediciones en producción, desde el 01-12. CI-2: la ventana deslizante llega con RF-11. Para Destacado, contar cómo aprendieron PostGIS y cómo comprobaron que lo entendían (comparar Haversine contra la base). E2 decía bcrypt; el código usa Argon2id.</div><div class="frame"><section id="pruebas" class="dense xl3">
+<div class="head">
+<p class="eyebrow">Verificación · pruebas</p>
+<h2>Pruebas automáticas en cada cambio</h2>
+</div>
+<div class="cols3">
+<div class="card"><p class="big">56</p><p class="bigl">pruebas de la API (Pytest)</p></div>
+<div class="card"><p class="big">120</p><p class="bigl">pruebas de la PWA (Vitest)</p></div>
+<div class="card"><p class="big">67 %</p><p class="bigl">cobertura API · PWA 65 %</p></div>
+</div>
+<table style="font-size:32px">
+<tr class="hd"><th style="width:22%">Tipo</th><th style="width:52%">Qué cubre</th><th style="width:26%">Herramienta</th></tr>
+<tr><td>Unitarias</td><td>Compresión, EXIF, Haversine y seguridad</td><td>Vitest · Pytest</td></tr>
+<tr><td>Integración</td><td>API contra PostGIS con migraciones</td><td>Pytest en el CI</td></tr>
+<tr><td>Defecto abierto</td><td>R2 mal configurado responde 500, no 503</td><td>Registrado (003)</td></tr>
+</table>
+<div class="footer"><p>Fuente: corrida local del 17-11-2026 · meta de cobertura ≥ 75 %</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Cobertura medida el 17-11-2026 sin base local: la API marca 67 % con 56 pruebas (las 93 de integración no corrieron; en el CI sí corren contra PostGIS); la PWA, 65 % en los módulos de lógica (.ts) y 22 % contando los componentes de interfaz. La meta es 75 % y se compromete para el 30-11.</div><div class="frame"><section id="rnf" class="alt">
+<div class="head">
+<p class="eyebrow">Verificación · requisitos no funcionales</p>
+<h2>Cada RNF crítico, medido o con fecha</h2>
+</div>
+<table style="font-size:30px">
+<tr class="hd"><th style="width:25%">Requisito</th><th style="width:16%">Objetivo</th><th style="width:21%">Método</th><th style="width:22%">Valor obtenido</th><th style="width:16%">Veredicto</th></tr>
+<tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, 6 teléfonos</td><td>Máx. 354 KB</td><td>Cumple</td></tr>
+<tr><td>GPS en la foto (S-4)</td><td>0 %</td><td>exiftool y exifr</td><td>0 fotos con GPS</td><td>Cumple</td></tr>
+<tr><td>Arranque en frío (R-4)</td><td>≤ 3 s</td><td>10 muestras</td><td>p95 2,36 s</td><td>Cumple</td></tr>
+<tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Respuesta × tráfico</td><td>0,64 GB/mes</td><td>Cumple</td></tr>
+<tr><td>Errores de lint (M-2)</td><td>0</td><td>Flake8 y ESLint</td><td>0</td><td>Cumple</td></tr>
+<tr><td>Cobertura (M-1)</td><td>≥ 75 %</td><td>Pytest y Vitest</td><td>67 % · 65 %</td><td>No aún</td></tr>
+<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td>Desde 01-12</td><td>Pendiente</td></tr>
+<tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td>Desde 01-12</td><td>Pendiente</td></tr>
+</table>
+<div class="footer"><p>Fuente: docs/poc/resultados.md · PRD §6 · corrida del 17-11-2026</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Interpretar las desviaciones: el arranque en frío se midió con 10 muestras y el SRS pide 20; la foto del iPhone 13 Pro superó 500 KB (611 KB) y se corrigió ajustando la calidad (298 KB); en Android la salida fue de 29 a 80 KB. La cobertura es 67 % en la API (sin integración) y 65 % en la lógica de la PWA. La latencia y el tiempo de despliegue se miden en producción desde el 01-12, con todos los RF completos.</div><div class="frame"><section id="validacion" class="dense">
+<div class="head">
+<p class="eyebrow">Validación con usuarios</p>
+<h2>Diseño de la validación de uso</h2>
+</div>
+<div class="cols3">
+<div class="card"><p class="lbl">Objetivo</p><p class="v">¿Publica y encuentra una oferta sin ayuda?</p></div>
+<div class="card"><p class="lbl">Participantes</p><p class="v">3 a 5 personas del perfil, fuera del equipo</p></div>
+<div class="card"><p class="lbl">Tareas</p><p class="v">T1 publicar con foto y pin · T2 encontrar “Farmacias”</p></div>
+<div class="card"><p class="lbl">Instrumentos</p><p class="v">Tiempo, éxito por tarea y cuestionario SUS</p></div>
+<div class="card"><p class="lbl">Metas</p><p class="v">≥ 80 % sin ayuda · mediana ≤ 30 s · SUS ≥ 75</p></div>
+<div class="card"><p class="lbl">Análisis</p><p class="v">Éxito, mediana y SUS; con n pequeño solo orienta</p></div>
+</div>
+<div class="band"><p>Se registra: n, éxito por tarea, tiempo de T1 y SUS de cada participante</p></div>
+<div class="footer"><p>Fuente: SRS Anexo B.2 y B.3 · RNF-U-2 y RNF-U-4</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Mostrar el diseño: a quiénes, cuántos, con qué instrumento y qué se busca establecer. T2 incluye abrir la ruta al local. Con n pequeño, los resultados orientan y no generalizan. Los resultados se agregan cuando se aplique la validación.</div><div class="frame"><section id="costos" class="alt dense xl">
+<div class="head">
+<p class="eyebrow">Costos</p>
+<h2>Costo estimado frente a ejecutado</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Estimado (SRS §9.3)</p>
+<p class="big">180 h</p>
+<p class="bigl">para desarrollar entre E2 y E3 (sprints 1 y 2), de 960 h del semestre</p>
+<div class="row"><p class="k">Costo valorizado del semestre</p><p class="v">$14.800.000 CLP · hosting US$ 0</p></div>
+</div>
+<div class="card">
+<p class="lbl">Ejecutado</p>
+<p class="big">60 h</p>
+<p class="bigl">1 semana, 2 h diarias por integrante · hosting US$ 0</p>
+<div class="row"><p class="k">Desviación: −120 h (−67 %)</p><p class="v">El desarrollo empezó una semana antes de E3; se compensó con la línea de corte</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: SRS §9.3 · horas declaradas por el equipo</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Horas declaradas por el equipo: una semana de desarrollo entre la E2 y la E3, con 2 h diarias de lunes a viernes por integrante (10 h cada uno, 60 h el equipo), unos $900.000 CLP valorizados. Lo planificado para ese tramo eran los sprints 1 y 2, unas 3 semanas a 60 h por semana (180 h). El total del semestre es 960 h: $14.400.000 en horas a $15.000/h más $400.000 en equipos. Las horas de la fase de diseño (E1, E2 y PoC) no se registraron. Hosting: Vercel Hobby, Supabase Free y R2 en nivel gratuito. El valor hora sigue sin fuente (observación C7).</div><div class="frame"><section id="riesgos" class="dense">
+<div class="head">
+<p class="eyebrow">Riesgos y replanificación</p>
+<h2>Lo que pasó y lo que comprometemos</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Riesgos materializados</p>
+<div class="row"><p class="k">Cuota de cómputo de Neon (R-12)</p><p class="v">Migración a Supabase (ADR-001)</p></div>
+<div class="row"><p class="k">Pooler de Supabase en producción</p><p class="v">Sentencias preparadas desactivadas</p></div>
+<div class="row"><p class="k">Sin datos de prueba</p><p class="v">Ofertas cargadas a mano para la demo</p></div>
+</div>
+<div class="card">
+<p class="lbl">Compromisos</p>
+<div class="row"><p class="k">RF-7, 9, 10, 11, 13 · cobertura ≥ 75 %</p><p class="v">Hasta el 30-11-2026 (1,5 semanas)</p></div>
+<div class="row"><p class="k">Mediciones en producción</p><p class="v">Desde el 01-12, con los RF completos</p></div>
+<div class="row"><p class="k">Política de privacidad</p><p class="v">Antes del 01-12-2026 (Ley 21.719)</p></div>
+</div>
+</div>
+<div class="band"><p><b>Criterio:</b> se recorta lo que no sirve al flujo principal. Nunca EXIF, compresión ni aprobación previa.</p></div>
+<div class="footer"><p>Fuente: PRD §12 y §14.2 · plan de desarrollo §10</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Pooler: el pooler de Supabase en modo transacción (puerto 6543) no admite sentencias preparadas, y psycopg 3 las crea por defecto tras cinco ejecuciones de la misma consulta; se desactivaron en la conexión de la API (commit f977ae4, ADR-001). Con el repositorio privado, el plan gratuito de Vercel solo despliega lo que integra la cuenta dueña. Candidato a salir del MVP: el borrador sin conexión (RF-3 EX-3). Todo recorte se anota en el PRD con su causa. La validación con usuarios también es un compromiso.</div><div class="frame"><section id="cierre" class="alt" style="justify-content:center">
+<p class="eyebrow">Cierre</p>
+<p class="statement">RadarOfertas MVP: publicar, aprobar y ver en el mapa funcionando</p>
+<div class="cols3">
+<div class="card"><p class="lbl">Logrado</p><p class="v">7 de 12 RF Must, CI en cada cambio y despliegue</p></div>
+<div class="card"><p class="lbl">Hasta el 30-11</p><p class="v">5 RF Must restantes y cobertura ≥ 75 %</p></div>
+<div class="card"><p class="lbl">Desde el 01-12</p><p class="v">Mediciones en producción e informe final (E4)</p></div>
+</div>
+<h2 style="font-size:120px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
+<div class="footer"><p>RadarOfertas MVP · E3</p><p class="pg"></p></div>
+
+</section>
+</div><div class="notes"><b>Notas:</b> Cerrar resumiendo en una frase lo logrado y lo comprometido, y abrir a preguntas. La comisión suele preguntar por las mediciones, la validez de la validación y el criterio para reducir el alcance.</div>
+</body></html>

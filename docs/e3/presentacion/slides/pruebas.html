@@ -1,0 +1,19 @@
+<section id="pruebas" class="dense xl3">
+<div class="head">
+<p class="eyebrow">Verificación · pruebas</p>
+<h2>Pruebas automáticas en cada cambio</h2>
+</div>
+<div class="cols3">
+<div class="card"><p class="big">56</p><p class="bigl">pruebas de la API (Pytest)</p></div>
+<div class="card"><p class="big">120</p><p class="bigl">pruebas de la PWA (Vitest)</p></div>
+<div class="card"><p class="big">67 %</p><p class="bigl">cobertura API · PWA 65 %</p></div>
+</div>
+<table style="font-size:32px">
+<tr class="hd"><th style="width:22%">Tipo</th><th style="width:52%">Qué cubre</th><th style="width:26%">Herramienta</th></tr>
+<tr><td>Unitarias</td><td>Compresión, EXIF, Haversine y seguridad</td><td>Vitest · Pytest</td></tr>
+<tr><td>Integración</td><td>API contra PostGIS con migraciones</td><td>Pytest en el CI</td></tr>
+<tr><td>Defecto abierto</td><td>R2 mal configurado responde 500, no 503</td><td>Registrado (003)</td></tr>
+</table>
+<div class="footer"><p>Fuente: corrida local del 17-11-2026 · meta de cobertura ≥ 75 %</p><p class="pg"></p></div>
+<aside>Cobertura medida el 17-11-2026 sin base local: la API marca 67 % con 56 pruebas (las 93 de integración no corrieron; en el CI sí corren contra PostGIS); la PWA, 65 % en los módulos de lógica (.ts) y 22 % contando los componentes de interfaz. La meta es 75 % y se compromete para el 30-11.</aside>
+</section>

@@ -1,0 +1,24 @@
+<section id="iteraciones" class="alt dense">
+<div class="head">
+<p class="eyebrow">Iteraciones del diseño</p>
+<h2>Dos decisiones que cambió la evidencia</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Iteración 1 · Base de datos</p>
+<h3>Neon → Supabase (ADR-001)</h3>
+<div class="row"><p class="k">Disparador</p><p class="v">~111 CU-h/mes estimadas frente a 100 gratuitas en Neon</p></div>
+<div class="row"><p class="k">Alternativas</p><p class="v">Neon con mitigaciones · Neon de pago · VPS · Supabase Free</p></div>
+<div class="row"><p class="k">Efecto verificado (PoC)</p><p class="v">Egress 0,64 GB/mes (13 %) · arranque en frío p95 2,36 s</p></div>
+</div>
+<div class="card">
+<p class="lbl">Iteración 2 · Foto</p>
+<h3>Límite 250 → 500 KB (ADR-005)</h3>
+<div class="row"><p class="k">Disparador</p><p class="v">Safari no genera WebP: el iPhone 13 Pro dio un JPEG de 611 KB</p></div>
+<div class="row"><p class="k">Alternativas</p><p class="v">Mantener 250 KB · miniatura · bajar a 150 KB · subir a 500 KB</p></div>
+<div class="row"><p class="k">Efecto verificado (PoC)</p><p class="v">Calidad ajustada: JPEG de 298 KB, p95 168 ms, sin GPS</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: ADR-001, ADR-005, docs/poc/resultados.md</p><p class="pg"></p></div>
+<aside>Lo importante para C1: cada cambio nació de una medición, no de una opinión, y su efecto se volvió a medir. En la foto, primero se midió 611 KB, se ajustó la calidad y se volvió a medir 298 KB. Otros cambios desde la semana 8: aprobación previa (RF-15), explorar sin cuenta (ADR-003) y Tailwind en la PWA (ADR-008).</aside>
+</section>

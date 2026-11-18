@@ -1,0 +1,22 @@
+<section id="ciencias" class="alt dense">
+<div class="head">
+<p class="eyebrow">Aplicación de las ciencias de la ingeniería</p>
+<h2>Dos ciencias aplicadas y medidas</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">CI-1 · Geometría esférica</p>
+<div class="row"><p class="k">Formulación (Haversine)</p><p class="v">d = 2r · arcsin √(sin²(Δφ/2) + cos φ₁ cos φ₂ sin²(Δλ/2))</p></div>
+<div class="row"><p class="k">Método</p><p class="v">Error frente a ST_Distance de PostGIS (meta ≤ 0,5 %) · índice GiST: O(log n + k) frente a O(n)</p></div>
+<div class="row"><p class="k">Resultado</p><p class="v">Error máximo 0,20 %: cumple. La lista por cercanía (RF-5) calcula la distancia en el cliente</p></div>
+</div>
+<div class="card">
+<p class="lbl">CI-2 · Criptografía aplicada</p>
+<div class="row"><p class="k">Formulación</p><p class="v">Argon2id con sal propia · JWT firmado con vencimiento · ventana deslizante de 3 en 10 min</p></div>
+<div class="row"><p class="k">Método</p><p class="v">Pruebas de hash y de tokens vencidos, adulterados o firmados con otra clave</p></div>
+<div class="row"><p class="k">Resultado</p><p class="v">15 de 15 aprobadas. Solo se guardan correo y hash (Ley 21.719)</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: PRD §9 · pruebas de haversine.ts y seguridad.py</p><p class="pg"></p></div>
+<aside>CI-1: el error se midió contra 3 distancias de referencia de PostGIS (300 m, 1,2 km y 4,8 km). Los tiempos de la consulta con y sin índice GiST (10², 10³ y 10⁴ ofertas) se miden con las mediciones en producción, desde el 01-12. CI-2: la ventana deslizante llega con RF-11. Para Destacado, contar cómo aprendieron PostGIS y cómo comprobaron que lo entendían (comparar Haversine contra la base). E2 decía bcrypt; el código usa Argon2id.</aside>
+</section>
