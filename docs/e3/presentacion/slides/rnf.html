@@ -1,0 +1,19 @@
+<section id="rnf" class="alt">
+<div class="head">
+<p class="eyebrow">Verificación · requisitos no funcionales</p>
+<h2>Cada RNF crítico, medido o con fecha</h2>
+</div>
+<table style="font-size:30px">
+<tr class="hd"><th style="width:25%">Requisito</th><th style="width:16%">Objetivo</th><th style="width:21%">Método</th><th style="width:22%">Valor obtenido</th><th style="width:16%">Veredicto</th></tr>
+<tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, 6 teléfonos</td><td>Máx. 354 KB</td><td>Cumple</td></tr>
+<tr><td>GPS en la foto (S-4)</td><td>0 %</td><td>exiftool y exifr</td><td>0 fotos con GPS</td><td>Cumple</td></tr>
+<tr><td>Arranque en frío (R-4)</td><td>≤ 3 s</td><td>10 muestras</td><td>p95 2,36 s</td><td>Cumple</td></tr>
+<tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Respuesta × tráfico</td><td>0,64 GB/mes</td><td>Cumple</td></tr>
+<tr><td>Errores de lint (M-2)</td><td>0</td><td>Flake8 y ESLint</td><td>0</td><td>Cumple</td></tr>
+<tr><td>Cobertura (M-1)</td><td>≥ 75 %</td><td>Pytest y Vitest</td><td>67 % · 65 %</td><td>No aún</td></tr>
+<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td>Desde 01-12</td><td>Pendiente</td></tr>
+<tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td>Desde 01-12</td><td>Pendiente</td></tr>
+</table>
+<div class="footer"><p>Fuente: docs/poc/resultados.md · PRD §6 · corrida del 17-11-2026</p><p class="pg"></p></div>
+<aside>Interpretar las desviaciones: el arranque en frío se midió con 10 muestras y el SRS pide 20; la foto del iPhone 13 Pro superó 500 KB (611 KB) y se corrigió ajustando la calidad (298 KB); en Android la salida fue de 29 a 80 KB. La cobertura es 67 % en la API (sin integración) y 65 % en la lógica de la PWA. La latencia y el tiempo de despliegue se miden en producción desde el 01-12, con todos los RF completos.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="riesgos" class="dense">
+<div class="head">
+<p class="eyebrow">Riesgos y replanificación</p>
+<h2>Lo que pasó y lo que comprometemos</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Riesgos materializados</p>
+<div class="row"><p class="k">Cuota de cómputo de Neon (R-12)</p><p class="v">Migración a Supabase (ADR-001)</p></div>
+<div class="row"><p class="k">Pooler de Supabase en producción</p><p class="v">Sentencias preparadas desactivadas</p></div>
+<div class="row"><p class="k">Sin datos de prueba</p><p class="v">Ofertas cargadas a mano para la demo</p></div>
+</div>
+<div class="card">
+<p class="lbl">Compromisos</p>
+<div class="row"><p class="k">RF-7, 9, 10, 11, 13 · cobertura ≥ 75 %</p><p class="v">Hasta el 30-11-2026 (1,5 semanas)</p></div>
+<div class="row"><p class="k">Mediciones en producción</p><p class="v">Desde el 01-12, con los RF completos</p></div>
+<div class="row"><p class="k">Política de privacidad</p><p class="v">Antes del 01-12-2026 (Ley 21.719)</p></div>
+</div>
+</div>
+<div class="band"><p><b>Criterio:</b> se recorta lo que no sirve al flujo principal. Nunca EXIF, compresión ni aprobación previa.</p></div>
+<div class="footer"><p>Fuente: PRD §12 y §14.2 · plan de desarrollo §10</p><p class="pg"></p></div>
+<aside>Pooler: el pooler de Supabase en modo transacción (puerto 6543) no admite sentencias preparadas, y psycopg 3 las crea por defecto tras cinco ejecuciones de la misma consulta; se desactivaron en la conexión de la API (commit f977ae4, ADR-001). Con el repositorio privado, el plan gratuito de Vercel solo despliega lo que integra la cuenta dueña. Candidato a salir del MVP: el borrador sin conexión (RF-3 EX-3). Todo recorte se anota en el PRD con su causa. La validación con usuarios también es un compromiso.</aside>
+</section>
