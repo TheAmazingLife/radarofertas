@@ -14,7 +14,7 @@ Quien ve una rebaja la fotografía, confirma la ubicación del local en el mapa,
 
 | Pieza | Tecnología |
 |---|---|
-| Cliente | PWA en React + Leaflet (Leaflet.markercluster) |
+| Cliente | PWA en React + Leaflet (Leaflet.markercluster), con estilos en Tailwind CSS |
 | API | FastAPI serverless en Vercel |
 | Base de datos | PostgreSQL + PostGIS en Supabase |
 | Fotos y respaldos | Cloudflare R2 |
@@ -37,7 +37,7 @@ radarofertas/
 │   ├── arquitectura/   Diagramas C4 y de secuencia
 │   └── poc/            Prueba de concepto y sus resultados
 ├── apps/
-│   ├── web/            PWA (React + Leaflet)
+│   ├── web/            PWA (React + Leaflet + Tailwind)
 │   └── api/            API (FastAPI)
 ├── db/
 │   ├── migrations/
