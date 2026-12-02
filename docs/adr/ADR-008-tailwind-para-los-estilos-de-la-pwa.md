@@ -80,8 +80,8 @@ La llegada de los mockups. No es una medición ni un riesgo materializado: es un
 | `apps/web/package.json`, `vite.config.ts`, `src/main.tsx`, `src/tema.css` | Instalación y tema | Hecho en la rama `tailwind-tokens` (16-11-2026) |
 | `apps/web/src/App.tsx` y `src/tema/MuestraTema.tsx` | Ruta `/tema`, solo en desarrollo, para ver los tokens | Hecho en la rama `tailwind-tokens`; quitada en `mockups-pwa` |
 | Todas las pantallas de `apps/web/src`, `src/ui/`, `src/shell/`, `index.html` y `manifest.webmanifest` | Migración completa; se eliminan `index.css` y los `.css` por carpeta | Integrado en `main` (PR #17, 16-11-2026) |
-| `docs/plan-desarrollo.md` | Reglas de `index.css`, de los `.css` por carpeta y de `App.tsx`: ya no describen cómo se escriben los estilos | Pendiente |
-| `AGENTS.md` y PRD (componentes de la PWA) | Nombrar Tailwind junto a React y Leaflet | Pendiente |
+| `docs/plan-desarrollo.md` | Reglas de `index.css`, de los `.css` por carpeta y de `App.tsx`: ya no describen cómo se escriben los estilos | Hecho (02-12-2026): §4 describe `tema.css` y `ui/estilos.ts`. La regla de `App.tsx` (una ruta por especificación) no trata de estilos y se mantiene |
+| `AGENTS.md` y PRD (componentes de la PWA) | Nombrar Tailwind junto a React y Leaflet | `AGENTS.md`: hecho (02-12-2026). PRD: pendiente (lo edita D. Soto) |
 
 ## Fuentes
 
