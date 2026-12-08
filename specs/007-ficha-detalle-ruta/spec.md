@@ -4,13 +4,13 @@
 
 **Created**: 2026-12-07
 
-**Status**: Backlog — no planificada
+**Status**: Implementada el 07-12-2026; validación con base y teléfonos pendiente
 
 **Input**: User description: "Ficha de detalle y ruta al local (RF-7 del PRD). Cualquier persona, sin cuenta, abre una oferta desde el mapa o la lista, ve su detalle y puede abrir la aplicación de navegación con las coordenadas del local."
 
 **Fuentes**: PRD §4.2 (RF-7 Must), §5 (RF-7), §5.1 (RF-7), §7 (RB-1, RB-9), §13.3 (P-2, P-9); `specs/005-mapa-lista/spec.md` (FR-011 y supuesto de que RF-7 queda después de E3); ADR-003 (explorar sin cuenta). Esta especificación cita los requisitos del PRD y no los reemplaza.
 
-**Contexto**: se escribe el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Must que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §14.2; informe de E4). No tiene `plan.md` ni `tasks.md`: se generan con `/speckit-plan` y `/speckit-tasks` cuando el equipo priorice el piloto. Las decisiones marcadas **Por confirmar** no se resuelven aquí.
+**Contexto**: se escribió el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Must que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §14.2; informe de E4). Ese mismo día se planificó e implementó: `plan.md`, `research.md`, `data-model.md`, `contracts/` y `tasks.md`. La validación con la base local y en teléfonos reales quedó pendiente y se registra en `tasks.md`. Las decisiones marcadas **Por confirmar** no se resuelven aquí.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,6 +97,6 @@ Si la oferta vence o se oculta mientras la ficha está abierta, la persona ve un
 
 - Depende de la 005: la ficha se abre desde el mapa y la lista, que ya existen. La 005 dejó RF-7 explícitamente fuera (PRD §14.2).
 - Depende de la 003 para tener ofertas aprobadas con foto y de la 004 para que estén aprobadas.
-- La ficha puede ser una página propia o un panel sobre el mapa; es una decisión de diseño que se toma en el plan, no en esta especificación.
+- La ficha es una ruta propia, `/oferta/:id`, enlazada desde el mapa y la lista; el PO la eligió el 07-12-2026 (research D1). No tiene botón de compartir: el PRD no lo pide.
 - P-9 (dirección pública de la foto) y P-2 (24 h desde la creación) ya están decididas en el PRD §13.3.
-- **Por confirmar**: si la ficha debe tener una dirección propia para compartir. El PRD no lo pide; no se asume.
+- La dirección de la ficha existe porque es una ruta de React Router, pero no se promociona para compartir. Si se quisiera compartir, hay que revisar la vigencia y el control de estado.
