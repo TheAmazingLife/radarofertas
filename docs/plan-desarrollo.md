@@ -8,6 +8,8 @@
 
 Este documento explica quién hace qué, en qué orden, qué archivos son de cada uno y cómo integrar sin pisarse. El qué construir está en el PRD (`docs/prd/PRD.md`) y en cada especificación (`specs/`); los comandos, en `AGENTS.md`.
 
+> **Actualización del 07-12-2026**: el estado de desarrollo al cierre, el alcance final y el backlog están en el PRD §14.4 y en `specs/README.md`. Este documento conserva el estado y las decisiones del 16-11-2026.
+
 ## 1. Estado al 16-11-2026
 
 Revisión hecha el lunes 16-11-2026 a las 14:30 sobre el repositorio (`main` en `cb29a1b`, las ramas remotas y los `tasks.md`). No se consultó GitHub: el estado del CI y de las revisiones de cada pull request está **por confirmar**.
