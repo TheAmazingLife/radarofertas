@@ -161,7 +161,7 @@ Estos los toca más de una persona. Cada uno tiene su regla.
 | Archivo | Regla |
 |---|---|
 | `apps/web/src/App.tsx` | Cada especificación agrega **solo su ruta**, una línea. Rutas reservadas: `/publicar` (003, que incluye los pasos de 002), `/moderacion` (004), `/lista` (005). No se reordena ni se reformatea lo demás |
-| `apps/web/src/index.css` | No se edita. Cada carpeta trae su propio archivo `.css` y lo importa desde su componente |
+| `apps/web/src/tema.css` y `apps/web/src/ui/estilos.ts` | `tema.css` es la única hoja de estilos propia (ADR-008): las pantallas se escriben con utilidades de Tailwind en su componente y no se crean archivos `.css` por carpeta. Los tokens de diseño viven en `tema.css` y las clases que se repiten, en `ui/estilos.ts`. Si hace falta uno nuevo, se agrega sin cambiar los existentes y se avisa al equipo |
 | `apps/api/app/main.py` | No hace falta tocarlo: los cuatro routers ya están registrados |
 | `apps/api/app/config.py` y los `.env.example` | Se agrega la variable nueva al final, con su comentario. Se avisa al equipo, porque cada uno debe ponerla en su `.env` |
 | `apps/api/requirements.txt` y `apps/web/package.json` | Se agrega la dependencia en un pull request aparte y pequeño, que se integra de inmediato. Si `package-lock.json` da conflicto, no se resuelve a mano: se toma el de `main` y se corre `npm install` de nuevo |

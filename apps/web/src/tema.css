@@ -1,5 +1,5 @@
 /*
- * Tema de Tailwind (ADR-008, propuesta). Es la única hoja de estilos propia de
+ * Tema de Tailwind (ADR-008, aceptada). Es la única hoja de estilos propia de
  * la PWA: todas las pantallas se escriben con utilidades.
  *
  * Se importa Tailwind completo, con su reset (Preflight). El CSS de Leaflet no

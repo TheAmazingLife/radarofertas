@@ -21,7 +21,7 @@ Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en
 | `docs/adr/` | Registros de decisiones de arquitectura (ADR) |
 | `docs/arquitectura/` | Diagramas C4 y de secuencia |
 | `docs/poc/` | Prueba de concepto y sus resultados |
-| `apps/web/` | PWA en React + Leaflet |
+| `apps/web/` | PWA en React + Leaflet, con estilos en Tailwind CSS (ADR-008) |
 | `apps/api/` | API en FastAPI (serverless en Vercel) |
 | `db/migrations/`, `db/seeds/` | Esquema de PostgreSQL + PostGIS (Supabase) y datos sintéticos |
 | `.github/workflows/` | CI, purga horaria (RF-10) y `pg_dump` horario a R2 |

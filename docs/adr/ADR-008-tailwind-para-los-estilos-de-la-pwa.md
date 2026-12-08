@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Propuesta** |
+| Estado | **Aceptada** (02-12-2026) |
 | Fecha | 2026-11-16 |
 | Decide | Alonso Bustos (líder técnico). Propone D. Soto |
-| Iteración | 8 (para E3, criterio C1). **Por confirmar** si cuenta como iteración de diseño |
+| Iteración | No cuenta como iteración de diseño (decisión del equipo, 02-12-2026): el disparador fue la llegada de los mockups, no evidencia que obligara a revisar el diseño |
 | Alcance | Solo cómo se escriben los estilos de `apps/web`. No cambia requisitos, modelo de datos ni la API. No adopta el contenido de los mockups (ver "Consecuencias"). |
 
 ## Contexto
@@ -69,9 +69,9 @@ La llegada de los mockups. No es una medición ni un riesgo materializado: es un
 | Tamaño del JavaScript en `npm run build` (16-11-2026) | Antes: 387,62 kB (118,32 kB gzip). Después, con los íconos: 416,18 kB (125,93 kB gzip) | Sube 7,61 kB gzip |
 | Fuente Inter | Archivo del subconjunto latino: 48,26 kB. El build genera otros seis subconjuntos, que el navegador solo pide si la página usa esos caracteres | Suma 48,26 kB |
 | Revisión visual en un navegador de escritorio (16-11-2026) | Capturas de cada pantalla a 390 px y del mapa a 320 px, en Edge, con la API simulada y datos de ejemplo. Se corrigieron dos defectos: la marca cortada en la barra y el botón Publicar sobre la atribución del mapa | Cumple, con ese alcance |
-| Flujo principal contra la API real, en un Android y un iPhone | — | *Pendiente* |
-| Contraste y controles (RNF-U-1, RNF-U-3) con Lighthouse | — | *Pendiente* |
-| CI | — | *Pendiente* (al abrir el pull request) |
+| Flujo principal contra la API real, en un Android y un iPhone | Verificado por el equipo, sin resultado registrado | Repetir con el código final y registrar aquí |
+| Contraste y controles (RNF-U-1, RNF-U-3) con Lighthouse | Verificado por el equipo, sin resultado registrado | Repetir con el código final y registrar aquí |
+| CI | Verificado por el equipo, sin resultado registrado | Repetir con el código final y registrar aquí |
 
 ## Documentos afectados
 
@@ -79,9 +79,9 @@ La llegada de los mockups. No es una medición ni un riesgo materializado: es un
 |---|---|---|
 | `apps/web/package.json`, `vite.config.ts`, `src/main.tsx`, `src/tema.css` | Instalación y tema | Hecho en la rama `tailwind-tokens` (16-11-2026) |
 | `apps/web/src/App.tsx` y `src/tema/MuestraTema.tsx` | Ruta `/tema`, solo en desarrollo, para ver los tokens | Hecho en la rama `tailwind-tokens`; quitada en `mockups-pwa` |
-| Todas las pantallas de `apps/web/src`, `src/ui/`, `src/shell/`, `index.html` y `manifest.webmanifest` | Migración completa; se eliminan `index.css` y los `.css` por carpeta | Hecho en la rama `mockups-pwa` (16-11-2026), sin integrar |
-| `docs/plan-desarrollo.md` | Reglas de `index.css`, de los `.css` por carpeta y de `App.tsx`: ya no describen cómo se escriben los estilos | Pendiente (si se acepta) |
-| `AGENTS.md` y PRD (componentes de la PWA) | Nombrar Tailwind junto a React y Leaflet | Pendiente (si se acepta) |
+| Todas las pantallas de `apps/web/src`, `src/ui/`, `src/shell/`, `index.html` y `manifest.webmanifest` | Migración completa; se eliminan `index.css` y los `.css` por carpeta | Integrado en `main` (PR #17, 16-11-2026) |
+| `docs/plan-desarrollo.md` | Reglas de `index.css`, de los `.css` por carpeta y de `App.tsx`: ya no describen cómo se escriben los estilos | Hecho (02-12-2026): §4 describe `tema.css` y `ui/estilos.ts`. La regla de `App.tsx` (una ruta por especificación) no trata de estilos y se mantiene |
+| `AGENTS.md` y PRD (componentes de la PWA) | Nombrar Tailwind junto a React y Leaflet | `AGENTS.md`: hecho (02-12-2026). PRD: pendiente (lo edita D. Soto) |
 
 ## Fuentes
 
