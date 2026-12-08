@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada en E3; cierre parcial al 07-12-2026 (quedan T014 y T017; T001 y T002 son de entorno)
 
 **Input**: User description: "Cola de aprobación (RF-15 del PRD). Un usuario con rol moderador ve las ofertas pendientes ordenadas por antigüedad y las aprueba o rechaza; recién aprobada, la oferta aparece en el mapa. Alcance mínimo para E3 (PRD §14.2)."
 
@@ -77,7 +77,7 @@ La cola y las acciones de aprobar y rechazar están reservadas al rol `moderador
 - **FR-007**: Una oferta ya revisada NO DEBE poder revisarse de nuevo.
 - **FR-008**: La cola NO DEBE mostrar el correo ni otro dato de la cuenta que publicó; el moderador decide por el contenido.
 - **FR-009**: La interfaz DEBE recordar al moderador los criterios de rechazo: rostros o patentes en la foto (R-4), spam evidente (R-2) y medicamentos con receta (RB-10).
-- **FR-010**: Para E3 el rechazo NO registra un motivo ni se informa a quien publicó; se decide junto con RF-13, después de E3 (P-33, decidida el 12-11-2026).
+- **FR-010**: El rechazo NO registra un motivo ni se informa a quien publicó, y no suma advertencia a su cuenta (P-33, ampliada el 07-12-2026; PRD §13.5).
 - **FR-011**: Los moderadores son integrantes del equipo, por turnos, durante E3 y el piloto (P-1, decidida el 12-11-2026). El actor se llama "Moderador". El calendario de turnos lo fija el equipo y no es parte del sistema.
 
 ### Key Entities
@@ -100,6 +100,6 @@ La cola y las acciones de aprobar y rechazar están reservadas al rol `moderador
 - Depende de 001 (rol y estado de la cuenta) y necesita ofertas pendientes, que crea 003. Mientras tanto se prueba con ofertas sembradas en la base de datos.
 - El rol `moderador` se asigna directamente en la base de datos (ver 001); no hay pantalla de administración.
 - **Fuera de alcance para E3**: avisar al moderador que hay ofertas pendientes (P-32). El moderador abre la cola por su cuenta; para la demostración basta.
-- Qué pasa con las ofertas rechazadas y su foto hasta la purga es la pregunta P-3; la purga queda para después de E3 (PRD §14.2).
-- Si el rechazo del moderador suma una advertencia a quien publicó es parte de P-33 y de RF-13, que queda para después de E3.
+- Qué pasa con las ofertas rechazadas y su foto hasta la purga es la pregunta P-3, cerrada el 07-12-2026: se borran a las 24 h como las demás (PRD §13.5).
+- El rechazo del moderador no suma advertencia a quien publicó (P-33; PRD §13.5).
 - Como `revisado_por` se borra junto con la oferta a las 24 h, no queda registro de auditoría permanente de las revisiones (P-42).

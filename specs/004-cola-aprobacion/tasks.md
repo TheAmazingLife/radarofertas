@@ -4,6 +4,8 @@ description: "Lista de tareas de la especificación 004 · Cola de aprobación"
 
 # Tasks: Cola de aprobación
 
+> **Cierre al 07-12-2026**: las tareas sin marcar no se completaron antes de la entrega del 10-12-2026. No se marcan como hechas sin evidencia (constitución V). T001 y T002 son de entorno y quedaron superadas por el trabajo hecho, pero no hay registro que las cierre. El detalle de lo que queda está en el [README de specs](../README.md).
+
 **Input**: Design documents from `/specs/004-cola-aprobacion/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md
