@@ -6,7 +6,7 @@ Instrucciones para agentes de código que trabajen en este repositorio.
 
 RadarOfertas es una PWA comunitaria para publicar y encontrar rebajas presenciales de corta duración en el Gran Concepción. Es el proyecto semestral de Proyecto Informático (Ingeniería Civil Informática, UdeC), hecho por un equipo de seis estudiantes. La fase de diseño está cerrada; ahora se construye el MVP.
 
-Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en el mapa y publica. La oferta nace `pendiente`, un moderador (un usuario con rol) la aprueba y recién entonces aparece en el mapa. Cada oferta vive 24 h y una purga horaria la borra junto con su foto.
+Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en el mapa y publica. La oferta nace `pendiente`, un moderador (un usuario con rol) la aprueba y recién entonces aparece en el mapa. Cada oferta vive 24 h y una purga cada 30 min la borra junto con su foto.
 
 ## Dónde está cada cosa
 
@@ -24,7 +24,7 @@ Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en
 | `apps/web/` | PWA en React + Leaflet, con estilos en Tailwind CSS (ADR-008) |
 | `apps/api/` | API en FastAPI (serverless en Vercel) |
 | `db/migrations/`, `db/seeds/` | Esquema de PostgreSQL + PostGIS (Supabase) y datos sintéticos |
-| `.github/workflows/` | CI, purga horaria (RF-10) y `pg_dump` horario a R2 |
+| `.github/workflows/` | CI, purga cada 30 min (RF-10) y `pg_dump` horario a R2 |
 
 Antes de implementar un requisito, léelo en el PRD. Si el PRD lo marca como "Por confirmar" o lo lista en las preguntas abiertas, pregunta antes de decidir por tu cuenta.
 
@@ -114,4 +114,4 @@ Usa la invocación del agente con que estés trabajando. Para actualizar Spec Ki
 ### Por definir
 
 - Despliegue en Vercel (API y PWA), proyecto de Supabase y bucket de R2.
-- Workflows de purga horaria y de `pg_dump`.
+- Workflows de purga cada 30 min y de `pg_dump`.

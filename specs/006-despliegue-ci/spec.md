@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada; el despliegue está registrado en `origin/006-despliegue-produccion`, sin fusionar al 07-12-2026
 
 **Input**: User description: "Despliegue y CI. El equipo necesita que la aplicación y la API estén publicadas en internet con su base de datos y su almacenamiento de fotos, todo en niveles gratuitos, y que cada cambio integrado a main se verifique y se despliegue solo. Es la base de la demostración en vivo de E3."
 

@@ -4,6 +4,8 @@ description: "Lista de tareas de la especificación 006 — Despliegue e integra
 
 # Tasks: Despliegue e integración continua
 
+> **Cierre al 07-12-2026**: el despliegue está registrado en `origin/006-despliegue-produccion` (T007, T008, T010, T011 y T013), pero la rama no se ha fusionado a `main`; por eso esas tareas siguen sin marcar aquí. El resto de las abiertas no se completó antes de la entrega del 10-12-2026 y no se marca como hecho sin evidencia (constitución V). El detalle está en el [README de specs](../README.md).
+
 **Input**: Design documents from `/specs/006-despliegue-ci/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md

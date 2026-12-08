@@ -88,32 +88,40 @@ export default function Lista() {
       <ul className="flex flex-col gap-space-md">
         {ordenadas.map(({ oferta, distancia }) => (
           <li key={oferta.id} className={`${TARJETA} overflow-hidden`}>
-            <div className="relative h-44 bg-surface-container">
-              <img
-                className="size-full object-cover"
-                src={oferta.fotoUrl}
-                alt={oferta.descripcion}
-                loading="lazy"
-              />
-              <span
-                className={`${PASTILLA} absolute left-2.5 top-2.5 max-w-[60%] bg-surface-container-lowest text-on-surface`}
-              >
-                <span className="truncate">{oferta.categoria.nombre}</span>
-              </span>
-              <span
-                className={`${PASTILLA} absolute right-2.5 top-2.5 ${clasesVigencia(oferta.expiresAt, ahora)}`}
-              >
-                <Clock aria-hidden="true" size={13} />
-                {formatearTiempoRestante(oferta.expiresAt, ahora)}
-              </span>
-              <span
-                className={`${PASTILLA} absolute bottom-2.5 left-2.5 bg-primary text-on-primary shadow-md`}
-              >
-                <Navigation aria-hidden="true" size={13} />
-                {formatearDistancia(distancia)}
-              </span>
-            </div>
-            <p className="p-space-md text-headline-sm wrap-anywhere">{oferta.descripcion}</p>
+            <Link
+              className="block"
+              to={`/oferta/${oferta.id}`}
+              aria-label={`Ver la oferta: ${oferta.descripcion}`}
+            >
+              <div className="relative h-44 bg-surface-container">
+                <img
+                  className="size-full object-cover"
+                  src={oferta.fotoUrl}
+                  alt={oferta.descripcion}
+                  loading="lazy"
+                />
+                <span
+                  className={`${PASTILLA} absolute left-2.5 top-2.5 max-w-[60%] bg-surface-container-lowest text-on-surface`}
+                >
+                  <span className="truncate">{oferta.categoria.nombre}</span>
+                </span>
+                <span
+                  className={`${PASTILLA} absolute right-2.5 top-2.5 ${clasesVigencia(oferta.expiresAt, ahora)}`}
+                >
+                  <Clock aria-hidden="true" size={13} />
+                  {formatearTiempoRestante(oferta.expiresAt, ahora)}
+                </span>
+                <span
+                  className={`${PASTILLA} absolute bottom-2.5 left-2.5 bg-primary text-on-primary shadow-md`}
+                >
+                  <Navigation aria-hidden="true" size={13} />
+                  {formatearDistancia(distancia)}
+                </span>
+              </div>
+              <p className="p-space-md text-headline-sm wrap-anywhere">
+                {oferta.descripcion}
+              </p>
+            </Link>
           </li>
         ))}
       </ul>

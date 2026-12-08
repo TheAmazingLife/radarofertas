@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada en E3; cierre parcial al 07-12-2026 (quedan T018 y T019)
 
 **Input**: User description: "Mapa y lista (RF-4 y RF-5 del PRD). Cualquier persona, sin cuenta, abre la aplicación y ve las ofertas aprobadas y vigentes cerca suyo en un mapa con marcadores agrupados y en una lista ordenada por cercanía."
 
