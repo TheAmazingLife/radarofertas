@@ -20,6 +20,8 @@ por `FOTOS_BACKEND`:
 import os
 import re
 import secrets
+from collections.abc import Iterable
+from datetime import datetime, timezone
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Protocol
@@ -70,6 +72,15 @@ class Almacen(Protocol):
 
     def borrar(self, clave: str) -> None: ...
 
+    # Purga (especificación 009, research D3 a D5).
+    def borrar_varias(self, claves: Iterable[str]) -> set[str]:
+        """Borra varias fotos; devuelve las que no se pudieron borrar."""
+        ...
+
+    def anteriores_a(self, limite: datetime) -> list[str]:
+        """Claves válidas guardadas antes de `limite` (barrido de huérfanas)."""
+        ...
+
 
 class AlmacenLocal:
     """Fotos en un directorio del disco. La API las sirve en /ofertas/fotos."""
@@ -90,6 +101,28 @@ class AlmacenLocal:
     def borrar(self, clave: str) -> None:
         self.ruta(clave).unlink(missing_ok=True)
 
+    def borrar_varias(self, claves: Iterable[str]) -> set[str]:
+        fallidas = set()
+        for clave in claves:
+            # Una clave con otro formato no puede estar en el directorio.
+            if not clave_valida(clave):
+                continue
+            try:
+                self.borrar(clave)
+            except OSError:
+                fallidas.add(clave)
+        return fallidas
+
+    def anteriores_a(self, limite: datetime) -> list[str]:
+        if not self.directorio.is_dir():
+            return []
+        return [
+            ruta.name
+            for ruta in self.directorio.iterdir()
+            if clave_valida(ruta.name)
+            and datetime.fromtimestamp(ruta.stat().st_mtime, timezone.utc) < limite
+        ]
+
 
 class AlmacenR2:
     """Fotos en Cloudflare R2. Por confirmar contra el bucket real (006)."""
@@ -106,6 +139,31 @@ class AlmacenR2:
     def borrar(self, clave: str) -> None:
         # S3 y R2 responden igual si el objeto ya no existe.
         self.cliente.delete_object(Bucket=self.bucket, Key=clave)
+
+    def borrar_varias(self, claves: Iterable[str]) -> set[str]:
+        # DeleteObjects acepta hasta 1.000 claves por llamada. Si R2 no
+        # responde, la excepción sube: la purga trata todas como fallidas.
+        pendientes = list(dict.fromkeys(claves))
+        fallidas = set()
+        for inicio in range(0, len(pendientes), 1000):
+            lote = pendientes[inicio:inicio + 1000]
+            respuesta = self.cliente.delete_objects(
+                Bucket=self.bucket,
+                Delete={"Objects": [{"Key": c} for c in lote], "Quiet": True},
+            )
+            fallidas.update(e["Key"] for e in respuesta.get("Errors", []))
+        return fallidas
+
+    def anteriores_a(self, limite: datetime) -> list[str]:
+        paginas = self.cliente.get_paginator("list_objects_v2").paginate(
+            Bucket=self.bucket
+        )
+        return [
+            objeto["Key"]
+            for pagina in paginas
+            for objeto in pagina.get("Contents", [])
+            if clave_valida(objeto["Key"]) and objeto["LastModified"] < limite
+        ]
 
 
 @lru_cache
