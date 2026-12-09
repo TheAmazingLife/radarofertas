@@ -72,7 +72,7 @@ time DATABASE_URL=postgresql://radar:radar@localhost:5432/restaurada db/respaldo
 
 | Qué | Resultado | Fecha | Fuente |
 |---|---|---|---|
-| Pruebas de la purga (`tests/test_purga.py`) contra PostGIS | En verde en el CI del PR #28: 180 pruebas de la API pasan y 1 se omite; cobertura de `app/purga.py` 98 %, `app/routers/purga.py` 100 % (PostGIS 17-3.5); la de `oculta` se omite hasta que exista la `0004`. En local no se corrieron: esta máquina no tenía Docker ni PostGIS | 09-12-2026 | CI, job "API (Flake8 y Pytest)" |
+| Pruebas de la purga (`tests/test_purga.py`) contra PostGIS | En verde en el CI del PR #28, rebasado sobre `main` con la `0004` de la 008: 235 pruebas de la API pasan y ninguna se omite (`oculta` incluida); cobertura de `app/purga.py` 98 %, `app/routers/purga.py` 100 % (PostGIS 17-3.5); En local no se corrieron: esta máquina no tenía Docker ni PostGIS | 09-12-2026 | CI, job "API (Flake8 y Pytest)" |
 | Flake8 de `apps/api` | Sin errores (local y CI) | 09-12-2026 | `python -m flake8` |
 | `respaldar.sh` contra PostgreSQL 17.12 local (tablas mínimas, sin PostGIS) | La copia trae solo `TABLE DATA` de `categoria`, `evento_emisor` y `usuario`, aunque la base tenía `oferta` con filas | 09-12-2026 | `pg_restore --list` |
 | Subida y retención de `respaldar.sh` con una `aws` simulada | Sube con la clave esperada y borra solo las copias anteriores al corte de 7 días | 09-12-2026 | Registro de llamadas de la `aws` simulada |
