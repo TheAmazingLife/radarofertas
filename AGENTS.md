@@ -114,7 +114,7 @@ Integrar a `main` **no** publica nada. Producción se publica desde la rama `pro
 2. Antes de integrarlo, se aplican en Supabase las migraciones pendientes, en orden (`db/migrations/README.md`). Toda migración debe ser compatible hacia atrás.
 3. La vuelta atrás es *Instant Rollback* de Vercel, que devuelve el código pero no la base.
 
-ADR-009 está en estado "Propuesta" y el primer release está pendiente.
+ADR-009 está en estado "Propuesta". El primer release (PR #35) se integró el 09-12-2026 con la 007, la 008, la 009 y la PWA instalable (`specs/006-despliegue-ci/quickstart.md`, registro; `db/migrations/README.md`); lo integrado a `main` después (las 010 a 012) espera el siguiente.
 
 | Aplicación | Dirección | Proyecto de Vercel |
 |---|---|---|
