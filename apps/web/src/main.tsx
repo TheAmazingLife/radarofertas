@@ -6,6 +6,7 @@ import '@fontsource-variable/inter/wght.css'
 import './tema.css'
 import App from './App'
 import { SesionProvider } from './sesion/SesionContext'
+import { registrarServiceWorker } from './pwa/registrar'
 
 const raiz = document.getElementById('root')
 if (!raiz) {
@@ -21,3 +22,8 @@ createRoot(raiz).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+// Solo en producción: en desarrollo un service worker serviría código viejo.
+if (import.meta.env.PROD) {
+  registrarServiceWorker()
+}
