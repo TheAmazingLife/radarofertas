@@ -55,7 +55,7 @@ Requisitos: Python 3.12 o superior, Node 22 o superior y Docker (para la base de
 ### Entorno local
 
 ```bash
-docker compose up --build        # PostGIS en :5432 y API en :8000; aplica db/migrations
+docker compose up --build        # PostGIS en :5432, API en :8000 y PWA en :5173; aplica db/migrations
 docker compose down -v           # borra el volumen para reaplicar las migraciones
 ```
 
