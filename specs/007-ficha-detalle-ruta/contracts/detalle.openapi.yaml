@@ -1,0 +1,105 @@
+openapi: 3.0.3
+info:
+  title: RadarOfertas · Detalle de una oferta
+  version: 0.1.0
+  description: >
+    Contrato de la especificación 007 (RF-7). La ruta vive en
+    `apps/api/app/routers/consultas.py` y no pide cuenta (ADR-003). Solo
+    entrega ofertas con `estado = 'aprobada'` y `expires_at > now()`
+    (RB-9, RB-1); cualquier otro caso recibe un 404 genérico que no revela si
+    la oferta existe (FR-002, research D4). No hay caché de borde (ADR-006).
+
+paths:
+  /ofertas/{id}:
+    get:
+      summary: Detalle público de una oferta aprobada y vigente
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: >
+            Identificador de la oferta. Si no es un UUID válido, la respuesta
+            también es 404, para no distinguir el formato de la inexistencia.
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Detalle de la oferta
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetalleOferta'
+        '404':
+          description: >
+            No existe, está pendiente, rechazada u oculta, o ya venció. El
+            texto es siempre el mismo.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [detail]
+                properties:
+                  detail:
+                    type: string
+                    example: Esta oferta ya no está disponible.
+        '503':
+          description: No se pudo consultar; se puede reintentar
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [detail]
+                properties:
+                  detail:
+                    type: string
+
+components:
+  schemas:
+    DetalleOferta:
+      type: object
+      required:
+        [id, descripcion, categoria, foto_url, created_at, expires_at, lat, lon]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          format: uuid
+        descripcion:
+          type: string
+          maxLength: 140
+        categoria:
+          type: object
+          required: [id, nombre, icono_slug]
+          additionalProperties: false
+          properties:
+            id:
+              type: integer
+            nombre:
+              type: string
+            icono_slug:
+              type: string
+        foto_url:
+          type: string
+          format: uri
+          description: Dirección pública con nombre no adivinable (P-9)
+        created_at:
+          type: string
+          format: date-time
+        expires_at:
+          type: string
+          format: date-time
+          description: created_at + 24 h (P-2)
+        lat:
+          type: number
+          minimum: -90
+          maximum: 90
+        lon:
+          type: number
+          minimum: -180
+          maximum: 180

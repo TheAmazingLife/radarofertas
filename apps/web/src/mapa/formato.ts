@@ -22,3 +22,19 @@ export function formatearTiempoRestante(expiresAt: string, ahora: Date = new Dat
   }
   return `Quedan ${Math.floor(minutos / 60)} h`
 }
+
+/** "hace un momento", "hace 35 min" o "hace 3 h", según `createdAt` (RF-7). */
+export function formatearTiempoTranscurrido(
+  createdAt: string,
+  ahora: Date = new Date(),
+): string {
+  const transcurridoMs = ahora.getTime() - new Date(createdAt).getTime()
+  if (!(transcurridoMs >= 60_000)) {
+    return 'hace un momento'
+  }
+  const minutos = Math.floor(transcurridoMs / 60_000)
+  if (minutos < 60) {
+    return `hace ${minutos} min`
+  }
+  return `hace ${Math.floor(minutos / 60)} h`
+}

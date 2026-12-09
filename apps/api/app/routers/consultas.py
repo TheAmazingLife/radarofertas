@@ -1,9 +1,11 @@
-"""Consultas públicas de ofertas: mapa y lista (RF-4, RF-5).
+"""Consultas públicas de ofertas: mapa, lista y ficha (RF-4, RF-5, RF-7).
 
-Especificación 005 (specs/005-mapa-lista). Contrato en
-contracts/consultas.openapi.yaml; decisiones en research.md. Este archivo es
-de esa especificación; la publicación (003) vive en `ofertas.py`, para que las
-dos ramas no editen el mismo archivo.
+Especificaciones 005 (specs/005-mapa-lista) y 007 (specs/007-ficha-detalle-ruta).
+El contrato del mapa y la lista está en
+specs/005-mapa-lista/contracts/consultas.openapi.yaml (decisiones en su
+research.md); el del detalle, en
+specs/007-ficha-detalle-ruta/contracts/detalle.openapi.yaml. La publicación
+(003) vive en `ofertas.py`, para que las ramas no editen el mismo archivo.
 
 Estas rutas no piden cuenta (ADR-003) y devuelven solo ofertas con estado
 'aprobada' y expires_at > now() (RB-9, RB-1; constitución IV).
@@ -87,6 +89,23 @@ class OfertasCercanas(BaseModel):
     features: list[OfertaCercana]
 
 
+class DetalleOferta(BaseModel):
+    """Respuesta de la ficha (007, research D3). Sin datos de la cuenta."""
+
+    id: UUID
+    descripcion: str
+    categoria: Categoria
+    foto_url: str
+    created_at: datetime
+    expires_at: datetime
+    lat: float
+    lon: float
+
+
+# Un solo texto para todos los casos: no revela si la oferta existió (FR-002).
+NO_DISPONIBLE = "Esta oferta ya no está disponible."
+
+
 _CONSULTA = """
     select o.id, o.descripcion, o.imagen_key, o.created_at, o.expires_at,
            ST_X(o.ubicacion::geometry) as lon,
@@ -103,6 +122,19 @@ _CONSULTA = """
       and ST_DWithin(o.ubicacion, p.punto, %(radio_m)s)
     order by distancia_m, o.id
     limit %(limite)s
+"""
+
+
+_CONSULTA_DETALLE = """
+    select o.id, o.descripcion, o.imagen_key, o.created_at, o.expires_at,
+           ST_X(o.ubicacion::geometry) as lon,
+           ST_Y(o.ubicacion::geometry) as lat,
+           c.id as categoria_id, c.nombre as categoria_nombre, c.icono_slug
+    from oferta o
+    join categoria c on c.id = o.categoria_id
+    where o.id = %(id)s
+      and o.estado = 'aprobada'
+      and o.expires_at > now()
 """
 
 
@@ -134,6 +166,23 @@ def _feature(fila: dict) -> OfertaCercana:
             expires_at=fila["expires_at"],
             distancia_m=fila["distancia_m"],
         ),
+    )
+
+
+def _detalle(fila: dict) -> DetalleOferta:
+    return DetalleOferta(
+        id=fila["id"],
+        descripcion=fila["descripcion"],
+        categoria=Categoria(
+            id=fila["categoria_id"],
+            nombre=fila["categoria_nombre"],
+            icono_slug=fila["icono_slug"],
+        ),
+        foto_url=url_publica(fila["imagen_key"]),
+        created_at=fila["created_at"],
+        expires_at=fila["expires_at"],
+        lat=fila["lat"],
+        lon=fila["lon"],
     )
 
 
@@ -171,5 +220,50 @@ def cercanas(consulta: ConsultaCercanas) -> JSONResponse:
     return JSONResponse(
         content=jsonable_encoder(coleccion),
         media_type=TIPO_GEOJSON,
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.get(
+    "/{oferta_id}",
+    response_model=DetalleOferta,
+    responses={
+        404: {"description": "No existe, no está aprobada o ya venció"},
+        503: {"description": "No se pudo consultar; se puede reintentar"},
+    },
+)
+def detalle(oferta_id: str) -> JSONResponse:
+    """Detalle público de una oferta aprobada y vigente (RF-7).
+
+    Id inválido, id inexistente, oferta pendiente, rechazada o vencida: todos
+    reciben el mismo 404, para no revelar si la oferta existió (FR-002,
+    research D4). Se registra `/ofertas/categorias` y `/ofertas/fotos/{clave}`
+    antes que esta ruta, así que esos caminos no caen aquí.
+    """
+    try:
+        id_oferta = UUID(oferta_id)
+    except ValueError:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=NO_DISPONIBLE
+        ) from None
+
+    try:
+        with conexion() as conn:
+            fila = conn.execute(_CONSULTA_DETALLE, {"id": id_oferta}).fetchone()
+    except psycopg.Error as error:
+        # Solo el tipo: el mensaje de la base podría traer los parámetros.
+        logger.error("No se pudo consultar la oferta: %s", type(error).__name__)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="No pudimos cargar la oferta. Inténtalo de nuevo.",
+        ) from None
+
+    if fila is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=NO_DISPONIBLE
+        )
+
+    return JSONResponse(
+        content=jsonable_encoder(_detalle(fila)),
         headers={"Cache-Control": "no-store"},
     )

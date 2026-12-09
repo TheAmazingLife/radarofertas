@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada; el despliegue del 17-11-2026 está registrado en `quickstart.md` e integrado a `main` el 09-12-2026 (pull request #18)
 
 **Input**: User description: "Despliegue y CI. El equipo necesita que la aplicación y la API estén publicadas en internet con su base de datos y su almacenamiento de fotos, todo en niveles gratuitos, y que cada cambio integrado a main se verifique y se despliegue solo. Es la base de la demostración en vivo de E3."
 

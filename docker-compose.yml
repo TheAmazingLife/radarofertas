@@ -3,7 +3,8 @@
 #
 #   docker compose up --build
 #
-# La PWA corre aparte con su servidor de desarrollo (ver AGENTS.md).
+# La PWA corre aparte con su servidor de desarrollo (ver AGENTS.md) o en el
+# servicio `web` de este mismo archivo: docker compose up --build web.
 
 services:
   db:
@@ -42,3 +43,12 @@ services:
     command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     volumes:
       - ./apps/api/app:/srv/app
+
+  web:
+    # Servidor de desarrollo de la PWA (007). La PWA se abre en el navegador,
+    # así que la API se alcanza por el puerto publicado, no por `api:8000`.
+    build: ./apps/web
+    depends_on: [api]
+    environment:
+      VITE_API_URL: http://localhost:8000
+    ports: ["5173:5173"]

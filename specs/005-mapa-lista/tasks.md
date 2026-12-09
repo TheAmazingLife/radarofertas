@@ -4,6 +4,8 @@ description: "Lista de tareas de la especificación 005 · Mapa y lista de ofert
 
 # Tasks: Mapa y lista de ofertas
 
+> **Cierre al 07-12-2026**: las tareas sin marcar no se completaron antes de la entrega del 10-12-2026. No se marcan como hechas sin evidencia (constitución V). El detalle de lo que queda está en el [README de specs](../README.md).
+
 **Input**: Design documents from `/specs/005-mapa-lista/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/, quickstart.md

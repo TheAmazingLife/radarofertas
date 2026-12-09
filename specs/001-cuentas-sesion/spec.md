@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada en E3; cierre parcial al 07-12-2026 (quedan T032 y T033)
 
 **Input**: User description: "Cuentas y sesión (RF-14 del PRD). Una persona crea una cuenta con correo y contraseña e inicia sesión para poder publicar ofertas; el resto del sistema reconoce quién hace cada solicitud y con qué rol (usuario o moderador). Alcance para E3 (PRD §14.2): registro e inicio de sesión mínimos, con aceptación expresa de términos y política de privacidad."
 
