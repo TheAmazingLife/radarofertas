@@ -10,9 +10,11 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Evidencia (09-12-2026)**: CI del PR (GitHub Actions, run 48230138799): Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 204 pruebas en verde (`test_reportes.py` 21, `test_limite.py` 9, `test_advertencias.py` 16), cobertura de `control_cuenta.py` 100 % y de `reportes.py` 91 %. PWA: ESLint, `tsc`, Vitest y build en verde en local y en el CI. T010: comprobado leyendo `FormularioOferta.tsx`, que ya muestra el `detail` de cualquier `ErrorApi` (429 y 403 incluidos); no requirió cambios. En el equipo de desarrollo no había Docker, así que las pruebas de integración se corrieron solo en el CI.
 
+**Evidencia tras la revisión del PR #26 (09-12-2026)**: se corrigió un interbloqueo entre reportes concurrentes del mismo autor (research D3), dos casos de reintento al publicar y el reporte inapropiado desestimado (D5). CI de la corrida 48232055767, intentos 1, 2 y 3 seguidos: 208 pruebas de la API en verde cada vez, y la PWA en verde. El PR se integró a `main` el 09-12-2026.
+
 ## Phase 1: Setup
 
-- [X] T001 Crear `db/migrations/0004_reportes_control_cuenta.sql`: reemplazar el check de `oferta.estado` por `in ('pendiente', 'aprobada', 'rechazada', 'oculta')`; agregar `oferta.n_reportes integer not null default 0 check (n_reportes >= 0)` y `oferta.revision_pendiente boolean not null default false`; registrarla en `db/migrations/README.md`
+- [X] T001 Crear `db/migrations/0004_reportes_control_cuenta.sql`: reemplazar el check de `oferta.estado` por `in ('pendiente', 'aprobada', 'rechazada', 'oculta')`; agregar `oferta.n_reportes integer not null default 0 check (n_reportes >= 0)`, `oferta.revision_pendiente boolean not null default false` e `oferta.inapropiado_desestimado boolean not null default false` (tras la revisión), todo en `begin; … commit;`; registrarla en `db/migrations/README.md`
 
 ## Phase 2: Foundational
 

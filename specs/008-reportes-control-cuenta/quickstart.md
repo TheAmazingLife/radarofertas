@@ -23,4 +23,4 @@ cd apps/web && npm test && npm run lint && npm run typecheck && npm run build
 3. Publicar 4 ofertas seguidas con una cuenta: la cuarta muestra el mensaje con los minutos de espera.
 4. Con una cuenta con 2 advertencias, entrar a Publicar: se ve el aviso; con una suspensión vigente, se ve la fecha en que podrá volver a publicar.
 
-Estado de la validación manual: **por confirmar** (no se ha recorrido en un navegador).
+Estado de la validación manual: **por confirmar** (no se ha recorrido en un navegador; T018). Requiere la `0004` aplicada en la base que use la API.
