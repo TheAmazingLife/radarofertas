@@ -1,0 +1,110 @@
+openapi: 3.1.0
+info:
+  title: RadarOfertas · reportes, límite y suspensión (especificación 008)
+  version: 0.1.0
+  description: |
+    RF-9, RF-11 y RF-13. Decisiones en ../research.md. Los `detail` de error
+    son texto listo para mostrar (003 D11). Ninguna respuesta identifica a
+    quien reportó (constitución II).
+paths:
+  /ofertas/{oferta_id}/reportes:
+    post:
+      summary: Reportar una oferta aprobada y vigente (RF-9)
+      security: [{ bearer: [] }]
+      parameters:
+        - { name: oferta_id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [motivo]
+              properties:
+                motivo: { type: string, enum: [agotada, precio_falso, spam, contenido_inapropiado] }
+      responses:
+        "201":
+          description: Reporte registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [oculta]
+                properties:
+                  oculta: { type: boolean, description: La oferta quedó oculta con este reporte }
+        "401": { description: Sin sesión }
+        "403": { description: "No puedes reportar tu propia oferta." }
+        "404": { description: "Esta oferta ya no está disponible. (no existe, no aprobada o vencida)" }
+        "409": { description: "Ya reportaste esta oferta." }
+        "422": { description: Motivo inválido }
+  /ofertas:
+    post:
+      summary: Publicar (003). Esta especificación agrega 429 y precisa el 403
+      responses:
+        "403": { description: Cuenta suspendida, aunque el JWT siga vigente (RF-11 EX-1) }
+        "429":
+          description: Tres publicaciones en los últimos 10 min (RF-11)
+          headers:
+            Retry-After: { schema: { type: integer }, description: Segundos hasta poder publicar }
+  /auth/yo:
+    get:
+      summary: Cuenta propia (001). Suma el aviso de P-33
+      responses:
+        "200":
+          description: Cuenta
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CuentaPropia" }
+  /moderacion/revisiones:
+    get:
+      summary: Ofertas ocultas por contenido inapropiado que esperan decisión (P-34)
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Más antiguas primero
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string, format: uuid }
+                    descripcion: { type: string }
+                    categoria: { type: string }
+                    foto_url: { type: string }
+                    created_at: { type: string, format: date-time }
+                    expires_at: { type: string, format: date-time }
+                    reportes:
+                      type: object
+                      description: Cantidad por motivo, sin quién reportó
+                      additionalProperties: { type: integer }
+        "403": { description: No es moderador }
+  /moderacion/revisiones/{oferta_id}/suspender:
+    post:
+      summary: Suspende 7 días a quien publicó y cierra la revisión
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "{ suspendida_hasta }" }
+        "404": { description: No hay revisión pendiente para esa oferta }
+  /moderacion/revisiones/{oferta_id}/restaurar:
+    post:
+      summary: Cierra la revisión; vuelve a `aprobada` si tiene menos de 3 reportes
+      security: [{ bearer: [] }]
+      responses:
+        "200": { description: "{ estado }" }
+        "404": { description: No hay revisión pendiente para esa oferta }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    CuentaPropia:
+      type: object
+      required: [id, email, rol, estado, advertencias, suspendida_hasta]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        rol: { type: string, enum: [usuario, moderador] }
+        estado: { type: string, enum: [activo, suspendido], description: Estado efectivo (research D7) }
+        advertencias: { type: integer, description: Advertencias en las últimas 24 h }
+        suspendida_hasta: { type: [string, "null"], format: date-time }
