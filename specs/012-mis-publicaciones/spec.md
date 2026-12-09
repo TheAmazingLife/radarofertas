@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implementada e integrada a `main` el 09-12-2026 (PR #40). Solo la API; la pantalla es del rediseño visual (ADR-010), sin integrar. Sin publicar en producción
+**Status**: Implementada e integrada a `main` el 09-12-2026 (PR #40). La pantalla `/mis-publicaciones` llegó con el rediseño visual (ADR-010, PR #42). Las dos están en producción desde el segundo release (PR #45, 09-12-2026): sin sesión, `GET /cuenta/ofertas` responde 401 y `/mis-publicaciones` carga (006 quickstart, registro). Falta el recorrido con sesión (T007)
 
 **Input**: User description: "Un endpoint autenticado que devuelve las ofertas de la cuenta de la sesión en cualquier estado (pendiente, aprobada, rechazada, oculta), solo las que la purga todavía no borró (≤ 25 h). Solo la API: la pantalla 'Mis publicaciones' la construye la sesión del rediseño."
 
