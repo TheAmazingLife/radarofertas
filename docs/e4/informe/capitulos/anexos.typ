@@ -42,7 +42,7 @@ La tabla relaciona cada elemento de la definición de diseño de ingeniería de 
   #data-table(
     columns: (22%, 30%, 14%, 34%),
     header: ([Elemento ABET], [Texto de referencia @abet-2025], [Sección], [Evidencia concreta]),
-    [Satisfacer necesidades y especificaciones], [«a process of devising a system, component, or process to meet desired needs and specifications within constraints»], [@problema-evidencia, @rf-finales, @rnf-finales], [Requisitos finales en @tab-rf y @tab-rnf; veredicto por objetivo en @tab-cumplimiento (12 de 12 RF Must en `main`, PR \#26 y \#28, y en producción desde el release \#35 del 09-12-2026)],
+    [Satisfacer necesidades y especificaciones], [«a process of devising a system, component, or process to meet desired needs and specifications within constraints»], [@problema-evidencia, @rf-finales, @rnf-finales], [Requisitos finales en @tab-rf y @tab-rnf; veredicto por objetivo en @tab-cumplimiento (12 de 12 RF Must en producción, @tab-alcance)],
     [Dentro de restricciones], [«within constraints»; ejemplos: _cost, schedule, legal considerations, usability, maintainability_…], [@restricciones], [Registro final en @tab-restricciones; su evolución desde E1 en @tab-evol-restricciones (Anexo C)],
     [Proceso iterativo y de toma de decisiones], [«an iterative, creative, decision-making process»], [@iteraciones, @matriz], [Iteraciones con disparador, alternativas, decisión y efecto verificado en @tab-iteraciones; bitácora ADR-001 a ADR-008 en @tab-adr (Anexo B)],
     [Aplicación de ciencias básicas, matemática y ciencias de la ingeniería], [«the basic sciences, mathematics, and engineering sciences are applied to convert resources into solutions»], [@ciencia-1, @ciencia-2], [CI-1, Haversine contra `ST_Distance`: error máximo 0,20 % con meta ≤ 0,5 %; CI-2, Argon2id y JWT: 15 de 15 pruebas (E3, lámina 6)],
@@ -55,7 +55,7 @@ La tabla relaciona cada elemento de la definición de diseño de ingeniería de 
     [Asumir intercambios], [Actividad del proceso de diseño], [@intercambios], [Intercambios «se sacrificó X para obtener Y, por la restricción Z» en @tab-intercambios (E2 L11; PRD §12.1)],
     [Salud pública, seguridad y bienestar], [Student Outcome 2: «with consideration of public health, safety, and welfare»], [@factores, @etica], [@tab-factores; datos personales tratados en @tab-datos-personales (Ley 21.719)],
     [Factores globales, culturales, sociales, ambientales y económicos], [Student Outcome 2: «global, cultural, social, environmental, and economic factors»], [@factores, @costo-beneficio], [@tab-factores; presupuesto en @tab-presupuesto-rol y @tab-presupuesto-item],
-    [Estándares de ingeniería y restricciones múltiples], [Criterio 5: «incorporates appropriate engineering standards and multiple constraints»], [@restricciones], [@tab-restricciones; licencias en @tab-licencias; contrato OpenAPI en @tab-anexo-api (Anexo G)],
+    [Estándares de ingeniería y restricciones múltiples], [Criterio 5: «incorporates appropriate engineering standards and multiple constraints»], [@restricciones], [@tab-restricciones; licencias en @tab-licencias; contrato OpenAPI en @anexo-api (Anexo G)],
   )
 ] <tab-abet>
 
@@ -80,20 +80,22 @@ La tabla relaciona cada elemento de la definición de diseño de ingeniería de 
     [ADR-006], [12-11-2026], [Las respuestas con ofertas no usan caché de borde], [Aceptada],
     [ADR-007], [15-11-2026], [El respaldo `pg_dump` incluye solo lo que persiste], [Aceptada],
     [ADR-008], [16-11-2026], [Tailwind CSS para los estilos de la PWA], [Aceptada (02-12-2026); no cuenta como iteración],
+    [ADR-009], [18-11-2026], [Producción se publica desde la rama `production` con releases manuales], [Propuesta; aplicada en el primer release (PR \#35)],
+    [ADR-010], [09-12-2026], [Identidad visual nueva y rediseño del flujo de la PWA], [Propuesta; integrada en `main` (PR \#42)],
   )
 ] <tab-adr>
 
-A continuación va una síntesis de cada ADR con sus cinco elementos: disparador, alternativas, decisión, consecuencias y efecto verificado. El texto completo, con las fuentes consultadas y la lista de documentos afectados, está en `docs/adr/` del repositorio. Los ADR no se editan después de aceptados: cuando una decisión posterior reemplaza una parte, se escribe un ADR nuevo y el anterior lo indica en su estado.
+A continuación va una síntesis de cada ADR con sus cinco elementos: disparador, alternativas, decisión, consecuencias y efecto verificado; los tres que fueron iteraciones del diseño se desarrollan en @tab-iteraciones. ADR-009 y ADR-010 están en propuesta y se describen en @despliegue y @tab-alcance. El texto completo, con las fuentes consultadas y la lista de documentos afectados, está en `docs/adr/` del repositorio. Los ADR no se editan después de aceptados: cuando una decisión posterior reemplaza una parte, se escribe un ADR nuevo y el anterior lo indica en su estado.
 
-*ADR-001 · Supabase reemplaza a Neon (18-10-2026; decide A. Bustos, líder técnico).* _Disparador_: el dimensionamiento del SRS §2.3 estimaba unas 111 CU-h/mes frente a las 100 gratuitas de Neon, que suspende el cómputo al excederlas (R-12); es una estimación, no una medición. _Alternativas_: seguir en Neon con mitigaciones, Neon de pago (unos US\$ 12/mes), Supabase Free solo como PostgreSQL, o PostgreSQL en un VPS propio. _Decisión_: Supabase Free en São Paulo, solo como motor de base de datos; la autenticación, la moderación y el límite de tasa siguen en la API propia. _Consecuencias_: se cierra R-12; aparecen R-13 (pausa tras 7 días sin actividad) y R-14 (sin respaldos administrados, que se suplen con un `pg_dump` horario a R2); la API se conecta por el pooler en modo transacción y sin sentencias preparadas. _Efecto verificado_ (PoC, 22-10-2026): egress proyectado de 0,64 GB/mes (13 % de la cuota) y primera respuesta en frío p95 de 2,36 s (n = 10, el SRS pedía 20). El tamaño del respaldo y el RTO quedaron sin medir.
+*ADR-001 · Supabase reemplaza a Neon (18-10-2026; decide A. Bustos, líder técnico).* Desarrollado como iteración I-1 en @tab-iteraciones.
 
 *ADR-002 · El costo se minimiza y se reponderan los criterios (19-10-2026; A. Bustos).* _Disparador_: revisión interna de la matriz; el informe y la presentación de E2 trataban distinto la restricción «exactamente US\$ 0». _Alternativas_: mantenerla como filtro eliminatorio, dar costo 1 a quien la incumpla, fijar un tope, o minimizar el costo con una escala absoluta. _Decisión_: costo objetivo US\$ 0, medido como equivalente mensual a 12 meses, con escala de 1 a 5 fijada antes de puntuar; pesos de costo y de fricción al 25 %. _Consecuencias_: ALT-1 gana con los pesos nuevos y con los anteriores; la ventaja sobre ALT-4 proviene casi por completo del costo. _Efecto verificado_: con los puntajes medidos en la PoC, ALT-1 se mantuvo primera (4,35).
 
 *ADR-003 · El Explorador consulta sin cuenta (19-10-2026; A. Bustos).* _Disparador_: el SRS se contradecía: el perfil Explorador figuraba como «usuario registrado» y la mitigación de R-9 pedía explorar sin cuenta. _Alternativas_: explorar sin cuenta, cuenta obligatoria para todo, o mapa sin cuenta con detalles solo con cuenta. _Decisión_: mapa, lista, filtros, búsqueda y ficha sin cuenta; la cuenta se pide al publicar, confirmar o reportar; límite de 60 consultas/min por IP y caché de borde de 30 a 60 s (esta última la reemplaza ADR-006). _Consecuencias_: menos datos personales tratados; las lecturas anónimas quedan expuestas al _scraping_ hasta que exista el límite por IP. _Efecto verificado_: pendiente; la validación del concepto que debía preguntarlo no se registró.
 
-*ADR-004 · ALT-4 y ALT-3 con su hosting gratuito verificado (19-10-2026; A. Bustos).* _Disparador_: dos supuestos de costo sin fuente en la matriz (un VPS de pago para ALT-4 y cómputo gratuito sin proveedor para ALT-3). _Alternativas_: evaluar ALT-4 en Oracle Cloud _Always Free_ o mantener el VPS de pago; evaluar ALT-3 con su diseño actual o con uno reescrito. _Decisión_: ALT-4 con costo 4 y ALT-3 con costo 4 y calendario 4; ALT-1 sigue elegida (4,35 frente a 4,15), con una condición de reapertura: que el egress medido supere 2,5 GB/mes. _Consecuencias_: la decisión deja de ser robusta frente a ALT-4; mover en ±1 el costo o la fricción de ALT-1 o de ALT-4 cambia la ganadora. _Efecto verificado_: egress de 0,64 GB/mes sin caché; la decisión no se reabrió.
+*ADR-004 · ALT-4 y ALT-3 con su hosting gratuito verificado (19-10-2026; A. Bustos).* Desarrollado como iteración I-3 en @tab-iteraciones.
 
-*ADR-005 · El límite de la foto sube de 250 KB a 500 KB (19-10-2026; A. Bustos).* _Disparador_: la PoC (prueba 1) mostró que Safari en iOS no genera WebP y entrega JPEG: 354 KB en un iPhone 13 y 611 KB en un iPhone 13 Pro con calidad 0,8. _Alternativas_: mantener 250 KB con otra justificación, subir a 500 KB, agregar una miniatura o bajar a 150 KB. _Decisión_: ≤ 500 KB, WebP donde el navegador lo genere y JPEG en iOS, lado mayor ≤ 1280 px y ajuste automático de calidad. _Consecuencias_: ninguna cuota gratuita se acerca a su límite; se aparta del SRS v1.0.0. _Efecto verificado_: Android de 29 a 80 KB en WebP; iPhone 13 Pro con la página ajustada, 298 KB y p95 168 ms (n = 30). El ajuste con una foto mayor a 500 KB quedó por verificar.
+*ADR-005 · El límite de la foto sube de 250 KB a 500 KB (19-10-2026; A. Bustos).* Desarrollado como iteración I-2 en @tab-iteraciones.
 
 *ADR-006 · Las respuestas con ofertas no usan caché de borde (decisión del 12-11-2026, registrada el 15-11-2026; D. Soto).* _Disparador_: auditoría del PRD (P-36): la caché de ADR-003 impedía cumplir los 5 s de RF-3 y el ocultamiento inmediato de RF-9. _Alternativas_: mantener la caché o eliminarla en las respuestas con ofertas. _Decisión_: sin caché de borde; el mapa se actualiza al volver a la aplicación y con un botón. _Consecuencias_: R-13 pierde una mitigación y las lecturas anónimas quedan sin protección hasta el límite por IP. _Efecto verificado_: pendiente; el egress sin caché ya estaba medido en la PoC (13 % de la cuota).
 
@@ -116,11 +118,11 @@ Las dos tablas reconstruyen cómo cambiaron los registros entre el SRS v1.0.0 de
     columns: (14%, 26%, 26%, 34%),
     header: ([Restricción], [E1 (SRS §2.6)], [E2 y E3], [Al cierre (E4)]),
     [Costo], [«Exactamente US\$ 0» mensuales; excluía alternativas], [Costo minimizado con objetivo US\$ 0 y puntuado en la matriz al 25 % (ADR-002; C-4). Se cambia Neon por Supabase sin salir del nivel gratuito (ADR-001; C-1)], [Se opera en los niveles gratuitos de Vercel, Supabase, R2 y GitHub (E3, lámina 10). Con el plan Free de GitHub, la purga usaría 1.440 a 1.488 de los 2.000 min/mes de Actions (spec 009, research D6). Facturación en US\$ 0 verificada en los paneles: #pend(body: [Por confirmar (medición)])],
-    [Calendario], [Todos los RF Must desplegados y validados antes de E3 (semana 14); 10 h/semana por integrante], [E2 agrega RF-15 sin asignarlo a un sprint (P-19). Al 12-11-2026 no hay código; se adopta la línea de corte de E3 (PRD §14.1, §14.2)], [8 de 12 RF Must al 07-12-2026 (PRD §14.4); 12 de 12 en `main` el 09-12-2026, un día antes de la entrega (PR \#26 y \#28), y desplegados ese día con el release \#35. Validación no ejecutada (C-15, C-17)],
+    [Calendario], [Todos los RF Must desplegados y validados antes de E3 (semana 14); 10 h/semana por integrante], [E2 agrega RF-15 sin asignarlo a un sprint (P-19). Al 12-11-2026 no hay código; se adopta la línea de corte de E3 (PRD §14.1, §14.2)], [8 de 12 RF Must al 07-12-2026 (PRD §14.4); 12 de 12 en producción el 09-12-2026, un día antes de la entrega. Validación no ejecutada (C-15, C-17)],
     [Legal], [Leyes 19.628 y 21.719; solo correo y credencial cifrada; bcrypt o Argon2], [La aprobación previa responde a los datos de terceros en las fotos (T3; C-8). Se elige Argon2id (PRD §13.3)], [Solo correo y hash Argon2id. La política de privacidad sigue sin texto definitivo en `main` (borrador sin integrar en el PR \#25), con la ley vigente desde el 01-12-2026 (PRD §14.4)],
     [Interoperabilidad], [Ruta delegada a apps de navegación por URI (`geo:`, Google Maps, Waze)], [Sin cambio], [«Ir al local» construido (RF-7, spec 007) y recorrido en un navegador; sin probar en Android ni iPhone (spec 007, T012)],
     [Usabilidad], [Publicar con una mano en menos de 30 s; controles ≥ 48 × 48 px], [Sin cambio; T1 de la validación de uso (SRS Anexo B.2)], [Sin medir: la validación de uso no se ejecutó (PRD §14.4)],
-    [Sustentabilidad], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h; fotos en WebP], [Foto ≤ 500 KB, WebP o JPEG (ADR-005; C-7). El respaldo solo guarda lo que persiste, para no burlar la purga (ADR-007; C-2). La purga queda fuera de E3 (C-15)], [En `main`, la purga cada 30 min borra lo vencido con su foto y está probada en el CI (spec 009, PR \#28). Corre en producción desde el release \#35 (09-12-2026): la primera ejecución, a mano, borró 7 ofertas vencidas y sus 7 fotos (spec 009, quickstart §6). Aun en marcha, un `schedule` atrasado puede llevar el peor caso a unas 48 h (spec 009, research D6)],
+    [Sustentabilidad], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h; fotos en WebP], [Foto ≤ 500 KB, WebP o JPEG (ADR-005; C-7). El respaldo solo guarda lo que persiste, para no burlar la purga (ADR-007; C-2). La purga queda fuera de E3 (C-15)], [Purga construida y probada en el CI; en producción, sin ejecuciones programadas (@tab-alcance)],
     [Constructibilidad], [Tecnología crítica dominada o aprendible en ≤ 2 semanas; inventario por completar antes de E2], [Inventario sin completar (P-26)], [Inventario sin completar. Se agregó Tailwind CSS (ADR-008); ver @tab-aprendizaje],
   )
 ] <tab-evol-restricciones>
@@ -132,7 +134,7 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
     columns: (21%, 10%, 21%, 48%),
     header: ([Riesgo], [E1 (P · I)], [E2 (exposición)], [Al cierre (E4)]),
     [R-1 · Denegación de GPS], [M · A (6)], [4], [Mitigación construida: pin manual sobre el mapa (RF-2, spec 002). Tasa de denegación sin medir],
-    [R-2 · Ofertas falsas o spam], [M · A (6)], [4], [La aprobación previa filtra antes de publicar (RF-15). Ocultamiento por reportes y límite por cuenta construidos y probados en `main` (spec 008, PR \#26) y desplegados con el release \#35 (09-12-2026), con la `0004` aplicada en Supabase],
+    [R-2 · Ofertas falsas o spam], [M · A (6)], [4], [La aprobación previa filtra antes de publicar (RF-15). Ocultamiento por reportes y límite por cuenta construidos y probados en `main` (spec 008, PR \#26) y en producción],
     [R-3 · Validación sin voluntarios], [B · M (2)], [6], [*Materializado*: la validación con usuarios no se ejecutó (PRD §14.4)],
     [R-4 · Fotos con rostros o patentes], [M · A (6)], [3], [Mitigación construida: aviso al capturar y criterio de rechazo en la cola de moderación (`PasoFoto.tsx`, `Cola.tsx`)],
     [R-5 · Sobrecarga académica], [M · M (4)], [4], [El calendario se atrasó (PRD §14.1); la causa no está documentada. #pend(body: [Por confirmar (equipo)])],
@@ -143,7 +145,7 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
     [R-10 · Cambio de condiciones de un proveedor], [B · A (3)], [No reevaluado], [Entorno completo en `docker compose` (RNF-P-1). Migración en menos de 1 día sin probar],
     [R-11 · Incumplimiento de la Ley 21.719], [M · M (4)], [4], [Argon2id y solo correo y hash. Sin política de privacidad definitiva al 01-12-2026 (PRD §14.4; PR \#25 sin integrar). La purga y la retención de 90 días están en `main`, pero no en producción (PR \#28)],
     [R-12 · Neon excede 100 CU-h], [M · A (6)], [Cerrado], [Cerrado por ADR-001],
-    [R-13 · Supabase restringe o pausa el proyecto], [—], [3 (nuevo)], [Egress medido en la PoC al 13 % (ADR-001). La purga, que mantiene la actividad, corre contra producción desde el release \#35 (spec 009, quickstart §6); su primera ejecución programada: #pend(body: [Por confirmar])],
+    [R-13 · Supabase restringe o pausa el proyecto], [—], [3 (nuevo)], [Egress medido en la PoC al 13 % (ADR-001). La actividad depende de que la purga corra programada (D-18)],
     [R-14 · Pérdida de datos sin respaldos], [—], [2 (nuevo)], [`pg_dump` horario en `main`, probado en el CI con restauración en una base nueva (spec 009, PR \#28). Sin ejecutar contra Supabase y RTO sin medir (T026)],
     [R-15 · Demora en la aprobación], [—], [9 (nuevo)], [Sin calendario de turnos (P-1); la mediana de espera no se midió],
     [N-1 · Se agota la cuota de GitHub Actions], [—], [— (nuevo en E4)], [Declarado por la spec 009: con el plan Free la purga usa 1.440 a 1.488 de 2.000 min/mes y el margen total queda en 12 a 15 % (research D6)],
@@ -258,7 +260,7 @@ Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `
 
 *E.6 Verificación del despliegue.* Seguir `specs/006-despliegue-ci/quickstart.md`: `/health` responde 200; la PWA carga por HTTPS; una oferta publicada guarda su foto en R2 y nace `pendiente`; la API rechaza orígenes que no están en `CORS_ORIGINS`. El registro del 17-11-2026 deja constancia de esas comprobaciones sobre las direcciones `radarofertas-web.vercel.app` y `radarofertas-api.vercel.app`. Para la purga y el respaldo se sigue `specs/009-purga-respaldo/quickstart.md` §4: correr el workflow a mano con respaldo, revisar que aparezca la copia en el bucket, listarla con `pg_restore --list`, restaurarla en una base nueva cronometrando el tiempo y, a las 24 h y a los 7 días, revisar el historial y contar las copias. Ninguno de esos pasos se ha hecho (T026). La PWA instalable (PR \#30) se comprueba con `curl -I` sobre `/sw.js` y `/manifest.webmanifest` en producción, y en un teléfono: tampoco se ha hecho.
 
-*E.7 Limitaciones conocidas.* Con el repositorio privado, Vercel Hobby solo despliega los commits del dueño de la cuenta (plan de desarrollo §1.5). La protección de `main` no está configurada (`AGENTS.md`). La purga corre contra producción desde el release \#35; el respaldo no, porque faltan el bucket privado de R2 y sus secretos, y desde el PR \#37 el workflow lo omite con un aviso (spec 009, quickstart §6; T025). GitHub envía el correo de falla a quien modificó por última vez el `cron` (research D8). La `0004` está aplicada en Supabase desde el 09-12-2026 (`db/migrations/README.md`). La prueba del manual por alguien que no haya instalado el sistema: #pend(body: [Por confirmar (equipo)]).
+*E.7 Limitaciones conocidas.* Con el repositorio privado, Vercel Hobby solo despliega los commits del dueño de la cuenta (plan de desarrollo §1.5). La protección de `main` no está configurada (`AGENTS.md`). El estado de la purga y del respaldo en producción está en @tab-alcance. GitHub envía el correo de falla a quien modificó por última vez el `cron` (research D8). La `0004` está aplicada en Supabase desde el 09-12-2026 (`db/migrations/README.md`). La prueba del manual por alguien que no haya instalado el sistema: #pend(body: [Por confirmar (equipo)]).
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo F · Manual de usuario] <anexo-usuario>
@@ -268,7 +270,7 @@ Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `
   fuentes: [PRD §2.2 (perfiles), §5 (RF); `docs/mockups/` solo como referencia: las capturas deben ser del sistema real.],
 )
 
-El manual describe el sistema construido en `main`, por perfil (PRD §2.2). Los nombres de botones y pantallas son los de la PWA. Reportar, el límite de publicaciones, las advertencias y la revisión de las ofertas ocultas (spec 008) están en producción desde el release \#35 (09-12-2026), pero el recorrido manual en un navegador no se ha hecho (spec 008, T018). «Sigue disponible» (spec 010) está en `main`, pero no en producción. El manual se escribió antes del rediseño de ADR-010 (PR \#42), que cambió el aspecto, llevó Publicar a tres pasos (foto, ubicación y detalles) y cambió algunos rótulos: revisarlo contra la PWA de `main`: #pend(body: [Por confirmar (equipo)]). Las capturas de E2 y `docs/mockups/` ya no reflejan el aspecto actual. Las del rediseño, 30 pantallas a 375 px tomadas en local, están en `docs/capturas/2026-12-09-rebranding/`. Capturas en un teléfono, tomadas del despliegue: #pend(body: [Por confirmar (equipo), después del segundo release])
+El manual describe el sistema construido en `main`, por perfil (PRD §2.2). Los nombres de botones y pantallas son los de la PWA. Todo lo descrito está en producción salvo «Sigue disponible», la baja de cuenta y «Mis publicaciones», que esperan el segundo release (@tab-alcance).
 
 *F.1 Explorar sin cuenta.* Al abrir la PWA se ve el mapa con las ofertas aprobadas y vigentes cerca de la posición del teléfono, agrupadas cuando están juntas (RF-4). Si el navegador pide permiso de ubicación y se niega, el mapa se puede recorrer a mano. La pestaña «Lista» muestra las mismas ofertas ordenadas de la más cercana a la más lejana, con su distancia (RF-5). El radio de búsqueda es de 5 km. Al tocar un pin o una fila de la lista se abre la ficha de la oferta, con su foto, su descripción, cuándo se publicó y cuánto le queda; «Ir al local» abre la aplicación de navegación del teléfono con el destino (RF-7). La posición de quien consulta no se guarda. Las ofertas nuevas aparecen al volver a la aplicación o con «Recargar» (ADR-006).
 
@@ -294,37 +296,30 @@ Se pueden publicar hasta 3 ofertas en 10 minutos; la cuarta recibe el aviso «Ll
   fuentes: [FastAPI genera el contrato en `/openapi.json`; rutas en `apps/api/app/routers/`.],
 )
 
-FastAPI genera el contrato OpenAPI completo a partir del código y lo publica en `/openapi.json`, con su documentación navegable en `/docs`. La @tab-anexo-api lo resume por ruta, según `apps/api/app/main.py` y `apps/api/app/routers/`. Las rutas con sesión esperan el token en la cabecera `Authorization`; las de moderación exigen además el rol de moderador y una cuenta activa. `/purga` no usa la sesión de las cuentas: es una llamada de máquina a máquina con un token propio. Los mensajes de error van en español de Chile (PRD §13.3, decisión D11 de la 003).
+FastAPI genera el contrato OpenAPI completo a partir del código y lo publica en `/openapi.json`, con documentación navegable en `/docs`; cada especificación guarda además el contrato de sus rutas en `specs/*/contracts/`. La @tab-anexo-api resume las 22 operaciones de `main` (commit `691aa32`), contadas en el contrato que genera la aplicación. Producción expone solo las del primer release: las de la 010 a la 012 esperan el segundo.
 
 #tabla([Rutas de la API en `main`])[
   #data-table(
-    columns: (30%, 13%, 33%, 24%),
-    header: ([Ruta], [Acceso], [Qué hace], [Respuestas de error]),
-    [`GET /health`], [Público], [Estado del servicio, sin consultar la base (RNF-D-1)], [—],
-    [`POST /auth/registro`], [Público], [Crea la cuenta (correo, contraseña y aceptación de términos) y abre una sesión (RF-14)], [409 si el correo ya existe; 422 si los datos no son válidos],
-    [`POST /auth/sesion`], [Público], [Abre una sesión con correo y contraseña], [401 si no coinciden],
-    [`GET /auth/yo`], [Sesión], [Cuenta propia: `id`, `email`, `rol`, `estado` (`activo` o `suspendido`), `advertencias` en las últimas 24 h y `suspendida_hasta` (RF-13, P-33). La respuesta de `/auth/registro` y `/auth/sesion` incluye la misma cuenta], [401],
-    [`GET /ofertas/categorias`], [Público], [Catálogo provisional de 7 categorías (P-25)], [—],
-    [`POST /ofertas`], [Sesión y cuenta activa], [Publica una oferta con su foto (`multipart/form-data`); nace `pendiente` (RF-3)], [401; 403 si la cuenta está suspendida; 409; 413 si la foto supera 500 KB; 415 si no es WebP ni JPEG; 422 fuera del área de servicio; 429 con `Retry-After` tras 3 publicaciones en 10 min (RF-11); 503],
-    [`POST /ofertas/cercanas`], [Público], [Ofertas aprobadas y vigentes en el radio, en GeoJSON, de la más cercana a la más lejana; la posición viaja en el cuerpo (P-37)], [503],
-    [`GET /ofertas/{id}`], [Público], [Detalle de una oferta aprobada y vigente (RF-7)], [404 si no existe, no está aprobada o venció; 503],
-    [`GET /ofertas/fotos/{clave}`], [Público], [Sirve la foto solo con almacenamiento local (desarrollo y CI); en producción las fotos salen de R2], [404],
-    [`GET /moderacion/cola`], [Moderador], [Ofertas pendientes y vigentes, de la más antigua a la más nueva (RF-15)], [401; 403; 503],
-    [`POST /moderacion/ofertas/{id}/aprobar`], [Moderador], [Pasa la oferta a `aprobada`], [401; 403; 404; 409 si otro moderador ya la revisó o venció; 503],
-    [`POST /moderacion/ofertas/{id}/rechazar`], [Moderador], [Pasa la oferta a `rechazada`, sin motivo ni aviso], [Las mismas de aprobar],
-    [`POST /ofertas/{id}/reportes`], [Sesión], [Reporta una oferta aprobada y vigente con uno de cuatro motivos; responde 201 e indica si la oferta quedó `oculta`. No exige cuenta activa (RF-9; spec 008, research D2)], [401; 403 si la oferta es propia; 404 si no existe, no está aprobada o venció; 409 si la cuenta ya la reportó; 503],
-    [`GET /moderacion/revisiones`], [Moderador], [Ofertas ocultas por contenido inapropiado que esperan decisión, con los reportes por motivo (P-34)], [401; 403; 503],
-    [`POST /moderacion/revisiones/{id}/suspender`], [Moderador], [Confirma el reporte: suspende 7 días a quien publicó y devuelve `suspendida_hasta`], [401; 403; 404 si no hay revisión pendiente; 503],
-    [`POST /moderacion/revisiones/{id}/restaurar`], [Moderador], [Desestima el reporte inapropiado: la cuenta sigue habilitada y la oferta vuelve a `aprobada`, salvo que tenga tres reportes que cuentan], [Las mismas de suspender],
-    [`POST /purga` y `GET /purga`], [Token `PURGA_TOKEN` o `CRON_SECRET`], [Purga las ofertas vencidas o con 24 h, sus fotos, los eventos de más de 90 días y las fotos huérfanas; responde solo conteos y `alerta`. `POST` lo usa el workflow y `GET`, el cron de Vercel (RF-10; spec 009, research D1 y D7)], [401 si el token no es válido; 503 si no hay ningún token configurado],
-    [`GET /ofertas/{id}/confirmaciones`], [Público], [Contador de confirmaciones de una oferta aprobada y vigente y, con sesión, si esa cuenta ya confirmó (RF-8; spec 010, research D2)], [404 si no existe, no está aprobada o venció; 503],
-    [`POST /ofertas/{id}/confirmaciones`], [Sesión], [Confirma que la oferta sigue disponible y devuelve el contador. No exige cuenta activa (spec 010, research D3 y D4)], [401; 403 si la oferta es propia; 404; 409 si la cuenta ya la confirmó; 503],
-    [`DELETE /auth/cuenta`], [Sesión], [Baja voluntaria con la contraseña en el cuerpo: borra la cuenta, sus ofertas con sus fotos, sus reportes, sus confirmaciones y sus eventos; responde 204. Acepta cuentas suspendidas y moderadoras (spec 011, research D1 a D3)], [401 sin sesión o con la contraseña errada (sin borrar nada); 422 sin contraseña; 503],
-    [`GET /cuenta/ofertas`], [Sesión], [Ofertas propias creadas hace menos de 25 h, en cualquier estado, con `en_revision` y `vigente`, de la más reciente a la más antigua, hasta 100. Sin datos de otras cuentas ni motivo de rechazo (spec 012, research D2 a D5)], [401; 503],
+    columns: (45%, 15%, 40%),
+    header: ([Ruta], [Sesión], [Para qué]),
+    [`POST /auth/registro`, `POST /auth/sesion`], [No], [Crear cuenta e iniciar sesión (RF-14)],
+    [`GET /auth/yo`], [Sí], [Cuenta propia, advertencias y suspensión (RF-13)],
+    [`DELETE /auth/cuenta`], [Sí], [Baja voluntaria de la cuenta (011)],
+    [`GET /cuenta/ofertas`], [Sí], [«Mis publicaciones» (012)],
+    [`POST /ofertas`], [Sí], [Publicar una oferta con su foto (RF-3, RF-11)],
+    [`GET /ofertas/categorias`], [No], [Catálogo de categorías],
+    [`POST /ofertas/cercanas`], [No], [Ofertas aprobadas en un radio, en GeoJSON (RF-4, RF-5)],
+    [`GET /ofertas/{id}`], [No], [Ficha de una oferta (RF-7)],
+    [`GET /ofertas/fotos/{clave}`], [No], [Foto, solo con el almacenamiento local (desarrollo y CI)],
+    [`POST`, `GET /ofertas/{id}/confirmaciones`], [Para confirmar], [«Sigue disponible» y su conteo (RF-8, 010)],
+    [`POST /ofertas/{id}/reportes`], [Sí], [Reportar una oferta (RF-9)],
+    [`GET /moderacion/cola`; `POST …/ofertas/{id}/aprobar`, `…/rechazar`], [Moderador], [Cola de aprobación (RF-15)],
+    [`GET /moderacion/revisiones`; `POST …/revisiones/{id}/suspender`, `…/restaurar`], [Moderador], [Ofertas ocultas por contenido inapropiado (RF-9, RF-13)],
+    [`POST`, `GET /purga`], [Token propio], [Purga de lo vencido (RF-10); el `GET` es para el cron de Vercel],
+    [`GET /health`], [No], [Estado de la API, sin consultar la base],
   )
 ] <tab-anexo-api>
 
-Las rutas de reportes, revisiones y purga llegaron a `main` el 09-12-2026 (PR \#26 y \#28; `apps/api/app/routers/reportes.py` y `purga.py`) y se publicaron con el release \#35 ese mismo día, con la `0004` aplicada antes en Supabase. Las de confirmaciones, baja de cuenta y Mis publicaciones llegaron a `main` el 09-12-2026 (PR \#38 a \#40; `confirmaciones.py`, `cuenta.py` y `mis_ofertas.py`), sin migración, y no están en la API publicada.
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo H · Bitácora semanal del equipo y actas de reunión] <anexo-bitacora>
@@ -349,7 +344,7 @@ La bitácora de E1 tiene tres reuniones con quién las condujo (SRS Anexo C). De
     [12-11-2026], [Asignación de las especificaciones 001 a 006 (PRD §14.3)], [Un dueño por especificación], [E3], [Hecho: las seis en `main` el 16-11-2026],
     [12-11-2026], [Decisiones P-1, P-2, P-8, P-9, P-10, P-24, P-33, P-36 y P-40 (PRD §13.3)], [D. Soto], [—], [Hecho],
     [12-11-2026], [Datos de prueba en `db/seeds/` (PRD §14.3)], [A. Ibacache], [Lo antes posible], [Hecho el 09-12-2026 solo para la base local (PR \#31); sin usar en mediciones ni con usuarios],
-    [12-11-2026], [Plan de pruebas y medición de los RNF críticos (PRD §14.3)], [A. Ibacache], [E3], [#pend(body: [Por confirmar (medición)])],
+    [12-11-2026], [Plan de pruebas y medición de los RNF críticos (PRD §14.3)], [A. Ibacache], [E3], [Medidos el 09-12-2026, después de E3: cobertura, CI-1, carga con k6, memoria y Semgrep en local; TLS y HSTS en producción (`docs/e5/mediciones-2026-12-09-local.md`). Sin medir: disponibilidad, despliegue, RTO real y máquina limpia],
     [12-11-2026], [Validación con usuarios: protocolo y SUS (PRD §14.3)], [A. Ibacache, con D. Soto], [Antes de E3 o con fecha], [No ejecutada],
     [12-11-2026], [Turnos de moderación, mitigación de R-15 (PRD §14.3)], [D. Soto], [E3], [Pendiente (P-1)],
     [12-11-2026], [Texto de los términos y de la política de privacidad (PRD §14.3)], [Por asignar], [01-12-2026], [Pendiente],
@@ -359,15 +354,8 @@ La bitácora de E1 tiene tres reuniones con quién las condujo (SRS Anexo C). De
     [19-11-2026], [Compromisos de E3: RF-7, RF-9, RF-10, RF-11 y RF-13 y cobertura ≥ 75 % hasta el 30-11; mediciones desde el 01-12; política de privacidad antes del 01-12 (E3, lámina 11)], [Equipo], [30-11-2026], [Con atraso: RF-7 en `main` el 09-12-2026; RF-9, RF-10, RF-11 y RF-13 en `main` el 09-12-2026 y desplegados ese día (PR \#26, \#28 y \#35). Cobertura de la API de 96 % en el CI (corrida 48233026954). Mediciones parciales el 09-12-2026. Política de privacidad sin integrar (PR \#25)],
     [02-12-2026], [ADR-008 aceptada; no cuenta como iteración (ADR-008)], [Equipo], [—], [Hecho],
     [07-12-2026], [Ventana de RF-11 y decisiones P-3, P-4, P-12, P-13, P-14, P-33 y P-34; especificaciones de backlog 007 a 010 (PRD §13.4, §13.5, §14.4)], [D. Soto], [—], [Hecho],
-    [09-12-2026], [RF-7 integrado a `main` (PRD §14.4)], [D. Soto], [—], [Hecho; falta la prueba en teléfonos],
-    [09-12-2026], [Especificación 008: reportes, límite de publicaciones y advertencias (RF-9, RF-11, RF-13; PR \#26)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En producción desde el release \#35; falta el recorrido manual (T018)],
-    [09-12-2026], [Especificación 009: purga cada 30 min y respaldo horario (RF-10, RNF-D-2; PR \#28)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [La purga, en producción desde el release \#35; el respaldo, sin bucket ni secretos (T025); falta la validación en producción (T026)],
-    [09-12-2026], [PWA instalable (PR \#30) y datos sintéticos de demostración para la base local (PR \#31)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [La PWA instalable, desplegada con el release \#35 y sin probar en teléfonos; los datos, solo en local],
-    [09-12-2026], [Primer release `main → production` (PR \#35, ADR-009), con la `0004` aplicada antes en Supabase, y primera purga en producción a mano (ejecución 48236956631: 7 ofertas y 7 fotos borradas)], [Integró el dueño de la cuenta de Vercel], [—], [Hecho (spec 006, quickstart, registro; spec 009, quickstart §6; `db/migrations/README.md`). Falta el bucket del respaldo],
-    [09-12-2026], [Especificación 010, solo RF-8: confirmación «Sigue disponible» (PR \#38). RF-6 y RF-12 pasan al rediseño de ADR-010], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main`; falta marcar el recorrido (T008) y desplegar],
-    [09-12-2026], [Especificación 011: baja voluntaria de cuenta (PR \#39); la pantalla pasa al rediseño de ADR-010], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [La API y, desde el PR \#42, la pantalla en `main`; faltan desplegar y decidir P-44 a P-46 (PRD §13.2)],
-    [09-12-2026], [P-33 reabierta en lo de la vista propia; especificación 012: API de «Mis publicaciones» (PR \#40) (PRD §13.5, C-22)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [La API y, desde el PR \#42, la pantalla en `main`; falta desplegar],
-    [09-12-2026], [Rediseño de la PWA e identidad visual nueva (ADR-010, en «Propuesta»; PR \#42, merge `4409c82`): RF-6, RF-12, `/cuenta`, `/mis-publicaciones` y «Sigue disponible» rediseñado], [Cuenta de git `TheAmazingLife`, que también integró], [—], [En `main`; falta desplegar, probar el hook `useOfertasCercanas` y que el equipo decida ADR-010 (PRD C-23)],
+    [09-12-2026], [Integrar las especificaciones 008 y 009, la PWA instalable y los datos de demostración (PR \#26 a \#31), y publicar el primer release `main → production` (PR \#35, ADR-009)], [Integró la cuenta de J. San Martín, dueño de la cuenta de Vercel], [E4], [Hecho; pendientes en @tab-alcance],
+    [09-12-2026], [Integrar las especificaciones 010 a 012 y el rediseño de la PWA (PR \#38 a \#42, ADR-010)], [Integró la cuenta de J. San Martín], [E4], [En `main`; sin desplegar],
   )
 ] <tab-bitacora>
 

@@ -69,6 +69,6 @@
 )
 
 // `full: true` lista también las fuentes aún no citadas; pasar a `false` cuando el texto esté escrito.
-#bibliography("refs.yml", title: none, style: "ieee", full: true)
+#bibliography("refs.yml", title: none, style: "ieee")
 
 #include "capitulos/anexos.typ"

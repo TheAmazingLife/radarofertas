@@ -21,7 +21,7 @@ La causa es una asimetría de información: el comercio presencial gestiona los 
 La corrección de E1 observó que dos de los tres componentes del SRS describían la ausencia de la solución («no existe un repositorio georreferenciado», «falta un mecanismo de caducidad») y no el problema (PRD §16.1, C1). Se reformulan como hechos del entorno, independientes de cualquier solución:
 
 + *La información no llega a quien está cerca.* La rebaja existe en un lugar y durante unas horas, pero solo la conoce quien pasa frente a la góndola. Una persona a pocas cuadras, que la aprovecharía, no tiene cómo saberlo a tiempo (reformula el componente 1 del SRS §2.3).
-+ *Los canales que existen llegan tarde o con ruido.* Los catálogos de los comercios llegan con días de latencia y no reflejan el stock del local; los grupos de mensajería mezclan las rebajas con publicidad y spam (componente 2 del SRS §2.3, sin cambio).
++ *Los canales que existen llegan tarde o con ruido.* Los catálogos de los comercios llegan con días de latencia y no reflejan el stock del local; los grupos de mensajería mezclan las rebajas con publicidad y spam (componente 2 del SRS §2.3).
 + *La información que circula queda obsoleta sin que nadie lo note.* Un mensaje sobre una rebaja sigue visible días después de que la rebaja terminó, y quien lo sigue hace un traslado inútil (reformula el componente 3 del SRS §2.3).
 
 #pend(body: [Por confirmar (equipo): validar esta redacción de los componentes, que el PRD §16.1 deja «por confirmar con el equipo».])
@@ -48,32 +48,17 @@ La @tab-evidencia reúne la evidencia del SRS con su estado actual. Tres datos p
   )
 ] <tab-evidencia>
 
-La corrección de E1 señaló que esta evidencia es indirecta: EV-1 muestra cuánto pesa la alimentación en el presupuesto y EV-2 que el canal digital no refleja el precio de góndola, pero ninguna mide cuántas rebajas quedan sin publicar ni cuánto pierden los consumidores (PRD §16.1, C1). Los instrumentos que lo medirían (EV-3 y EV-4) no tienen resultados en los documentos del proyecto, y la validación del concepto con 5 personas planificada para la semana 10 tampoco (PRD §1.3, §1.4; P-18). No se presentan como evidencia.
-
-#pend(body: [Por confirmar (equipo): si la encuesta (EV-3), la observación de 15 locales (EV-4) y la validación del concepto se ejecutaron. Si existen, adjuntar los resultados en el Anexo D; si no, dejar declarado que no se ejecutaron (P-18).])
+Esta evidencia es indirecta, como observó la corrección de E1 (PRD §16.1, C1): muestra cuánto pesa la alimentación en el presupuesto (EV-1) y que el canal digital no refleja la góndola (EV-2), pero no cuántas rebajas quedan sin publicar. Los instrumentos que lo medirían (EV-3, EV-4) y la validación del concepto con 5 personas no tienen resultados documentados (P-18). #pend(body: [Por confirmar (equipo): si se aplicaron])
 
 === Magnitud
 
-La magnitud que tiene fuente es la del contexto: la alimentación es la quinta parte del gasto de un hogar de capital regional (EV-1) y el acceso a internet móvil es masivo (EV-5), lo que hace viable una herramienta en el teléfono. La magnitud del problema en sí descansa en supuestos que siguen sin contrastar (PRD §1.4):
+La magnitud que tiene fuente es la del contexto: la alimentación es la quinta parte del gasto de un hogar de capital regional (EV-1) y el acceso a internet móvil es masivo (EV-5), lo que hace viable una herramienta en el teléfono. La magnitud del problema en sí descansa en supuestos sin contrastar (PRD §1.4):
 
 - Que las rebajas de góndola no publicadas sean frecuentes en Concepción (EV-3, EV-4). La única cifra sobre dispersión de precios es de la Región Metropolitana (EV-2).
-- El ahorro de unos \$9.200 mensuales por hogar, que resulta de suponer que un hogar compra con rebaja el 10 % de su gasto en alimentos (\$307.947, EV-1) con un descuento medio del 30 %: \$307.947 × 0,10 × 0,30 ≈ \$9.200 (SRS §7.4). Ambos porcentajes son supuestos del equipo; el valor es una estimación de orden de magnitud, no un resultado.
-- El tamaño del piloto, que se deriva de la cadena de la @tab-supuestos-magnitud.
+- Un ahorro de unos \$9.200 mensuales por hogar: \$307.947 de gasto en alimentos (EV-1) × 10 % comprado con rebaja × 30 % de descuento (SRS §7.4). Ambos porcentajes son supuestos del equipo; es un orden de magnitud, no un resultado.
+- El tamaño del piloto: unas 25.000 personas, 2 % de adopción, 100 usuarios al día y 50 publicaciones diarias. La cadena completa, con cada supuesto marcado, está en @tab-dimensionamiento. La corrección de E1 pidió respaldar estos valores (PRD §16.1, C2); la validación de uso que los habría contrastado no se ejecutó, así que siguen como supuestos. Fuente de la población: #pend(body: [Por confirmar (equipo): anuario de matrícula UdeC o INE, o declararla supuesto])
 
-#tabla([Supuestos de magnitud del piloto (cadena de dimensionamiento)])[
-  #data-table(
-    columns: (30%, 15%, 55%),
-    header: ([Magnitud], [Valor], [Origen y estado]),
-    [Población objetivo], [25.000 aprox.], [Supuesto del equipo. El SRS lo definió como estudiantes y transeúntes del centro y del campus, «por verificar con el anuario de matrícula»; E2, como jóvenes de 17 a 30 años del Gran Concepción (SRS §2.3; E2, lámina 3; PRD §15, C-13). Sin fuente: #pend(body: [Por confirmar (fuente de la población)])],
-    [Adopción en el piloto], [2 %], [Supuesto, sin referencia: da 500 usuarios activos al mes (SRS §2.3)],
-    [Razón de usuarios diarios a mensuales], [0,2], [Supuesto, sin referencia: da 100 usuarios activos al día (SRS §2.3)],
-    [Publicaciones por usuario activo al día], [0,5], [Supuesto, sin referencia: da 50 publicaciones al día. Es el más débil de la cadena (SRS §2.3; PRD §1.4)],
-  )
-] <tab-supuestos-magnitud>
-
-La corrección de E1 pidió respaldar estos cuatro valores con una fuente o con la validación de uso, y recalcular la cadena (PRD §16.1, C2). E2 los mantuvo como supuestos, y la validación de uso no se ejecutó (@validacion), así que siguen sin respaldo. El diseño los usa de forma conservadora: el resto de la cadena (ofertas activas, concurrencia, almacenamiento) se desarrolla en @dimensionamiento, y la conclusión de E2 es que, aun con estos valores, el volumen es bajo y lo que limita son las cuotas de los niveles gratuitos, no la capacidad de cómputo (E2, lámina 3; PRD §2.3).
-
-#pend(body: [Por confirmar (equipo): respaldar la población con el anuario de matrícula de la UdeC o con datos del INE para el Gran Concepción, o dejarla declarada como supuesto (PRD §16.1, C2; P-5).])
+Aun con valores holgados, el volumen es bajo: lo que limita al sistema son las cuotas de los niveles gratuitos, no la capacidad de cómputo (E2, lámina 3).
 
 == Partes interesadas <partes-interesadas>
 
@@ -116,8 +101,8 @@ Las soluciones existentes cubren partes del problema, pero ninguna reúne las tr
   #data-table(
     columns: (20%, 35%, 45%),
     header: ([Solución], [Qué ofrece], [Por qué no basta]),
-    [Tiendeo], [Catálogos de las cadenas, publicados como PDF quincenales (SRS §2.3)], [Cada quince días y sin stock local: no cubre la rebaja que el local decide ese día],
-    [Knasta], [Seguimiento de precios del comercio electrónico (SRS §2.3)], [Solo comercio en línea; no ve el precio de góndola],
+    [Tiendeo], [Catálogos y folletos de las cadenas, con fecha de vencimiento (SRS §2.3; @tiendeo)], [Publica lo que decide la cadena, sin stock local: no cubre la rebaja que el local decide ese día. Revisado el 09-12-2026],
+    [Knasta], [Comparación de precios y alertas de bajadas en tiendas en línea (SRS §2.3; @knasta)], [Solo comercio en línea; no ve el precio de góndola. Revisado el 09-12-2026],
     [Aplicaciones y sitios de los propios comercios], [Precios del canal digital de cada cadena], [El SERNAC encontró que el 47 % de 341 precios comparables difería entre la aplicación y el local (EV-2, @sernac-2021): el canal digital no refleja la rebaja presencial],
     [Grupos de WhatsApp y Facebook], [Canal comunitario, gratuito y ya usado (SRS §2.1)], [Texto sin estructura, sin coordenadas ni búsqueda, con spam y sin caducidad: la rebaja vencida sigue visible (SRS §2.3)],
     [Bot de Telegram con mapa uMap (ALT-3 de E2)], [Integrar herramientas existentes: el usuario publica en un chat y el bot lo lleva a un canal y a un mapa (SRS §8.1; E2, lámina 4)], [Exige número de teléfono, lo que choca con la minimización de datos; uMap no tiene una interfaz oficial de escritura; todo depende de las condiciones de terceros. Fue la última de la matriz con 2,75 puntos (E2, láminas 4 y 5; @alternativas)],
@@ -125,8 +110,6 @@ Las soluciones existentes cubren partes del problema, pero ninguna reúne las tr
 ] <tab-estado-arte>
 
 La revisión muestra un vacío entre los dos tipos de canal: los canales formales (catálogos y aplicaciones) tienen estructura pero no ven la góndola, y los informales (grupos de mensajería) ven la góndola pero no tienen estructura, ubicación ni vencimiento. RadarOfertas toma del canal informal el aporte de la comunidad y le agrega lo que falta: el pin del local, la moderación previa y la vigencia de 24 h. ALT-3 fue la forma de aprovechar una herramienta existente en vez de construir; las razones de su descarte se desarrollan en @alternativas y @matriz.
-
-#pend(body: [Por confirmar (equipo): agregar a `refs.yml` las referencias de Tiendeo y Knasta (sitio y fecha de consulta) y, si se encuentra, un estudio sobre plataformas colaborativas de precios o de reducción de desperdicio de alimentos. El SRS los menciona sin referencia.])
 
 == Factores del entorno y su efecto en el diseño <factores>
 
@@ -142,13 +125,13 @@ Todos los factores aplican al dominio, aunque con distinto peso: el más determi
   #data-table(
     columns: (14%, 37%, 37%, 12%),
     header: ([Factor (ABET SO2)], [Consideración en RadarOfertas], [Decisión de diseño que provocó], [Sección]),
-    [Salud pública], [Se podrían difundir rebajas de medicamentos con receta, o rebajas que provoquen aglomeraciones en locales pequeños (SRS §7.1)], [No se publican medicamentos con receta, solo farmacia de mostrador e higiene (RB-10); como el catálogo de categorías no lo distingue, lo aplica el moderador (PRD §13.3, P-25). Las aglomeraciones y los quiebres de stock se cubren con el reporte y el ocultamiento (RF-9, especificación 008), construidos en `main` (PR \#26) y desplegados el 09-12-2026 con el release \#35 (@alcance)], [@rf-finales],
+    [Salud pública], [Se podrían difundir rebajas de medicamentos con receta, o rebajas que provoquen aglomeraciones en locales pequeños (SRS §7.1)], [No se publican medicamentos con receta, solo farmacia de mostrador e higiene (RB-10); como el catálogo de categorías no lo distingue, lo aplica el moderador (PRD §13.3, P-25). Las aglomeraciones y los quiebres de stock se cubren con el reporte y el ocultamiento (RF-9)], [@rf-finales],
     [Seguridad], [Datos personales de quien publica; ubicación de quien consulta; rostros y patentes de terceros en las fotos; vigencia de la Ley 21.719 desde el 01-12-2026 @ley-21719 (PRD §11)], [Cuenta con solo correo y hash Argon2id (RNF-S-1; PRD §13.3); la posición de quien consulta viaja en el cuerpo de la solicitud y no se guarda (PRD §13.3, P-37); la foto se limpia de metadatos en el teléfono (RNF-S-4); aprobación previa de cada oferta (RF-15; PRD §15, C-8)], [@etica],
     [Bienestar], [Quien camina a un local puede encontrar la rebaja agotada (SRS §7.1)], [La ficha muestra hace cuánto se publicó, cuánto le queda y el aviso «La disponibilidad no está garantizada» (RF-7; spec 007, quickstart); la oferta vence a las 24 h (RB-1)], [@rf-finales],
     [Global], [Los proveedores guardan los datos fuera de Chile; las teselas de OpenStreetMap tienen licencia ODbL y política de uso @osm-odbl @osm-tiles (PRD §11)], [Supabase en la región de São Paulo, con la cobertura del contrato de encargo por confirmar (PRD §13.3, P-8); la PWA muestra la atribución de OpenStreetMap y cambia a las teselas de CARTO tras tres errores seguidos (R-6; spec 005, `apps/web/src/mapa/proveedorTeselas.ts`); Docker Compose para migrar de proveedor (R-10)], [@licencias],
     [Cultural], [El vocabulario de compra es local: «oferta», «góndola», «liquidación» (SRS §7.2)], [Interfaz y mensajes de error en español de Chile (RNF-U-3; PRD §13.3, D11 de la 003); categorías con nombres de uso común (PRD §13.3, P-25)], [@rnf-finales],
     [Social], [Quedan fuera quienes no tienen teléfono inteligente o plan de datos; las ofertas se concentrarían en el centro y no en los barrios periféricos (SRS §7.2); registrarse espanta a usuarios (R-9)], [Aplicación web sin instalación (E2, lámina 1); mapa sin cuenta (ADR-003); foto de 500 KB o menos para planes móviles (ADR-005); controles de 48 px o más (RNF-U-3). El sesgo hacia el centro no tiene mitigación en el diseño y queda como riesgo residual], [@etica],
-    [Ambiental], [La acumulación de fotos y datos que ya no sirven; el desperdicio de perecibles no vendidos (SRS §7.3)], [Foto comprimida en el teléfono (RF-1); purga de ofertas y fotos a más tardar 25 h después de su creación (RF-10, especificación 009), construida en `main` (PR \#28) y en producción desde el release \#35 del 09-12-2026 (@alcance). La reducción del desperdicio es una hipótesis, no un efecto medido], [@rf-finales],
+    [Ambiental], [La acumulación de fotos y datos que ya no sirven; el desperdicio de perecibles no vendidos (SRS §7.3)], [Foto comprimida en el teléfono (RF-1); purga de ofertas y fotos a más tardar 25 h después de su creación (RF-10). La reducción del desperdicio es una hipótesis, no un efecto medido], [@rf-finales],
     [Económico], [El ahorro para los hogares es una estimación no validada (\$9.200 al mes, SRS §7.4); el proyecto no tiene presupuesto de operación (SRS §2.6)], [Solo niveles gratuitos, con objetivo US\$ 0 al mes; el costo se puntúa con 25 % en la matriz en vez de excluir alternativas (ADR-002; PRD §15, C-4)], [@matriz, @costo-operacion],
   )
 ] <tab-factores>
