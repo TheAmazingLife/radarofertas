@@ -1,24 +1,22 @@
-import { Camera, Images } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Camera, Clock, EyeOff, Images, RotateCcw, ScanText } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { ErrorFoto, procesarFoto } from './procesarFoto'
 import type { MotivoErrorFoto } from './procesarFoto'
+import { PlantillaPaso } from './PlantillaPaso'
+import type { NavegacionPasos } from './PlantillaPaso'
 import type { FotoProcesada } from './tipos'
-import {
-  BOTON_PRIMARIO,
-  BOTON_SECUNDARIO,
-  BOTON_TEXTO,
-  ERROR,
-  SECCION,
-  TITULO,
-} from '../ui/estilos'
-
-const PASO = 'flex min-h-0 flex-1 flex-col gap-space-md p-gutter'
+import { SimboloRadar } from '../ui/Marca'
+import { BOTON_ACENTO, BOTON_PRIMARIO, BOTON_SECUNDARIO, ERROR } from '../ui/estilos'
 
 // Botón que abre la cámara o la galería: una etiqueta con su control de
 // archivo adentro, oculto a la vista pero no al teclado.
 const ARCHIVO =
-  'focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-on-surface aria-disabled:cursor-default aria-disabled:opacity-60'
+  'relative focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-primary aria-disabled:pointer-events-none aria-disabled:opacity-50'
+
+// Zona grande de captura: tocarla en cualquier parte abre la cámara.
+const ZONA =
+  'flex min-h-64 flex-1 cursor-pointer flex-col items-center justify-center gap-space-md rounded-3xl border-2 border-dashed border-outline-variant bg-surface-container-lowest p-space-lg text-center transition hover:border-primary active:scale-[0.99]'
 
 // Paso de foto (RF-1). Estados en data-model.md.
 
@@ -34,10 +32,16 @@ const MENSAJES: Record<MotivoErrorFoto, string> = {
   conserva_gps: 'No pudimos preparar esa foto. Prueba con otra.',
 }
 
+const CONSEJOS = [
+  { Icono: ScanText, texto: 'Que el cartel o el precio se lean bien.' },
+  { Icono: EyeOff, texto: 'Sin rostros ni patentes de autos.' },
+  { Icono: Clock, texto: 'Tu oferta dura 24 horas desde que la publicas.' },
+] as const
+
 interface Props {
   inicial?: FotoProcesada
+  navegacion: NavegacionPasos
   onConfirmar: (foto: FotoProcesada) => void
-  onCancelar?: () => void
 }
 
 /** Dirección temporal para mostrar la foto; se libera al cambiarla o al salir. */
@@ -57,12 +61,13 @@ function useVistaPrevia(foto: FotoProcesada | null): string | null {
   return url
 }
 
-export function PasoFoto({ inicial, onConfirmar, onCancelar }: Props) {
+export function PasoFoto({ inicial, navegacion, onConfirmar }: Props) {
   const [estado, setEstado] = useState<Estado>(
     inicial ? { fase: 'vista_previa', foto: inicial } : { fase: 'sin_foto' },
   )
   const foto = estado.fase === 'vista_previa' ? estado.foto : null
   const vistaPrevia = useVistaPrevia(foto)
+  const idCamara = useId()
 
   async function elegir(evento: ChangeEvent<HTMLInputElement>) {
     const archivo = evento.target.files?.[0]
@@ -80,96 +85,120 @@ export function PasoFoto({ inicial, onConfirmar, onCancelar }: Props) {
 
   if (foto) {
     return (
-      <section className={PASO}>
-        <h2 className={TITULO}>¿Se lee bien la rebaja?</h2>
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-surface-container">
-          {vistaPrevia && (
+      <PlantillaPaso
+        navegacion={navegacion}
+        titulo="¿Se lee bien la rebaja?"
+        bajada="Revisa que el precio o el cartel se distingan."
+        lleno
+        acciones={
+          <>
+            <button
+              className={BOTON_SECUNDARIO}
+              type="button"
+              onClick={() => setEstado({ fase: 'sin_foto' })}
+            >
+              <RotateCcw aria-hidden="true" size={20} />
+              Repetir
+            </button>
+            <button className={BOTON_PRIMARIO} type="button" onClick={() => onConfirmar(foto)}>
+              Usar esta foto
+            </button>
+          </>
+        }
+      >
+        <div className="flex min-h-0 flex-1 items-center justify-center bg-primary p-space-sm">
+          {vistaPrevia ? (
             <img
-              className="max-h-full max-w-full object-contain"
+              className="max-h-full max-w-full rounded-xl object-contain"
               src={vistaPrevia}
               alt="Vista previa de la foto de la rebaja"
             />
-          )}
+          ) : null}
         </div>
-        <div className="grid grid-cols-2 gap-space-sm">
-          <button
-            className={BOTON_SECUNDARIO}
-            type="button"
-            onClick={() => setEstado({ fase: 'sin_foto' })}
-          >
-            Repetir
-          </button>
-          <button className={BOTON_PRIMARIO} type="button" onClick={() => onConfirmar(foto)}>
-            Usar esta foto
-          </button>
-        </div>
-      </section>
+      </PlantillaPaso>
     )
   }
 
   const procesando = estado.fase === 'procesando'
 
   return (
-    <section className={PASO}>
-      <div className="flex flex-col gap-1">
-        <h2 className={TITULO}>Foto de la rebaja</h2>
-        <p className="text-body-md text-on-surface-variant">
-          Tu oferta dura 24 horas desde que la publicas.
-        </p>
-      </div>
-
-      {estado.fase === 'error' && (
+    <PlantillaPaso
+      navegacion={navegacion}
+      titulo="Fotografía la rebaja"
+      acciones={
+        <>
+          <label className={`${BOTON_SECUNDARIO} ${ARCHIVO} grow-0! basis-auto!`} aria-disabled={procesando}>
+            <Images aria-hidden="true" size={20} />
+            Galería
+            <input
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              onChange={elegir}
+              disabled={procesando}
+            />
+          </label>
+          {/* La cámara la abre el sistema del teléfono; si falla, la galería
+              queda siempre a la vista (R-7; research.md D1). */}
+          <label className={`${BOTON_ACENTO} ${ARCHIVO}`} aria-disabled={procesando}>
+            <Camera aria-hidden="true" size={22} />
+            Tomar foto
+            <input
+              id={idCamara}
+              className="sr-only"
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={elegir}
+              disabled={procesando}
+            />
+          </label>
+        </>
+      }
+    >
+      {estado.fase === 'error' ? (
         <p className={ERROR} role="alert">
           {MENSAJES[estado.motivo]}
         </p>
-      )}
+      ) : null}
 
-      <div className={SECCION}>
-        <div className="flex flex-col items-center gap-space-sm rounded-xl bg-surface-container-lowest p-space-md text-center shadow-sm">
-          <span className="flex size-14 items-center justify-center rounded-full bg-primary-fixed text-primary">
-            <Camera aria-hidden="true" size={30} />
-          </span>
+      {procesando ? (
+        <div className={`${ZONA} cursor-default border-solid border-primary-container`}>
+          <SimboloRadar tamano={72} animada />
+          <p className="font-display text-title-lg text-on-surface">Preparando la foto…</p>
           <p className="text-body-md text-on-surface-variant">
-            Fotografía el cartel o el producto. No fotografíes rostros ni patentes.
+            La achicamos y le quitamos los datos ocultos, como el GPS.
           </p>
-          <p className="min-h-5 text-label-lg text-on-surface-variant" aria-live="polite">
-            {procesando && 'Procesando…'}
-          </p>
-          <div className="grid w-full grid-cols-2 gap-space-sm">
-            {/* La cámara la abre el sistema del teléfono; si falla, la galería
-                queda siempre a la vista (R-7; research.md D1). */}
-            <label className={`${BOTON_PRIMARIO} ${ARCHIVO}`} aria-disabled={procesando}>
-              <Camera aria-hidden="true" size={20} />
-              Tomar foto
-              <input
-                className="sr-only"
-                type="file"
-                accept="image/*"
-                capture="environment"
-                onChange={elegir}
-                disabled={procesando}
-              />
-            </label>
-            <label className={`${BOTON_SECUNDARIO} ${ARCHIVO}`} aria-disabled={procesando}>
-              <Images aria-hidden="true" size={20} />
-              Galería
-              <input
-                className="sr-only"
-                type="file"
-                accept="image/*"
-                onChange={elegir}
-                disabled={procesando}
-              />
-            </label>
-          </div>
         </div>
-      </div>
-
-      {onCancelar && (
-        <button className={`${BOTON_TEXTO} self-center`} type="button" onClick={onCancelar}>
-          Cancelar
-        </button>
+      ) : (
+        // Mismo control que el botón "Tomar foto": la zona es solo un blanco
+        // más grande para el pulgar.
+        <label className={ZONA} htmlFor={idCamara}>
+          <span className="flex size-20 items-center justify-center rounded-full bg-primary-container text-on-primary-container">
+            <Camera aria-hidden="true" size={38} />
+          </span>
+          <span className="font-display text-title-lg text-on-surface">
+            Toca para abrir la cámara
+          </span>
+          <span className="max-w-xs text-body-md text-on-surface-variant">
+            Fotografía el cartel o el producto con su precio.
+          </span>
+        </label>
       )}
-    </section>
+      <p className="sr-only" aria-live="polite">
+        {procesando ? 'Procesando la foto…' : ''}
+      </p>
+
+      <ul className="flex flex-col gap-space-sm" aria-label="Consejos para la foto">
+        {CONSEJOS.map(({ Icono, texto }) => (
+          <li key={texto} className="flex items-center gap-space-sm text-body-md text-on-surface-variant">
+            <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-container text-on-surface">
+              <Icono aria-hidden="true" size={16} />
+            </span>
+            {texto}
+          </li>
+        ))}
+      </ul>
+    </PlantillaPaso>
   )
 }

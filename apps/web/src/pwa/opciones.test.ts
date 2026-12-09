@@ -33,8 +33,8 @@ describe('manifiesto de la PWA', () => {
   })
 
   it('usa los colores de tema.css', () => {
-    expect(MANIFIESTO.theme_color).toBe('#fcf9f8')
-    expect(MANIFIESTO.background_color).toBe('#fcf9f8')
+    expect(MANIFIESTO.theme_color).toBe('#0f1d14')
+    expect(MANIFIESTO.background_color).toBe('#f4f5ef')
   })
 })
 
@@ -47,6 +47,12 @@ describe('service worker', () => {
     for (const patron of OPCIONES_PWA.workbox?.globPatterns ?? []) {
       expect(patron).toMatch(/\.(\{html,js,css\}|woff2|svg|png)$/)
     }
+  })
+
+  it('precachea las dos fuentes, para que los títulos funcionen sin conexión', () => {
+    const patrones = OPCIONES_PWA.workbox?.globPatterns ?? []
+    expect(patrones).toContain('assets/inter-latin-*.woff2')
+    expect(patrones).toContain('assets/bricolage-grotesque-latin-*.woff2')
   })
 
   it('se actualiza solo y borra los precachés viejos', () => {

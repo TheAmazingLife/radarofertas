@@ -1,4 +1,4 @@
-import { Hourglass, TriangleAlert } from 'lucide-react'
+import { Ban, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CapturaOferta } from '../captura'
@@ -6,12 +6,14 @@ import type { ResultadoCaptura } from '../captura'
 import { useSesion } from '../sesion/SesionContext'
 import { borradorNuevo, descartarBorrador, guardarBorrador, leerBorrador } from './borrador'
 import type { Borrador } from './borrador'
-import { BOTON_PRIMARIO, ENLACE, ERROR, PAGINA, TITULO } from '../ui/estilos'
+import { BOTON_PRIMARIO, PAGINA, TARJETA, TITULO } from '../ui/estilos'
 import { avisoAdvertencias, textoSuspension } from './aviso'
+import Enviada from './Enviada'
 import { FormularioOferta } from './FormularioOferta'
 
-// Pantalla /publicar (especificación 003, RF-3): captura (002) → formulario →
-// "Tu oferta está en revisión". Se monta dentro de <RequiereSesion>.
+// Pantalla /publicar (especificación 003, RF-3): un asistente de tres pasos,
+// Foto · Ubicación (captura, 002) · Detalles (formulario), y al final "Tu
+// oferta está en revisión". Se monta dentro de <RequiereSesion>.
 //
 // Aviso a quien publica (especificación 008, P-33): al entrar y después de
 // publicar se vuelve a leer la cuenta, para mostrar las advertencias o hasta
@@ -37,23 +39,30 @@ export default function Publicar() {
   if (cuenta.estado === 'suspendido') {
     // Se avisa antes de capturar; la API igual lo rechazaría con 403 (historia 3).
     return (
-      <section className={PAGINA}>
-        <h2 className={TITULO}>Publicar una oferta</h2>
-        <p className={ERROR} role="alert">
-          {textoSuspension(cuenta)}
-        </p>
-        <Link className={ENLACE} to="/">
-          Volver al mapa
-        </Link>
+      <section className={`${PAGINA} justify-center`}>
+        <div className={`${TARJETA} flex flex-col items-center gap-space-md p-space-lg text-center`}>
+          <span className="flex size-16 items-center justify-center rounded-full bg-error-container text-on-error-container">
+            <Ban aria-hidden="true" size={30} />
+          </span>
+          <h2 className={TITULO}>No puedes publicar por ahora</h2>
+          <p className="text-body-lg text-on-surface-variant" role="alert">
+            {textoSuspension(cuenta)}
+          </p>
+          <Link className={`${BOTON_PRIMARIO} w-full`} to="/">
+            Volver al mapa
+          </Link>
+        </div>
       </section>
     )
   }
   // La key reinicia la pantalla si cambia la cuenta.
   return (
-    <>
+    <div className="flex h-full min-h-0 flex-col">
       <AvisoAdvertencias texto={avisoAdvertencias(cuenta)} />
-      <PublicarConCuenta key={cuenta.id} cuentaId={cuenta.id} refrescarCuenta={refrescar} />
-    </>
+      <div className="min-h-0 flex-1">
+        <PublicarConCuenta key={cuenta.id} cuentaId={cuenta.id} refrescarCuenta={refrescar} />
+      </div>
+    </div>
   )
 }
 
@@ -61,11 +70,11 @@ function AvisoAdvertencias({ texto }: { texto: string | null }) {
   if (texto === null) return null
   return (
     <p
-      className="mx-gutter mt-space-sm flex items-start gap-2 rounded-xl bg-tertiary-fixed px-3 py-3 text-body-md text-on-tertiary-fixed"
+      className="flex shrink-0 items-start gap-2 border-b border-tertiary-fixed-dim bg-tertiary-fixed px-gutter py-2.5 text-body-md text-on-tertiary-fixed"
       role="status"
     >
-      <TriangleAlert aria-hidden="true" className="mt-0.5 shrink-0" size={18} />
-      {texto}
+      <TriangleAlert aria-hidden="true" className="mt-0.5 shrink-0 text-tertiary" size={18} />
+      <span className="mx-auto w-full max-w-2xl">{texto}</span>
     </p>
   )
 }
@@ -90,49 +99,28 @@ function PublicarConCuenta({
   }, [borrador])
 
   if (paso.tipo === 'enviada') {
-    return (
-      <section className={`${PAGINA} items-center text-center`}>
-        <span className="flex size-16 items-center justify-center rounded-full bg-tertiary-fixed text-on-tertiary-fixed">
-          <Hourglass aria-hidden="true" size={32} />
-        </span>
-        <h2 className={TITULO}>Tu oferta está en revisión</h2>
-        <p className="text-body-lg text-on-surface-variant">
-          Un moderador la revisará antes de que aparezca en el mapa.
-        </p>
-        <button
-          className={`${BOTON_PRIMARIO} w-full`}
-          type="button"
-          onClick={() => setPaso({ tipo: 'captura', pasoInicial: 'foto' })}
-        >
-          Publicar otra
-        </button>
-        <Link className={ENLACE} to="/">
-          Volver al mapa
-        </Link>
-      </section>
-    )
+    return <Enviada onPublicarOtra={() => setPaso({ tipo: 'captura', pasoInicial: 'foto' })} />
   }
 
   const { captura } = borrador
+  // Salir lleva al mapa. El borrador queda en memoria: si ya tenía foto y pin,
+  // al volver a /publicar se retoma en Detalles.
+  const salir = () => navegar('/')
 
   if (paso.tipo === 'captura' || captura === null) {
     const inicial = paso.tipo === 'captura' ? paso.inicial : undefined
     return (
-      // El componente de captura (002) ocupa el alto de su contenedor; el mapa
-      // lo necesita para dibujarse.
-      <div className="flex h-full flex-col">
-        <CapturaOferta
-          inicial={inicial}
-          pasoInicial={paso.tipo === 'captura' ? paso.pasoInicial : 'foto'}
-          onListo={(resultado) => {
-            setBorrador((anterior) => ({ ...anterior, captura: resultado }))
-            setPaso({ tipo: 'formulario' })
-          }}
-          // Sin captura previa, salir lleva al mapa; con ella, vuelve al
-          // formulario sin perder nada.
-          onCancelar={captura ? () => setPaso({ tipo: 'formulario' }) : () => navegar('/')}
-        />
-      </div>
+      // La captura (002) ocupa el alto de su contenedor; el mapa lo necesita
+      // para dibujarse.
+      <CapturaOferta
+        inicial={inicial}
+        pasoInicial={paso.tipo === 'captura' ? paso.pasoInicial : 'foto'}
+        onListo={(resultado) => {
+          setBorrador((anterior) => ({ ...anterior, captura: resultado }))
+          setPaso({ tipo: 'formulario' })
+        }}
+        onCancelar={salir}
+      />
     )
   }
 
@@ -140,15 +128,14 @@ function PublicarConCuenta({
     <FormularioOferta
       borrador={{ ...borrador, captura }}
       onCambiar={(cambios) => setBorrador((anterior) => ({ ...anterior, ...cambios }))}
-      // Otra foto, el mismo pin.
-      onCambiarFoto={() =>
-        setPaso({ tipo: 'captura', pasoInicial: 'foto', inicial: { ubicacion: captura.ubicacion } })
-      }
+      // Abre la foto actual con "Repetir"; otra foto vuelve aquí con el mismo pin.
+      onCambiarFoto={() => setPaso({ tipo: 'captura', pasoInicial: 'foto', inicial: captura })}
       // Misma foto, otro pin (RF-3 EX-2; contrato 002 → 003).
       onMoverPin={() => setPaso({ tipo: 'captura', pasoInicial: 'ubicacion', inicial: captura })}
       // Un 403 al publicar es una suspensión: al releer la cuenta, Publicar
       // muestra hasta cuándo rige (P-33).
       onSuspendida={() => void refrescarCuenta()}
+      onSalir={salir}
       onPublicada={() => {
         void refrescarCuenta()
         descartarBorrador()

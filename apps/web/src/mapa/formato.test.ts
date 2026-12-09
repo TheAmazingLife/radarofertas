@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  clasesVigencia,
   formatearDistancia,
   formatearTiempoRestante,
   formatearTiempoTranscurrido,
+  porVencer,
 } from './formato'
 
 describe('formatearDistancia', () => {
@@ -52,5 +54,23 @@ describe('formatearTiempoTranscurrido', () => {
     ['no es una fecha', 'hace un momento'],
   ])('se publicó %s → "%s"', (createdAt, texto) => {
     expect(formatearTiempoTranscurrido(createdAt, ahora)).toBe(texto)
+  })
+})
+
+describe('porVencer', () => {
+  const ahora = new Date('2026-12-09T12:00:00Z')
+
+  it.each([
+    ['2026-12-09T13:00:01Z', false],
+    ['2026-12-09T13:00:00Z', false],
+    ['2026-12-09T12:59:59Z', true],
+    ['2026-12-09T11:00:00Z', true],
+  ])('vence %s: %s', (expiresAt, esperado) => {
+    expect(porVencer(expiresAt, ahora)).toBe(esperado)
+  })
+
+  it('la pastilla pasa de ámbar a rojo bajo una hora', () => {
+    expect(clasesVigencia('2026-12-09T20:00:00Z', ahora)).toContain('tertiary')
+    expect(clasesVigencia('2026-12-09T12:30:00Z', ahora)).toContain('error')
   })
 })

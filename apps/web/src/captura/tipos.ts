@@ -25,6 +25,6 @@ export interface CapturaOfertaProps {
   inicial?: Partial<ResultadoCaptura>
   /** En qué paso abrir. Por defecto 'foto'. */
   pasoInicial?: 'foto' | 'ubicacion'
-  /** Si se entrega, el primer paso muestra una forma de salir. */
+  /** Si se entrega, el encabezado de los pasos muestra un botón para salir. */
   onCancelar?: () => void
 }

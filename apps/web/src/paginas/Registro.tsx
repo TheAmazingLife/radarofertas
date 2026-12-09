@@ -1,15 +1,26 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorApi } from '../sesion/api'
 import { useSesion } from '../sesion/SesionContext'
-import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA, TITULO } from '../ui/estilos'
+import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA } from '../ui/estilos'
+import Bienvenida from './Bienvenida'
+import CampoContrasena from './CampoContrasena'
+import { DESDE_REGISTRO } from './PaginaLegal'
+import { conservarDesde, leerDesde, textoContexto } from './destino'
 
 const LARGO_MINIMO = 8
 
+// De la cuenta solo se piden el correo y la contraseña (Ley 21.719, PRD).
 export default function Registro() {
   const { registrar } = useSesion()
   const navegar = useNavigate()
+  const ubicacion = useLocation()
+  // Al terminar vuelve a la pantalla de la que venía, igual que al ingresar.
+  const desde = leerDesde(ubicacion.state)
+  const estado = conservarDesde(desde)
+  // Para que términos y privacidad ofrezcan volver aquí.
+  const estadoLegal = { ...estado, [DESDE_REGISTRO]: true }
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -39,7 +50,7 @@ export default function Registro() {
     setEnviando(true)
     try {
       await registrar(email, password, aceptaTerminos)
-      navegar('/', { replace: true })
+      navegar(desde ?? '/', { replace: true })
     } catch (causa) {
       setYaExiste(causa instanceof ErrorApi && causa.codigo === 409)
       setError(causa instanceof ErrorApi ? causa.message : 'Ocurrió un error. Inténtalo de nuevo.')
@@ -50,10 +61,11 @@ export default function Registro() {
 
   return (
     <section className={PAGINA}>
-      <h2 className={TITULO}>Crear cuenta</h2>
-      <p className="text-body-md text-on-surface-variant">
-        Solo te pedimos un correo y una contraseña.
-      </p>
+      <Bienvenida titulo="Crear cuenta" contexto={textoContexto(desde, 'registro')}>
+        <p className="text-body-lg text-on-surface-variant">
+          Solo te pedimos un correo y una contraseña.
+        </p>
+      </Bienvenida>
 
       <form className={FORMULARIO} onSubmit={enviar} noValidate>
         <label className={CAMPO}>
@@ -63,27 +75,22 @@ export default function Registro() {
             type="email"
             autoComplete="email"
             inputMode="email"
+            autoCapitalize="none"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
         </label>
 
-        <label className={CAMPO}>
-          Contraseña
-          <input
-            className={CONTROL}
-            type="password"
-            autoComplete="new-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            minLength={LARGO_MINIMO}
-            required
-          />
-          <small className="text-body-sm">Al menos {LARGO_MINIMO} caracteres.</small>
-        </label>
+        <CampoContrasena
+          valor={password}
+          onCambio={setPassword}
+          autoComplete="new-password"
+          minLength={LARGO_MINIMO}
+          ayuda={`Al menos ${LARGO_MINIMO} caracteres.`}
+        />
 
-        <label className="flex min-h-12 items-center gap-3 text-body-md">
+        <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-surface-container-low px-4 py-3 text-body-md">
           <input
             className="size-6 shrink-0 accent-primary"
             type="checkbox"
@@ -92,11 +99,11 @@ export default function Registro() {
           />
           <span>
             Acepto los{' '}
-            <Link className={ENLACE} to="/terminos">
+            <Link className={ENLACE} to="/terminos" state={estadoLegal}>
               términos
             </Link>{' '}
             y la{' '}
-            <Link className={ENLACE} to="/privacidad">
+            <Link className={ENLACE} to="/privacidad" state={estadoLegal}>
               política de privacidad
             </Link>
             .
@@ -107,21 +114,26 @@ export default function Registro() {
           <p className={ERROR} role="alert">
             {error}{' '}
             {yaExiste && (
-              <Link className={ENLACE} to="/ingresar">
+              <Link className={ENLACE} to="/ingresar" state={estado} replace>
                 Ir a ingresar
               </Link>
             )}
           </p>
         )}
 
-        <button className={BOTON_PRIMARIO} type="submit" disabled={enviando}>
+        <button className={`${BOTON_PRIMARIO} mt-space-sm min-h-14 w-full`} type="submit" disabled={enviando}>
           {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
         </button>
       </form>
 
-      <p className="text-body-md text-on-surface-variant">
+      <p className="text-center text-body-md text-on-surface-variant">
         ¿Ya tienes cuenta?{' '}
-        <Link className={ENLACE} to="/ingresar">
+        <Link
+          className={`${ENLACE} inline-flex min-h-12 items-center`}
+          to="/ingresar"
+          state={estado}
+          replace
+        >
           Ingresar
         </Link>
       </p>

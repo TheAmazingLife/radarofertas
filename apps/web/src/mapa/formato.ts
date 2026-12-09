@@ -38,3 +38,17 @@ export function formatearTiempoTranscurrido(
   }
   return `hace ${Math.floor(minutos / 60)} h`
 }
+
+const UNA_HORA_MS = 60 * 60 * 1000
+
+/** Si queda menos de una hora de vigencia: la pastilla pasa a rojo (RF-5). */
+export function porVencer(expiresAt: string, ahora: Date = new Date()): boolean {
+  return new Date(expiresAt).getTime() - ahora.getTime() < UNA_HORA_MS
+}
+
+/** Colores de la pastilla de vigencia: ámbar o, si está por vencer, rojo. */
+export function clasesVigencia(expiresAt: string, ahora: Date = new Date()): string {
+  return porVencer(expiresAt, ahora)
+    ? 'bg-error-container text-on-error-container'
+    : 'bg-tertiary-fixed text-on-tertiary-fixed'
+}
