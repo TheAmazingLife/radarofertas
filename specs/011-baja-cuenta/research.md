@@ -46,17 +46,12 @@ Decisiones de plan. Lo que el PRD ya decide se cita y no se reabre: la retenció
 - **Decisión**: ambos se permiten, como dicen los supuestos de la spec. No se agrega ninguna verificación.
 - **Consecuencias**: sin moderadores, la cola de aprobación queda sin quien la atienda hasta que alguien asigne el rol directamente en la base (el MVP no tiene pantalla para asignar roles). Una cuenta suspendida puede darse de baja y volver con el mismo correo sin su historial; hoy basta otro correo para lo mismo (P-31). Ambos **Por confirmar** con el equipo.
 
-## D7. PWA: pantalla "Mi cuenta" en archivos nuevos
+## D7. PWA: solo la función cliente; la pantalla es del rediseño (ADR-010)
 
-- **Decisión**:
-  - `apps/web/src/cuenta/api.ts`: `eliminarCuenta(password)` sobre `pedirConSesion`, con método `DELETE`. Un 401 cierra la sesión local como cualquier solicitud protegida; un 403 solo entrega el mensaje.
-  - `apps/web/src/cuenta/MiCuenta.tsx`: pantalla `/cuenta` (tras `RequiereSesion`) con el correo de la cuenta y la sección "Eliminar mi cuenta": qué se borra, que no se puede deshacer y el campo de contraseña. Al terminar navega a `/` con `state: { cuentaEliminada: true }` y después cierra la sesión local, en ese orden, para que `RequiereSesion` no la mande a `/ingresar`.
-  - `apps/web/src/cuenta/AvisoCuentaEliminada.tsx`: aviso flotante que aparece cuando la navegación trae `cuentaEliminada` y se cierra con un botón, que limpia ese estado para que no reaparezca al recargar.
-- **Archivos existentes que se tocan** (mínimo, por el rediseño visual en curso, ADR-010):
-  - `apps/web/src/App.tsx`: la ruta `/cuenta` y el aviso.
-  - `apps/web/src/shell/Encabezado.tsx`: el enlace "Cuenta" junto a "Salir", con el mismo estilo que "Moderación".
-  - `apps/web/src/sesion/api.ts`: `pedir` devuelve `undefined` ante un 204, que no trae JSON. Sin cambio visual.
-- **Alternativas**: el enlace en la página de privacidad (que hoy dice "Texto por redactar" y quien tiene sesión no visita); un aviso que lea `Mapa.tsx` (más conflicto con el rediseño).
+- **Decisión**: esta rama entrega `apps/web/src/cuenta/api.ts` con `eliminarCuenta(contrasena)` y su prueba. Usa `pedirConSesion` con `DELETE /auth/cuenta`: un 401 cierra la sesión local como cualquier solicitud protegida; un 403 (contraseña errada) solo rechaza con un `ErrorApi` cuyo `message` es el texto de la API. Al resolver, quien llama debe cerrar la sesión local (`cerrar()` de `useSesion`) y volver al mapa con un aviso.
+- **204 sin tocar `sesion/api.ts`**: `pedir` intenta leer JSON en toda respuesta exitosa y un 204 no trae cuerpo. `eliminarCuenta` descarta ese único error que no es `ErrorApi`, que solo puede ocurrir tras una respuesta exitosa (los errores de red y los códigos de error ya llegan como `ErrorApi`). Si el equipo prefiere, `pedir` puede aceptar 204 de forma general en un cambio aparte.
+- **Pantalla**: la pantalla de cuenta (`/cuenta`, perfil) con "Eliminar mi cuenta", la confirmación por contraseña y el aviso al volver al mapa la construye la sesión del rediseño visual (ADR-010), por decisión del coordinador del 09-12-2026. Una primera versión con pantalla propia, enlace en la barra y aviso se hizo y se retiró de esta rama antes de integrar; su recorrido contra una API falsa confirmó el orden que la pantalla debe seguir: navegar al mapa primero y cerrar la sesión después, para que `RequiereSesion` no lleve a `/ingresar`.
+- **Archivos existentes de `apps/web` que se tocan**: ninguno.
 
 ## D8. Sin migración
 

@@ -6,7 +6,7 @@
 
 ## Summary
 
-Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §8.4 y §11; SRS §5.3; Ley 21.719). La API expone `DELETE /auth/cuenta`: verifica la contraseña (403 si no coincide), borra las fotos de las ofertas de la cuenta en el almacén y después borra la fila `usuario`, que arrastra por cascada sus ofertas, reportes, confirmaciones y eventos. Si una foto no se puede borrar, la baja sigue y la foto queda para el barrido de huérfanas de la purga (009). La sesión de la cuenta eliminada deja de servir porque `cuenta_actual` ya relee la cuenta en cada solicitud. La PWA suma una pantalla "Mi cuenta" con la opción "Eliminar mi cuenta", que cierra la sesión local y vuelve al mapa con un aviso. Las decisiones están en [research.md](research.md).
+Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §8.4 y §11; SRS §5.3; Ley 21.719). La API expone `DELETE /auth/cuenta`: verifica la contraseña (403 si no coincide), borra las fotos de las ofertas de la cuenta en el almacén y después borra la fila `usuario`, que arrastra por cascada sus ofertas, reportes, confirmaciones y eventos. Si una foto no se puede borrar, la baja sigue y la foto queda para el barrido de huérfanas de la purga (009). La sesión de la cuenta eliminada deja de servir porque `cuenta_actual` ya relee la cuenta en cada solicitud. En la PWA, esta rama entrega solo la función cliente `eliminarCuenta(contrasena)`; la pantalla `/cuenta` con "Eliminar mi cuenta" la construye el rediseño visual (ADR-010). Las decisiones están en [research.md](research.md).
 
 ## Technical Context
 
@@ -26,7 +26,7 @@ Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §
 
 **Constraints**: sin transacción abierta mientras se llama a R2 (como la purga, 009); sin correo, id, contraseña ni token en los logs (constitución II); la baja no depende de que R2 responda (research D3)
 
-**Scale/Scope**: un módulo (`app/baja.py`), un router (`app/routers/cuenta.py`), una línea en `app/main.py`; en la PWA, tres archivos nuevos en `src/cuenta/` y cambios de pocas líneas en `App.tsx`, `shell/Encabezado.tsx` y `sesion/api.ts`
+**Scale/Scope**: un módulo (`app/baja.py`), un router (`app/routers/cuenta.py`), una línea en `app/main.py`; en la PWA, un archivo nuevo (`src/cuenta/api.ts`) con su prueba; ningún archivo existente de `apps/web` cambia
 
 ## Constitution Check
 
@@ -71,15 +71,10 @@ apps/api/
 └── tests/test_baja_cuenta.py      # integración y unitarias
 
 apps/web/src/
-├── cuenta/api.ts (+ api.test.ts)  # eliminarCuenta
-├── cuenta/MiCuenta.tsx            # pantalla /cuenta con "Eliminar mi cuenta"
-├── cuenta/AvisoCuentaEliminada.tsx (+ aviso.ts, aviso.test.ts)  # aviso al volver al mapa
-├── sesion/api.ts                  # pedir() acepta 204
-├── shell/Encabezado.tsx           # enlace "Cuenta"
-└── App.tsx                        # ruta /cuenta y aviso
+└── cuenta/api.ts (+ api.test.ts)  # eliminarCuenta(contrasena); la pantalla es de ADR-010
 ```
 
-**Structure Decision**: estructura existente. La regla de borrado va en un módulo propio (`baja.py`), como la purga, para probarla sin HTTP; la ruta va en un router propio para no editar `routers/auth.py`. En la PWA todo lo visual va en `src/cuenta/` para no chocar con el rediseño en curso (ADR-010).
+**Structure Decision**: estructura existente. La regla de borrado va en un módulo propio (`baja.py`), como la purga, para probarla sin HTTP; la ruta va en un router propio para no editar `routers/auth.py`. En la PWA solo va la función cliente, en un archivo nuevo: la pantalla la hace el rediseño en curso (ADR-010).
 
 ## Complexity Tracking
 

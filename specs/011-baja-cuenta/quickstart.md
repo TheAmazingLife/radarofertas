@@ -19,13 +19,15 @@ cd apps/web && npm test && npm run lint && npm run typecheck && npm run build
 | H3-1 a H3-3, FR-005, FR-007, FR-008 | Cuenta suspendida (a mano y por evento) y moderadora → 204; la oferta revisada queda con `revisado_por` nulo |
 | Casos borde, FR-004 | Almacén que falla → 204 y la cuenta se borra; almacén sin configurar → 503 sin borrar; oferta publicada durante la baja (unitaria de `baja.py`) |
 | FR-010, SC-005 | El log de la baja no contiene correo, id, contraseña ni token |
-| FR-012, FR-013 | `apps/web/src/cuenta/api.test.ts` y `aviso.test.ts`: 204 resuelve; 403 no cierra la sesión; 401 sí; el aviso se muestra solo con `cuentaEliminada` |
+| FR-013 (cliente) | `apps/web/src/cuenta/api.test.ts`: 204 resuelve; 403 entrega el mensaje y no cierra la sesión; 401 sí la cierra |
 
 ## Manual (navegador)
 
-1. Con sesión abierta, tocar "Cuenta" en la barra superior: se ve el correo y la sección "Eliminar mi cuenta".
+Requiere la pantalla de cuenta del rediseño visual (ADR-010), que usa `eliminarCuenta`.
+
+1. Con sesión abierta, abrir la pantalla de cuenta: se ve el correo y la sección "Eliminar mi cuenta".
 2. Escribir una contraseña errada y confirmar: aparece "La contraseña no es correcta." y la sesión sigue abierta.
-3. Publicar una oferta, volver a "Cuenta", escribir la contraseña correcta y confirmar: la app vuelve al mapa con el aviso "Tu cuenta se eliminó…", la barra muestra "Ingresar" y la oferta ya no aparece en la cola del moderador.
+3. Publicar una oferta, volver a la pantalla de cuenta, escribir la contraseña correcta y confirmar: la app vuelve al mapa con el aviso "Tu cuenta se eliminó…", la barra muestra "Ingresar" y la oferta ya no aparece en la cola del moderador.
 4. Intentar ingresar con el mismo correo y contraseña: "El correo o la contraseña no son correctos."
 
 Estado de la validación manual: **Por confirmar** (no se ha recorrido en un navegador; necesita la API y la base locales).

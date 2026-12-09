@@ -8,7 +8,9 @@
 
 Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o comprobación anotada).
 
-**Evidencia local (09-12-2026)**: Flake8 sin errores; Pytest con las 6 unitarias de `baja.py` en verde y las 16 de integración omitidas (en el equipo no hay Docker; corren en el CI). PWA: ESLint, `tsc`, Vitest (180 pruebas, 12 nuevas en `cuenta/`) y build en verde. T001: claves foráneas verificadas leyendo `0001` (cascada en `oferta.user_id`, `reporte.user_id`, `confirmacion.user_id`, `evento_emisor.user_id`; `set null` en `oferta.revisado_por`); `0002` y `0004` no las cambian. T007 y T008: recorrido en un navegador contra una API falsa local (no la API real): contraseña errada muestra "La contraseña no es correcta." y la sesión sigue; la correcta vuelve al mapa con el aviso, la barra muestra "Ingresar", el token local se borra y al cerrar el aviso se limpia el estado de la navegación.
+**Evidencia local (09-12-2026)**: Flake8 sin errores; Pytest con las 6 unitarias de `baja.py` en verde y las 16 de integración omitidas (en el equipo no hay Docker; corren en el CI). PWA: ESLint, `tsc`, Vitest (173 pruebas, 5 nuevas en `cuenta/api.test.ts`) y build en verde. T001: claves foráneas verificadas leyendo `0001` (cascada en `oferta.user_id`, `reporte.user_id`, `confirmacion.user_id`, `evento_emisor.user_id`; `set null` en `oferta.revisado_por`); `0002` y `0004` no las cambian.
+
+**Evidencia del CI (09-12-2026)**: PR #39, corrida 48247279174 de GitHub Actions: Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 257 pruebas en verde, las 22 de `test_baja_cuenta.py` incluidas; cobertura de `baja.py` 100 % y de `routers/cuenta.py` 90 %. La PWA también en verde. Esa corrida incluía la primera versión de la pantalla, retirada después (T007, T008); la API no cambió y el CI se volvió a correr tras retirarla (ver el PR).
 
 ## Phase 1: Setup
 
@@ -24,12 +26,12 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Independent Test**: una cuenta con oferta, reporte y confirmación se da de baja; no queda nada suyo y su token da 401.
 
-- [ ] T003 [P] [US1] Pruebas de integración en `apps/api/tests/test_baja_cuenta.py`: 204 y borrado de cuenta, ofertas en los cuatro estados, fotos, reportes, confirmaciones y eventos; lo ajeno se conserva; token anterior → 401 en `/auth/yo`, `POST /ofertas` y otra baja; inicio de sesión → 401; registro con el mismo correo → 201; log sin correo, id, contraseña ni token
+- [X] T003 [P] [US1] Pruebas de integración en `apps/api/tests/test_baja_cuenta.py`: 204 y borrado de cuenta, ofertas en los cuatro estados, fotos, reportes, confirmaciones y eventos; lo ajeno se conserva; token anterior → 401 en `/auth/yo`, `POST /ofertas` y otra baja; inicio de sesión → 401; registro con el mismo correo → 201; log sin correo, id, contraseña ni token
 - [X] T004 [P] [US1] Pruebas unitarias de `baja.py` en `apps/api/tests/test_baja_cuenta.py` con conexión y almacén falsos: R2 que lanza excepción, ofertas publicadas durante la baja, cuenta ya eliminada
 - [X] T005 [US1] Crear `apps/api/app/routers/cuenta.py` con `DELETE /auth/cuenta` (research D1) y la dependencia `almacen_de_baja`; registrarlo en `apps/api/app/main.py`
-- [X] T006 [P] [US1] `pedir` acepta 204 sin cuerpo en `apps/web/src/sesion/api.ts`; cliente `eliminarCuenta` en `apps/web/src/cuenta/api.ts` con pruebas en `apps/web/src/cuenta/api.test.ts`
-- [X] T007 [US1] Pantalla `apps/web/src/cuenta/MiCuenta.tsx` (ruta `/cuenta` tras `RequiereSesion` en `apps/web/src/App.tsx`) y enlace "Cuenta" en `apps/web/src/shell/Encabezado.tsx`
-- [X] T008 [US1] Aviso `apps/web/src/cuenta/AvisoCuentaEliminada.tsx` con la lógica en `apps/web/src/cuenta/aviso.ts` (+ `aviso.test.ts`), montado en `apps/web/src/App.tsx`
+- [X] T006 [P] [US1] Cliente `eliminarCuenta(contrasena)` en `apps/web/src/cuenta/api.ts`, que acepta el 204 sin editar `sesion/api.ts`, con pruebas en `apps/web/src/cuenta/api.test.ts` (research D7)
+- [ ] T007 [US1] ~~Pantalla `/cuenta` y enlace en la barra~~ **Pasa al rediseño visual (ADR-010)** por decisión del coordinador (09-12-2026); la pantalla usa `eliminarCuenta` (research D7)
+- [ ] T008 [US1] ~~Aviso al volver al mapa~~ **Pasa al rediseño visual (ADR-010)**, junto con T007
 
 ## Phase 4: User Story 2 — Confirmar con la contraseña (P1)
 
@@ -37,8 +39,8 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Independent Test**: baja con contraseña errada → 403, todo intacto y `/auth/yo` sigue respondiendo 200.
 
-- [ ] T009 [P] [US2] Pruebas en `apps/api/tests/test_baja_cuenta.py`: contraseña errada → 403 sin borrar nada (ni la foto) y la sesión sigue; sin sesión → 401; sin contraseña o con más de 128 caracteres → 422; almacén sin configurar → 503 sin borrar
-- [ ] T010 [US2] 403 "La contraseña no es correcta." en `apps/api/app/routers/cuenta.py` (research D2); en la PWA, `MiCuenta.tsx` muestra el mensaje y la sesión sigue (cubierto por `cuenta/api.test.ts`)
+- [X] T009 [P] [US2] Pruebas en `apps/api/tests/test_baja_cuenta.py`: contraseña errada → 403 sin borrar nada (ni la foto) y la sesión sigue; sin sesión → 401; sin contraseña o con más de 128 caracteres → 422; almacén sin configurar → 503 sin borrar
+- [X] T010 [US2] 403 "La contraseña no es correcta." en `apps/api/app/routers/cuenta.py` (research D2); en la PWA, `eliminarCuenta` rechaza con el mensaje y no cierra la sesión (cubierto por `cuenta/api.test.ts`)
 
 ## Phase 5: User Story 3 — Cuentas suspendidas y moderadoras (P2)
 
@@ -46,16 +48,16 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Independent Test**: una cuenta suspendida y una moderadora se dan de baja; la oferta revisada queda con `revisado_por` nulo.
 
-- [ ] T011 [P] [US3] Pruebas en `apps/api/tests/test_baja_cuenta.py`: suspendida a mano y por evento `suspension` → 204; moderadora (también la única) → 204 y la oferta ajena que revisó sigue con `revisado_por` nulo
+- [X] T011 [P] [US3] Pruebas en `apps/api/tests/test_baja_cuenta.py`: suspendida a mano y por evento `suspension` → 204; moderadora (también la única) → 204 y la oferta ajena que revisó sigue con `revisado_por` nulo
 
 ## Phase 6: Polish
 
 - [X] T012 [P] Agregar la fila de la 011 en `specs/README.md`
-- [ ] T013 Flake8 y Pytest (API), ESLint, typecheck, Vitest y build (PWA) en verde en local; Pytest de integración en verde en el CI
+- [X] T013 Flake8 y Pytest (API), ESLint, typecheck, Vitest y build (PWA) en verde en local; Pytest de integración en verde en el CI
 - [ ] T014 Recorrido manual del `quickstart.md` en un navegador (necesita API y base locales)
 
 ## Dependencies & Execution Order
 
 - T001 → T002 → T005. T003, T004, T009 y T011 se escriben en paralelo con T005 y corren en el CI.
-- T006 → T007 → T008 (la pantalla usa el cliente; el aviso lo dispara la pantalla).
-- La API (fase 3) y la PWA (T006 a T008) son independientes hasta el recorrido manual (T014).
+- T006 → T007 y T008, que hace el rediseño (ADR-010).
+- El recorrido manual (T014) necesita la pantalla del rediseño.

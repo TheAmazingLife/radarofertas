@@ -109,7 +109,7 @@ El derecho de supresión no depende del estado ni del rol de la cuenta. Una cuen
 - **SC-003**: Con una contraseña errada, el 100 % de los intentos dejan la cuenta y sus datos intactos y la sesión abierta.
 - **SC-004**: El 100 % de las solicitudes con la sesión de una cuenta eliminada se rechazan como sesión no válida.
 - **SC-005**: Ningún registro de operación de la baja contiene el correo, el identificador de la cuenta, la contraseña ni el token.
-- **SC-006**: Una persona con sesión llega a "Eliminar mi cuenta" desde la barra superior y completa la baja sin salir de la aplicación. El tiempo que toma queda **Por confirmar** (no se ha medido con usuarios).
+- **SC-006**: Una persona con sesión llega a "Eliminar mi cuenta" desde su pantalla de cuenta y completa la baja sin salir de la aplicación. El tiempo que toma queda **Por confirmar** (no se ha medido con usuarios).
 
 ## Assumptions
 
@@ -119,7 +119,7 @@ Supuestos fijados por el coordinador del equipo al encargar la especificación, 
 - **Borrado físico e inmediato** de la cuenta, sus ofertas con sus fotos, sus reportes, sus confirmaciones y sus eventos. No queda nada en la base (minimización, Ley 21.719) y no se guarda un registro con el correo.
 - **Una cuenta suspendida también puede darse de baja** (derecho de supresión). El riesgo de que se dé de baja y se registre de nuevo con el mismo correo para evadir la suspensión es un **riesgo aceptado**, **Por confirmar** con el equipo.
 - **Un moderador puede darse de baja**, aunque sea el último. **Por confirmar** con el equipo: si no queda ningún moderador, las ofertas pendientes no se aprueban hasta que alguien asigne el rol en la base.
-- **PWA**: la opción "Eliminar mi cuenta" vive en una pantalla nueva de cuenta, con confirmación por contraseña; cierra la sesión local y vuelve al mapa con un aviso. Para no chocar con el rediseño visual en curso (ADR-010), la interfaz va en archivos nuevos y se tocan lo mínimo los existentes.
+- **PWA**: la opción "Eliminar mi cuenta" vive en la pantalla de cuenta (perfil, `/cuenta`), con confirmación por contraseña; cierra la sesión local y vuelve al mapa con un aviso. **Esa pantalla la construye el rediseño visual (ADR-010)**, no esta rama, por decisión del coordinador del 09-12-2026, para no chocar con él. Esta especificación entrega la API y la función cliente `eliminarCuenta(contrasena)` en `apps/web/src/cuenta/api.ts`; FR-011, FR-012, FR-013 y SC-006 se cumplen cuando el rediseño use esa función.
 - **Esquema**: las claves foráneas de la `0001` ya borran en cascada `oferta`, `reporte`, `confirmacion` y `evento_emisor` al borrar `usuario`, y ponen en nulo `oferta.revisado_por`. No se necesita migración.
 - **Respaldos**: la baja no toca los respaldos de R2, que caducan a los 7 días (ADR-007). Esta retención residual hay que declararla en la política de privacidad; el texto lo redacta el equipo (**Por confirmar**).
 - **Fuera de alcance**: verificación de correo y recuperación de contraseña (P-31), eliminación de cuentas inactivas (P-43), retiro de una sola foto a pedido (PRD §11) y portabilidad (P-27).
