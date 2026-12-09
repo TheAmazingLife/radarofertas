@@ -1,4 +1,4 @@
-import { Hourglass } from 'lucide-react'
+import { Hourglass, TriangleAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { CapturaOferta } from '../captura'
@@ -7,10 +7,15 @@ import { useSesion } from '../sesion/SesionContext'
 import { borradorNuevo, descartarBorrador, guardarBorrador, leerBorrador } from './borrador'
 import type { Borrador } from './borrador'
 import { BOTON_PRIMARIO, ENLACE, ERROR, PAGINA, TITULO } from '../ui/estilos'
+import { avisoAdvertencias, textoSuspension } from './aviso'
 import { FormularioOferta } from './FormularioOferta'
 
 // Pantalla /publicar (especificación 003, RF-3): captura (002) → formulario →
 // "Tu oferta está en revisión". Se monta dentro de <RequiereSesion>.
+//
+// Aviso a quien publica (especificación 008, P-33): al entrar y después de
+// publicar se vuelve a leer la cuenta, para mostrar las advertencias o hasta
+// cuándo rige una suspensión.
 
 type Paso =
   | { tipo: 'captura'; pasoInicial: 'foto' | 'ubicacion'; inicial?: Partial<ResultadoCaptura> }
@@ -18,7 +23,13 @@ type Paso =
   | { tipo: 'enviada' }
 
 export default function Publicar() {
-  const { cuenta } = useSesion()
+  const { cuenta, refrescar } = useSesion()
+
+  // Al entrar: el estado de la cuenta puede haber cambiado desde que se abrió
+  // la sesión (advertencias o suspensión).
+  useEffect(() => {
+    void refrescar()
+  }, [refrescar])
 
   if (cuenta === null) {
     return null // RequiereSesion ya redirige a /ingresar.
@@ -29,7 +40,7 @@ export default function Publicar() {
       <section className={PAGINA}>
         <h2 className={TITULO}>Publicar una oferta</h2>
         <p className={ERROR} role="alert">
-          Tu cuenta está suspendida y no puede publicar ofertas.
+          {textoSuspension(cuenta)}
         </p>
         <Link className={ENLACE} to="/">
           Volver al mapa
@@ -38,10 +49,34 @@ export default function Publicar() {
     )
   }
   // La key reinicia la pantalla si cambia la cuenta.
-  return <PublicarConCuenta key={cuenta.id} cuentaId={cuenta.id} />
+  return (
+    <>
+      <AvisoAdvertencias texto={avisoAdvertencias(cuenta)} />
+      <PublicarConCuenta key={cuenta.id} cuentaId={cuenta.id} onPublicada={refrescar} />
+    </>
+  )
 }
 
-function PublicarConCuenta({ cuentaId }: { cuentaId: string }) {
+function AvisoAdvertencias({ texto }: { texto: string | null }) {
+  if (texto === null) return null
+  return (
+    <p
+      className="mx-gutter mt-space-sm flex items-start gap-2 rounded-xl bg-tertiary-fixed px-3 py-3 text-body-md text-on-tertiary-fixed"
+      role="status"
+    >
+      <TriangleAlert aria-hidden="true" className="mt-0.5 shrink-0" size={18} />
+      {texto}
+    </p>
+  )
+}
+
+function PublicarConCuenta({
+  cuentaId,
+  onPublicada,
+}: {
+  cuentaId: string
+  onPublicada: () => Promise<void>
+}) {
   const navegar = useNavigate()
   const [borrador, setBorrador] = useState<Borrador>(() => leerBorrador(cuentaId))
   const [paso, setPaso] = useState<Paso>(() =>
@@ -112,6 +147,7 @@ function PublicarConCuenta({ cuentaId }: { cuentaId: string }) {
       // Misma foto, otro pin (RF-3 EX-2; contrato 002 → 003).
       onMoverPin={() => setPaso({ tipo: 'captura', pasoInicial: 'ubicacion', inicial: captura })}
       onPublicada={() => {
+        void onPublicada()
         descartarBorrador()
         setBorrador(borradorNuevo(cuentaId))
         setPaso({ tipo: 'enviada' })
