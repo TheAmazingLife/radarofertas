@@ -175,7 +175,7 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
   )
 ] <tab-instrumentos-validacion>
 
-Dos ajustes quedaron sin resolver en el diseño de la validación y se deben resolver antes de aplicarla: si el T1 de 30 s incluye el registro o solo la publicación (P-41), y que T2 pide filtrar por categoría, que es RF-6, un Should no construido (spec 010). Con el sistema actual, T2 se puede hacer recorriendo el mapa o la lista y abriendo la ficha.
+Dos ajustes quedaron sin resolver en el diseño de la validación y se deben resolver antes de aplicarla: si el T1 de 30 s incluye el registro o solo la publicación (P-41), y que T2 pide filtrar por categoría, que es RF-6, un Should que no está en `main`: está en construcción en el rediseño de ADR-010, sin integrar (spec 010). Con el sistema actual, T2 se puede hacer recorriendo el mapa o la lista y abriendo la ficha.
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo E · Manual de instalación] <anexo-instalacion>
@@ -280,7 +280,7 @@ El manual describe el sistema construido en `main`, por perfil (PRD §2.2). Los 
 + _Datos_: categoría y una descripción o precio de hasta 140 caracteres. «Publicar la rebaja» envía la oferta, que queda «en revisión» hasta que un moderador la apruebe. Cada oferta dura 24 h desde su publicación.
 Se pueden publicar hasta 3 ofertas en 10 minutos; la cuarta recibe el aviso «Llegaste al límite de 3 publicaciones en 10 minutos. Podrás publicar de nuevo en …», con los minutos que faltan (RF-11; `app/control_cuenta.py`).
 
-*F.4 Reportar una oferta.* En la ficha, «Reportar esta oferta» pregunta «¿Qué pasa con esta oferta?» con cuatro motivos: «Agotada», «Precio falso», «Spam» y «Contenido inapropiado». «Enviar reporte» lo registra y muestra «Gracias. Tu reporte quedó registrado.». Sin sesión, la ficha pide ingresar. No se puede reportar una oferta propia ni reportar dos veces la misma. Con tres reportes de cuentas distintas la oferta se oculta, y un reporte por contenido inapropiado la oculta de inmediato hasta que un moderador decida (RF-9; RB-5, P-34). Confirmar «Sigue disponible» (RF-8) es un Should no construido (spec 010).
+*F.4 Reportar una oferta.* En la ficha, «Reportar esta oferta» pregunta «¿Qué pasa con esta oferta?» con cuatro motivos: «Agotada», «Precio falso», «Spam» y «Contenido inapropiado». «Enviar reporte» lo registra y muestra «Gracias. Tu reporte quedó registrado.». Sin sesión, la ficha pide ingresar. No se puede reportar una oferta propia ni reportar dos veces la misma. Con tres reportes de cuentas distintas la oferta se oculta, y un reporte por contenido inapropiado la oculta de inmediato hasta que un moderador decida (RF-9; RB-5, P-34). Con la sesión abierta, «Sigue disponible» en la ficha suma una confirmación y muestra cuántas personas dicen que sigue disponible; cada cuenta confirma una vez y no puede confirmar su propia oferta. La ficha sigue advirtiendo que la disponibilidad no está garantizada (RF-8; spec 010, research D3 a D5). Está en `main` desde el 09-12-2026, pero no en la versión publicada.
 
 *F.5 Advertencias y suspensión.* Cada oferta propia ocultada por tres reportes suma una advertencia, salvo que todos digan «Agotada» (RB-7). Con dos advertencias en las últimas 24 h, «Publicar» avisa: «Tienes 2 advertencias en las últimas 24 horas porque la comunidad reportó ofertas tuyas. Con una más, no podrás publicar durante 7 días.». La tercera suspende la cuenta 7 días, y la suspensión se levanta sola. Mientras dura, «Publicar» muestra «Tu cuenta no puede publicar ofertas hasta el …», con la fecha de término. Una cuenta suspendida puede seguir explorando y reportando (RF-13; P-12, P-13; spec 008, research D2).
 
@@ -317,10 +317,14 @@ FastAPI genera el contrato OpenAPI completo a partir del código y lo publica en
     [`POST /moderacion/revisiones/{id}/suspender`], [Moderador], [Confirma el reporte: suspende 7 días a quien publicó y devuelve `suspendida_hasta`], [401; 403; 404 si no hay revisión pendiente; 503],
     [`POST /moderacion/revisiones/{id}/restaurar`], [Moderador], [Desestima el reporte inapropiado: la cuenta sigue habilitada y la oferta vuelve a `aprobada`, salvo que tenga tres reportes que cuentan], [Las mismas de suspender],
     [`POST /purga` y `GET /purga`], [Token `PURGA_TOKEN` o `CRON_SECRET`], [Purga las ofertas vencidas o con 24 h, sus fotos, los eventos de más de 90 días y las fotos huérfanas; responde solo conteos y `alerta`. `POST` lo usa el workflow y `GET`, el cron de Vercel (RF-10; spec 009, research D1 y D7)], [401 si el token no es válido; 503 si no hay ningún token configurado],
+    [`GET /ofertas/{id}/confirmaciones`], [Público], [Contador de confirmaciones de una oferta aprobada y vigente y, con sesión, si esa cuenta ya confirmó (RF-8; spec 010, research D2)], [404 si no existe, no está aprobada o venció; 503],
+    [`POST /ofertas/{id}/confirmaciones`], [Sesión], [Confirma que la oferta sigue disponible y devuelve el contador. No exige cuenta activa (spec 010, research D3 y D4)], [401; 403 si la oferta es propia; 404; 409 si la cuenta ya la confirmó; 503],
+    [`DELETE /auth/cuenta`], [Sesión], [Baja voluntaria con la contraseña en el cuerpo: borra la cuenta, sus ofertas con sus fotos, sus reportes, sus confirmaciones y sus eventos; responde 204. Acepta cuentas suspendidas y moderadoras (spec 011, research D1 a D3)], [401 sin sesión o con la contraseña errada (sin borrar nada); 422 sin contraseña; 503],
+    [`GET /cuenta/ofertas`], [Sesión], [Ofertas propias creadas hace menos de 25 h, en cualquier estado, con `en_revision` y `vigente`, de la más reciente a la más antigua, hasta 100. Sin datos de otras cuentas ni motivo de rechazo (spec 012, research D2 a D5)], [401; 503],
   )
 ] <tab-anexo-api>
 
-Las rutas de reportes, revisiones y purga llegaron a `main` el 09-12-2026 (PR \#26 y \#28; `apps/api/app/routers/reportes.py` y `purga.py`) y no están en la API publicada. Sin la `0004` aplicada en Supabase, las de reportes y revisiones responderían 503 (PR \#26).
+Las rutas de reportes, revisiones y purga llegaron a `main` el 09-12-2026 (PR \#26 y \#28; `apps/api/app/routers/reportes.py` y `purga.py`) y no están en la API publicada. Sin la `0004` aplicada en Supabase, las de reportes y revisiones responderían 503 (PR \#26). Las de confirmaciones, baja de cuenta y Mis publicaciones llegaron a `main` el 09-12-2026 (PR \#38 a \#40; `confirmaciones.py`, `cuenta.py` y `mis_ofertas.py`), sin migración, y no están en la API publicada.
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo H · Bitácora semanal del equipo y actas de reunión] <anexo-bitacora>
@@ -359,6 +363,9 @@ La bitácora de E1 tiene tres reuniones con quién las condujo (SRS Anexo C). De
     [09-12-2026], [Especificación 008: reportes, límite de publicaciones y advertencias (RF-9, RF-11, RF-13; PR \#26)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main`; falta aplicar la `0004` en Supabase, desplegar y el recorrido manual (T018)],
     [09-12-2026], [Especificación 009: purga cada 30 min y respaldo horario (RF-10, RNF-D-2; PR \#28)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main`; faltan los secretos (T025) y la validación en producción (T026)],
     [09-12-2026], [PWA instalable (PR \#30) y datos sintéticos de demostración para la base local (PR \#31)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main`; la PWA instalable, sin desplegar ni probar en teléfonos],
+    [09-12-2026], [Especificación 010, solo RF-8: confirmación «Sigue disponible» (PR \#38). RF-6 y RF-12 pasan al rediseño de ADR-010], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main`; falta el recorrido en un navegador (T008) y desplegar],
+    [09-12-2026], [Especificación 011: baja voluntaria de cuenta (PR \#39); la pantalla pasa al rediseño de ADR-010], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main` solo la API; faltan la pantalla, desplegar y decidir P-44 a P-46 (PRD §13.2)],
+    [09-12-2026], [P-33 reabierta en lo de la vista propia; especificación 012: API de «Mis publicaciones» (PR \#40) (PRD §13.5, C-22)], [Cuenta de git `TheAmazingLife`; integró la cuenta de J. San Martín], [—], [En `main` solo la API; faltan la pantalla en el rediseño y desplegar],
   )
 ] <tab-bitacora>
 
