@@ -33,7 +33,8 @@ jobs:
   purga-respaldo:
     name: Purga y respaldo
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # Si la API se cuelga, el job no debe gastar más de 3 minutos de la cuota.
+    timeout-minutes: 3
     env:
       RESPALDAR: ${{ github.event.schedule == '17 * * * *' || inputs.respaldo == true }}
     steps:
@@ -51,7 +52,7 @@ jobs:
           # por el tope del lote (research D4). La respuesta solo trae conteos.
           for intento in 1 2 3 4 5; do
             codigo=$(curl -sS -o respuesta.json -w '%{http_code}' \
-              --max-time 120 --retry 2 --retry-all-errors \
+              --max-time 45 --retry 1 --retry-all-errors \
               -X POST -H "Authorization: Bearer $PURGA_TOKEN" "$PURGA_URL" || true)
             echo "Llamada $intento: HTTP $codigo $(cat respuesta.json 2>/dev/null || true)"
             if [ "$codigo" != "200" ]; then
@@ -59,16 +60,26 @@ jobs:
               exit 1
             fi
             if [ "$(jq -r .alerta respuesta.json)" = "true" ]; then
-              echo "::error::Hay ofertas vencidas hace más de 60 min que no se pudieron borrar (RF-10 EX-1)"
+              echo "::error::Hay ofertas vencidas hace más de 40 min que no se pudieron borrar (RF-10 EX-1)"
               exit 1
+            fi
+            if [ "$(jq -r .huerfanas_error respuesta.json)" = "true" ]; then
+              echo "::warning::No se pudo barrer las fotos huérfanas (¿el token de R2 puede listar el bucket?)"
             fi
             fallidas=$(jq -r .fotos_fallidas respuesta.json)
             if [ "$fallidas" != "0" ]; then
               echo "::warning::$fallidas fotos no se pudieron borrar; se reintenta en la próxima ejecución"
               break
             fi
-            [ "$(jq -r .quedan respuesta.json)" = "0" ] && break
+            if [ "$(jq -r .quedan respuesta.json)" = "0" ]; then
+              break
+            fi
           done
+          quedan=$(jq -r .quedan respuesta.json)
+          if [ "$quedan" != "0" ] && [ "$fallidas" = "0" ]; then
+            echo "::warning::Quedan $quedan ofertas vencidas tras 5 lotes; siguen en la próxima ejecución"
+          fi
+          exit 0
 
       - name: Descargar los scripts de respaldo
         if: always() && env.RESPALDAR == 'true'

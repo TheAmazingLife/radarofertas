@@ -181,9 +181,17 @@ def _cliente_r2(endpoint_url: str, access_key_id: str, secret_access_key: str):
         region_name="auto",
         # Sumas de verificación solo cuando se exigen (boto3 >= 1.36). Puesto
         # de memoria, no lo pide la página de Cloudflare: por confirmar (D3).
+        # Tiempos acotados: una llamada colgada a R2 no debe retener la
+        # función serverless ni el job de la purga (specs/009, research D1).
         config=Config(
             request_checksum_calculation="when_required",
             response_checksum_validation="when_required",
+            connect_timeout=5,
+            read_timeout=20,
+            # Dos intentos en total. En botocore `max_attempts` cuenta solo los
+            # reintentos (2 serían 3 intentos); `total_max_attempts` incluye el
+            # primero.
+            retries={"total_max_attempts": 2, "mode": "standard"},
         ),
     )
 
