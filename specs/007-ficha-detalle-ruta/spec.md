@@ -4,13 +4,13 @@
 
 **Created**: 2026-12-07
 
-**Status**: Implementada el 07-12-2026; validación con base y teléfonos pendiente
+**Status**: Implementada el 07-12-2026; pruebas de integración en verde, prueba en teléfonos pendiente
 
 **Input**: User description: "Ficha de detalle y ruta al local (RF-7 del PRD). Cualquier persona, sin cuenta, abre una oferta desde el mapa o la lista, ve su detalle y puede abrir la aplicación de navegación con las coordenadas del local."
 
 **Fuentes**: PRD §4.2 (RF-7 Must), §5 (RF-7), §5.1 (RF-7), §7 (RB-1, RB-9), §13.3 (P-2, P-9); `specs/005-mapa-lista/spec.md` (FR-011 y supuesto de que RF-7 queda después de E3); ADR-003 (explorar sin cuenta). Esta especificación cita los requisitos del PRD y no los reemplaza.
 
-**Contexto**: se escribió el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Must que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §14.2; informe de E4). Ese mismo día se planificó e implementó: `plan.md`, `research.md`, `data-model.md`, `contracts/` y `tasks.md`. La validación con la base local y en teléfonos reales quedó pendiente y se registra en `tasks.md`. Las decisiones marcadas **Por confirmar** no se resuelven aquí.
+**Contexto**: se escribió el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Must que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §14.2; informe de E4). Ese mismo día se planificó e implementó: `plan.md`, `research.md`, `data-model.md`, `contracts/` y `tasks.md`. Las pruebas de integración pasan contra el PostGIS local; el recorrido manual en teléfonos quedó pendiente y se registra en `tasks.md`. Las decisiones marcadas **Por confirmar** no se resuelven aquí.
 
 ## User Scenarios & Testing *(mandatory)*
 

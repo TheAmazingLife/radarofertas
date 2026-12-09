@@ -29,7 +29,7 @@ description: "Lista de tareas de la especificación 007 — Ficha de detalle y r
 
 **Purpose**: confirmar que el entorno local sirve para validar la funcionalidad.
 
-- [ ] T001 Comprobar que `docker compose up db` responde, que la API levanta en `http://localhost:8000/health` y que la PWA levanta en `http://localhost:5173`, según `AGENTS.md`
+- [x] T001 Comprobar que `docker compose up db` responde, que la API levanta en `http://localhost:8000/health` y que la PWA levanta en `http://localhost:5173`, según `AGENTS.md`
 
 ---
 
@@ -45,7 +45,7 @@ description: "Lista de tareas de la especificación 007 — Ficha de detalle y r
 - [x] T005 [P] Crear `apps/web/src/ficha/api.ts` con el tipo `OfertaDetalle` y `obtenerOferta(id)`, que distingue 404 ("Esta oferta ya no está disponible"), 503 y fallo de red; cubrirlo en `apps/web/src/ficha/api.test.ts`
 - [x] T006 [P] Crear `apps/web/src/ficha/enlace.ts` con `enlaceNavegacion(lat, lon)`, que devuelve `https://www.google.com/maps/dir/?api=1&destination={lat},{lon}`, y sus casos en `apps/web/src/ficha/enlace.test.ts` (coordenadas negativas y decimales)
 
-**Checkpoint**: el endpoint responde y los módulos puros tienen pruebas en verde. *(En este entorno no había base local: las pruebas de integración del endpoint quedaron omitidas; ver T015.)*
+**Checkpoint**: el endpoint responde y los módulos puros tienen pruebas en verde. *(Comprobado el 07-12-2026: las pruebas de integración corren contra el PostGIS de `docker compose` y pasan.)*
 
 ---
 
@@ -100,7 +100,7 @@ description: "Lista de tareas de la especificación 007 — Ficha de detalle y r
 
 **Purpose**: verificación final y cierre documental.
 
-- [x] T015 Ejecutar `python -m pytest` y `python -m flake8` en `apps/api`, y `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` en `apps/web`; corregir lo que falle. Resultado del 07-12-2026: Flake8 limpio; Pytest 59 aprobadas y 99 omitidas (sin base local, las de integración se omiten); ESLint, TypeScript, Vitest (142 pruebas) y el build, en verde
+- [x] T015 Ejecutar `python -m pytest` y `python -m flake8` en `apps/api`, y `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` en `apps/web`; corregir lo que falle. Resultado del 07-12-2026: Flake8 limpio; Pytest 158 aprobadas contra el PostGIS de `docker compose`; ESLint, TypeScript, Vitest (142 pruebas) y el build, en verde
 - [ ] T016 Recorrer los diez escenarios de `specs/007-ficha-detalle-ruta/quickstart.md` en local y anotar solo los resultados observados
 - [x] T017 Actualizar el estado de `specs/007-ficha-detalle-ruta/spec.md` y la tabla de `specs/README.md`; avisar a D. Soto para reflejar en el PRD §14.4 y §15 que RF-7 quedó construido *(la actualización de documentos está hecha; el aviso al PO queda pendiente)*
 
@@ -168,13 +168,12 @@ Task: "enlaceNavegacion en apps/web/src/ficha/enlace.ts"
 
 ## Resultado al 07-12-2026
 
-Se implementaron 14 de las 17 tareas. Las tres abiertas son verificaciones que necesitan la base local o teléfonos reales:
+Se implementaron 15 de las 17 tareas. Las dos abiertas son verificaciones que necesitan teléfonos reales o el recorrido manual de la pantalla:
 
-- **T001**: este entorno de trabajo no tiene Docker ni una base PostgreSQL local; no se pudo comprobar `docker compose up db`. La PWA se verificó con Vitest y el build, y la API con Flake8 y las pruebas que no tocan la base.
 - **T012**: no había un Android ni un iPhone disponibles para probar "Ir al local". El enlace se cubrió con pruebas unitarias, no en un dispositivo.
 - **T016**: los escenarios del quickstart que dependen de una oferta sembrada o de un teléfono no se recorrieron.
 
-Las pruebas de integración del endpoint (`test_detalle_*` y las de la 005) quedaron **omitidas** en local por falta de base; corren en el CI, donde hay un PostGIS temporal. No se marcaron como aprobadas.
+Las pruebas de integración corrieron contra el PostGIS de `docker compose` el 07-12-2026: **158 aprobadas, sin omisiones**.
 
 ## Notes
 
