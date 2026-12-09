@@ -5,8 +5,9 @@ research.md (D1 a D3). Comparte el prefijo `/auth` con `routers/auth.py`.
 
 - La exige `cuenta_actual`, que acepta cuentas suspendidas: el derecho de
   supresión no depende del estado (FR-007).
-- Una contraseña errada responde 403 y no 401: la PWA cierra la sesión ante
-  cualquier 401, y un error de tipeo no debe cerrarla (research D2).
+- Una contraseña errada responde 401 con su propio texto y no borra nada; el
+  token sigue sirviendo. El cliente de la PWA no debe tratar ese 401 como
+  sesión perdida (research D2).
 - La contraseña viaja en el cuerpo, nunca en la URL, que sí se registra.
 """
 
@@ -61,7 +62,7 @@ def eliminar_cuenta(
             raise _sin_sesion()
         if not verificar_password(fila["password_hash"], datos.password):
             raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
+                status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="La contraseña no es correcta.",
             )
         if baja.dar_de_baja(conn, fotos, cuenta.id) is None:

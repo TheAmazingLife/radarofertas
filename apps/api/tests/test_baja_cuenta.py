@@ -207,7 +207,7 @@ def test_el_log_de_la_baja_no_identifica_la_cuenta(
 # --- Historia 2: confirmar con la contraseña ---------------------------------
 
 
-def test_con_password_errada_responde_403_y_no_borra_nada(
+def test_con_password_errada_responde_401_y_no_borra_nada(
     client, bd, crear_cuenta, almacen, sembrar
 ):
     persona = crear_cuenta()
@@ -216,7 +216,7 @@ def test_con_password_errada_responde_403_y_no_borra_nada(
 
     respuesta = dar_de_baja(client, persona, password="otra-clave-cualquiera")
 
-    assert respuesta.status_code == 403
+    assert respuesta.status_code == 401
     assert respuesta.json() == {"detail": "La contraseña no es correcta."}
     assert contar(bd, "usuario") == 1
     assert contar(bd, "oferta", persona["id"]) == 1

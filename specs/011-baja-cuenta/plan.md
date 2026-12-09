@@ -6,7 +6,7 @@
 
 ## Summary
 
-Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §8.4 y §11; SRS §5.3; Ley 21.719). La API expone `DELETE /auth/cuenta`: verifica la contraseña (403 si no coincide), borra las fotos de las ofertas de la cuenta en el almacén y después borra la fila `usuario`, que arrastra por cascada sus ofertas, reportes, confirmaciones y eventos. Si una foto no se puede borrar, la baja sigue y la foto queda para el barrido de huérfanas de la purga (009). La sesión de la cuenta eliminada deja de servir porque `cuenta_actual` ya relee la cuenta en cada solicitud. En la PWA, esta rama entrega solo la función cliente `eliminarCuenta(contrasena)`; la pantalla `/cuenta` con "Eliminar mi cuenta" la construye el rediseño visual (ADR-010). Las decisiones están en [research.md](research.md).
+Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §8.4 y §11; SRS §5.3; Ley 21.719). La API expone `DELETE /auth/cuenta`: verifica la contraseña (401 con su propio texto si no coincide), borra las fotos de las ofertas de la cuenta en el almacén y después borra la fila `usuario`, que arrastra por cascada sus ofertas, reportes, confirmaciones y eventos. Si una foto no se puede borrar, la baja sigue y la foto queda para el barrido de huérfanas de la purga (009). La sesión de la cuenta eliminada deja de servir porque `cuenta_actual` ya relee la cuenta en cada solicitud. En la PWA, el cliente y la pantalla `/cuenta` con "Eliminar mi cuenta" los construye el rediseño visual (ADR-010); esta rama no toca `apps/web`. Las decisiones están en [research.md](research.md).
 
 ## Technical Context
 
@@ -26,7 +26,7 @@ Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §
 
 **Constraints**: sin transacción abierta mientras se llama a R2 (como la purga, 009); sin correo, id, contraseña ni token en los logs (constitución II); la baja no depende de que R2 responda (research D3)
 
-**Scale/Scope**: un módulo (`app/baja.py`), un router (`app/routers/cuenta.py`), una línea en `app/main.py`; en la PWA, un archivo nuevo (`src/cuenta/api.ts`) con su prueba; ningún archivo existente de `apps/web` cambia
+**Scale/Scope**: un módulo (`app/baja.py`), un router (`app/routers/cuenta.py`), una línea en `app/main.py`; nada en `apps/web` (cliente y pantalla son del rediseño, ADR-010)
 
 ## Constitution Check
 
@@ -38,7 +38,7 @@ Quien tiene sesión puede eliminar su cuenta reingresando su contraseña (PRD §
 | II. Minimización de datos | Es la supresión que exige la Ley 21.719: se borran correo, hash y todo lo asociado. No se guarda registro de la baja con datos de la cuenta; el log lleva solo conteos. La contraseña va en el cuerpo, no en la URL | Cumple |
 | III. Fotos limpias | No se procesan fotos; solo se borran | No aplica |
 | IV. Caducidad y purga | Las fotos se borran de inmediato; si R2 falla, el barrido de huérfanas las borra a más tardar ~24,5 h desde su subida, igual que una oferta vencida (research D3) | Cumple |
-| V. El PRD manda | La baja la promete el PRD (§8.4, §11). Los supuestos del coordinador se registran en la spec; lo que depende del equipo (último moderador, re-registro, respaldos) queda **Por confirmar**. Se cambia el 401 del supuesto por 403 con su razón (research D2) | Cumple |
+| V. El PRD manda | La baja la promete el PRD (§8.4, §11). Los supuestos del coordinador se registran en la spec; lo que depende del equipo (último moderador, re-registro, respaldos) queda **Por confirmar**. La contraseña errada responde 401, el contrato que consume el cliente del rediseño (research D2) | Cumple |
 | VI. Alcance acotado | Solo la baja. Fuera: verificación y recuperación (P-31), cuentas inactivas (P-43), retiro de una foto a pedido, portabilidad (P-27) | Cumple |
 
 Revisión posterior al diseño (Fase 1): sin cambios.
@@ -70,11 +70,9 @@ apps/api/
 ├── app/main.py                    # registra cuenta.router
 └── tests/test_baja_cuenta.py      # integración y unitarias
 
-apps/web/src/
-└── cuenta/api.ts (+ api.test.ts)  # eliminarCuenta(contrasena); la pantalla es de ADR-010
 ```
 
-**Structure Decision**: estructura existente. La regla de borrado va en un módulo propio (`baja.py`), como la purga, para probarla sin HTTP; la ruta va en un router propio para no editar `routers/auth.py`. En la PWA solo va la función cliente, en un archivo nuevo: la pantalla la hace el rediseño en curso (ADR-010).
+**Structure Decision**: estructura existente. La regla de borrado va en un módulo propio (`baja.py`), como la purga, para probarla sin HTTP; la ruta va en un router propio para no editar `routers/auth.py`. La PWA no cambia en esta rama: cliente y pantalla los hace el rediseño en curso (ADR-010).
 
 ## Complexity Tracking
 

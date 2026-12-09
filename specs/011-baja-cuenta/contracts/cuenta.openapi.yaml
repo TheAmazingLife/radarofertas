@@ -27,8 +27,12 @@ paths:
                 password: { type: string, maxLength: 128, description: Contraseña actual de la cuenta }
       responses:
         "204": { description: Cuenta eliminada. Sin cuerpo }
-        "401": { description: "Inicia sesión para continuar. (sin sesión, token no válido o cuenta ya eliminada)" }
-        "403": { description: "La contraseña no es correcta. (no se borra nada y la sesión sigue)" }
+        "401":
+          description: |
+            Dos casos, distinguibles por `detail`:
+            - "Inicia sesión para continuar." sin sesión, token no válido o cuenta ya eliminada.
+            - "La contraseña no es correcta." contraseña errada: no se borra nada y el token sigue
+              sirviendo. El cliente no debe tratarlo como sesión perdida (research D2).
         "422": { description: Falta la contraseña o supera 128 caracteres }
         "503": { description: "No podemos eliminar tu cuenta en este momento. Inténtalo más tarde. (almacén de fotos sin configurar; no se borra nada)" }
 components:

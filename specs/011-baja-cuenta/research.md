@@ -11,11 +11,12 @@ Decisiones de plan. Lo que el PRD ya decide se cita y no se reabre: la retenció
 - **Alternativas**: `POST /auth/cuenta/baja` (evita el cuerpo en `DELETE`, que RFC 9110 deja sin semántica definida, pero se aleja del supuesto del coordinador); contraseña en una cabecera (no tiene precedente en la API). Que Vercel entregue el cuerpo de un `DELETE` a la función queda **Por confirmar** en producción; si no lo hiciera, la API respondería 422 y no borraría nada.
 - **Quién puede**: cualquier cuenta con sesión válida (`cuenta_actual`), incluso suspendida o moderadora (spec, FR-007 y FR-008). No usa `cuenta_activa`.
 
-## D2. Contraseña errada: 403, no 401
+## D2. Contraseña errada: 401 con su propio texto
 
-- **Decisión**: si la contraseña no coincide, 403 con `detail` "La contraseña no es correcta." y no se borra nada. 401 queda solo para "sin sesión o sesión no válida" (incluida una cuenta que ya no existe). 422 si falta la contraseña o supera 128 caracteres (el mismo tope que `SolicitudSesion`).
-- **Razón**: el supuesto del coordinador decía 401, pero en la PWA `pedirConSesion` (`apps/web/src/sesion/api.ts`) trata todo 401 como sesión perdida: borra el token y cierra la sesión. Con 401 un error de tipeo cerraría la sesión, contra FR-002 y FR-013. Con 403 el cliente distingue los dos casos sin leer cabeceras (las de CORS no exponen `WWW-Authenticate`). La sesión está probada; lo que falla es la confirmación de una acción, que es lo que expresa 403.
-- **Alternativas**: 401 con un cliente que no use `pedirConSesion` (duplica la lógica de sesión y no distingue un token vencido de una contraseña errada); 422 (es para datos mal formados).
+- **Decisión**: si la contraseña no coincide, 401 con `detail` "La contraseña no es correcta." y no se borra nada; el token sigue siendo válido. Sin sesión, con un token que no sirve o con una cuenta que ya no existe, 401 con "Inicia sesión para continuar." (el de `cuenta_actual`). 422 si falta la contraseña, viene vacía o supera 128 caracteres (el mismo tope que `SolicitudSesion`).
+- **Razón**: es el contrato que ya consume la pantalla del rediseño (ADR-010), fijado por el coordinador el 09-12-2026, y coincide con el 401 de `/auth/sesion` ante credenciales incorrectas.
+- **Riesgo para el cliente**: en la PWA, `pedirConSesion` (`apps/web/src/sesion/api.ts`) trata todo 401 como sesión perdida: borra el token y cierra la sesión. Si el cliente de la baja lo usa tal cual, un error de tipeo cerraría la sesión, contra FR-013. El cliente debe distinguir los dos 401 por el `detail` o no pasar por `pedirConSesion` para este caso (las cabeceras como `WWW-Authenticate` no son legibles por CORS). Se avisó al coordinador.
+- **Alternativa descartada**: 403 para la contraseña errada (lo distingue sin leer el texto, pero no es lo que consume el cliente ya construido; una primera versión de esta rama lo usaba).
 - **Fuerza bruta**: con un token robado se podría probar contraseñas en este endpoint, igual que hoy en `/auth/sesion` sin token. No hay límite de intentos en ninguno de los dos; el límite por IP (RNF-S-6) no está construido. Riesgo aceptado, igual al existente.
 
 ## D3. Orden: fotos primero, filas después, sin transacción abierta durante R2
@@ -46,12 +47,10 @@ Decisiones de plan. Lo que el PRD ya decide se cita y no se reabre: la retenció
 - **Decisión**: ambos se permiten, como dicen los supuestos de la spec. No se agrega ninguna verificación.
 - **Consecuencias**: sin moderadores, la cola de aprobación queda sin quien la atienda hasta que alguien asigne el rol directamente en la base (el MVP no tiene pantalla para asignar roles). Una cuenta suspendida puede darse de baja y volver con el mismo correo sin su historial; hoy basta otro correo para lo mismo (P-31). Ambos **Por confirmar** con el equipo.
 
-## D7. PWA: solo la función cliente; la pantalla es del rediseño (ADR-010)
+## D7. PWA: nada en esta rama; cliente y pantalla son del rediseño (ADR-010)
 
-- **Decisión**: esta rama entrega `apps/web/src/cuenta/api.ts` con `eliminarCuenta(contrasena)` y su prueba. Usa `pedirConSesion` con `DELETE /auth/cuenta`: un 401 cierra la sesión local como cualquier solicitud protegida; un 403 (contraseña errada) solo rechaza con un `ErrorApi` cuyo `message` es el texto de la API. Al resolver, quien llama debe cerrar la sesión local (`cerrar()` de `useSesion`) y volver al mapa con un aviso.
-- **204 sin tocar `sesion/api.ts`**: `pedir` intenta leer JSON en toda respuesta exitosa y un 204 no trae cuerpo. `eliminarCuenta` descarta ese único error que no es `ErrorApi`, que solo puede ocurrir tras una respuesta exitosa (los errores de red y los códigos de error ya llegan como `ErrorApi`). Si el equipo prefiere, `pedir` puede aceptar 204 de forma general en un cambio aparte.
-- **Pantalla**: la pantalla de cuenta (`/cuenta`, perfil) con "Eliminar mi cuenta", la confirmación por contraseña y el aviso al volver al mapa la construye la sesión del rediseño visual (ADR-010), por decisión del coordinador del 09-12-2026. Una primera versión con pantalla propia, enlace en la barra y aviso se hizo y se retiró de esta rama antes de integrar; su recorrido contra una API falsa confirmó el orden que la pantalla debe seguir: navegar al mapa primero y cerrar la sesión después, para que `RequiereSesion` no lleve a `/ingresar`.
-- **Archivos existentes de `apps/web` que se tocan**: ninguno.
+- **Decisión**: esta rama no toca `apps/web`. El cliente de la baja (`apps/web/src/cuenta/baja.ts`) y la pantalla de cuenta (`/cuenta`, perfil) con "Eliminar mi cuenta", la confirmación por contraseña y el aviso al volver al mapa los construye la sesión del rediseño visual (ADR-010), por decisión del coordinador del 09-12-2026.
+- **Para quien construye el cliente**: la respuesta exitosa es 204 sin cuerpo, y `pedir` (`sesion/api.ts`) intenta leer JSON en toda respuesta exitosa; el 401 de contraseña errada no debe cerrar la sesión (D2). Al terminar, conviene navegar al mapa antes de cerrar la sesión local, para que `RequiereSesion` no lleve a `/ingresar`: así funcionó una primera versión con pantalla propia, que se recorrió contra una API falsa local y se retiró de esta rama antes de integrar.
 
 ## D8. Sin migración
 
