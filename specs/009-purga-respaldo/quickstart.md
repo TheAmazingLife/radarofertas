@@ -72,9 +72,15 @@ time DATABASE_URL=postgresql://radar:radar@localhost:5432/restaurada db/respaldo
 
 | Qué | Resultado | Fecha | Fuente |
 |---|---|---|---|
-| Pruebas de la purga contra PostGIS local | Por completar al implementar | | |
-| Respaldo y restauración contra PostgreSQL 17 local | Por completar al implementar | | |
+| Pruebas de la purga (`tests/test_purga.py`) contra PostGIS | En verde en el CI del PR #28: 180 pruebas de la API pasan y 1 se omite; cobertura de `app/purga.py` 98 %, `app/routers/purga.py` 100 % (PostGIS 17-3.5); la de `oculta` se omite hasta que exista la `0004`. En local no se corrieron: esta máquina no tenía Docker ni PostGIS | 09-12-2026 | CI, job "API (Flake8 y Pytest)" |
+| Flake8 de `apps/api` | Sin errores (local y CI) | 09-12-2026 | `python -m flake8` |
+| `respaldar.sh` contra PostgreSQL 17.12 local (tablas mínimas, sin PostGIS) | La copia trae solo `TABLE DATA` de `categoria`, `evento_emisor` y `usuario`, aunque la base tenía `oferta` con filas | 09-12-2026 | `pg_restore --list` |
+| Subida y retención de `respaldar.sh` con una `aws` simulada | Sube con la clave esperada y borra solo las copias anteriores al corte de 7 días | 09-12-2026 | Registro de llamadas de la `aws` simulada |
+| Respaldo y restauración completos sobre PostGIS | En verde: la base de origen tenía una oferta; la copia (2.176 bytes) trajo solo las tres tablas y, restaurada en una base nueva desde las migraciones, quedó con `usuario` 1, `evento_emisor` 1, `categoria` 7 y `oferta` 0. El script informó 1 s, sobre una base casi vacía: no es el RTO de producción | 09-12-2026 | CI, paso "Respaldo y restauración" |
+| Paso de purga del workflow contra un servidor falso | Repite mientras `quedan > 0`; con foto fallida avisa (`::warning::`) y termina bien; con `alerta` o HTTP 500, falla | 09-12-2026 | Ejecución local del `run` del paso |
+| Sintaxis de los workflows | `actionlint` 1.7.12 sin observaciones | 09-12-2026 | `actionlint` |
+| `vercel.json` con el cron | La vista previa de la API en Vercel se desplegó sin error (el cron solo corre en producción) | 09-12-2026 | Check "Vercel – radarofertas-api" del PR #28 |
 | Respaldo real contra Supabase y R2 (4.1 a 4.3) | **Por confirmar** | | |
-| RTO medido en producción (4.4) | **Por confirmar** | | |
+| RTO medido en producción (4.4) | **Por confirmar**: el tiempo del CI no sirve como RTO (base vacía, misma máquina) | | |
 | Duración y minutos facturables por ejecución (4.5) | **Por confirmar** | | |
 | 168 copias tras 7 días (4.6) | **Por confirmar** | | |
