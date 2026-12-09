@@ -139,3 +139,36 @@ def test_la_suspension_se_levanta_sola_a_los_7_dias(
     )
 
     assert publicar(client, cuenta).status_code == 201
+
+
+def test_un_reintento_simultaneo_de_la_tercera_no_recibe_429(
+    client, bd, crear_cuenta, almacen  # noqa: F811
+):
+    """El reintento ve la oferta creada antes de contar la ventana."""
+    cuenta = crear_cuenta()
+    eventos_publicacion(bd, cuenta, "2 minutes")
+    eventos_publicacion(bd, cuenta, "1 minute")
+    id_borrador = str(uuid.uuid4())
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        respuestas = list(
+            pool.map(lambda _: publicar(client, cuenta, id=id_borrador), range(4))
+        )
+
+    assert sorted(r.status_code for r in respuestas) == [200, 200, 200, 201]
+    assert contar(bd, "oferta") == 1
+    assert len(guardadas(almacen)) == 1
+
+
+def test_reintentar_una_oferta_ya_oculta_devuelve_su_estado(
+    client, bd, crear_cuenta, almacen  # noqa: F811
+):
+    cuenta = crear_cuenta()
+    id_borrador = str(uuid.uuid4())
+    assert publicar(client, cuenta, id=id_borrador).status_code == 201
+    bd.execute("update oferta set estado = 'oculta' where id = %s", (id_borrador,))
+
+    respuesta = publicar(client, cuenta, id=id_borrador)
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["estado"] == "oculta"

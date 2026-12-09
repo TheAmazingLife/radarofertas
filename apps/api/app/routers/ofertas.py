@@ -83,6 +83,14 @@ AREA_SERVICIO = Rectangulo(
 LARGO_MAXIMO = 140
 
 
+class OfertaExistente(Exception):
+    """Un reintento con el mismo id llegó mientras se creaba la oferta (D9)."""
+
+    def __init__(self, fila: dict) -> None:
+        super().__init__(fila["id"])
+        self.fila = fila
+
+
 class LimiteAlcanzado(Exception):
     """La cuenta ya tiene 3 publicaciones en la ventana (RF-11)."""
 
@@ -108,7 +116,8 @@ class Categoria(BaseModel):
 
 class OfertaPublicada(BaseModel):
     id: UUID
-    estado: Literal["pendiente", "aprobada", "rechazada"]
+    # `oculta`: un reintento de una oferta que ya ocultaron los reportes (008).
+    estado: Literal["pendiente", "aprobada", "rechazada", "oculta"]
     created_at: datetime
     expires_at: datetime
 
@@ -214,6 +223,11 @@ def _insertar(
     """
     with conexion() as conn:
         control_cuenta.bloquear_cuenta(conn, cuenta_id)
+        # Con la cuenta bloqueada, un reintento simultáneo de la misma oferta
+        # ya ve la fila creada: debe recibir la oferta, no un 429.
+        existente = _buscar(conn, oferta_id)
+        if existente is not None:
+            raise OfertaExistente(existente)
         espera = control_cuenta.espera_para_publicar(conn, cuenta_id)
         if espera is not None:
             raise LimiteAlcanzado(espera)
@@ -309,6 +323,11 @@ def publicar(
         # RF-11: sin subir nada a R2 si ya alcanzó el límite.
         espera = control_cuenta.espera_para_publicar(conn, cuenta.id)
         if espera is not None:
+            # Un reintento cuya oferta se creó recién cuenta en la ventana:
+            # se vuelve a buscar antes de responder 429.
+            existente = _buscar(conn, nuevo_id)
+            if existente is not None:
+                return _ya_publicada(existente, cuenta, response)
             raise _limite(espera)
 
     # 3. Primero la foto: una oferta nunca apunta a una foto que no existe (D4).
@@ -326,6 +345,9 @@ def publicar(
     # 4. La oferta y su evento; si fallan, se borra la foto (FR-012).
     try:
         fila = _insertar(nuevo_id, cuenta.id, texto, lat_ok, lon_ok, clave, categoria)
+    except OfertaExistente as ya:
+        _borrar_sin_fallar(fotos, clave)
+        return _ya_publicada(ya.fila, cuenta, response)
     except LimiteAlcanzado as limite:
         _borrar_sin_fallar(fotos, clave)
         raise _limite(limite.espera_segundos) from None
