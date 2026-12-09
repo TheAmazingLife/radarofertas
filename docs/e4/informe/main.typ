@@ -18,7 +18,7 @@
   [Proyecto], [RadarOfertas: Plataforma Comunitaria de Promociones Presenciales],
   [Equipo], [Daniel Soto, Cristóbal Figueroa, Alan Ibacache, Alonso Bustos, Martín Figueroa, Joaquín San Martín Vargas],
   [Entregable], [E4 · Informe final del proyecto (entrega el 10-12-2026, junto con la defensa E5 y el código final)],
-  [Versión del documento], [0.1 (estructura base, 02-12-2026)],
+  [Versión del documento], [0.2 (borrador completo con pendientes marcados, 09-12-2026)],
   [Fecha], [Diciembre de 2026],
   [Audiencia y uso previsto], [Comisión evaluadora y un ingeniero que no participó en el proyecto: debe poder reconstruir la fundamentación del diseño y asumir la operación y la mantención del sistema (enunciado §6, E4)],
   [Documentos base], [SRS v1.0.0 (E1), informe de revisión de diseño (E2), revisión crítica (E3), PRD y ADR del repositorio],

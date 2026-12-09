@@ -21,10 +21,10 @@ RadarOfertas es una aplicación web para el celular: se abre desde el navegador,
 Este resumen informa solo lo que tiene registro en el proyecto:
 
 - *Prueba de concepto en teléfonos reales (octubre de 2026).* En un celular de gama baja, preparar la foto no superó los 860 milisegundos en el 95 % de los casos (la meta era menos de 2 segundos) y ninguna foto procesada conservó su ubicación. El mapa con 200 ofertas no bajó de 52 cuadros por segundo (meta: 30). La primera respuesta del servidor, después de media hora sin uso, tardó 2,36 segundos (meta: 3). El tráfico estimado de la base de datos fue el 13 % de la cuota gratuita (@medicion-rnf; `docs/poc/resultados.md`).
-- *Verificación automática.* Cada cambio propuesto al código se revisa automáticamente (estilo, tipos, pruebas y compilación); falta hacer obligatoria esa revisión antes de integrarlo. La cobertura de esas pruebas es #pend(body: [Por confirmar (medición)]) (@cobertura).
+- *Verificación automática.* Cada cambio propuesto al código se revisa automáticamente (estilo, tipos, pruebas y compilación); falta hacer obligatoria esa revisión antes de integrarlo. El 09-12-2026 pasaron las 158 pruebas del servidor y las 142 de la aplicación; las pruebas recorren el 97 % del código del servidor, y más del 90 % de los módulos de cálculo de la aplicación (la meta es 75 %) (@cobertura).
 - *Aplicación publicada.* El 17-11-2026 la aplicación quedó en internet: el servidor leyó la base de datos, las fotos se sirvieron sin datos de ubicación y el servidor rechazó llamadas desde sitios no autorizados (@alcance).
 - *Ficha de la oferta.* La ficha con la ruta al local se recorrió en un navegador el 09-12-2026; falta probarla en teléfonos (@alcance).
-- *Mediciones del sistema final.* El tiempo de respuesta del mapa con 10 usuarios simultáneos y la accesibilidad son #pend(body: [Por confirmar (medición)]) (@medicion-rnf).
+- *Mediciones del sistema final (09-12-2026).* La portada publicada obtuvo la nota máxima de accesibilidad en la herramienta Lighthouse de Google (1,00), y el servidor respondió en una mediana de 0,45 segundos. El tiempo de respuesta del mapa con 10 usuarios simultáneos es #pend(body: [Por confirmar (medición)]) (@medicion-rnf).
 - *Validación con usuarios.* La prueba con 3 a 5 personas reales, que debía medir el tiempo para publicar y la satisfacción, no se ejecutó. No hay resultados de uso que informar (@validacion).
 
 === Valor para los usuarios
