@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: RadarOfertas · Purga
+  version: 0.1.0
+  description: >
+    Contrato de la especificación 009 (RF-10, P-3, P-14, P-39). La ruta vive en
+    `apps/api/app/routers/purga.py` y la lógica en `apps/api/app/purga.py`.
+    La invocan el workflow `.github/workflows/purga-respaldo.yml` cada 30 min
+    (POST, con `PURGA_TOKEN`) y el cron diario de Vercel (GET, con
+    `CRON_SECRET`; research D7). Es idempotente: llamarla dos veces seguidas no
+    falla ni borra de más (FR-004). La respuesta solo trae conteos (FR-014).
+
+paths:
+  /purga:
+    post:
+      summary: Borra ofertas vencidas, sus fotos, fotos huérfanas y eventos antiguos
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: >
+            Ejecución terminada. Puede haber fallos parciales de fotos
+            (`fotos_fallidas > 0`); el workflow falla si `alerta` es true.
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+                example: no-store
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultado'
+        '401':
+          description: Falta el token o no coincide con `PURGA_TOKEN` ni con `CRON_SECRET`
+        '503':
+          description: >
+            La API no tiene `PURGA_TOKEN` ni `CRON_SECRET` configurados, o el
+            almacén de fotos no está disponible (R2 sin configurar).
+        '500':
+          description: La base no respondió; no se borró ninguna fila
+    get:
+      summary: Igual que POST; existe porque el cron de Vercel solo envía GET
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Igual que POST
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resultado'
+        '401':
+          description: Igual que POST
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: >
+        `PURGA_TOKEN` o `CRON_SECRET` (variables de entorno de la API). No es
+        un JWT de sesión: una sesión de moderador no sirve aquí.
+  schemas:
+    Resultado:
+      type: object
+      required: [ofertas, fotos, fotos_fallidas, huerfanas, eventos, quedan, alerta]
+      properties:
+        ofertas:
+          type: integer
+          description: Ofertas borradas, con sus reportes y confirmaciones
+        fotos:
+          type: integer
+          description: Fotos de esas ofertas borradas del almacén
+        fotos_fallidas:
+          type: integer
+          description: Fotos que fallaron; su oferta se reintenta en la siguiente ejecución
+        huerfanas:
+          type: integer
+          description: Fotos sin oferta con más de 24 h, borradas
+        eventos:
+          type: integer
+          description: Filas de `evento_emisor` con más de 90 días, borradas
+        quedan:
+          type: integer
+          description: Ofertas vencidas que siguen en la base al terminar
+        alerta:
+          type: boolean
+          description: Alguna oferta sigue en la base más de 60 min después de vencer
