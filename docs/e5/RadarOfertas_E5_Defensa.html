@@ -234,7 +234,7 @@ td.w { font-weight: 800; color: var(--red); }
 <p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: E2 L8 a L10 e informe E4, cap. 3.</p>
 <div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga; en producción esperan el release.</div><div class="frame"><section id="intercambios">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga. La purga corre en producción desde el release #35 (09-12-2026); el respaldo no, porque falta su bucket en R2 (specs/009, quickstart §6).</div><div class="frame"><section id="intercambios">
 <div class="head">
 <p class="eyebrow">Intercambios asumidos</p>
 <h2>Lo que sacrificamos, a cambio de qué y por qué</h2>
@@ -244,14 +244,14 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>App nativa: push y tiendas</td><td>Una base de código, sin instalar</td><td>Calendario</td><td>R-7 · cámara en Safari</td></tr>
 <tr><td>Respaldos administrados y SLA</td><td>Operación a US$ 0</td><td>Costo</td><td>R-13 · R-14</td></tr>
 <tr><td>Inmediatez: visible al aprobarse</td><td>Sin spam ni rostros en el mapa</td><td>Legal</td><td>R-15 · demora</td></tr>
-<tr><td>4 RF Must hasta el cierre (RF-9, 10, 11 y 13)</td><td>Flujo principal desplegado en E3</td><td>Calendario</td><td>Llegaron el 09-12, sin release</td></tr>
+<tr><td>4 RF Must hasta el cierre (RF-9, 10, 11 y 13)</td><td>Flujo principal desplegado en E3</td><td>Calendario</td><td>Llegaron el 09-12, con el release #35</td></tr>
 </table>
 <div class="footer"><p>Fuente: PRD §12.1 (T1 a T3, E2 L11) · PRD §14.4 y §15 (C-17)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y RF-9, RF-10, RF-11 y RF-13 quedaron para después. Se construyeron recién el 09-12-2026 (008 y 009, integradas a main), y el costo fue real: estuvieron fuera de E3 y al día de la defensa todavía no están en producción. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y RF-9, RF-10, RF-11 y RF-13 quedaron para después. Se construyeron recién el 09-12-2026 (008 y 009, integradas a main), y el costo fue real: estuvieron fuera de E3 y llegaron a producción recién el 09-12-2026, un día antes de la entrega del informe. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
 <h1>Demo</h1>
 <p class="flow">Ingresar → fotografiar → ubicar → publicar → aprobar como moderador → verla en el mapa → ficha y ruta al local</p>
-<p class="note">Datos sintéticos · producción si el release está hecho; si no, el entorno local con el seed, y se dice</p>
+<p class="note">Datos sintéticos · producción si el guion se ensayó ahí; si no, el entorno local con el seed, y se dice</p>
 <div class="footer"><p>RadarOfertas MVP · E5</p><p class="pg"></p></div>
 </section>
 </div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Si se usa el entorno local, decirlo al empezar: "producción todavía no tiene la 008 y la 009, así que mostramos el sistema completo en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
@@ -269,7 +269,7 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>Accesibilidad (U-1)</td><td>≥ 0,90</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Cumple en portada</td></tr>
 <tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
 <tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
-<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; no corre en producción</td><td>Sin verificar en producción</td></tr>
+<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; en producción, la primera borró 7 ofertas y 7 fotos</td><td>Purga programada por confirmar</td></tr>
 </table>
 <div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · 006 quickstart (17-11) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
 </section>
@@ -324,7 +324,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="card">
 <p class="lbl">Backlog priorizado por riesgo</p>
-<div class="row"><p class="k">1 · Release de la 008 y la 009</p><p class="v">Migración 0004 y secretos; que la purga corra</p></div>
+<div class="row"><p class="k">1 · Respaldo en producción</p><p class="v">Bucket privado en R2 y sus secretos; segundo release con la 010 a la 012</p></div>
 <div class="row"><p class="k">2 · Política de privacidad</p><p class="v">Ley 21.719 vigente desde el 01-12-2026</p></div>
 <div class="row"><p class="k">3 · Filtros y búsqueda (010)</p><p class="v">RF-6 y RF-12, en el rediseño; RF-8 ya en main</p></div>
 <div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
@@ -332,33 +332,33 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: SRS §2.3 · PRD §12 · specs/009 (research D6) · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta hasta que se integre el PR #24. RF-8 ("Sigue disponible"), la baja de cuenta y la API de Mis publicaciones se integraron a main el 09-12-2026 (PR #38 a #40), sin desplegar; RF-6, RF-12 y las pantallas de la baja y de Mis publicaciones están en el rediseño (ADR-010), sin integrar (PRD §14.4). "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado" class="alt dense">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta; el primer release (PR #35) se integró el 09-12-2026, con la 0004 aplicada antes y la primera purga a mano (7 ofertas y 7 fotos borradas). El respaldo se omite con un aviso desde el PR #37 mientras falte su bucket. RF-8 ("Sigue disponible"), la baja de cuenta y la API de Mis publicaciones se integraron a main el 09-12-2026 (PR #38 a #40), sin desplegar; RF-6, RF-12 y las pantallas de la baja y de Mis publicaciones están en el rediseño (ADR-010), sin integrar (PRD §14.4). "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado" class="alt dense">
 <div class="head">
 <p class="eyebrow">Cierre · estado de cada entregable</p>
 <h2>Lo entregado, sin eufemismos</h2>
 </div>
 <table style="font-size:26px">
 <tr class="hd"><th style="width:27%">Comprometido</th><th style="width:50%">Estado final</th><th style="width:23%">Evidencia</th></tr>
-<tr><td>12 RF Must del MVP</td><td><b>12 en main</b> (008 y 009 el 09-12). <b>Producción tiene 7:</b> el release está pendiente</td><td>PR #26, #28 · PRD §14.4</td></tr>
-<tr><td>Purga ≤ 25 h y respaldo</td><td>Cada 30 min y horario a R2, restauración probada en el CI. <b>No corren aún en producción</b></td><td>specs/009 · CI</td></tr>
+<tr><td>12 RF Must del MVP</td><td><b>12 en main y en producción</b> (008 y 009 el 09-12, release #35)</td><td>PR #26, #28, #35 · PRD §14.4</td></tr>
+<tr><td>Purga ≤ 25 h y respaldo</td><td>Purga en producción: la primera borró 7 ofertas y 7 fotos. <b>El respaldo no corre:</b> falta su bucket en R2</td><td>specs/009, quickstart §6</td></tr>
 <tr><td>Validación con 3 a 5 usuarios</td><td><b>No ejecutada</b>; solo el protocolo</td><td>PRD §14.4</td></tr>
 <tr><td>Política de privacidad</td><td><b>Sin texto</b> ("Texto por redactar"), con la ley vigente</td><td>Privacidad.tsx</td></tr>
 <tr><td>Cobertura ≥ 75 %</td><td>API 96 % en el CI. PWA: lógica 96–100 %, global 22,3 %</td><td>CI · mediciones 09-12</td></tr>
-<tr><td>PWA instalable</td><td>En main desde el #30; <b>en producción no</b> hasta el release</td><td>Mediciones 09-12</td></tr>
+<tr><td>PWA instalable</td><td>En producción desde el release #35; <b>sin probar en teléfonos</b></td><td>specs/006, registro</td></tr>
 <tr><td>Informe final E4</td><td class="pc">Por confirmar (entrega del 10-12)</td><td>docs/e4/</td></tr>
 </table>
 <div class="footer"><p>Fuente: PRD §14.4 · specs/008 y 009 · CI de la 009 (09-12-2026) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. La 008 y la 009 se integraron a main el 09-12-2026 (merge 7798140). Decir con la misma claridad lo que sí y lo que no: los 12 RF Must están en main, pero producción sigue con 7 porque el release (migración 0004 y secretos de la purga y del respaldo) está pendiente; si se hace antes de la defensa, cambiar esa fila y la de la purga y decir desde cuándo corre. La purga a las 25 h no se ha observado en producción. La validación con usuarios y la política de privacidad siguen pendientes. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública hasta la purga (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. La 008 y la 009 se integraron a main el 09-12-2026 (merge 7798140). Decir con la misma claridad lo que sí y lo que no: los 12 RF Must están en main y en producción desde el primer release (PR #35, 09-12-2026), con la 0004 aplicada antes; la primera purga, a mano, borró 7 ofertas vencidas y sus 7 fotos. La primera purga programada está por confirmar, y el respaldo no corre porque falta su bucket en R2. RF-8, la baja de cuenta y Mis publicaciones están en main, no en producción. La validación con usuarios y la política de privacidad siguen pendientes. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública hasta la purga (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
 <p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
 <div class="cols3">
 <div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz con datos y corrigió el límite de la foto</p></div>
 <div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: se recortó alcance y no hay datos de usuarios</p></div>
-<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin la purga en producción ni política de privacidad, no está listo para un piloto abierto bajo la Ley 21.719</p></div>
+<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin respaldo en producción ni política de privacidad, no está listo para un piloto abierto bajo la Ley 21.719</p></div>
 </div>
 <p class="statement" style="font-size:56px">El flujo principal funciona en producción; lo que falta está escrito, priorizado y declarado.</p>
 <h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
 <div class="footer"><p>Fuente: PRD §14.2, §14.4 y §15 · docs/poc/resultados.md · E3 L10</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. Cuando la purga corra en producción, quitar "purga" de la tarjeta. Abrir a preguntas.</div>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. La purga corre en producción desde el 09-12-2026 (release #35); cuando el respaldo corra, quitarlo de la tarjeta. Abrir a preguntas.</div>
 </body></html>

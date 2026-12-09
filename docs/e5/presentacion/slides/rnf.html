@@ -13,7 +13,7 @@
 <tr><td>Accesibilidad (U-1)</td><td>≥ 0,90</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Cumple en portada</td></tr>
 <tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
 <tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
-<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; no corre en producción</td><td>Sin verificar en producción</td></tr>
+<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; en producción, la primera borró 7 ofertas y 7 fotos</td><td>Purga programada por confirmar</td></tr>
 </table>
 <div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · 006 quickstart (17-11) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
 <aside>A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta en producción fue 2,0 s el 09-12-2026, pero con una sola solicitud y sin controlar los 30 min de inactividad, así que no es concluyente (la PoC dio p95 2,36 s con 10 muestras). La latencia del mapa no se midió: requiere k6 con 150 ofertas sintéticas. Accesibilidad 1,00 en Lighthouse, pero solo en la portada; el RNF pide las 4 vistas. Lighthouse móvil también dio Performance 0,78 y 0,90 en dos corridas (LCP 4,8 y 3,4 s): la varianza es alta y no hay meta de LCP en el PRD. Egress y despliegue siguen sin medición; si no se miden, decirlo.</aside>
