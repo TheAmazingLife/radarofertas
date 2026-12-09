@@ -11,8 +11,10 @@ research.md (D1 a D3). Comparte el prefijo `/auth` con `routers/auth.py`.
 - La contraseña viaja en el cuerpo, nunca en la URL, que sí se registra.
 """
 
+import logging
 from typing import Annotated
 
+import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel, Field
 
@@ -23,6 +25,10 @@ from app.identidad import Cuenta, cuenta_actual
 from app.seguridad import verificar_password
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+
+logger = logging.getLogger("radarofertas.cuenta")
+
+NO_DISPONIBLE = "No podemos eliminar tu cuenta en este momento. Inténtalo más tarde."
 
 
 class SolicitudBaja(BaseModel):
@@ -41,11 +47,13 @@ def almacen_de_baja() -> Almacen:
     try:
         return almacen()
     except HTTPException:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="No podemos eliminar tu cuenta en este momento. "
-            "Inténtalo más tarde.",
-        ) from None
+        raise _no_disponible() from None
+
+
+def _no_disponible() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=NO_DISPONIBLE
+    )
 
 
 @router.delete("/cuenta", status_code=status.HTTP_204_NO_CONTENT)
@@ -54,17 +62,25 @@ def eliminar_cuenta(
     cuenta: Cuenta = Depends(cuenta_actual),
     fotos: Almacen = Depends(almacen_de_baja),
 ) -> Response:
-    with conexion() as conn:
-        fila = conn.execute(
-            "select password_hash from usuario where id = %s", (cuenta.id,)
-        ).fetchone()
-        if fila is None:
-            raise _sin_sesion()
-        if not verificar_password(fila["password_hash"], datos.password):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="La contraseña no es correcta.",
-            )
-        if baja.dar_de_baja(conn, fotos, cuenta.id) is None:
-            raise _sin_sesion()
+    try:
+        with conexion() as conn:
+            fila = conn.execute(
+                "select password_hash from usuario where id = %s", (cuenta.id,)
+            ).fetchone()
+            if fila is None:
+                raise _sin_sesion()
+            if not verificar_password(fila["password_hash"], datos.password):
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="La contraseña no es correcta.",
+                )
+            resultado = baja.dar_de_baja(conn, fotos, cuenta.id)
+    except psycopg.Error as error:
+        # Solo el tipo: el mensaje de la base podría traer datos de la fila.
+        # Si falló después de borrar fotos, la cuenta sigue y se puede
+        # reintentar: borrar una foto que ya no existe no falla.
+        logger.error("No se pudo eliminar una cuenta: %s", type(error).__name__)
+        raise _no_disponible() from None
+    if resultado is None:
+        raise _sin_sesion()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

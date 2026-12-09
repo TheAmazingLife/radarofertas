@@ -34,7 +34,7 @@ paths:
             - "La contraseña no es correcta." contraseña errada: no se borra nada y el token sigue
               sirviendo. El cliente no debe tratarlo como sesión perdida (research D2).
         "422": { description: Falta la contraseña o supera 128 caracteres }
-        "503": { description: "No podemos eliminar tu cuenta en este momento. Inténtalo más tarde. (almacén de fotos sin configurar; no se borra nada)" }
+        "503": { description: "No podemos eliminar tu cuenta en este momento. Inténtalo más tarde. (almacén de fotos sin configurar, o error de la base de datos; se puede reintentar)" }
 components:
   securitySchemes:
     bearer: { type: http, scheme: bearer, bearerFormat: JWT }

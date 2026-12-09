@@ -12,6 +12,8 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Evidencia del CI (09-12-2026)**: PR #39, corrida 48247279174 de GitHub Actions: Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 257 pruebas en verde, las 22 de `test_baja_cuenta.py` incluidas; cobertura de `baja.py` 100 % y de `routers/cuenta.py` 90 %. La PWA también en verde. Esa corrida incluía una primera versión de la PWA y respondía 403 a la contraseña errada; ambas cosas cambiaron después. Corrida 48248126736, ya con el 401 y sin cambios en `apps/web`: 257 pruebas en verde (las 22 de `test_baja_cuenta.py` incluidas), las mismas coberturas y la PWA en verde.
 
+**Revisión del PR #39 (09-12-2026)**: dos correcciones. (1) `baja.py` bloquea la cuenta con `for update` antes de borrar sus ofertas, para que una publicación en curso no caiga por cascada sin borrar su foto (research D3); nueva prueba de integración `test_una_publicacion_en_curso_no_deja_su_foto` y la unitaria ajustada. (2) `routers/cuenta.py` atrapa `psycopg.Error` y responde 503 con log solo del tipo; nueva prueba `test_si_la_base_falla_responde_503_y_el_log_solo_trae_el_tipo` (corre sin base).
+
 ## Phase 1: Setup
 
 - [X] T001 Verificar en `db/migrations/0001_esquema_inicial.sql`, `0002` y `0004` que `oferta.user_id`, `reporte.user_id`, `confirmacion.user_id` y `evento_emisor.user_id` borran en cascada y que `oferta.revisado_por` queda en nulo; sin migración (research D8)

@@ -6,12 +6,18 @@ directorio temporal. Las unitarias de `baja.py` usan una conexión falsa.
 """
 
 import logging
+import threading
+import time
 import uuid
 
+import psycopg
 import pytest
+from psycopg.rows import dict_row
 
-from app import baja, fotos
+from app import baja, control_cuenta, fotos
 from app.config import get_settings
+from app.db import conexion
+from app.identidad import Cuenta, cuenta_actual
 from app.main import app
 from app.routers import cuenta as ruta_cuenta
 
@@ -331,17 +337,99 @@ def test_la_unica_moderadora_puede_darse_de_baja_y_lo_revisado_se_conserva(
     assert contar(bd, "usuario", None) == 1
 
 
+# --- Carrera con una publicación de la misma cuenta ---------------------------
+
+
+def test_una_publicacion_en_curso_no_deja_su_foto(bd, crear_cuenta, almacen):
+    """La baja espera a la publicación que tiene la cuenta bloqueada y borra su foto.
+
+    Sin el `for update` de la baja, la oferta caía por cascada al borrar la
+    cuenta y su foto quedaba en el almacén hasta el barrido de huérfanas.
+    """
+    persona = crear_cuenta()
+    clave = fotos.nueva_clave("image/jpeg")
+    almacen.guardar(clave, b"\xff\xd8\xff", "image/jpeg")
+
+    # Una publicación a medio camino, como `_insertar` de ofertas.py.
+    publicacion = psycopg.connect(get_settings().database_url, row_factory=dict_row)
+    control_cuenta.bloquear_cuenta(publicacion, persona["id"])
+    publicacion.execute(
+        "insert into oferta (descripcion, ubicacion, imagen_key, categoria_id, "
+        "user_id, expires_at) values ('Queso a 2 lucas', "
+        "ST_SetSRID(ST_MakePoint(%s, %s), 4326)::geography, %s, 5, %s, "
+        "now() + interval '24 hours')",
+        (*PLAZA, clave, persona["id"]),
+    )
+
+    resultados = []
+
+    def dar_baja():
+        with conexion() as conn:
+            resultados.append(baja.dar_de_baja(conn, almacen, persona["id"]))
+
+    hilo = threading.Thread(target=dar_baja)
+    hilo.start()
+    try:
+        time.sleep(0.5)
+        assert hilo.is_alive()  # espera el bloqueo de la cuenta
+        publicacion.commit()
+    finally:
+        publicacion.close()  # si algo falló, deshace y suelta el bloqueo
+        hilo.join(timeout=10)
+
+    assert resultados == [baja.Resultado(ofertas=1, fotos_fallidas=0)]
+    assert contar(bd, "oferta") == 0
+    assert contar(bd, "usuario") == 0
+    assert not (almacen.directorio / clave).exists()
+
+
+# --- Base caída (sin base: se reemplazan la sesión y la conexión) ------------
+
+
+def test_si_la_base_falla_responde_503_y_el_log_solo_trae_el_tipo(
+    client, monkeypatch, tmp_path, caplog
+):
+    def _base_caida(*args, **kwargs):
+        raise psycopg.OperationalError("base caída con datos (simulada)")
+
+    cuenta = Cuenta(id=uuid.uuid4(), rol="usuario", estado="activo")
+    app.dependency_overrides[cuenta_actual] = lambda: cuenta
+    app.dependency_overrides[ruta_cuenta.almacen_de_baja] = (
+        lambda: fotos.AlmacenLocal(tmp_path)
+    )
+    monkeypatch.setattr(ruta_cuenta, "conexion", _base_caida)
+    try:
+        with caplog.at_level(logging.INFO):
+            respuesta = client.request(
+                "DELETE", "/auth/cuenta", json={"password": PASSWORD}
+            )
+    finally:
+        app.dependency_overrides.pop(cuenta_actual, None)
+        app.dependency_overrides.pop(ruta_cuenta.almacen_de_baja, None)
+
+    assert respuesta.status_code == 503
+    assert respuesta.json() == {"detail": ruta_cuenta.NO_DISPONIBLE}
+    assert "OperationalError" in caplog.text
+    assert "datos (simulada)" not in caplog.text
+    assert str(cuenta.id) not in caplog.text
+
+
 # --- Unitarias de baja.py (sin base) -----------------------------------------
 
 
 class ConexionFalsa:
-    """Imita lo que `dar_de_baja` usa de psycopg: execute, fetchone, commit."""
+    """Imita lo que `dar_de_baja` usa de psycopg: execute, commit y rollback.
+
+    `borradas` es lo que ve el `delete … returning` una vez bloqueada la cuenta:
+    incluye lo que otra transacción publicó mientras la baja esperaba el bloqueo.
+    """
 
     def __init__(self, leidas, borradas, cuenta_existe=True):
         self.leidas = leidas
         self.borradas = borradas
         self.cuenta_existe = cuenta_existe
         self.commits = 0
+        self.rollbacks = 0
         self.sentencias = []
 
     def execute(self, sql, parametros=None):
@@ -350,12 +438,18 @@ class ConexionFalsa:
             filas = [{"imagen_key": c} for c in self.leidas]
         elif sql.startswith("delete from oferta"):
             filas = [{"imagen_key": c} for c in self.borradas]
+        elif sql.startswith("select 1 from usuario"):
+            assert sql.endswith("for update")
+            filas = [{"?column?": 1}] if self.cuenta_existe else []
         else:
-            filas = [{"id": parametros[0]}] if self.cuenta_existe else []
+            filas = []
         return _Cursor(filas)
 
     def commit(self):
         self.commits += 1
+
+    def rollback(self):
+        self.rollbacks += 1
 
 
 class _Cursor(list):
@@ -387,11 +481,13 @@ def test_borra_fotos_antes_que_filas_y_sin_transaccion_abierta():
     assert almacen.llamadas == [["a.jpg", "b.jpg"]]
     # Se confirmó la lectura antes de llamar al almacén, y el borrado al final.
     assert conn.commits == 2
-    assert conn.sentencias[1].startswith("delete from oferta")
-    assert conn.sentencias[2].startswith("delete from usuario")
+    # La cuenta se bloquea antes de borrar sus ofertas (carrera con publicar).
+    assert conn.sentencias[1].startswith("select 1 from usuario")
+    assert conn.sentencias[2].startswith("delete from oferta")
+    assert conn.sentencias[3].startswith("delete from usuario")
 
 
-def test_borra_tambien_las_fotos_de_ofertas_publicadas_durante_la_baja():
+def test_borra_las_fotos_de_lo_que_aparece_tras_bloquear_la_cuenta():
     conn = ConexionFalsa(leidas=["a.jpg"], borradas=["a.jpg", "nueva.jpg"])
     almacen = AlmacenFalso()
 
@@ -431,3 +527,5 @@ def test_si_otra_solicitud_ya_borro_la_cuenta_devuelve_none():
     conn = ConexionFalsa(leidas=[], borradas=[], cuenta_existe=False)
 
     assert baja.dar_de_baja(conn, AlmacenFalso(), uuid.uuid4()) is None
+    assert conn.rollbacks == 1
+    assert not any(s.startswith("delete") for s in conn.sentencias)

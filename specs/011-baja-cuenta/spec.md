@@ -69,7 +69,7 @@ El derecho de supresión no depende del estado ni del rol de la cuenta. Una cuen
 ### Edge Cases
 
 - **Falla el borrado de una foto**: la cuenta se elimina igual. La foto queda sin oferta y la purga la borra como huérfana en la primera ejecución después de que cumpla 24 h en el almacén (especificación 009, D5): con la purga cada 30 min, a más tardar ~24,5 h después de su subida, igual que si la oferta hubiera vencido. Mientras tanto ninguna oferta la enlaza y su dirección no es adivinable (003, D5).
-- **La persona publica justo mientras se da de baja**: la oferta nueva también se borra con la cuenta; si su foto no alcanzó a borrarse, la purga la recoge como huérfana.
+- **La persona publica justo mientras se da de baja**: si la publicación ya estaba en curso, la baja la espera y borra esa oferta con su foto; si llega después, falla porque la cuenta ya no existe.
 - **Dos solicitudes de baja simultáneas de la misma cuenta**: una elimina la cuenta; la otra encuentra la cuenta ya eliminada y se rechaza como sesión no válida, sin error del servidor.
 - **Reportes que la cuenta hizo sobre ofertas de otras personas**: el reporte se borra, pero lo que ese reporte ya causó (una oferta oculta, una advertencia) no se revierte: el contador de reportes de la oferta no se recalcula. La oferta ajena vence y se purga en ≤ 25 h igual.
 - **Respaldos**: el respaldo horario guarda `usuario` y `evento_emisor` por 7 días (ADR-007). Una cuenta eliminada sigue en las copias de hasta 7 días antes y vuelve si se restaura una de ellas. Cómo reaplicar las bajas tras una restauración queda **Por confirmar**.

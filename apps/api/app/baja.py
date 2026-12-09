@@ -9,8 +9,13 @@ Decisiones en specs/011-baja-cuenta/research.md (D3 a D5 y D8).
 2. Borra esas fotos. Si el almacén falla, la baja sigue: la foto queda sin
    oferta y el barrido de huérfanas de la purga la borra al cumplir 24 h desde
    su subida (009, D5), la misma cota que la de una oferta vencida.
-3. Borra las ofertas y la cuenta en una transacción. `reporte`,
-   `confirmacion` y `evento_emisor` caen por `on delete cascade`;
+3. En una transacción, bloquea la fila de la cuenta con `for update` y recién
+   entonces borra sus ofertas (`returning imagen_key`) y la cuenta. El bloqueo
+   choca con el de `bloquear_cuenta` (008) y con el `key share` de la FK de
+   `oferta.user_id`: una publicación en curso termina antes y el `delete`
+   siguiente la ve (read committed), y una posterior ya no encuentra la cuenta.
+   Así ninguna oferta cae por cascada sin que se conozca su foto.
+   `reporte`, `confirmacion` y `evento_emisor` caen por `on delete cascade`;
    `oferta.revisado_por` de lo que revisó como moderadora queda en nulo (0001).
 4. Si en el paso 3 aparecieron ofertas publicadas entre medio, intenta borrar
    también sus fotos.
@@ -51,6 +56,13 @@ def dar_de_baja(
 
     fallidas = _borrar(almacen, claves)
 
+    bloqueada = conn.execute(
+        "select 1 from usuario where id = %s for update", (cuenta_id,)
+    ).fetchone()
+    if bloqueada is None:
+        # Otra solicitud la borró primero, con sus ofertas.
+        conn.rollback()
+        return None
     borradas = [
         fila["imagen_key"]
         for fila in conn.execute(
@@ -58,14 +70,8 @@ def dar_de_baja(
             (cuenta_id,),
         )
     ]
-    cuenta = conn.execute(
-        "delete from usuario where id = %s returning id", (cuenta_id,)
-    ).fetchone()
+    conn.execute("delete from usuario where id = %s", (cuenta_id,))
     conn.commit()
-    if cuenta is None:
-        # Otra solicitud la borró primero. No se borró ninguna oferta suya
-        # ahora: si la hubiera, la otra transacción la habría borrado antes.
-        return None
 
     # Ofertas publicadas entre la lectura y el borrado (research D3).
     leidas = set(claves)
