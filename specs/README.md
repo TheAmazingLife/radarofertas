@@ -31,7 +31,7 @@ Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y medic
 - **008**: el recorrido manual del `quickstart` en un navegador (T018), que necesita la `0004` aplicada.
 - **009**: T001 quedó a medias (sin PostGIS local; las pruebas de integración corrieron en el CI); T025, cargar los secretos en Vercel y GitHub (dueño de las cuentas), y T026, la validación en producción: respaldo real, RTO, minutos por ejecución y 168 copias.
 
-Nada de lo integrado a `main` después del 16-11-2026 está publicado: producción se publica desde la rama `production` con un pull request de release (ADR-009), y el primero está pendiente. La `0004` de la 008 se aplica en ese release (`db/migrations/README.md`).
+Según la rama `production`, que sigue en `3ac9e30` (16-11-2026), nada de lo integrado a `main` después de esa fecha está publicado: producción se publica desde la rama `production` con un pull request de release (ADR-009), y el primero está pendiente. La `0004` de la 008 se aplica en ese release (`db/migrations/README.md`).
 
 El detalle del estado del desarrollo, los riesgos y el camino crítico está en el [plan de desarrollo](../docs/plan-desarrollo.md), §1 (con fecha 16-11-2026) y en el registro del [quickstart de la 006](006-despliegue-ci/quickstart.md).
 
@@ -50,7 +50,7 @@ La 010 no depende de ninguna pregunta abierta del PRD: le faltan solo decisiones
 
 1. El release a producción (ADR-009): aplicar la `0004` y cargar los secretos de la purga y el respaldo. Hasta entonces, el límite de 25 h no se cumple en producción (009, T025 y T026).
 2. El recorrido en navegador de la 008 (T018) y la prueba en teléfonos de la 007 (T012).
-3. La 010, si queda tiempo después de la entrega.
+3. La 010 (Should), que todavía no tiene plan.
 
 ## Asignación
 
