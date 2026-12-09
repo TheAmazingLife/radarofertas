@@ -172,13 +172,15 @@ El SRS declara este conjunto "congelado después de E1" (SRS §9.1). La aprobaci
 | RF-5 | Lista ordenada por cercanía |
 | RF-7 | Ficha de detalle y ruta al local |
 | RF-9 | Reporte y ocultamiento. Construido en la 008 (PR #26) |
-| RF-10 | Caducidad automática (24 h) y purga |
+| RF-10 | Caducidad automática (24 h) y purga. Construido en la 009 (PR #28) |
 | RF-11 | Límite de publicaciones por cuenta. Construido en la 008 (PR #26) |
 | RF-13 | Advertencias y suspensión. Construido en la 008 (PR #26) |
 | RF-14 | Registro e inicio de sesión |
 | RF-15 | Aprobación previa por moderador (nuevo en E2; ID provisional) |
 
-Además, aunque no son RF, el MVP necesita el `pg_dump` horario a R2 (RNF-D-2) y la purga cada 30 min desde GitHub Actions, que E2 L10 y L13 asignan al sprint 1.
+Además, aunque no son RF, el MVP necesita el `pg_dump` horario a R2 (RNF-D-2) y la purga cada 30 min desde GitHub Actions, que E2 L10 y L13 asignan al sprint 1. Los dos quedaron construidos en la 009 (PR #28, 09-12-2026).
+
+Al 09-12-2026 los 12 RF de esta tabla están construidos e integrados a `main`. Falta validarlos y publicarlos en producción; el detalle está en el §14.4.
 
 ### 4.3 Fuera del MVP
 
@@ -207,7 +209,7 @@ Detalle completo de flujos en SRS §3.2. Aquí van el enunciado vigente, los cri
 | RF-7 | Ficha y ruta | M | Explorador, validador | Oferta publicada hace 3 h: la ficha muestra "hace 3 h" y "quedan 21 h"; "Ir al local" abre la app de navegación con las coordenadas | Sin cuenta para ver; "quedan 21 h" depende de P-2 |
 | RF-8 | Confirmación "Sigue disponible" | S | Validador (con cuenta) | El contador sube en 1; un segundo voto de la misma cuenta se rechaza | — |
 | RF-9 | Reporte y ocultamiento | M | Validador (con cuenta) | Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta. Motivos: agotada, precio falso, spam, contenido inapropiado | Estado resultante `oculta` (§13.5). Construido en la 008 (PR #26) |
-| RF-10 | Caducidad y purga | M | Sistema | Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen | Pendientes y rechazadas se purgan a las 24 h con su foto (§13.5) |
+| RF-10 | Caducidad y purga | M | Sistema | Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen | Pendientes y rechazadas se purgan a las 24 h con su foto (§13.5). Construido en la 009 (PR #28). El "1 h después" se cumple mientras el `schedule` de GitHub no se atrase más de unos 30 min (009 research D6) |
 | RF-11 | Límite por cuenta | M | Contribuyente, sistema | Con 3 publicaciones en los últimos 10 min, la cuarta recibe HTTP 429 con el tiempo restante; pasada la ventana desde la primera, se acepta. Cuenta suspendida: HTTP 403 | Ventana unificada a 10 min el 07-12-2026 (§13.4). Construido en la 008 (PR #26) |
 | RF-12 | Búsqueda por texto | S | Explorador | Buscando "leche" solo se listan las ofertas con "leche" en la descripción, ordenadas por distancia; combinable con RF-6 | — |
 | RF-13 | Advertencias y suspensión | M | Sistema | Con 2 publicaciones ocultadas por reportes en las últimas 24 h, al ocultarse una tercera se suspende la capacidad de publicar por 7 días. Los reportes "agotada" no suman advertencia (RB-7) | RB-7 cambió; ventana y duración fijadas el 07-12-2026 (§13.5). Construido en la 008 (PR #26) |
@@ -225,7 +227,7 @@ Tomados de SRS §3.2 salvo indicación.
 - **RF-5**: sin GPS, distancias desde el centro predefinido, indicándolo (FA-1).
 - **RF-7**: la oferta venció o se ocultó con la ficha abierta → "Esta oferta ya no está disponible" (EX-1); sin app de navegación → Google Maps en el navegador (EX-2). Mostrar "La disponibilidad no está garantizada" (SRS §7.1).
 - **RF-9**: reporte por contenido inapropiado o ilegal → oculta de inmediato; la suspensión no es automática: la decide un moderador, que puede suspender 7 días o restaurar la oferta (FA-1, RB-5, §13.5 P-34; 008 research D5). Reporte duplicado de la misma cuenta → rechazado (EX-1). Una cuenta no reporta su propia oferta (403; 008 research D4). Dos reportes simultáneos no deben perder la cuenta: `UPDATE … SET n = n + 1 … RETURNING n` (Guía E2 C2).
-- **RF-10**: si falla el borrado de una foto, reintentar en la siguiente ejecución; tras 3 fallos, alerta. La oferta ya es invisible por el filtro de `expires_at` (EX-1).
+- **RF-10**: si falla el borrado de una foto, reintentar en la siguiente ejecución; tras 3 fallos, alerta. La oferta ya es invisible por el filtro de `expires_at` (EX-1). La 009 avisa si una oferta sigue en la base 40 min después de vencer, lo que puede ocurrir ya en el segundo fallo: es más estricto que lo pedido (009 research D8).
 - **RF-15**: rechazar fotos con rostros o patentes antes de publicarlas (Guía E2 pregunta 7, R-4). Qué ve el contribuyente mientras espera: "Tu oferta está en revisión" (Guía E2 C5, secuencia).
 
 ---
@@ -248,9 +250,15 @@ Fuente: SRS §4, salvo cambios marcados.
 | ID | Objetivo | Verificación | Cambio desde E1 |
 |---|---|---|---|
 | RNF-D-1 | ≥ 99 % entre 08:00 y 22:00 (~4,2 h de caída al mes) | UptimeRobot cada 5 min contra `/health`, que no consulta la BD | — |
-| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | `pg_dump` horario a un bucket privado de R2, solo de `usuario`, `evento_emisor` y `categoria` (ADR-007); restauración cronometrada al construir el job (después de E3) | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10). Las ofertas no se respaldan: así la purga ≤ 25 h alcanza también a las copias (ADR-007) |
+| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | Job construido en la 009 (PR #28): `pg_dump` horario a un bucket privado de R2, solo de `usuario`, `evento_emisor` y `categoria` (ADR-007). La copia lleva solo datos; el esquema sale de `db/migrations/` (009 research D9). La restauración se probó en el CI; el RTO en producción queda **Por confirmar** (009 quickstart §6) | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10). Las ofertas no se respaldan: así la purga ≤ 25 h alcanza también a las copias (ADR-007) |
 
-Respaldo: retención de 7 días (ADR-001; 168 copias de < 1 MB, < 170 MB, según la Guía E2, pregunta 3). Solo incluye `usuario`, `evento_emisor` y `categoria`: como las ofertas no se respaldan, una restauración no las trae de vuelta (ADR-007). Alarma si el job falla 2 veces seguidas (**propuesta**, P-16).
+Respaldo: retención de 7 días (ADR-001; 168 copias de < 1 MB, < 170 MB, según la Guía E2, pregunta 3). Solo incluye `usuario`, `evento_emisor` y `categoria`: como las ofertas no se respaldan, una restauración no las trae de vuelta (ADR-007).
+
+Estado al 09-12-2026 (009, PR #28):
+
+- El job está construido: `.github/workflows/purga-respaldo.yml` y `db/respaldo/respaldar.sh`. La copia lleva solo datos (`--data-only`); para restaurar se aplican las migraciones, se vacían las tres tablas y se carga la copia (`db/respaldo/restaurar.sh`; 009 research D9).
+- La restauración se probó en el CI sobre una base casi vacía: quedaron 1 fila en `usuario`, 1 en `evento_emisor`, 7 en `categoria` y 0 en `oferta` (009 quickstart §6). El RTO y el tamaño de la copia en producción quedan **Por confirmar** hasta cargar los secretos.
+- GitHub avisa por correo desde el primer fallo del workflow, lo que cubre el caso de dos fallos seguidos (009 research D8). El umbral de 2 fallos sigue como **propuesta** (P-16).
 
 ### 6.3 Seguridad
 
@@ -383,7 +391,7 @@ Pesos (ADR-002): costo 25 %, fricción y accesibilidad 25 %, calendario 15 %, mi
 | PWA móvil | React + Leaflet (Leaflet.markercluster) | Dibuja el mapa y la lista; muestra la cola al moderador; borra EXIF y comprime la foto antes de subirla |
 | API REST | FastAPI serverless en Vercel, sin estado | JWT, límite de tasa, aprobación, moderación, consultas geoespaciales, endpoint de purga protegido con token |
 | Base de datos | PostgreSQL + PostGIS en Supabase | `geography` Point con GiST; solo correo y hash |
-| Purga y respaldo | GitHub Actions cada hora | Invoca la purga (RF-10) y hace `pg_dump` a un bucket privado de R2. Cron diario de Vercel como respaldo |
+| Purga y respaldo | Purga cada 30 min (:17 y :47) y `pg_dump` horario (:17) en un solo job de GitHub Actions, más un cron diario de Vercel a `GET /purga` como red de seguridad | Invoca la purga (RF-10) y hace `pg_dump` a un bucket privado de R2 (009, PR #28; research D6 y D7) |
 
 | Origen → destino | Qué | Protocolo |
 |---|---|---|
@@ -421,7 +429,7 @@ Fuente: Guía E2 C5 (PlantUML/Mermaid). Los pasos 5 y 6 se actualizaron el 16-11
 | RNF-S-4 0 % EXIF con GPS | Borrado en el cliente | PWA | TC-01 |
 | RNF-S-2 3 en 10 min | Ventana deslizante; 429 | API | TC-08 |
 | RF-10, RNF-R-3 | Purga cada 30 min; cron diario de Vercel de respaldo | Purga, BD | TC-05, TC-18 |
-| RNF-D-2 RPO ≤ 60 min | `pg_dump` horario a R2 privado | Purga | Sprint 1 |
+| RNF-D-2 RPO ≤ 60 min | `pg_dump` horario a R2 privado | Purga | 009, PR #28 |
 | RF-3 visible ≤ 5 s | El mapa solo devuelve aprobadas | API, BD | Por definir (P-23) |
 
 ### 9.5 Prueba de concepto (19, 22 y 26-10-2026)
@@ -463,7 +471,7 @@ Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarroll
 
 | Servicio | Límite | Respuesta del diseño |
 |---|---|---|
-| Supabase Free | Pausa el proyecto tras 7 días de baja actividad | El job horario mantiene actividad (R-13) |
+| Supabase Free | Pausa el proyecto tras 7 días de baja actividad | El job de purga y respaldo, cada 30 min, mantiene actividad (R-13) |
 | Supabase Free | Sin respaldos administrados | `pg_dump` horario a R2 privado (R-14, RNF-D-2) |
 | Supabase Free | 5 GB de egress, 500 MB de BD, 1 GB de archivos, 50.000 MAU | Egress medido 0,64 GB; BD < 1 MB; fotos en R2; 500 MAU estimados |
 | Vercel Hobby | Solo uso personal, no comercial | Proyecto académico sin ingresos; si se monetiza, plan pagado |
@@ -471,7 +479,7 @@ Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarroll
 | Vercel Hobby | Al exceder una cuota, la función se pausa hasta 30 días | Uso bajo; monitoreo con UptimeRobot |
 | Cloudflare R2 | 10 GB, 1 M escrituras y 10 M lecturas al mes; egress gratis | Uso estimado bajo el 5 % |
 | Teselas OSM | Política de uso razonable | Caché en el navegador y CARTO como alternativa (R-6) |
-| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21, decidida el 15-11-2026: privado, §13.3) |
+| GitHub Actions | Sin límite en repos públicos; en privados, 2.000 min/mes (Free) o 3.000 (Pro) | El repo es privado (P-21, §13.3). La purga y el respaldo gastan unos 1.440 min/mes (48 ejecuciones al día de menos de 60 s). Con Free, el margen total queda en 12 a 15 %, según cuánto corra el CI. El plan de la cuenta queda **Por confirmar** (009 research D6) |
 
 Fuente: Guía E2 preguntas 2 y 6; E2 L1.
 
@@ -512,7 +520,7 @@ Exposición = probabilidad × impacto (Baja 1, Media 2, Alta 3). (E2 L12)
 | R-3 · Validación sin voluntarios o con el mapa vacío | M · A | 6 | Sube de 2 a 6 | Muestreo en el campus; sembrar ofertas reales de los 15 locales observados | < 3 voluntarios en la semana 12, o < 10 ofertas a 1 km |
 | R-2 · Ofertas falsas o spam | M · M | 4 | Baja de 6 a 4 | 3 reportes de spam o falsa ocultan; "agotada" oculta sin advertencia (RB-7); el moderador filtra el spam evidente | > 10 % de las ofertas semanales rechazadas como spam o falsas |
 | R-11 · Incumplimiento de la Ley 21.719 | M · M | 4 | Sin cambio | Hash Argon2id (E2 decía bcrypt; ver §13.3), DPA de Supabase, política de privacidad | Vulnerabilidad en la autenticación |
-| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota, medido sin caché de borde (las respuestas con ofertas no la usan: ADR-006); el job horario mantiene actividad | > 3 GB de egress al día 20 |
+| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota, medido sin caché de borde (las respuestas con ofertas no la usan: ADR-006); el job de purga y respaldo mantiene actividad | > 3 GB de egress al día 20 |
 | R-4 · Fotos con rostros o patentes | — | 3 (antes 6) | Baja | El moderador rechaza la foto antes de publicarla; aviso al capturar | Denuncia por privacidad de terceros |
 | R-1 · Denegación de GPS | — | 4 (antes 6) | Baja | Pin manual sobre el mapa centrado | Denegación > 35 % |
 | R-5 · Sobrecarga académica | — | 4 | — | Tareas de ≤ 4 h; reunión semanal | Integrante con avance < 50 % en el sprint |
@@ -598,7 +606,7 @@ Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos
 | P-36 | ¿Cómo se refresca el mapa para cumplir "visible en ≤ 5 s", y es compatible con la caché de borde de R-13? | Una caché de 30 a 60 s (SRS R-12) rompe los 5 s y el ocultamiento inmediato de RF-9. P-23 solo pregunta cómo medirlo | RF-3, RF-4, RF-9 | SRS R-12; E2 L12 |
 | P-37 | ¿Cómo viaja la posición del explorador a la API sin quedar en los logs? | RNF-M-3 registra la ruta de cada solicitud; si latitud y longitud van en la URL quedan en los logs de la API y de Vercel, contra la restricción de no persistir la posición | RF-4, RF-5, RNF-M-3 | SRS §5.3, RNF-M-3 |
 | P-38 | ¿El `pg_dump` respalda las ofertas, o solo `usuario`, `evento_emisor` y `categoria`? | Con retención de 7 días, las ofertas purgadas siguen en las copias y se incumple la purga ≤ 25 h. **Propuesta**: respaldar solo lo que persiste | RNF-D-2, RF-10 | Guía E2 pregunta 3 |
-| P-39 | ~~¿Con qué frecuencia corre la purga?~~ **Cerrada el 07-12-2026**: cada 30 min, y falta verificar en el plan que `pg_dump` desde GitHub Actions alcance la BD de Supabase Free (§13.5) | Con ejecución horaria no hay holgura: cualquier atraso del cron supera las 25 h | RF-10, workflows | SRS RF-10 |
+| P-39 | ~~¿Con qué frecuencia corre la purga?~~ **Cerrada el 07-12-2026**: cada 30 min (§13.5). El plan de la 009 resolvió la conexión: el job usa el pooler de Supabase en modo sesión y corre `pg_dump` 17 en Docker (`postgres:17-alpine`). La conexión real contra Supabase queda **Por confirmar** hasta cargar los secretos (009 research D9) | Con ejecución horaria no hay holgura: cualquier atraso del cron supera las 25 h | RF-10, workflows | SRS RF-10 |
 | P-40 | ¿Dónde se ejecuta Haversine en el sistema? | Si la API ordena con `ST_Distance`, CI-1 valida una fórmula que el sistema no usa. El enunciado no acepta el uso instrumental de una biblioteca | CI-1, RF-5 | Enunciado §4.2.3; Guía E2 C2 |
 | P-41 | ¿El T1 de 30 s incluye el registro o el inicio de sesión? | SRS Anexo B.2 define T1 como "registro o login y publicar"; la métrica de §3.2 mide solo publicar | Validación de uso | SRS Anexo B.2, RNF-U-2 |
 | P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 23 RNF, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
@@ -839,7 +847,7 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 |---|---|---|---|---|---|---|---|
 | C-1 | Base de datos | Neon PostgreSQL (Free, 1 GB) | Supabase PostgreSQL + PostGIS (ADR-001) | Dimensionamiento: ~111 CU-h/mes estimadas frente a 100 gratuitas; la BD nunca se suspende con una consulta cada ~34 s (R-12) | PoC: egress 0,64 GB/mes (13 %); primera respuesta p95 2,36 s | SRS §2.3; E2 L3, L7 | Actualizar SRS §2.3, §4, §5.3, §7.4, §9.3, REF-8 |
 | C-2 | Respaldos | Restauración instantánea de 6 h de Neon | `pg_dump` horario a un bucket privado de R2 (Supabase Free no respalda), solo de `usuario`, `evento_emisor` y `categoria` (ADR-007) | Consecuencia de C-1. El alcance, por P-38: un respaldo completo de 7 días incumplía la purga ≤ 25 h | Restauración por cronometrar al construir el job (después de E3) | E2 L10, L11; ADR-001; ADR-007 | RNF-D-2; prueba de restauración |
-| C-3 | Pausa del proveedor | — | Supabase pausa tras 7 días de baja actividad; el job horario mantiene actividad (R-13) | Consecuencia de C-1 | — | Guía E2 pregunta 2 | — |
+| C-3 | Pausa del proveedor | — | Supabase pausa tras 7 días de baja actividad; el job de purga y respaldo mantiene actividad (R-13) | Consecuencia de C-1 | — | Guía E2 pregunta 2 | — |
 | C-4 | Restricción de costo | "Exactamente US$ 0"; excluía alternativas | El costo se puntúa (25 %, escala a 12 meses) (ADR-002) | Excluir por costo dejaba fuera a ALT-2 sin compararla | Matriz y sensibilidad de E2 | E2 L5; Guía E2 C4 | Actualizar SRS §2.6 |
 | C-5 | Mapa sin cuenta | Explorador "usuario registrado / lector"; autenticación para todo | El mapa, la lista y la ficha se ven sin cuenta; la cuenta se pide para publicar, confirmar y reportar (ADR-003) | R-9 (fricción del registro) | — | Guía E2 C1, C6 | Perfiles (SRS §2.4); RNF-S-6, después de E3 |
 | C-6 | ALT-4 | Monolito en VPS de US$ 6–12/mes | Evaluada en Oracle Always Free (ADR-004); queda como plan B (4,15) | Compararla con un VPS pagado no era justo | Subió a rival más cercana | E2 L4; Guía E2 C3 | — |
