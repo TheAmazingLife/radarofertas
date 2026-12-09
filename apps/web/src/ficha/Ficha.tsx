@@ -4,6 +4,8 @@
 // Se ve sin cuenta (ADR-003). No muestra ni pide datos de la cuenta que
 // publicó (FR-008) y no usa la posición de la persona: "Ir al local" parte de
 // las coordenadas de la oferta.
+//
+// "Reportar esta oferta" es de la especificación 008 (RF-9, research D10).
 
 import { Clock, Navigation, RefreshCw } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -23,6 +25,7 @@ import {
 import { obtenerOferta, type OfertaDetalle } from './api'
 import { enlaceNavegacion } from './enlace'
 import { haVencido } from './estado'
+import Reportar from './Reportar'
 
 const ERROR_GENERICO = 'No pudimos cargar la oferta. Inténtalo de nuevo.'
 const NO_DISPONIBLE = 'Esta oferta ya no está disponible.'
@@ -35,6 +38,8 @@ export default function Ficha() {
   const [error, setError] = useState<string | null>(null)
   const [noDisponible, setNoDisponible] = useState(false)
   const [fotoFalla, setFotoFalla] = useState(false)
+  // La oferta se ocultó con el reporte de esta persona (008).
+  const [ocultaPorReporte, setOcultaPorReporte] = useState(false)
   // Solo la respuesta de la última consulta cambia el estado.
   const ultimaSolicitud = useRef(0)
 
@@ -111,6 +116,11 @@ export default function Ficha() {
   if (noDisponible || vencida) {
     return (
       <section className={PAGINA}>
+        {ocultaPorReporte && (
+          <p className={AVISO} role="status">
+            Gracias. Tu reporte quedó registrado y la oferta dejó de mostrarse.
+          </p>
+        )}
         <p className={AVISO} role="status">
           {NO_DISPONIBLE}
         </p>
@@ -177,6 +187,14 @@ export default function Ficha() {
           </a>
         </div>
       </article>
+
+      <Reportar
+        ofertaId={oferta.id}
+        onOculta={() => {
+          setOcultaPorReporte(true)
+          setNoDisponible(true)
+        }}
+      />
     </section>
   )
 }
