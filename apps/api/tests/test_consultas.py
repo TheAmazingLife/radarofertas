@@ -243,7 +243,8 @@ def test_el_detalle_no_trae_datos_de_la_cuenta(client, sembrar):
     cuerpo = client.get(f"/ofertas/{oferta['id']}").json()
 
     # RNF-S-1: ni la cuenta que publicó ni un campo con la clave interna. La
-    # foto se sirve por su dirección pública, que incluye la clave (P-9).
+    # foto se sirve por su dirección pública, que incluye la clave; cómo se
+    # protege esa dirección sigue abierto en P-9.
     assert "user_id" not in cuerpo
     assert "email" not in cuerpo
     assert "imagen_key" not in cuerpo
