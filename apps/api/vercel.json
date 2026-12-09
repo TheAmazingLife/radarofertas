@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "**": false, "production": true } },
   "regions": ["gru1"],
   "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
   "crons": [{ "path": "/purga", "schedule": "23 6 * * *" }]
