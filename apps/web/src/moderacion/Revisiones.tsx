@@ -5,10 +5,11 @@
 // suspensión de quien publicó no es automática: la decide un moderador aquí.
 // Si nadie decide, la oferta sigue oculta y la cuenta sigue habilitada.
 
-import { RotateCcw, UserX } from 'lucide-react'
+import { Flag, RotateCcw, Tag, UserX } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { ErrorApi } from '../sesion/api'
-import { AVISO, BOTON_PELIGRO, BOTON_SECUNDARIO, ERROR, TARJETA } from '../ui/estilos'
+import { AVISO, BOTON_PELIGRO, BOTON_SECUNDARIO, ERROR, SOBRETITULO, TARJETA } from '../ui/estilos'
+import FotoRevision from './FotoRevision'
 import {
   obtenerRevisiones,
   restaurarOferta,
@@ -77,10 +78,16 @@ export default function Revisiones({ recarga = 0 }: Props) {
   }
 
   return (
-    <section className="flex flex-col gap-space-md" aria-labelledby="titulo-revisiones">
-      <h2 className="text-title-lg" id="titulo-revisiones">
-        Ocultas por contenido inapropiado
-      </h2>
+    <section
+      className="mt-space-lg flex flex-col gap-space-md border-t border-outline-variant/60 pt-space-lg"
+      aria-labelledby="titulo-revisiones"
+    >
+      <header className="flex flex-col gap-1">
+        <p className={SOBRETITULO}>Reportes</p>
+        <h2 className="text-headline-md" id="titulo-revisiones">
+          Ocultas por contenido inapropiado
+        </h2>
+      </header>
       <p className={AVISO}>
         Se ocultaron por un reporte. Decide si quien publicó queda sin publicar durante 7 días, o
         restaura la oferta si el reporte no corresponde.
@@ -98,36 +105,36 @@ export default function Revisiones({ recarga = 0 }: Props) {
       <ul className="flex flex-col gap-space-md">
         {ofertas.map((oferta) => (
           <li key={oferta.id} className={`${TARJETA} flex flex-col overflow-hidden`}>
-            <a href={oferta.foto_url} target="_blank" rel="noopener noreferrer">
-              <img
-                className="max-h-[60vh] w-full bg-surface-container object-contain"
-                src={oferta.foto_url}
-                alt={`Foto de la oferta: ${oferta.descripcion}`}
-              />
-            </a>
+            <FotoRevision url={oferta.foto_url} descripcion={oferta.descripcion} />
             <div className="flex flex-col gap-space-sm p-space-md">
-              <p className="text-label-md text-primary">{oferta.categoria}</p>
-              <p className="text-headline-sm wrap-anywhere">{oferta.descripcion}</p>
-              <p className="text-body-md text-on-surface-variant">
+              <p className="inline-flex items-center gap-1.5 text-label-lg text-on-surface-variant">
+                <Tag aria-hidden="true" size={14} />
+                {oferta.categoria}
+              </p>
+              <p className="font-display text-headline-sm wrap-anywhere">{oferta.descripcion}</p>
+              <p className="inline-flex items-center gap-1.5 text-body-md text-on-surface-variant">
+                <Flag aria-hidden="true" size={16} className="shrink-0 text-error" />
                 Reportes: {resumirReportes(oferta.reportes)}
               </p>
-              <div className="grid grid-cols-2 gap-space-sm">
+              {/* Apilados en pantallas angostas: «Suspender a quien publicó» no
+                  cabe en media columna a 375 px. */}
+              <div className="grid grid-cols-1 gap-space-sm min-[420px]:grid-cols-2">
                 <button
-                  className={BOTON_PELIGRO}
+                  className={`${BOTON_PELIGRO} min-h-14`}
                   type="button"
                   onClick={() => void decidir(oferta, 'suspender')}
                   disabled={enProceso !== null}
                 >
-                  <UserX aria-hidden="true" size={20} />
+                  <UserX aria-hidden="true" size={20} className="shrink-0" />
                   Suspender a quien publicó
                 </button>
                 <button
-                  className={BOTON_SECUNDARIO}
+                  className={`${BOTON_SECUNDARIO} min-h-14`}
                   type="button"
                   onClick={() => void decidir(oferta, 'restaurar')}
                   disabled={enProceso !== null}
                 >
-                  <RotateCcw aria-hidden="true" size={20} />
+                  <RotateCcw aria-hidden="true" size={20} className="shrink-0" />
                   Restaurar
                 </button>
               </div>

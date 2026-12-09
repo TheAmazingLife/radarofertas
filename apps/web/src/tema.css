@@ -5,8 +5,9 @@
  * Se importa Tailwind completo, con su reset (Preflight). El CSS de Leaflet no
  * está en ninguna capa, así que le gana al reset y el mapa no cambia.
  *
- * Los tokens vienen de `docs/mockups/urban_alert_minimalist/DESIGN.md`
- * (bloque de metadatos), con los mismos nombres que usa el código exportado
+ * La escala tipográfica y el espaciado vienen de
+ * `docs/mockups/urban_alert_minimalist/DESIGN.md`; los colores, del
+ * rebranding de diciembre de 2026, con los mismos nombres que usa el código exportado
  * de los mockups. Los radios de ese código coinciden con los que Tailwind
  * trae por defecto, por eso no se redefinen.
  */
@@ -24,69 +25,166 @@
     background: var(--color-surface);
     color: var(--color-on-surface);
     -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary-container);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
+/* Barrido del radar de la marca (Marca.tsx) y pulso de "cargando". */
+@keyframes barrido {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes pulso {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+/* Halo que late sin salir de su caja: crece hasta un 20 % más que el
+   contenedor, menos que el espacio entre el símbolo y el texto. */
+@keyframes halo {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.2);
+    opacity: 0;
+  }
+}
+
+@utility animate-halo {
+  animation: halo 2s ease-out infinite;
+}
+
+@utility animate-barrido {
+  animation: barrido 2.4s linear infinite;
+}
+
+@utility animate-pulso {
+  animation: pulso 1.8s ease-out infinite;
+}
+
+/* Leaflet: controles con la identidad de la marca. */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--color-surface-container);
+}
+
+.leaflet-bar {
+  border: none !important;
+  border-radius: 14px !important;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(15, 29, 20, 0.18) !important;
+}
+
+.leaflet-bar a {
+  width: 44px !important;
+  height: 44px !important;
+  line-height: 44px !important;
+  color: var(--color-primary) !important;
+}
+
 @theme {
-  /* Inter se empaqueta con la aplicación (main.tsx); no se pide a terceros. */
+  /* Las fuentes se empaquetan con la aplicación (main.tsx); no se piden a
+   * terceros. Bricolage Grotesque es la voz de la marca: títulos y precios. */
   --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
+
+  /* Identidad 2026-12 ("radar"): tinta verde casi negra, acento lima de
+   * pantalla de radar y coral para la rebaja. Los nombres de los tokens no
+   * cambian: todas las pantallas se re-tiñen desde aquí. */
 
   /* Superficies y texto */
-  --color-background: #fcf9f8;
-  --color-on-background: #1c1b1b;
-  --color-surface: #fcf9f8;
-  --color-surface-dim: #dcd9d9;
-  --color-surface-bright: #fcf9f8;
+  --color-background: #f4f5ef;
+  --color-on-background: #121a12;
+  --color-surface: #f4f5ef;
+  --color-surface-dim: #d8dcd0;
+  --color-surface-bright: #fbfcf8;
   --color-surface-container-lowest: #ffffff;
-  --color-surface-container-low: #f6f3f2;
-  --color-surface-container: #f0eded;
-  --color-surface-container-high: #eae7e7;
-  --color-surface-container-highest: #e5e2e1;
-  --color-surface-variant: #e5e2e1;
-  --color-surface-tint: #b5260b;
-  --color-on-surface: #1c1b1b;
-  --color-on-surface-variant: #5b403b;
-  --color-inverse-surface: #313030;
-  --color-inverse-on-surface: #f3f0ef;
-  --color-outline: #8f706a;
-  --color-outline-variant: #e3beb7;
+  --color-surface-container-low: #eceee6;
+  --color-surface-container: #e5e8de;
+  --color-surface-container-high: #dde1d5;
+  --color-surface-container-highest: #d5dacc;
+  --color-surface-variant: #dde1d5;
+  --color-surface-tint: #0f1d14;
+  --color-on-surface: #121a12;
+  --color-on-surface-variant: #48523f;
+  --color-inverse-surface: #0f1d14;
+  --color-inverse-on-surface: #eef3e4;
+  --color-outline: #737d69;
+  --color-outline-variant: #c4cbb8;
 
-  /* Primario: rebajas, acciones principales */
-  --color-primary: #b12408;
-  --color-on-primary: #ffffff;
-  --color-primary-container: #d53d21;
-  --color-on-primary-container: #fffbff;
-  --color-inverse-primary: #ffb4a5;
-  --color-primary-fixed: #ffdad3;
-  --color-primary-fixed-dim: #ffb4a5;
-  --color-on-primary-fixed: #3e0400;
-  --color-on-primary-fixed-variant: #8e1500;
+  /* Primario: tinta de la marca, acciones principales */
+  --color-primary: #0f1d14;
+  --color-on-primary: #d4f76a;
+  --color-primary-container: #c6f135;
+  --color-on-primary-container: #0f1d14;
+  --color-inverse-primary: #c6f135;
+  --color-primary-fixed: #ecfbbf;
+  --color-on-primary-fixed: #1c2a06;
+  --color-primary-fixed-dim: #c6f135;
+  --color-on-primary-fixed-variant: #3a5000;
+
+  /* Oferta: el precio y los pines del mapa */
+  --color-oferta: #d6391a;
+  --color-on-oferta: #ffffff;
+  --color-oferta-fixed: #ffe1d8;
+  --color-on-oferta-fixed: #5c1100;
 
   /* Secundario: validación de la comunidad */
-  --color-secondary: #006c49;
+  --color-secondary: #0b6e4b;
   --color-on-secondary: #ffffff;
-  --color-secondary-container: #6cf8bb;
-  --color-on-secondary-container: #00714d;
-  --color-secondary-fixed: #6ffbbe;
-  --color-secondary-fixed-dim: #4edea3;
-  --color-on-secondary-fixed: #002113;
+  --color-secondary-container: #b9f2d4;
+  --color-on-secondary-container: #00391f;
+  --color-secondary-fixed: #d2f6e2;
+  --color-secondary-fixed-dim: #8fdcb6;
+  --color-on-secondary-fixed: #00311c;
   --color-on-secondary-fixed-variant: #005236;
 
   /* Terciario: vigencia y urgencia */
-  --color-tertiary: #825100;
+  --color-tertiary: #7a4f00;
   --color-on-tertiary: #ffffff;
   --color-tertiary-container: #a36700;
   --color-on-tertiary-container: #fffbff;
-  --color-tertiary-fixed: #ffddb8;
-  --color-tertiary-fixed-dim: #ffb95f;
-  --color-on-tertiary-fixed: #2a1700;
+  --color-tertiary-fixed: #ffe6bd;
+  --color-tertiary-fixed-dim: #ffc565;
+  --color-on-tertiary-fixed: #2e1a00;
   --color-on-tertiary-fixed-variant: #653e00;
 
   /* Error */
-  --color-error: #ba1a1a;
+  --color-error: #b3261e;
   --color-on-error: #ffffff;
   --color-error-container: #ffdad6;
-  --color-on-error-container: #93000a;
+  --color-on-error-container: #7a0008;
 
   /* Escala tipográfica (en rem, para respetar el tamaño de letra del usuario) */
   --text-headline-lg: 2rem;
@@ -105,6 +203,10 @@
   --text-headline-sm--line-height: 1.5rem;
   --text-headline-sm--letter-spacing: -0.015em;
   --text-headline-sm--font-weight: 700;
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-lg--letter-spacing: -0.01em;
+  --text-title-lg--font-weight: 700;
   --text-title-md: 1rem;
   --text-title-md--line-height: 1.375rem;
   --text-title-md--letter-spacing: -0.01em;

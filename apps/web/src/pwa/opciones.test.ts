@@ -33,8 +33,8 @@ describe('manifiesto de la PWA', () => {
   })
 
   it('usa los colores de tema.css', () => {
-    expect(MANIFIESTO.theme_color).toBe('#fcf9f8')
-    expect(MANIFIESTO.background_color).toBe('#fcf9f8')
+    expect(MANIFIESTO.theme_color).toBe('#0f1d14')
+    expect(MANIFIESTO.background_color).toBe('#f4f5ef')
   })
 })
 

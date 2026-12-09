@@ -1,6 +1,8 @@
 import { Suspense, lazy } from 'react'
 import { Route, Routes } from 'react-router-dom'
 import Mapa from './components/Mapa'
+import Cuenta from './cuenta/Cuenta'
+import MisPublicaciones from './cuenta/MisPublicaciones'
 import Ficha from './ficha/Ficha'
 import Lista from './lista/Lista'
 import InicioSesion from './paginas/InicioSesion'
@@ -28,6 +30,11 @@ export default function App() {
           <Route path="/privacidad" element={<Privacidad />} />
           <Route path="/publicar" element={<RequiereSesion><Publicar /></RequiereSesion>} />
           <Route path="/lista" element={<Lista />} />
+          <Route path="/cuenta" element={<Cuenta />} />
+          <Route
+            path="/mis-publicaciones"
+            element={<RequiereSesion><MisPublicaciones /></RequiereSesion>}
+          />
           <Route path="/oferta/:id" element={<Ficha />} />
           <Route path="/moderacion" element={<RequiereSesion soloModerador><Cola /></RequiereSesion>} />
 
