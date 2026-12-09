@@ -50,7 +50,7 @@ Los roles del curso (enunciado §8.1) solo están documentados para A. Bustos, l
 
 **Lámina 7, arquitectura · C. Figueroa (0:40).** Seguir una oferta por los contenedores: la PWA limpia la foto en el teléfono, la API en Vercel no guarda estado, PostGIS responde la consulta por cercanía con índice GiST y la foto vive en R2. Una frase por caja ligada a su RNF. "La posición de quien mira el mapa viaja en el cuerpo de la solicitud y no en la URL, para que no quede en ningún log."
 
-**Lámina 8, intercambios · C. Figueroa (0:40).** Decir cada fila con la forma "sacrificamos X para obtener Y por la restricción Z". Detenerse en la cuarta: "Sacrificamos cuatro requisitos Must del SRS, los reportes, la purga, el límite por cuenta y la suspensión, para tener el flujo principal desplegado a tiempo. El estado final lo declaramos al cierre." Ceder a la demo: "Ahora lo van a ver funcionando."
+**Lámina 8, intercambios · C. Figueroa (0:40).** Decir cada fila con la forma "sacrificamos X para obtener Y por la restricción Z". Detenerse en la cuarta: "Sacrificamos cuatro requisitos Must del SRS, los reportes, la purga, el límite por cuenta y la suspensión, para tener el flujo principal desplegado a tiempo. Llegaron a `main` el 09-12, pero todavía no están en producción." Ceder a la demo: "Ahora lo van a ver funcionando."
 
 ### Bloque 3 · Demostración en vivo · 4:00
 
@@ -58,28 +58,32 @@ Guion paso a paso en [`demo.md`](demo.md). Reparto:
 
 | Tramo | Quién maneja | Quién habla | Duración |
 |---|---|---|---|
-| Ingresar, fotografiar, ubicar y publicar | J. San Martín, en el teléfono proyectado | J. San Martín | 1:50 |
-| Cola de moderación y aprobación | A. Ibacache, en el computador del moderador | A. Ibacache | 0:50 |
-| Mapa, ficha y ruta al local | C. Figueroa, en el teléfono o el computador del mapa | C. Figueroa | 1:00 |
-| Cambios de pantalla | — | — | 0:20 |
+| Mapa sin cuenta, fotografiar, ubicar y publicar (pasos 0–4) | J. San Martín, en el teléfono de `publicador` | J. San Martín | 1:35 |
+| Cola de moderación y aprobación (paso 6) | A. Ibacache, en el computador de `moderador` | A. Ibacache | 0:35 |
+| Mapa, ficha y ruta al local (pasos 8–9) | C. Figueroa, en el dispositivo de `explorador` | C. Figueroa | 0:45 |
+| *Opcional:* reportar una oferta (paso 10) | C. Figueroa, como `explorador` | C. Figueroa | 0:20 |
+| *Opcional:* restaurarla desde la moderación (paso 11) | A. Ibacache, como `moderador` | A. Ibacache | 0:20 |
+| Cambios de pantalla y cierre (pasos 5, 7 y 12) | — | C. Figueroa cierra | 0:25 |
 
-M. Figueroa no expone en la demo: tiene el entorno local levantado y, si producción falla, lo anuncia y cambia la pantalla (ver [`demo.md`](demo.md), plan de respaldo).
+Si a las 3:15 la ficha no terminó, los pasos 10 y 11 se saltan. Solo entran si se ensayaron en el entorno principal.
+
+M. Figueroa no expone en la demo: tiene el entorno local levantado con el seed y, si el entorno principal falla, lo anuncia y cambia la pantalla (ver [`demo.md`](demo.md), plan de respaldo).
 
 ### Bloque 4 · Calidad, costos y continuidad · 2:55
 
 **Lámina 10, RNF · A. Ibacache (0:45).** "Para cada requisito crítico tenemos objetivo, método y valor." Leer los veredictos, no la tabla. Interpretar: la foto y el GPS cumplen con evidencia de la PoC y de producción; el error de Haversine, 0,20 % contra PostGIS; accesibilidad 1,00 en Lighthouse, solo en la portada. Lo que no cumple o no se midió se dice así: la primera respuesta en producción (2,0 s) es una sola solicitud y no es concluyente; la latencia del mapa con k6 no se midió. Egress y despliegue siguen "Por confirmar (medición)": si no se miden antes, decir "no lo medimos".
 
-**Lámina 11, pruebas y validación · A. Ibacache (0:40).** Corrida del 09-12-2026: 158 pruebas en la API y 142 en la PWA. Cobertura de la PWA: 96 a 100 % en los módulos de lógica, 22,3 % global porque las pantallas no tienen pruebas. Cobertura de la API: 66 % sin las pruebas de integración, que en local no corrieron por falta de base; no es concluyente. Explicar la estrategia: unitarias de la lógica crítica e integración contra PostGIS en cada cambio. Luego, sin rodeos: "La validación con usuarios no la ejecutamos. Tenemos el protocolo, pero no tenemos resultados de éxito, tiempo ni SUS, así que el tiempo de publicar en treinta segundos sigue sin verificar." Ceder a Martín.
+**Lámina 11, pruebas y validación · A. Ibacache (0:40).** CI de la 009, 09-12-2026: 235 pruebas de la API, ninguna omitida, y 156 de la PWA. Cobertura de la API: 96 %, con las pruebas de integración contra PostGIS. Cobertura de la PWA: 96 a 100 % en los módulos de lógica, 22,3 % global porque las pantallas no tienen pruebas. Explicar la estrategia: unitarias de la lógica crítica e integración contra PostGIS en cada cambio. Un ejemplo de por qué sirve: en la revisión del PR de la 008, el CI detectó un interbloqueo (*deadlock*): dos reportes simultáneos contra ofertas del mismo autor se bloqueaban entre sí. Se corrigió antes de integrar (`specs/008-reportes-control-cuenta/research.md`). Luego, sin rodeos: "La validación con usuarios no la ejecutamos. Tenemos el protocolo, pero no tenemos resultados de éxito, tiempo ni SUS, así que el tiempo de publicar en treinta segundos sigue sin verificar." Ceder a Martín.
 
 **Lámina 12, costos · M. Figueroa (0:45).** Estimado: 960 horas del semestre valorizadas en $14,8 millones con un valor hora que todavía no tiene fuente. Ejecutado: horas de la bitácora (**Por confirmar**) y facturación de los paneles (**Por confirmar**, objetivo US$ 0). Operación proyectada: US$ 0 mientras el egress quede bajo la cuota; si se supera, Supabase Pro a US$ 25 al mes.
 
-**Lámina 13, continuidad · M. Figueroa (0:45).** Quién mantiene después del semestre (nombre **por confirmar**; la rúbrica pide un responsable identificado), cómo se publica una versión (pull request de `main` a `production`), qué se vigila cada semana y el backlog en orden de riesgo: purga y respaldo, reportes y límites, política de privacidad y filtros. "Daniel cierra."
+**Lámina 13, continuidad · M. Figueroa (0:45).** Quién mantiene después del semestre (nombre **por confirmar**; la rúbrica pide un responsable identificado), cómo se publica una versión (pull request de `main` a `production`), qué se vigila cada semana y el backlog en orden de riesgo: el release de la 008 y la 009 (secretos y migración `0004`), la política de privacidad y los filtros (010). Lo que se vigila incluye los minutos de GitHub Actions, porque la purga cada 30 min deja poco margen, y que `schedule` puede atrasarse. "Daniel cierra."
 
 ### Bloque 5 · Cierre profesional · D. Soto · 1:35
 
-**Lámina 14, estado de los entregables (0:50).** Usar la variante que corresponda (ver [`presentacion/README.md`](presentacion/README.md)). Decir cada "no" en voz alta: los RF que no se construyeron, la purga que no borra, la validación que no se hizo, la política de privacidad sin texto. Si sobra tiempo, nombrar un defecto conocido (fotos pendientes accesibles por su dirección pública).
+**Lámina 14, estado de los entregables (0:50).** Doce RF Must están en `main`; producción tiene siete. La 008 y la 009 se integraron el 09-12, pero falta el release: cargar los secretos y aplicar la migración `0004`. Decirlo sin rodeos: "Está construido y probado en el CI, pero en producción todavía no corre la purga". Decir también cada "no": la validación que no se hizo y la política de privacidad sin texto. Si sobra tiempo, nombrar un defecto conocido (fotos pendientes accesibles por su dirección pública).
 
-**Lámina 15, lecciones (0:45).** El acierto (medir antes de decidir), el error (construir tarde y postergar la validación) y la responsabilidad (el sistema no está listo para un piloto abierto mientras falten la purga o la política de privacidad). Lo que haríamos distinto: fijar la validación con fecha y empezar a construir apenas cerró E2. Cerrar con la frase de la lámina y "¿Preguntas?".
+**Lámina 15, lecciones (0:45).** El acierto (medir antes de decidir), el error (construir tarde y postergar la validación) y la responsabilidad (el sistema no está listo para un piloto abierto mientras falten la purga en producción o la política de privacidad). Lo que haríamos distinto: fijar la validación con fecha y empezar a construir apenas cerró E2. Cerrar con la frase de la lámina y "¿Preguntas?".
 
 ## Ensayo
 
