@@ -150,6 +150,7 @@ def test_borra_la_vencida_con_su_foto_reportes_y_confirmaciones(
         "eventos": 0,
         "quedan": 0,
         "alerta": False,
+        "huerfanas_error": False,
     }
     assert not existe(bd, vencida) and not foto_existe(almacen, vencida)
     assert existe(bd, vigente) and foto_existe(almacen, vigente)  # SC-002
@@ -175,6 +176,17 @@ def test_borra_las_ocultas_si_el_estado_existe(client, bd, almacen, sembrar):
     assert not existe(bd, oferta)
 
 
+@pytest.mark.parametrize(
+    ("segundos", "borrada"),
+    [(UN_DIA - 60, False), (UN_DIA, True)],  # 23 h 59 min contra 24 h exactas
+)
+def test_borde_de_las_24_horas(bd, almacen, sembrar, segundos, borrada):
+    oferta = sembrar(segundos)
+    assert purgar(bd, almacen).ofertas == int(borrada)
+    assert existe(bd, oferta) is not borrada
+    assert foto_existe(almacen, oferta) is not borrada
+
+
 def test_borra_por_creacion_aunque_expires_at_sea_futuro(client, bd, almacen, sembrar):
     # Si P-2 cambiara a "24 h desde la aprobación", la creación sigue mandando
     # (constitución IV: 25 h desde la creación).
@@ -197,6 +209,18 @@ def test_borra_eventos_de_mas_de_90_dias(client, bd, almacen, cuenta):
     assert [fila["dias"] for fila in restantes] == [89]
 
 
+def test_evento_de_90_dias_exactos_se_borra(bd, almacen, cuenta):
+    # Insertado con 90 días justos: cuando corre la purga ya pasaron unos
+    # microsegundos más, así que cae en `created_at < now() - 90 días`.
+    bd.execute(
+        "insert into evento_emisor (user_id, created_at, tipo) "
+        "values (%s, now() - interval '90 days', 'publicacion')",
+        (cuenta["id"],),
+    )
+    assert purgar(bd, almacen).eventos == 1
+    assert contar(bd, "evento_emisor") == 0
+
+
 def test_es_idempotente(client, bd, almacen, sembrar):
     sembrar(UN_DIA + 60)
     assert purga(client).json()["ofertas"] == 1
@@ -210,6 +234,7 @@ def test_es_idempotente(client, bd, almacen, sembrar):
         "eventos": 0,
         "quedan": 0,
         "alerta": False,
+        "huerfanas_error": False,
     }
 
 
@@ -300,9 +325,9 @@ def test_si_el_almacen_cae_no_borra_ninguna_fila(client, bd, almacen, sembrar):
 
 
 @pytest.mark.parametrize(
-    ("vencida_hace_min", "alerta"), [(10, False), (61, True)]
+    ("vencida_hace_min", "alerta"), [(10, False), (39, False), (41, True)]
 )
-def test_alerta_si_una_oferta_sigue_60_min_despues_de_vencer(
+def test_alerta_si_una_oferta_sigue_40_min_despues_de_vencer(
     bd, almacen, sembrar, vencida_hace_min, alerta
 ):
     oferta = sembrar(UN_DIA + vencida_hace_min * 60)
@@ -321,6 +346,7 @@ def test_si_falla_el_barrido_de_huerfanas_la_purga_sigue(client, bd, almacen, se
 
     resultado = purgar(bd, ListadoQueFalla(almacen.directorio))
     assert (resultado.ofertas, resultado.huerfanas) == (1, 0)
+    assert resultado.huerfanas_error is True  # el workflow lo avisa
     assert not existe(bd, oferta)
 
 
