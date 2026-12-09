@@ -4,6 +4,7 @@ import { ErrorApi } from '../sesion/api'
 import { aprobarOferta, obtenerCola, rechazarOferta } from './api'
 import type { OfertaPendiente } from './api'
 import { formatearEspera } from './espera'
+import Revisiones from './Revisiones'
 import {
   AVISO,
   BOTON_PELIGRO,
@@ -18,6 +19,7 @@ import {
 // Cola de aprobación (especificación 004, RF-15). Se monta dentro de
 // <RequiereSesion soloModerador>, que es solo presentación: quien autoriza es
 // la API. La cola no muestra ningún dato de quien publicó (FR-008).
+// Al final, las ocultas por contenido inapropiado (especificación 008, P-34).
 
 const SIN_CONEXION = 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.'
 
@@ -162,6 +164,8 @@ export default function Cola() {
           </li>
         ))}
       </ul>
+
+      <Revisiones />
     </section>
   )
 }
