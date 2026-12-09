@@ -8,7 +8,7 @@
 
 Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o comprobación anotada).
 
-**Evidencia (09-12-2026, local)**: Flake8 sin errores; Pytest: las 3 pruebas sin base de `test_mis_ofertas.py` en verde y las de integración omitidas (sin Docker en el equipo). 
+**Evidencia (09-12-2026, local)**: Flake8 sin errores; Pytest: las 3 pruebas sin base de `test_mis_ofertas.py` en verde y las de integración omitidas (sin Docker en el equipo).
 
 **Evidencia del CI (09-12-2026)**: PR #40, corrida 48248415461 de GitHub Actions: Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 252 pruebas de la API en verde, las 17 de `test_mis_ofertas.py` incluidas; cobertura de `mis_ofertas.py` 100 %. La PWA no cambia y su trabajo también pasó.
 
