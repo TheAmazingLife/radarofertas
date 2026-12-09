@@ -98,7 +98,21 @@ La PWA se escribe en TypeScript (`.ts` y `.tsx`), con `strict` activado.
 
 La API se prueba contra un PostGIS temporal con las migraciones aplicadas.
 
-La protección de `main` (exigir los dos trabajos antes de integrar) y el despliegue automático todavía no están configurados. El registro de lo que se ha validado está en `specs/006-despliegue-ci/quickstart.md`.
+La protección de `main` (exigir los dos trabajos antes de integrar) todavía no está configurada. Falta comprobar que Vercel despliega solo al integrar a `main`, también cuando integra alguien que no es dueño de la cuenta (T032 de la 006). El registro de lo que se ha validado está en `specs/006-despliegue-ci/quickstart.md`.
+
+### Producción
+
+| Aplicación | Dirección | Proyecto de Vercel |
+|---|---|---|
+| PWA | <https://radarofertas-web.vercel.app> | `radarofertas-web`, directorio raíz `apps/web` |
+| API | <https://radarofertas-api.vercel.app> (`/health` para comprobar que está arriba) | `radarofertas-api`, directorio raíz `apps/api` |
+
+Las variables se cargan en el panel de cada proyecto de Vercel (*Settings → Environment Variables*), nunca en un archivo del repositorio:
+
+- **API**: `DATABASE_URL` (pooler de Supabase, puerto 6543), `JWT_SECRET`, `CORS_ORIGINS` (la dirección de la PWA), `FOTOS_BACKEND=r2`, `FOTOS_URL_BASE` (la dirección pública del bucket), `R2_ENDPOINT_URL`, `R2_BUCKET`, `R2_ACCESS_KEY_ID` y `R2_SECRET_ACCESS_KEY`. Son secretas `DATABASE_URL`, `JWT_SECRET` y las dos claves de R2. El proyecto necesita además el acceso a las variables de sistema de Vercel, para que exista `VERCEL`.
+- **PWA**: `VITE_API_URL` (la dirección de la API). Vite la incrusta al compilar: cambiarla exige volver a desplegar.
+
+El detalle de cada variable (valor en local, en CI y en producción, y de dónde sale) está en `specs/006-despliegue-ci/contracts/entornos.md`.
 
 ### Spec Kit
 
@@ -113,5 +127,4 @@ Usa la invocación del agente con que estés trabajando. Para actualizar Spec Ki
 
 ### Por definir
 
-- Despliegue en Vercel (API y PWA), proyecto de Supabase y bucket de R2.
 - Workflows de purga cada 30 min y de `pg_dump`.

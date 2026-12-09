@@ -13,7 +13,7 @@ Revisión sobre `main` en `e67743b`, las ramas remotas y los `tasks.md`. No se c
 | 003 | [Publicar una oferta](003-publicar-oferta/spec.md) | RF-3 | Integrada | 25/27 |
 | 004 | [Cola de aprobación](004-cola-aprobacion/spec.md) | RF-15 | Integrada | 13/17 |
 | 005 | [Mapa y lista](005-mapa-lista/spec.md) | RF-4, RF-5 | Integrada | 17/19 |
-| 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | En `main`; despliegue registrado en una rama sin fusionar | 12/32 (+5 en la rama) |
+| 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | En `main`, con el despliegue registrado | 17/32 |
 | 007 | [Ficha de detalle y ruta](007-ficha-detalle-ruta/spec.md) | RF-7 | Implementada el 07-12-2026 y validada en navegador el 09-12-2026; prueba en teléfonos pendiente | 16/17 |
 | 008 | [Reportes, advertencias y límites por cuenta](008-reportes-control-cuenta/spec.md) | RF-9, RF-11, RF-13 | Backlog, no planificada | — |
 | 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Backlog, no planificada | — |
@@ -26,7 +26,7 @@ Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y medic
 - **003**: validaciones 5 y 9 y prueba en teléfonos (T024); límites del área de servicio en OpenStreetMap (T025).
 - **004**: T001 y T002 son tareas de entorno ya superadas por el trabajo hecho; faltan el `quickstart` contra la base local (T014) y la prueba en un teléfono (T017).
 - **005**: `quickstart` (T018) y aviso de recortes (T019).
-- **006**: el despliegue está registrado en `origin/006-despliegue-produccion` (T007, T008, T010, T011, T013), sin fusionar. Siguen T012, T014, T015 a T018, T020 a T023 y T028 a T032. T015, T016 y T032 dependen de la cuenta de Vercel y de permisos de administración, a cargo de J. San Martín.
+- **006**: el despliegue (T007, T008, T010, T011, T013) está en `main` desde el 09-12-2026 (pull request #18). Siguen T012, T014, T015 a T018, T020 a T023 y T028 a T032. T015, T016 y T032 dependen de la cuenta de Vercel y de permisos de administración, a cargo de J. San Martín.
 - **007**: probar "Ir al local" en Android e iPhone (T012) y recorrer los diez escenarios del `quickstart` (T016).
 
 El detalle del estado del desarrollo, los riesgos y el camino crítico está en el [plan de desarrollo](../docs/plan-desarrollo.md), §1 (con fecha 16-11-2026) y en el registro del [quickstart de la 006](006-despliegue-ci/quickstart.md).

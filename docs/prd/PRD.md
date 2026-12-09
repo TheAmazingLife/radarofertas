@@ -806,7 +806,7 @@ Al cierre del proyecto, el MVP Must del §4.2 quedó construido en 8 de sus 12 R
 
 | Alcance | RF | Estado al 09-12-2026 | Especificación |
 |---|---|---|---|
-| Construido | RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15 | Código en `main`; RF-7 desde el 09-12-2026, validado en navegador y sin probar en teléfonos. El registro del despliegue está en `origin/006-despliegue-produccion`, sin fusionar. Quedan validaciones y mediciones sin evidencia | 001 a 005 y 007 |
+| Construido | RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15 | Código en `main`; RF-7 desde el 09-12-2026, validado en navegador y sin probar en teléfonos. El registro del despliegue del 17-11-2026 está en `main` desde el 09-12-2026 (pull request #18). Quedan validaciones y mediciones sin evidencia | 001 a 005 y 007 |
 | No construido | RF-9, RF-11, RF-13 | Diferidos en la 003 y la 005; el endpoint de reportes no existe | 008 |
 | No construido | RF-10 y RNF-D-2 | La purga y el respaldo no existen: las consultas excluyen lo vencido, pero nada borra | 009 |
 | No construido (Should) | RF-6, RF-8, RF-12 | El sprint 3 no se ejecutó | 010 |
