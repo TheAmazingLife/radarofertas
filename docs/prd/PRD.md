@@ -171,10 +171,10 @@ El SRS declara este conjunto "congelado después de E1" (SRS §9.1). La aprobaci
 | RF-4 | Mapa con agrupación de marcadores |
 | RF-5 | Lista ordenada por cercanía |
 | RF-7 | Ficha de detalle y ruta al local |
-| RF-9 | Reporte y ocultamiento |
+| RF-9 | Reporte y ocultamiento. Construido en la 008 (PR #26) |
 | RF-10 | Caducidad automática (24 h) y purga |
-| RF-11 | Límite de publicaciones por cuenta |
-| RF-13 | Advertencias y suspensión |
+| RF-11 | Límite de publicaciones por cuenta. Construido en la 008 (PR #26) |
+| RF-13 | Advertencias y suspensión. Construido en la 008 (PR #26) |
 | RF-14 | Registro e inicio de sesión |
 | RF-15 | Aprobación previa por moderador (nuevo en E2; ID provisional) |
 
@@ -206,11 +206,11 @@ Detalle completo de flujos en SRS §3.2. Aquí van el enunciado vigente, los cri
 | RF-6 | Filtros | S | Explorador | Con radio de 1 km se excluyen todas las ofertas más lejanas. Radios: 1, 3, 5, 10 km; también por categoría | — |
 | RF-7 | Ficha y ruta | M | Explorador, validador | Oferta publicada hace 3 h: la ficha muestra "hace 3 h" y "quedan 21 h"; "Ir al local" abre la app de navegación con las coordenadas | Sin cuenta para ver; "quedan 21 h" depende de P-2 |
 | RF-8 | Confirmación "Sigue disponible" | S | Validador (con cuenta) | El contador sube en 1; un segundo voto de la misma cuenta se rechaza | — |
-| RF-9 | Reporte y ocultamiento | M | Validador (con cuenta) | Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta. Motivos: agotada, precio falso, spam, contenido inapropiado | Estado resultante `oculta` (§13.5) |
+| RF-9 | Reporte y ocultamiento | M | Validador (con cuenta) | Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta. Motivos: agotada, precio falso, spam, contenido inapropiado | Estado resultante `oculta` (§13.5). Construido en la 008 (PR #26) |
 | RF-10 | Caducidad y purga | M | Sistema | Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen | Pendientes y rechazadas se purgan a las 24 h con su foto (§13.5) |
-| RF-11 | Límite por cuenta | M | Contribuyente, sistema | Con 3 publicaciones en los últimos 10 min, la cuarta recibe HTTP 429 con el tiempo restante; pasada la ventana desde la primera, se acepta. Cuenta suspendida: HTTP 403 | Ventana unificada a 10 min el 07-12-2026 (§13.4) |
+| RF-11 | Límite por cuenta | M | Contribuyente, sistema | Con 3 publicaciones en los últimos 10 min, la cuarta recibe HTTP 429 con el tiempo restante; pasada la ventana desde la primera, se acepta. Cuenta suspendida: HTTP 403 | Ventana unificada a 10 min el 07-12-2026 (§13.4). Construido en la 008 (PR #26) |
 | RF-12 | Búsqueda por texto | S | Explorador | Buscando "leche" solo se listan las ofertas con "leche" en la descripción, ordenadas por distancia; combinable con RF-6 | — |
-| RF-13 | Advertencias y suspensión | M | Sistema | Con 2 publicaciones ocultadas por reportes en las últimas 24 h, al ocultarse una tercera se suspende la capacidad de publicar por 7 días. Los reportes "agotada" no suman advertencia (RB-7) | RB-7 cambió; ventana y duración fijadas el 07-12-2026 (§13.5) |
+| RF-13 | Advertencias y suspensión | M | Sistema | Con 2 publicaciones ocultadas por reportes en las últimas 24 h, al ocultarse una tercera se suspende la capacidad de publicar por 7 días. Los reportes "agotada" no suman advertencia (RB-7) | RB-7 cambió; ventana y duración fijadas el 07-12-2026 (§13.5). Construido en la 008 (PR #26) |
 | RF-14 | Registro e inicio de sesión | M | Todos los que publican, votan o reportan | Con correo y contraseña válidos se crea la cuenta y se abre una sesión autenticada | — |
 | RF-15 | Aprobación previa (ID provisional) | M | Moderador | La oferta nace `pendiente`. El moderador ve la cola ordenada por antigüedad y aprueba (`aprobada`) o rechaza (`rechazada`); se registra quién y cuándo (`revisado_at`). El mapa y la lista solo devuelven `aprobada` | Nuevo en E2 (E2 L2, L11; Guía E2 C5) |
 
@@ -224,7 +224,7 @@ Tomados de SRS §3.2 salvo indicación.
 - **RF-4**: al mover el mapa fuera del radio cargado, consultar la nueva zona (FA-1); sin ofertas → "No hay ofertas cerca" con invitación a publicar (EX-1); falla de teselas → proveedor alternativo CARTO (EX-2, R-6).
 - **RF-5**: sin GPS, distancias desde el centro predefinido, indicándolo (FA-1).
 - **RF-7**: la oferta venció o se ocultó con la ficha abierta → "Esta oferta ya no está disponible" (EX-1); sin app de navegación → Google Maps en el navegador (EX-2). Mostrar "La disponibilidad no está garantizada" (SRS §7.1).
-- **RF-9**: reporte por contenido inapropiado o ilegal → oculta de inmediato; si un segundo reporte independiente lo ratifica, se suspende a quien publicó (FA-1, RB-5). Reporte duplicado de la misma cuenta → rechazado (EX-1). Dos reportes simultáneos no deben perder la cuenta: `UPDATE … SET n = n + 1 … RETURNING n` (Guía E2 C2).
+- **RF-9**: reporte por contenido inapropiado o ilegal → oculta de inmediato; la suspensión no es automática: la decide un moderador, que puede suspender 7 días o restaurar la oferta (FA-1, RB-5, §13.5 P-34; 008 research D5). Reporte duplicado de la misma cuenta → rechazado (EX-1). Una cuenta no reporta su propia oferta (403; 008 research D4). Dos reportes simultáneos no deben perder la cuenta: `UPDATE … SET n = n + 1 … RETURNING n` (Guía E2 C2).
 - **RF-10**: si falla el borrado de una foto, reintentar en la siguiente ejecución; tras 3 fallos, alerta. La oferta ya es invisible por el filtro de `expires_at` (EX-1).
 - **RF-15**: rechazar fotos con rostros o patentes antes de publicarlas (Guía E2 pregunta 7, R-4). Qué ve el contribuyente mientras espera: "Tu oferta está en revisión" (Guía E2 C5, secuencia).
 
@@ -327,9 +327,9 @@ Idea central: casi todo nace y muere en un día. Persisten la cuenta (`USUARIO`)
 | Entidad | Ciclo | Atributos | Notas |
 |---|---|---|---|
 | `USUARIO` | Persiste | `id`, `email` (único), `password_hash`, `rol` (usuario / moderador), `estado` (activo / suspendido), `created_at` | Solo correo y hash (RNF-S-1) |
-| `OFERTA` | 24 h | `id`, `descripcion`, `precio_ref`, `ubicacion` geography(Point, 4326), `imagen_key`, `estado` (pendiente / aprobada / rechazada / oculta), `categoria_id`, `user_id`, `created_at`, `expires_at` (derivado de `created_at`) | `oculta` representa el ocultamiento por reportes (§13.5, P-4). Se purga con sus votos y su foto, en cualquier estado |
+| `OFERTA` | 24 h | `id`, `descripcion`, `precio_ref`, `ubicacion` geography(Point, 4326), `imagen_key`, `estado` (pendiente / aprobada / rechazada / oculta), `n_reportes`, `revision_pendiente`, `inapropiado_desestimado`, `categoria_id`, `user_id`, `created_at`, `expires_at` (derivado de `created_at`) | El estado `oculta` representa el ocultamiento por reportes (§13.5, P-4); la migración `0004` lo agrega al check de `estado`. `n_reportes` es el contador atómico de reportes (§5.1). `revision_pendiente`: la oferta se ocultó por contenido inapropiado y espera al moderador. `inapropiado_desestimado`: el moderador restauró la oferta, y sus reportes de contenido inapropiado dejan de contar para el umbral y la advertencia. Las tres columnas son de la `0004` (008 research D1 y D5). Se purga con sus votos y su foto, en cualquier estado |
 | `CATEGORIA` | Fija, 7 filas | `id`, `nombre`, `icono_slug`, `orden_ui` | Los 7 nombres no están listados en los documentos; solo aparece "Farmacias y Cuidado Personal" (SRS RF-3) (P-25) |
-| `EVENTO_EMISOR` | 90 días | `user_id` + `created_at` (clave parcial), `tipo` (publicación / advertencia / suspensión) | Sirve a la ventana de RF-11 y a las advertencias de RF-13. Guarda el evento, no el contenido. La purga borra lo anterior a 90 días (§13.5, P-14) |
+| `EVENTO_EMISOR` | 90 días | `user_id` + `created_at` (clave parcial), `tipo` (publicación / advertencia / suspensión) | Sirve a la ventana de RF-11 y a las advertencias de RF-13. Guarda el evento, no el contenido. La purga borra lo anterior a 90 días (§13.5, P-14). La suspensión rige 7 días desde su evento `suspension` y no agrega columnas a `USUARIO`: la API calcula el estado efectivo de la cuenta en cada solicitud (008 research D7) |
 
 ### 8.2 Relaciones
 
@@ -594,7 +594,7 @@ Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos
 | P-32 | ¿Cómo se entera el moderador de que hay ofertas pendientes, y qué pasa con lo publicado fuera de su horario? | La meta es una mediana de 15 min, pero las notificaciones push están en Won't y no hay ningún aviso | RF-15, R-15 | E2 L12; SRS §9.1 |
 | P-33 | ~~¿Qué retorno recibe quien publica: vista de sus ofertas, motivo de rechazo, aviso de las 2 advertencias? ¿Un rechazo del moderador suma advertencia?~~ **Cerrada el 07-12-2026**: aviso en la app, sin vista propia ni motivo; el rechazo no suma advertencia (§13.5) | RB-7 dice "se notifica" sin canal; el modelo no guarda motivo de rechazo; el spam que filtra el moderador hoy no tiene consecuencia | RF-13, RF-15, modelo | SRS §6; Guía E2 C5 |
 | P-34 | ~~¿Se mantiene RB-5 (un reporte de contenido inapropiado oculta; dos suspenden) ahora que hay aprobación previa?~~ **Cerrada el 07-12-2026**: el reporte oculta de inmediato, pero la suspensión espera la revisión de un moderador; RB-5 cambia (§13.5) | La Guía E2 responde que ocultar con un solo reporte "le daría demasiado poder a un usuario"; contradice RB-5 y RF-9 FA-1 | RF-9, RF-13 | SRS §6; Guía E2, preguntas probables |
-| P-35 | Si una oferta se oculta con reportes de motivos distintos (2 "agotada" y 1 "spam"), ¿suma advertencia? | RB-7 exime los reportes "agotada", pero RB-2 suma los tres motivos en un mismo umbral | RF-9, RF-13 | SRS §6; E2 L12 |
+| P-35 | ~~Si una oferta se oculta con reportes de motivos distintos (2 "agotada" y 1 "spam"), ¿suma advertencia?~~ **Cerrada el 09-12-2026** en el plan de la 008: sí suma si al menos un reporte no es "agotada"; no cuenta un reporte de contenido inapropiado desestimado por el moderador (RB-7; 008 research D5 y D8; §13.5) | RB-7 exime los reportes "agotada", pero RB-2 suma los tres motivos en un mismo umbral | RF-9, RF-13 | SRS §6; E2 L12 |
 | P-36 | ¿Cómo se refresca el mapa para cumplir "visible en ≤ 5 s", y es compatible con la caché de borde de R-13? | Una caché de 30 a 60 s (SRS R-12) rompe los 5 s y el ocultamiento inmediato de RF-9. P-23 solo pregunta cómo medirlo | RF-3, RF-4, RF-9 | SRS R-12; E2 L12 |
 | P-37 | ¿Cómo viaja la posición del explorador a la API sin quedar en los logs? | RNF-M-3 registra la ruta de cada solicitud; si latitud y longitud van en la URL quedan en los logs de la API y de Vercel, contra la restricción de no persistir la posición | RF-4, RF-5, RNF-M-3 | SRS §5.3, RNF-M-3 |
 | P-38 | ¿El `pg_dump` respalda las ofertas, o solo `usuario`, `evento_emisor` y `categoria`? | Con retención de 7 días, las ofertas purgadas siguen en las copias y se incumple la purga ≤ 25 h. **Propuesta**: respaldar solo lo que persiste | RNF-D-2, RF-10 | Guía E2 pregunta 3 |
@@ -725,6 +725,16 @@ Tomadas por D. Soto (PO) al cerrar el alcance. Cierran las preguntas que bloquea
 | P-33 | Quien publica recibe el aviso en la app: al publicar, y al entrar o intentar publicar si tiene advertencias o suspensión. No hay vista "Mis ofertas" ni motivo de rechazo. Un rechazo del moderador no suma advertencia | Definitiva para el piloto |
 | P-34 | Un reporte de contenido inapropiado oculta de inmediato, pero la suspensión de quien publicó espera la revisión de un moderador. RB-5 cambia en consecuencia | Definitiva |
 | P-16 | Los cuatro umbrales siguen como propuesta de la Guía E2; no se adoptan formalmente y no bloquean la planificación | Sin cambio |
+
+Decisiones del plan de la especificación 008 (`specs/008-reportes-control-cuenta/research.md`), integradas a `main` con el PR #26 el 09-12-2026. Precisan la tabla anterior; las tomó la sesión que implementó la 008 y las marcadas **Por confirmar** las tiene que ratificar el equipo.
+
+| Tema | Decisión | Alcance |
+|---|---|---|
+| P-35 · Motivos mezclados | Una oferta ocultada por tres reportes suma advertencia si al menos uno no es "agotada" (2 "agotada" y 1 "spam" sí advierte). Un reporte de contenido inapropiado que el moderador desestimó no cuenta (RB-7; D5 y D8) | Cerrada el 09-12-2026 |
+| Suspensión que aplica el moderador (D5) | 7 días, igual que la suspensión por advertencias (P-13). El PRD no fijaba otra duración | **Por confirmar** (equipo) |
+| Reporte de contenido inapropiado desestimado (D5) | Al restaurar, deja de contar para el umbral de 3 y para la advertencia; la fila del reporte se conserva, para que la misma cuenta no vuelva a reportar. Si ese reporte fue el tercero, la advertencia ya registrada no se revierte, porque `evento_emisor` no guarda a qué oferta corresponde | Decisión de plan, con el límite declarado |
+| Autorreporte (D4) | Una cuenta no reporta su propia oferta: 403 | Decisión de plan |
+| Cuenta suspendida (D2) | Puede reportar: la suspensión es de la capacidad de publicar (RF-13), no de reportar | Decisión de plan |
 
 ---
 
