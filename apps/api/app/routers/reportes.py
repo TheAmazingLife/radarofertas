@@ -109,29 +109,37 @@ def _registrar_reporte(
             detail="Ya reportaste esta oferta.",
         ) from None
 
-    n_reportes = conn.execute(
-        "update oferta set n_reportes = n_reportes + 1 where id = %s "
-        "returning n_reportes",
-        (oferta_id,),
-    ).fetchone()["n_reportes"]
-
+    # Un solo UPDATE: incremento atómico y ocultamiento juntos (PRD §5.1). Dos
+    # UPDATE seguidos de la misma fila hacían que el segundo volviera a revisar
+    # la FK `user_id` y bloqueara la cuenta del autor (research D3).
     inapropiado = motivo == "contenido_inapropiado"
-    por_cantidad = n_reportes >= control_cuenta.REPORTES_PARA_OCULTAR
-    if not (inapropiado or por_cantidad):
+    fila = conn.execute(
+        "update oferta set n_reportes = n_reportes + 1, "
+        "  estado = case when %(inapropiado)s or n_reportes + 1 >= %(umbral)s "
+        "    then 'oculta' else estado end, "
+        "  revision_pendiente = revision_pendiente or %(inapropiado)s "
+        "where id = %(id)s returning n_reportes, estado",
+        {
+            "id": oferta_id,
+            "inapropiado": inapropiado,
+            "umbral": control_cuenta.REPORTES_PARA_OCULTAR,
+        },
+    ).fetchone()
+    if fila["estado"] != "oculta":
         return False
-
     # RB-5/P-34: el contenido inapropiado oculta de inmediato y espera al
     # moderador; RB-2: tres reportes independientes ocultan.
-    conn.execute(
-        "update oferta set estado = 'oculta', revision_pendiente = %s where id = %s",
-        (inapropiado, oferta_id),
-    )
+    por_cantidad = fila["n_reportes"] >= control_cuenta.REPORTES_PARA_OCULTAR
 
     if por_cantidad:
-        # RB-7: advierte salvo que todos los reportes sean "agotada".
+        # RB-7: advierte salvo que todos los reportes sean "agotada". Un
+        # reporte inapropiado que el moderador desestimó no cuenta (D5).
         advierte = conn.execute(
-            "select bool_or(motivo <> 'agotada') as advierte "
-            "from reporte where oferta_id = %s",
+            "select bool_or(r.motivo <> 'agotada' and not "
+            "  (r.motivo = 'contenido_inapropiado' and o.inapropiado_desestimado)) "
+            "  as advierte "
+            "from reporte r join oferta o on o.id = r.oferta_id "
+            "where r.oferta_id = %s",
             (oferta_id,),
         ).fetchone()["advierte"]
         if advierte:
@@ -189,6 +197,23 @@ _REVISIONES = """
       and o.expires_at > now()
     order by o.created_at, o.id
     limit %s
+"""
+
+
+# Un solo UPDATE: recuenta sin los reportes inapropiados y decide el estado.
+_RESTAURAR = """
+    with cuenta as (
+        select count(*) filter (where motivo <> 'contenido_inapropiado') as n
+        from reporte where oferta_id = %(id)s
+    )
+    update oferta o
+       set revision_pendiente = false,
+           inapropiado_desestimado = true,
+           n_reportes = c.n,
+           estado = case when c.n < %(umbral)s then 'aprobada' else o.estado end
+      from cuenta c
+     where o.id = %(id)s and o.revision_pendiente and o.estado = 'oculta'
+    returning o.estado
 """
 
 
@@ -267,15 +292,18 @@ def suspender_autor(
 )
 def restaurar(oferta_id: UUID, _cuenta: Cuenta = Depends(moderador)) -> Restauracion:
     """Desestima el reporte: la cuenta sigue habilitada y la oferta vuelve al
-    mapa, salvo que ya tenga tres reportes (RB-2)."""
+    mapa, salvo que tenga tres reportes que cuentan (RB-2).
+
+    Los reportes de contenido inapropiado desestimados dejan de contar para el
+    umbral y para la advertencia (research D5): `n_reportes` se recalcula sin
+    ellos y la fila de `reporte` se conserva, para que la misma cuenta no pueda
+    volver a reportar y ocultar la oferta otra vez.
+    """
     try:
         with conexion() as conn:
             fila = conn.execute(
-                "update oferta set revision_pendiente = false, "
-                "estado = case when n_reportes < %s then 'aprobada' else estado end "
-                "where id = %s and revision_pendiente and estado = 'oculta' "
-                "returning estado",
-                (control_cuenta.REPORTES_PARA_OCULTAR, oferta_id),
+                _RESTAURAR,
+                {"id": oferta_id, "umbral": control_cuenta.REPORTES_PARA_OCULTAR},
             ).fetchone()
     except psycopg.Error as error:
         raise _error_de_bd("restaurar una oferta", error) from None

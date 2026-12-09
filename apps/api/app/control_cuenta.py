@@ -61,8 +61,16 @@ def estado_efectivo(conn: psycopg.Connection, cuenta_id: UUID) -> dict | None:
 
 
 def bloquear_cuenta(conn: psycopg.Connection, cuenta_id: UUID) -> None:
-    """Serializa las decisiones sobre una cuenta hasta el fin de la transacción."""
-    conn.execute("select 1 from usuario where id = %s for update", (cuenta_id,))
+    """Serializa las decisiones sobre una cuenta hasta el fin de la transacción.
+
+    `for no key update` y no `for update`: no choca con el `for key share` que
+    toma la revisión de la FK `oferta.user_id` al escribir una oferta de esa
+    cuenta. Con `for update` dos reportes concurrentes se interbloqueaban
+    (research D3).
+    """
+    conn.execute(
+        "select 1 from usuario where id = %s for no key update", (cuenta_id,)
+    )
 
 
 def _registrar(conn: psycopg.Connection, cuenta_id: UUID, tipo: str) -> datetime:

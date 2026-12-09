@@ -152,18 +152,21 @@ def test_las_advertencias_de_mas_de_24_h_no_cuentan(bd, crear_cuenta, ocultar):
 def test_advertencias_concurrentes_no_se_saltan_la_suspension(
     client, bd, crear_cuenta, sembrar_oferta, cuentas  # noqa: F811
 ):
+    """Regresión del interbloqueo entre el FOR KEY SHARE de la FK y el bloqueo
+    de la cuenta (research D3): falló en el CI con DeadlockDetected."""
     autor = crear_cuenta(email="autor@example.com")
-    ofertas = [sembrar_oferta(autor) for _ in range(3)]
+    ofertas = [sembrar_oferta(autor) for _ in range(5)]
     q1, q2, q3 = cuentas(3)
     for oferta_id in ofertas:
         reportar(client, q1, oferta_id)
         reportar(client, q2, oferta_id)
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=len(ofertas)) as pool:
         respuestas = list(pool.map(lambda o: reportar(client, q3, o), ofertas))
 
-    assert [r.json() for r in respuestas] == [{"oculta": True}] * 3
-    assert eventos(bd, autor, "advertencia") == 3
+    assert [r.status_code for r in respuestas] == [201] * len(ofertas)
+    assert [r.json() for r in respuestas] == [{"oculta": True}] * len(ofertas)
+    assert eventos(bd, autor, "advertencia") == len(ofertas)
     assert eventos(bd, autor, "suspension") == 1
 
 
@@ -272,3 +275,63 @@ def test_sin_decision_del_moderador_la_cuenta_sigue_habilitada(
 ):
     assert not visible(client, revision["oferta_id"])
     assert publicar(client, revision["autor"]).status_code == 201
+
+
+def test_restaurar_con_tres_reportes_que_cuentan_la_deja_oculta(
+    client, bd, revision
+):
+    """RB-2: con 3 reportes que no son el inapropiado desestimado, sigue oculta."""
+    oferta_id = revision["oferta_id"]
+    for i in range(3):
+        otra = bd.execute(
+            "insert into usuario (email, password_hash) values (%s, 'x') returning id",
+            (f"spam{i}@example.com",),
+        ).fetchone()
+        bd.execute(
+            "insert into reporte (user_id, oferta_id, motivo) values (%s, %s, 'spam')",
+            (otra["id"], oferta_id),
+        )
+    bd.execute("update oferta set n_reportes = 4 where id = %s", (oferta_id,))
+
+    respuesta = client.post(
+        f"/moderacion/revisiones/{oferta_id}/restaurar",
+        headers=revision["moderadora"]["cabeceras"],
+    )
+
+    assert respuesta.json() == {"estado": "oculta"}
+    fila = oferta_en_bd(bd, oferta_id)
+    assert fila["estado"] == "oculta"
+    assert fila["revision_pendiente"] is False
+    assert fila["n_reportes"] == 3  # el inapropiado desestimado ya no cuenta
+    assert not visible(client, oferta_id)
+
+
+def test_el_reporte_inapropiado_desestimado_no_cuenta_ni_advierte(
+    client, bd, revision, cuentas  # noqa: F811
+):
+    """research D5: restaurar descuenta el reporte inapropiado."""
+    oferta_id = revision["oferta_id"]
+    client.post(
+        f"/moderacion/revisiones/{oferta_id}/restaurar",
+        headers=revision["moderadora"]["cabeceras"],
+    )
+    assert oferta_en_bd(bd, oferta_id)["n_reportes"] == 0
+
+    # Quien reportó no puede volver a reportar y ocultarla otra vez.
+    quien = {"cabeceras": _cabeceras_de(bd, "quien@example.com")}
+    assert reportar(client, quien, oferta_id, "spam").status_code == 409
+
+    q1, q2, q3 = cuentas(3)
+    assert reportar(client, q1, oferta_id, "agotada").json() == {"oculta": False}
+    assert reportar(client, q2, oferta_id, "agotada").json() == {"oculta": False}
+    assert reportar(client, q3, oferta_id, "agotada").json() == {"oculta": True}
+    # Solo "agotada" y el inapropiado desestimado: sin advertencia (RB-7).
+    assert eventos(bd, revision["autor"], "advertencia") == 0
+
+
+def _cabeceras_de(bd, email: str) -> dict:
+    from app.seguridad import emitir_token
+
+    fila = bd.execute("select id from usuario where email = %s", (email,)).fetchone()
+    token, _ = emitir_token(fila["id"])
+    return {"Authorization": f"Bearer {token}"}

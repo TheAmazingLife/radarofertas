@@ -6,8 +6,8 @@ Decisiones de plan. Lo que el PRD ya decidió se cita y no se reabre: P-4, P-12,
 
 ## D1. Migración `0004`: `oculta`, contador y marca de revisión
 
-- **Decisión**: `0004_reportes_control_cuenta.sql` reemplaza el check de `oferta.estado` por uno con `oculta` (P-4) y agrega a `oferta` dos columnas: `n_reportes integer not null default 0` y `revision_pendiente boolean not null default false`. Sin tablas nuevas.
-- **Razón**: P-4 exige la migración. `n_reportes` es el contador que el PRD pide actualizar con `UPDATE … SET n = n + 1 … RETURNING n` (§5.1; Guía E2 C2). `revision_pendiente` es lo mínimo para que el moderador sepa qué ocultamientos por contenido inapropiado esperan su decisión (P-34). Las dos columnas mueren con la oferta: la purga de la 009 no necesita saber de ellas.
+- **Decisión**: `0004_reportes_control_cuenta.sql` reemplaza el check de `oferta.estado` por uno con `oculta` (P-4) y agrega a `oferta` tres columnas: `n_reportes integer not null default 0`, `revision_pendiente boolean not null default false` e `inapropiado_desestimado boolean not null default false` (D5). Todo va en una transacción (`begin; … commit;`), para que el check viejo no quede borrado sin el nuevo. Sin tablas nuevas.
+- **Razón**: P-4 exige la migración. `n_reportes` es el contador que el PRD pide actualizar con `UPDATE … SET n = n + 1 … RETURNING n` (§5.1; Guía E2 C2). `revision_pendiente` es lo mínimo para que el moderador sepa qué ocultamientos por contenido inapropiado esperan su decisión (P-34), e `inapropiado_desestimado` registra que los desestimó. Las tres columnas mueren con la oferta: la purga de la 009 no necesita saber de ellas.
 - **Alternativas**: contar `reporte` con `count(*)` en cada reporte (correcto con el bloqueo de D3, pero el PRD nombra el contador atómico); una tabla de revisiones (más superficie para la purga y la seguridad por filas, sin ganancia).
 
 ## D2. Endpoint `POST /ofertas/{id}/reportes` en un router propio
@@ -19,8 +19,13 @@ Decisiones de plan. Lo que el PRD ya decidió se cita y no se reabre: P-4, P-12,
 
 ## D3. Atomicidad: bloqueo de la oferta y de la cuenta de quien publica
 
-- **Decisión**: el reporte corre en una transacción que (1) bloquea la oferta con `select … for update`, (2) inserta en `reporte`, (3) incrementa `n_reportes` con `RETURNING`, (4) si corresponde la pasa a `oculta` y (5) si suma advertencia, bloquea la fila `usuario` de quien publicó antes de contar.
-- **Razón**: el bloqueo de la oferta serializa los reportes concurrentes sobre ella: el tercero ve los otros dos y nadie oculta dos veces (FR-016; spec, casos borde). El bloqueo de la cuenta serializa las advertencias de varias ofertas de la misma persona, de modo que la tercera siempre ve las dos anteriores y suspende. Orden de bloqueo fijo (oferta → cuenta), así que no hay ciclos con la publicación, que solo bloquea la cuenta (D6).
+- **Decisión**: el reporte corre en una transacción que (1) bloquea la oferta con `select … for update`, (2) inserta en `reporte`, (3) en **un solo** `UPDATE … RETURNING` incrementa `n_reportes` y, si corresponde, la pasa a `oculta`, y (4) si suma advertencia, bloquea la fila `usuario` de quien publicó con `select … for no key update` antes de contar.
+- **Razón**: el bloqueo de la oferta serializa los reportes concurrentes sobre ella: el tercero ve los otros dos y nadie oculta dos veces (FR-016; spec, casos borde). El bloqueo de la cuenta serializa las advertencias de varias ofertas de la misma persona, de modo que la tercera siempre ve las dos anteriores y suspende. Orden de bloqueo fijo (oferta → cuenta).
+- **Interbloqueo corregido (revisión del PR #26)**: la primera versión hacía dos `UPDATE` de la misma oferta y bloqueaba la cuenta con `for update`. El segundo `UPDATE` vuelve a revisar la FK `oferta.user_id` (PostgreSQL no omite la revisión cuando la fila ya la modificó la misma transacción) y toma `for key share` sobre la fila `usuario` del autor. Dos reportes concurrentes de ofertas del mismo autor quedaban así: cada uno con `key share` sobre la cuenta y esperando el `for update` que el otro impedía. Falló en el CI (`DeadlockDetected` en `test_advertencias_concurrentes_no_se_saltan_la_suspension`). Ahora hay dos defensas, cada una suficiente por sí sola según la medición del revisor:
+  - un solo `UPDATE` de la oferta, que no cambia la FK y no la revisa;
+  - el bloqueo de la cuenta es `for no key update`, que no choca con `for key share`.
+
+  La publicación (D6) toma el mismo `for no key update` y luego inserta la oferta (su `key share` sobre la propia fila no se bloquea a sí mismo).
 - **La oferta vence entre reportes**: se exige `expires_at > now()` en la misma lectura bloqueada; una vencida responde 404 y no se toca (spec, caso borde).
 
 ## D4. Autorreporte: se rechaza
@@ -32,7 +37,8 @@ Decisiones de plan. Lo que el PRD ya decidió se cita y no se reabre: P-4, P-12,
 
 - **Decisión**: el primer reporte `contenido_inapropiado` pasa la oferta a `oculta` y marca `revision_pendiente`. No suma advertencia automática. El moderador ve esas ofertas en `GET /moderacion/revisiones` y decide:
   - `POST /moderacion/revisiones/{id}/suspender`: suspende a quien publicó por 7 días (evento `suspension`, D7) y cierra la revisión.
-  - `POST /moderacion/revisiones/{id}/restaurar`: si la oferta tiene menos de 3 reportes, vuelve a `aprobada`; en cualquier caso cierra la revisión. La cuenta sigue habilitada.
+  - `POST /moderacion/revisiones/{id}/restaurar`: **desestima** los reportes de contenido inapropiado de la oferta: marca `inapropiado_desestimado`, recalcula `n_reportes` sin ellos y cierra la revisión. Si quedan menos de 3 reportes que cuentan, vuelve a `aprobada`; si no, sigue `oculta` (RB-2). La cuenta sigue habilitada.
+- **Reporte desestimado (decisión tras la revisión del PR #26)**: deja de contar para el umbral de 3 y para la advertencia de RB-7. La fila de `reporte` se conserva: así la misma cuenta no puede volver a reportar la oferta (PK) y ocultarla de nuevo. Razón: si el moderador juzgó que el reporte no correspondía, no debe acercar la oferta al ocultamiento ni a quien la publicó a una suspensión. Límite conocido: si ese reporte fue el tercero, la advertencia que se registró al ocultar no se revierte, porque `evento_emisor` no guarda a qué oferta corresponde (PRD §8: guarda el evento, no el contenido).
   - Si nadie decide, la oferta sigue oculta hasta su purga y la cuenta sigue habilitada (spec, caso borde).
 - **Razón**: P-34 y RB-5 modificada. Contradicción del PRD: §5.1 (RF-9 FA-1) todavía dice que "si un segundo reporte independiente lo ratifica, se suspende a quien publicó", pero RB-5 y P-34 (§13.5) dicen que la suspensión espera al moderador, y el §13.5 declara que rige sobre el resto. Se sigue el §13.5 y se pide a la coordinación corregir §5.1.
 - **Duración de la suspensión del moderador**: 7 días, igual que P-13. El PRD no fija otra; **por confirmar** si el equipo quiere una distinta.

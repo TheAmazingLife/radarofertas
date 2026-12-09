@@ -6,14 +6,17 @@ Modelo del PRD §8. Solo se describe lo que esta especificación usa o cambia. M
 
 | Campo | Cambio | Regla |
 |---|---|---|
-| `estado` | El check suma `oculta` (P-4) | `pendiente` → `aprobada` / `rechazada` (004). `aprobada` → `oculta` por reportes (RF-9). `oculta` → `aprobada` solo si un moderador restaura una revisión de contenido inapropiado con menos de 3 reportes (research D5) |
+| `estado` | El check suma `oculta` (P-4) | `pendiente` → `aprobada` / `rechazada` (004). `aprobada` → `oculta` por reportes (RF-9). `oculta` → `aprobada` solo si un moderador restaura una revisión de contenido inapropiado y quedan menos de 3 reportes que cuentan (research D5) |
 | `n_reportes` | Nuevo, `integer not null default 0`, `>= 0` | Se incrementa en la misma transacción que inserta el `reporte` (`… set n_reportes = n_reportes + 1 … returning`) |
 | `revision_pendiente` | Nuevo, `boolean not null default false` | `true` cuando un reporte `contenido_inapropiado` oculta la oferta; `false` cuando un moderador decide |
+| `inapropiado_desestimado` | Nuevo, `boolean not null default false` | `true` cuando un moderador restaura: los reportes `contenido_inapropiado` dejan de contar para el umbral y la advertencia; `n_reportes` se recalcula sin ellos (research D5) |
 
 Transición a `oculta` (en el reporte, con la oferta bloqueada):
 
 - motivo `contenido_inapropiado` → `oculta`, `revision_pendiente = true`.
-- `n_reportes` llega a 3 → `oculta`. Si algún reporte no es `agotada`, advertencia para quien publicó.
+- `n_reportes` llega a 3 → `oculta`. Si algún reporte no es `agotada` (sin contar un inapropiado desestimado), advertencia para quien publicó.
+
+Ambas transiciones van en el mismo `UPDATE … RETURNING` que incrementa `n_reportes` (research D3).
 
 Las consultas públicas (005, 007) ya filtran `estado = 'aprobada'`; `oculta` queda fuera sin tocarlas.
 

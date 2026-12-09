@@ -12,10 +12,16 @@
 -- - `revision_pendiente`: la oferta se ocultó por un reporte de contenido
 --   inapropiado y espera que un moderador decida si suspende a quien la
 --   publicó (RB-5, P-34).
+-- - `inapropiado_desestimado`: un moderador restauró la oferta; sus reportes
+--   de contenido inapropiado dejan de contar para el umbral y la advertencia
+--   (research D5).
 --
 -- No se crean tablas: `reporte` y `evento_emisor` se usan como están en la
 -- 0001. La suspensión de 7 días es un evento `suspension` (research D7).
--- Las dos columnas nuevas viven y mueren con la oferta (purga de la 009).
+-- Las tres columnas nuevas viven y mueren con la oferta (purga de la 009).
+
+-- Una sola transacción: el check viejo no puede quedar borrado sin el nuevo.
+begin;
 
 alter table oferta drop constraint oferta_estado_check;
 alter table oferta add constraint oferta_estado_check
@@ -24,4 +30,7 @@ alter table oferta add constraint oferta_estado_check
 alter table oferta
     add column n_reportes integer not null default 0
         check (n_reportes >= 0),
-    add column revision_pendiente boolean not null default false;
+    add column revision_pendiente boolean not null default false,
+    add column inapropiado_desestimado boolean not null default false;
+
+commit;

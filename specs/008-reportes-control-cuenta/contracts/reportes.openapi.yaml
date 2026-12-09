@@ -89,10 +89,10 @@ paths:
         "404": { description: No hay revisión pendiente para esa oferta }
   /moderacion/revisiones/{oferta_id}/restaurar:
     post:
-      summary: Cierra la revisión; vuelve a `aprobada` si tiene menos de 3 reportes
+      summary: Desestima los reportes de contenido inapropiado y cierra la revisión; vuelve a `aprobada` si quedan menos de 3 reportes que cuentan (research D5)
       security: [{ bearer: [] }]
       responses:
-        "200": { description: "{ estado }" }
+        "200": { description: "{ estado } (desestima los reportes inapropiados; research D5)" }
         "404": { description: No hay revisión pendiente para esa oferta }
 components:
   securitySchemes:
