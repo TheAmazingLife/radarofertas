@@ -802,12 +802,11 @@ Condiciones no compensables del curso (Rúbricas): demostración en vivo del flu
 
 ### 14.4 Alcance final y backlog al cierre (07-12-2026)
 
-Al cierre del proyecto, el MVP Must del §4.2 quedó construido en 7 de sus 12 RF. Los otros 5 y el respaldo no se implementaron después de E3, que era el compromiso del §14.2. Para no dejarlos como una omisión, el 07-12-2026 se escribieron cuatro especificaciones de backlog (007 a 010) con sus requisitos y sus decisiones de plan pendientes; no tienen plan ni tareas y no se implementan antes de la entrega final (ver `specs/README.md`).
+Al cierre del proyecto, el MVP Must del §4.2 quedó construido en 8 de sus 12 RF: siete al 07-12-2026 y RF-7, que se especificó e implementó ese mismo día y se fusionó en `main` el 09-12-2026. Los otros 4 y el respaldo no se implementaron después de E3, que era el compromiso del §14.2. Para no dejarlos como una omisión, el 07-12-2026 se escribieron cuatro especificaciones de backlog (007 a 010) con sus requisitos y sus decisiones de plan pendientes; la 007 ya está construida y validada en navegador, y las 008 a 010 siguen sin plan ni tareas y no se implementan antes de la entrega final (ver `specs/README.md`).
 
-| Alcance | RF | Estado al 07-12-2026 | Especificación |
+| Alcance | RF | Estado al 09-12-2026 | Especificación |
 |---|---|---|---|
-| Construido | RF-1, RF-2, RF-3, RF-4, RF-5, RF-14, RF-15 | Código en `main`; el registro del despliegue está en `origin/006-despliegue-produccion`, sin fusionar. Quedan validaciones y mediciones sin evidencia | 001 a 005 |
-| No construido | RF-7 | Diferido en la 005 | 007 |
+| Construido | RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15 | Código en `main`; RF-7 desde el 09-12-2026, validado en navegador y sin probar en teléfonos. El registro del despliegue está en `origin/006-despliegue-produccion`, sin fusionar. Quedan validaciones y mediciones sin evidencia | 001 a 005 y 007 |
 | No construido | RF-9, RF-11, RF-13 | Diferidos en la 003 y la 005; el endpoint de reportes no existe | 008 |
 | No construido | RF-10 y RNF-D-2 | La purga y el respaldo no existen: las consultas excluyen lo vencido, pero nada borra | 009 |
 | No construido (Should) | RF-6, RF-8, RF-12 | El sprint 3 no se ejecutó | 010 |
@@ -815,10 +814,10 @@ Al cierre del proyecto, el MVP Must del §4.2 quedó construido en 7 de sus 12 R
 Consecuencias que el informe de E4 debe declarar:
 
 - El límite de 25 h de la constitución no se cumple en producción: las ofertas vencidas dejan de mostrarse, pero sus filas y sus fotos siguen existiendo (C-15).
-- RF-7, RF-9, RF-10, RF-11 y RF-13 son Must del SRS y no están desplegados. Es un cambio de alcance respecto de E1 y se registra en el §15.
+- RF-9, RF-10, RF-11 y RF-13 son Must del SRS y no están construidos; RF-7 está construido pero tampoco desplegado. Es un cambio de alcance respecto de E1 y se registra en el §15.
 - La política de privacidad sigue sin texto definitivo (`apps/web/src/paginas/Privacidad.tsx` muestra "Texto por redactar") y la Ley 21.719 rige desde el 01-12-2026.
 - Los datos de prueba (`db/seeds/`) y la validación con usuarios no se ejecutaron; no se pueden presentar como resultados.
-- Las especificaciones 007 y 010 solo necesitan decisiones de plan. Las 008 y 009 ya no dependen de preguntas abiertas: P-3, P-4, P-12, P-13, P-14, P-33, P-34 y P-39 se cerraron en el §13.5, y la ventana de RF-11 en el §13.4. P-16 queda como propuesta y no bloquea.
+- La 010 solo necesita decisiones de plan; la 007 ya se implementó. Las 008 y 009 ya no dependen de preguntas abiertas: P-3, P-4, P-12, P-13, P-14, P-33, P-34 y P-39 se cerraron en el §13.5, y la ventana de RF-11 en el §13.4. P-16 queda como propuesta y no bloquea.
 
 ---
 
@@ -844,7 +843,7 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 | C-14 | Caché de borde | Caché de 30–60 s en la consulta geográfica (mitigación de R-12) | Las respuestas con ofertas no usan caché; el mapa se refresca al volver a la aplicación y con un botón (ADR-006) | Rompía los ≤ 5 s de RF-3 y el ocultamiento inmediato de RF-9 (P-36). La PoC ya había medido el egress sin caché: 0,64 GB/mes (13 %) | — | ADR-006; PRD §13.3 | Actualizar SRS §12 (R-12) |
 | C-15 | Purga y respaldo fuera de la demostración de E3 | RF-10 es Must y entraba al MVP demostrable de la semana 13; el respaldo se sumó al sprint 1 en E2 (§14) | La purga (RF-10) y el `pg_dump` (RNF-D-2) no llegan a E3 y quedan comprometidos para después (§14.2). Las consultas públicas sí excluyen lo vencido a las 24 h, pero nada borra físicamente las ofertas ni sus fotos: hasta que exista la purga no se cumple el límite de 25 h | Al 12-11-2026 no había código y quedaban 5 días (§14.1). La purga exige un endpoint, el borrado de las fotos en R2 y un workflow horario: una especificación propia que no cabía antes de E3 | — | PRD §14.2; `specs/006-despliegue-ci/research.md`, D1; constitución IV y VI | Especificación escrita el 07-12-2026 (009); falta implementarla. P-3, P-14 y P-39 quedaron cerradas en el §13.5; borrar a mano las ofertas reales que entren en la demostración |
 | C-16 | Ventana del límite de publicaciones | RF-11 hablaba de "los últimos 5 min" y RB-6 y RNF-S-2, de "10 min" | Ventana deslizante única de 10 min (RF-11; §13.4) | Contradicción interna del PRD; RB-6, RNF-S-2, la 003 y TC-08 ya usaban 10 min | — | PRD §5, §13.4 | Actualizar el SRS §3.2 y §6 si se reabre |
-| C-17 | Alcance final del MVP | 12 RF Must (11 de E1 más RF-15 de E2) desplegados y validados antes de E3 | 7 RF Must construidos; RF-7, RF-9, RF-10, RF-11 y RF-13 quedan como backlog documentado (007 a 009), igual que RNF-D-2 | E3 cerró con la línea de corte del §14.2 y el tiempo posterior no alcanzó (C-15) | — | PRD §14.2, §14.4; `specs/README.md` | Declararlo en E4 y E5; completar 007 a 009 en el piloto |
+| C-17 | Alcance final del MVP | 12 RF Must (11 de E1 más RF-15 de E2) desplegados y validados antes de E3 | 8 RF Must construidos: 7 al cierre y RF-7 el 09-12-2026 (spec 007, fusionada en `main`); RF-9, RF-10, RF-11 y RF-13 quedan como backlog documentado (008 y 009), igual que RNF-D-2 | E3 cerró con la línea de corte del §14.2 y el tiempo posterior no alcanzó (C-15) | — | PRD §14.2, §14.4; `specs/README.md` | Declararlo en E4 y E5; completar 008 y 009 en el piloto |
 | C-18 | Control comunitario y retención | El SRS no definía el estado de la oferta ocultada, la ventana ni la duración de la suspensión, la retención de eventos ni la purga de pendientes y rechazadas; RB-5 suspendía con dos reportes de contenido inapropiado | Estado `oculta` (P-4); advertencias en ventana deslizante de 24 h (P-12); suspensión de 7 días (P-13); `evento_emisor` retenido 90 días (P-14); pendientes y rechazadas purgadas a las 24 h (P-3); purga cada 30 min (P-39); un reporte de contenido inapropiado oculta de inmediato, pero la suspensión la decide un moderador (P-34, RB-5); el aviso a quien publica es en la app y el rechazo no suma advertencia (P-33) | Preguntas abiertas de la Guía E2 que bloqueaban las especificaciones 008 y 009; la minimización de la Ley 21.719 exige una retención acotada | — | PRD §13.5; Guía E2 C2, C5, C6; constitución II y VI | Actualizar el SRS §3.2, §5.1 y §6; migración del check de `estado` al implementar la 008 |
 
 Cambios que no son de diseño pero sí de cifras: la contingencia de ~US$ 12/mes (Neon Launch) del SRS §7.4 y §9.3 quedó obsoleta; el escenario de pago ahora es Supabase Pro a US$ 25/mes (Guía E2 pregunta 1).

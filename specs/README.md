@@ -14,7 +14,7 @@ Revisión sobre `main` en `e67743b`, las ramas remotas y los `tasks.md`. No se c
 | 004 | [Cola de aprobación](004-cola-aprobacion/spec.md) | RF-15 | Integrada | 13/17 |
 | 005 | [Mapa y lista](005-mapa-lista/spec.md) | RF-4, RF-5 | Integrada | 17/19 |
 | 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | En `main`; despliegue registrado en una rama sin fusionar | 12/32 (+5 en la rama) |
-| 007 | [Ficha de detalle y ruta](007-ficha-detalle-ruta/spec.md) | RF-7 | Implementada el 07-12-2026; validación con base y teléfonos pendiente | 14/17 |
+| 007 | [Ficha de detalle y ruta](007-ficha-detalle-ruta/spec.md) | RF-7 | Implementada el 07-12-2026 y validada en navegador el 09-12-2026; prueba en teléfonos pendiente | 16/17 |
 | 008 | [Reportes, advertencias y límites por cuenta](008-reportes-control-cuenta/spec.md) | RF-9, RF-11, RF-13 | Backlog, no planificada | — |
 | 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Backlog, no planificada | — |
 | 010 | [Filtros, confirmaciones y búsqueda](010-should-sprint-3/spec.md) | RF-6, RF-8, RF-12 | Backlog Should, no planificada | — |
@@ -27,7 +27,7 @@ Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y medic
 - **004**: T001 y T002 son tareas de entorno ya superadas por el trabajo hecho; faltan el `quickstart` contra la base local (T014) y la prueba en un teléfono (T017).
 - **005**: `quickstart` (T018) y aviso de recortes (T019).
 - **006**: el despliegue está registrado en `origin/006-despliegue-produccion` (T007, T008, T010, T011, T013), sin fusionar. Siguen T012, T014, T015 a T018, T020 a T023 y T028 a T032. T015, T016 y T032 dependen de la cuenta de Vercel y de permisos de administración, a cargo de J. San Martín.
-- **007**: comprobar el entorno con la base local (T001), probar "Ir al local" en Android e iPhone (T012) y recorrer los diez escenarios del `quickstart` (T016).
+- **007**: probar "Ir al local" en Android e iPhone (T012) y recorrer los diez escenarios del `quickstart` (T016).
 
 El detalle del estado del desarrollo, los riesgos y el camino crítico está en el [plan de desarrollo](../docs/plan-desarrollo.md), §1 (con fecha 16-11-2026) y en el registro del [quickstart de la 006](006-despliegue-ci/quickstart.md).
 
@@ -42,7 +42,7 @@ El alcance Must del PRD §4.2 tiene 12 RF. Las especificaciones 001 a 006 cubren
 | 009 | RF-10, RNF-D-2 | P-3 y P-39, cerradas el 07-12-2026: purga cada 30 min y todo se borra a las 24 h (§13.5); P-14 fija la retención de `evento_emisor` en 90 días. P-16 sigue como propuesta y no bloquea |
 | 010 | RF-6, RF-8, RF-12 | Solo decisiones de plan (búsqueda y presentación) |
 
-Ninguna de las cuatro depende ya de una pregunta abierta del PRD: lo que queda es decisión de plan. P-1 (calendario de moderación) y P-25 (nombres de las categorías) siguen abiertas y afectan a la 008 y a la 003, pero no impiden planificarlas. El orden sugerido por riesgo es 009 (la purga incumple hoy el límite de 25 h), 008 (contenido falso y spam) y 010. La 007 ya está implementada; solo le faltan la validación con base local y las pruebas en teléfonos (T001, T012 y T016 de su `tasks.md`).
+Ninguna de las cuatro depende ya de una pregunta abierta del PRD: lo que queda es decisión de plan. P-1 (calendario de moderación) y P-25 (nombres de las categorías) siguen abiertas y afectan a la 008 y a la 003, pero no impiden planificarlas. El orden sugerido por riesgo es 009 (la purga incumple hoy el límite de 25 h), 008 (contenido falso y spam) y 010. La 007 ya está implementada, sus pruebas de integración pasan contra el PostGIS local y sus escenarios se recorrieron en un navegador; solo le falta la prueba en teléfonos (T012 de su `tasks.md`).
 
 ## Asignación
 
