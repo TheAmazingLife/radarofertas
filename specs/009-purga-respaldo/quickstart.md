@@ -80,7 +80,8 @@ time DATABASE_URL=postgresql://radar:radar@localhost:5432/restaurada db/respaldo
 | Paso de purga del workflow contra un servidor falso | Repite mientras `quedan > 0`; con foto fallida avisa (`::warning::`) y termina bien; con `alerta` o HTTP 500, falla | 09-12-2026 | Ejecución local del `run` del paso |
 | Sintaxis de los workflows | `actionlint` 1.7.12 sin observaciones | 09-12-2026 | `actionlint` |
 | `vercel.json` con el cron | La vista previa de la API en Vercel se desplegó sin error (el cron solo corre en producción) | 09-12-2026 | Check "Vercel – radarofertas-api" del PR #28 |
-| Respaldo real contra Supabase y R2 (4.1 a 4.3) | **Por confirmar** | | |
+| Primera purga en producción, a mano (`workflow_dispatch`, `respaldo = false`), tras el release #35 | La API respondió HTTP 200 `{"ofertas":7,"fotos":7,"fotos_fallidas":0,"huerfanas":0,"eventos":0,"quedan":0,"alerta":false,"huerfanas_error":false}`. Después, `select count(*) from oferta` dio 0. El job duró 4 s (05:33:49 a 05:33:53 UTC) | 09-12-2026 | Ejecución 48236956631 de Actions y consulta por el pooler |
+| Respaldo real contra Supabase y R2 (4.1 a 4.3) | **Por confirmar**: falta el bucket privado de respaldos y sus secretos (`RESPALDO_DATABASE_URL`, `R2_RESPALDO_*`) | | |
 | RTO medido en producción (4.4) | **Por confirmar**: el tiempo del CI no sirve como RTO (base vacía, misma máquina) | | |
 | Duración y minutos facturables por ejecución (4.5) | **Por confirmar** | | |
 | 168 copias tras 7 días (4.6) | **Por confirmar** | | |
