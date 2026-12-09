@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implementada en la rama `012-mis-publicaciones` (09-12-2026), en revisión. Solo la API; la pantalla es del rediseño visual (ADR-010)
+**Status**: Implementada e integrada a `main` el 09-12-2026 (PR #40). Solo la API; la pantalla es del rediseño visual (ADR-010), sin integrar. Sin publicar en producción
 
 **Input**: User description: "Un endpoint autenticado que devuelve las ofertas de la cuenta de la sesión en cualquier estado (pendiente, aprobada, rechazada, oculta), solo las que la purga todavía no borró (≤ 25 h). Solo la API: la pantalla 'Mis publicaciones' la construye la sesión del rediseño."
 
