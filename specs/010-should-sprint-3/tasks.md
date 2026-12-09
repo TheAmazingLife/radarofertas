@@ -12,6 +12,8 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Evidencia (09-12-2026)**: CI del PR #38 (GitHub Actions, run 48246901494): Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 257 pruebas en verde, 22 de ellas en `test_confirmaciones.py`; cobertura de `confirmaciones.py` 89 % (las líneas sin cubrir son los errores de la base, 503, y la carrera con la purga). PWA: ESLint, `tsc`, Vitest (177 pruebas, 9 de `confirmaciones.test.ts`) y build en verde en local y en el CI. T001: comprobado leyendo `0001_esquema_inicial.sql`, `0002_seguridad_por_filas.sql`, `purga.py` y `test_purga.py::test_borra_la_vencida_con_su_foto_reportes_y_confirmaciones`. En el equipo de desarrollo no había Docker, así que las pruebas de integración se corrieron solo en el CI.
 
+**Evidencia tras la revisión del PR #38 (09-12-2026)**: la lectura de la oferta al confirmar pasó a `for share`, para que un voto no entre en una oferta que un reporte o un moderador oculta en ese momento (research D3). CI de la corrida 48248817474: 258 pruebas de la API en verde, 23 en `test_confirmaciones.py` (nueva: `test_una_oferta_que_se_oculta_mientras_se_confirma_no_recibe_el_voto`); cobertura de `confirmaciones.py` 92 %. PWA en verde.
+
 ## Phase 1: Setup
 
 - [X] T001 Comprobar que no hace falta migración: `confirmacion` con PK (`user_id`, `oferta_id`) y `on delete cascade` en `db/migrations/0001_esquema_inicial.sql`, seguridad por filas en `0002`, y la purga la borra por cascada (`apps/api/app/purga.py`, `apps/api/tests/test_purga.py`) (research D1)
