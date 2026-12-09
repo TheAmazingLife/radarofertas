@@ -151,7 +151,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: PRD §1.2 y §1.3 (EV-1, EV-2; EV-3 y EV-4 sin resultados) · SRS §2.3</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. Contarlo como lo viviría un estudiante: la farmacia de la esquina rebaja un protector solar hasta las 20 h y quien pasa a las 21 h no se enteró. Las dos cifras son de fuentes públicas; la del SERNAC es de la Región Metropolitana, decirlo. Ser explícitos: la frecuencia de estas rebajas en Concepción (encuesta EV-3 y observación de 15 locales EV-4) no se midió; es la observación C1 de E1 que sigue abierta.</div><div class="frame"><section id="solucion" class="alt dense">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Contarlo como lo viviría un estudiante: la farmacia de la esquina rebaja un protector solar hasta las 20 h y quien pasa a las 21 h no se enteró. Las dos cifras son de fuentes públicas; la del SERNAC es de la Región Metropolitana, decirlo. Ser explícitos: la frecuencia de estas rebajas en Concepción (encuesta EV-3 y observación de 15 locales EV-4) no se midió; es la observación C1 de E1 que sigue abierta.</div><div class="frame"><section id="solucion" class="alt dense">
 <div class="head">
 <p class="eyebrow">Solución construida</p>
 <h2>Fotografiar, ubicar, aprobar y ver en el mapa</h2>
@@ -165,7 +165,7 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="band"><p><b>Valor para quien compra:</b> ver una rebaja cercana mientras sigue vigente, sin crear cuenta. Cada oferta vive 24 h.</p></div>
 <div class="footer"><p>Fuente: PRD §1.1, §3.1 y §4.2 · RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:55. Unir necesidad y solución: el problema es que la información no llega a quien está cerca y queda obsoleta; por eso hay mapa por cercanía y vencimiento de 24 h. La magnitud del valor en términos del usuario (el SRS §7.4 estima ~$9.200 al mes por hogar) es una hipótesis con dos supuestos sin medir: decirlo así si preguntan, no presentarlo como resultado. Ceder la palabra a Alonso.</div><div class="frame"><section id="restricciones">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Unir necesidad y solución: el problema es que la información no llega a quien está cerca y queda obsoleta; por eso hay mapa por cercanía y vencimiento de 24 h. La magnitud del valor en términos del usuario (el SRS §7.4 estima ~$9.200 al mes por hogar) es una hipótesis con dos supuestos sin medir: decirlo así si preguntan, no presentarlo como resultado. Ceder la palabra a Alonso Bustos.</div><div class="frame"><section id="restricciones">
 <div class="head">
 <p class="eyebrow">Fundamentación del diseño · requisitos y restricciones</p>
 <h2>Cuatro restricciones gobernaron el diseño</h2>
@@ -180,7 +180,7 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="band"><p><b>RNF críticos:</b> foto ≤ 500 KB · 0 % GPS · mapa p95 ≤ 400 ms · primera respuesta ≤ 3 s · purga ≤ 25 h</p></div>
 <div class="footer"><p>Fuente: PRD §6 y §10 · SRS §2.6 · ADR-002 · AGENTS.md</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Bustos · 0:35. Estas cuatro restricciones vienen del SRS §2.6 y explican casi todas las decisiones que siguen. Desde ADR-002 el costo se puntúa en la matriz en vez de excluir alternativas. Los RNF críticos de la banda se verán con sus valores medidos en la lámina de calidad.</div><div class="frame"><section id="matriz" class="alt">
+</div><div class="notes"><b>Notas:</b> A. Bustos · 0:30. Estas cuatro restricciones vienen del SRS §2.6 y explican casi todas las decisiones que siguen. Desde ADR-002 el costo se puntúa en la matriz en vez de excluir alternativas. Los RNF críticos de la banda se verán con sus valores medidos en la lámina de calidad.</div><div class="frame"><section id="matriz" class="alt">
 <div class="head">
 <p class="eyebrow">Fundamentación del diseño · alternativas y criterio</p>
 <h2>Cuatro arquitecturas distintas, una matriz ponderada</h2>
@@ -198,23 +198,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: ADR-002 y ADR-004 (puntajes) · E2 L5, L6 · PRD §9.1 · docs/poc/resultados.md</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Bustos · 0:55. Las cuatro alternativas difieren en arquitectura, no en lenguaje. Pesos de ADR-002: costo y fricción 25 % por ser la propuesta de valor y la restricción dura. ALT-4 queda como plan B. Honestidad: mover un punto el costo o la fricción de ALT-1 o ALT-4 sí cambia la ganadora; por eso la decisión quedó condicionada al egress medido, y el egress se midió.</div><div class="frame"><section id="arquitectura" class="dense">
-<div class="head">
-<p class="eyebrow">Arquitectura · C4 nivel 2 (contenedores)</p>
-<h2>Cada contenedor responde a un RNF crítico</h2>
-</div>
-<div class="arch">
-<div class="card"><p class="lbl">PWA · React + Leaflet</p><p class="v">Comprime la foto y borra el EXIF (RNF-S-4); mapa agrupado y lista con Haversine</p></div>
-<div class="card"><p class="lbl">API · FastAPI en Vercel</p><p class="v">Sin estado; JWT, aprobación y consulta geográfica. La posición viaja en el cuerpo, no en la URL</p></div>
-<div class="card"><p class="lbl">PostgreSQL + PostGIS</p><p class="v">Supabase Free, São Paulo; geography con índice GiST; solo correo y hash</p></div>
-<div class="card"><p class="lbl">Cloudflare R2</p><p class="v">Fotos ≤ 500 KB con clave aleatoria; egress sin costo</p></div>
-<div class="card"><p class="lbl">GitHub Actions</p><p class="v">CI en cada cambio; purga cada 30 min y pg_dump horario (009)</p></div>
-<div class="card"><p class="lbl">Externos por URI</p><p class="v">Teselas OSM con CARTO de respaldo; ruta en Google Maps, Waze o Apple Maps</p></div>
-</div>
-<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: E2 L8 a L10 e informe E4, cap. 3.</p>
-<div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
-</section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:45. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga y el respaldo dependen de la 009: estado por confirmar.</div><div class="frame"><section id="iteracion" class="alt dense">
+</div><div class="notes"><b>Notas:</b> A. Bustos · 0:50. Las cuatro alternativas difieren en arquitectura, no en lenguaje. Pesos de ADR-002: costo y fricción 25 % por ser la propuesta de valor y la restricción dura. ALT-4 queda como plan B. Honestidad: mover un punto el costo o la fricción de ALT-1 o ALT-4 sí cambia la ganadora; por eso la decisión quedó condicionada al egress medido, y el egress se midió.</div><div class="frame"><section id="iteracion" class="alt dense">
 <div class="head">
 <p class="eyebrow">La iteración más significativa del semestre</p>
 <h2>Neon → Supabase reordenó el diseño</h2>
@@ -234,7 +218,23 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="band"><p>Otras iteraciones: foto 250 → 500 KB por el JPEG de Safari (ADR-005) · aprobación previa (RF-15) · mapa sin cuenta (ADR-003)</p></div>
 <div class="footer"><p>Fuente: ADR-001, ADR-006, ADR-007 · PRD §15 (C-1 a C-3) · docs/poc/resultados.md</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Bustos · 0:50. Por qué es la más significativa: no cambió solo un proveedor, cambió qué cuota manda (de cómputo a egress), obligó a construir un respaldo propio y llevó a ADR-006 y ADR-007. Honestidad: el disparador fue una estimación sobre la cuota, no una medición fallida (ADR-001 lo declara); el efecto sí se midió en la PoC (19 y 22-10-2026). El egress es una proyección desde 5 respuestas, no tráfico real (P-6).</div><div class="frame"><section id="intercambios">
+</div><div class="notes"><b>Notas:</b> A. Bustos · 0:50. Por qué es la más significativa: no cambió solo un proveedor, cambió qué cuota manda (de cómputo a egress), obligó a construir un respaldo propio y llevó a ADR-006 y ADR-007. Honestidad: el disparador fue una estimación sobre la cuota, no una medición fallida (ADR-001 lo declara); el efecto sí se midió en la PoC (19 y 22-10-2026). El egress es una proyección desde 5 respuestas, no tráfico real (P-6).</div><div class="frame"><section id="arquitectura" class="dense">
+<div class="head">
+<p class="eyebrow">Arquitectura · C4 nivel 2 (contenedores)</p>
+<h2>Cada contenedor responde a un RNF crítico</h2>
+</div>
+<div class="arch">
+<div class="card"><p class="lbl">PWA · React + Leaflet</p><p class="v">Comprime la foto y borra el EXIF (RNF-S-4); mapa agrupado y lista con Haversine</p></div>
+<div class="card"><p class="lbl">API · FastAPI en Vercel</p><p class="v">Sin estado; JWT, aprobación y consulta geográfica. La posición viaja en el cuerpo, no en la URL</p></div>
+<div class="card"><p class="lbl">PostgreSQL + PostGIS</p><p class="v">Supabase Free, São Paulo; geography con índice GiST; solo correo y hash</p></div>
+<div class="card"><p class="lbl">Cloudflare R2</p><p class="v">Fotos ≤ 500 KB con clave aleatoria; egress sin costo</p></div>
+<div class="card"><p class="lbl">GitHub Actions</p><p class="v">CI en cada cambio; purga cada 30 min y pg_dump horario (009)</p></div>
+<div class="card"><p class="lbl">Externos por URI</p><p class="v">Teselas OSM con CARTO de respaldo; ruta en Google Maps, Waze o Apple Maps</p></div>
+</div>
+<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: E2 L8 a L10 e informe E4, cap. 3.</p>
+<div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga y el respaldo dependen de la 009: estado por confirmar.</div><div class="frame"><section id="intercambios">
 <div class="head">
 <p class="eyebrow">Intercambios asumidos</p>
 <h2>Lo que sacrificamos, a cambio de qué y por qué</h2>
@@ -248,13 +248,13 @@ td.w { font-weight: 800; color: var(--red); }
 </table>
 <div class="footer"><p>Fuente: PRD §12.1 (T1 a T3, E2 L11) · PRD §14.4 y §15 (C-17)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:45. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y quedaron fuera RF-9, RF-10, RF-11 y RF-13. Su estado final: por confirmar (estado final 008/009), y se declara en el cierre. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y quedaron fuera RF-9, RF-10, RF-11 y RF-13. Su estado final: por confirmar (estado final 008/009), y se declara en el cierre. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
 <h1>Demo</h1>
 <p class="flow">Ingresar → fotografiar → ubicar → publicar → aprobar como moderador → verla en el mapa → ficha y ruta al local</p>
 <p class="note">Sistema en producción, datos sintéticos cargados antes · respaldo: entorno local con Docker Compose</p>
 <div class="footer"><p>RadarOfertas MVP · E5</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00. Guion completo en docs/e5/demo.md. Tres pantallas: teléfono de quien publica (proyectado), computador del moderador y el mapa. Si producción falla, decir "pasamos al entorno local" y seguir sin pausa: el respaldo se prepara antes. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
+</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del respaldo local. Guion completo en docs/e5/demo.md. Tres pantallas: teléfono de quien publica (proyectado), computador del moderador y el mapa. Si producción falla, decir "pasamos al entorno local" y seguir sin pausa: el respaldo se prepara antes. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
 <div class="head">
 <p class="eyebrow">Calidad · requisitos no funcionales</p>
 <h2>Cada RNF crítico, con su método y su valor</h2>
@@ -272,7 +272,7 @@ td.w { font-weight: 800; color: var(--red); }
 </table>
 <div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · specs/006-despliegue-ci/quickstart.md (17-11) · PRD §6</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:50. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta de la PoC tuvo 10 muestras y no 20; la foto de 611 KB del iPhone 13 Pro se corrigió con la calidad (298 KB); la foto de producción revisada el 17-11-2026 no trae GPS. Completar las celdas "Por confirmar" con las mediciones de la sesión coordinadora antes de exponer; si alguna no se midió, decirlo así.</div><div class="frame"><section id="pruebas" class="dense xl3">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta de la PoC tuvo 10 muestras y no 20; la foto de 611 KB del iPhone 13 Pro se corrigió con la calidad (298 KB); la foto de producción revisada el 17-11-2026 no trae GPS. Completar las celdas "Por confirmar" con las mediciones de la sesión coordinadora antes de exponer; si alguna no se midió, decirlo así.</div><div class="frame"><section id="pruebas" class="dense xl3">
 <div class="head">
 <p class="eyebrow">Calidad · pruebas y validación</p>
 <h2>Pruebas en cada cambio; la validación con usuarios no se hizo</h2>
@@ -288,7 +288,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: E3 L7 (corrida del 17-11-2026) · SRS Anexo B · PRD §14.4 · medición final: Por confirmar (medición)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Reemplazar los tres "Por confirmar" con la corrida final (fecha y commit); las cifras de E3 quedan como referencia. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Reemplazar los tres "Por confirmar" con la corrida final (fecha y commit); las cifras de E3 quedan como referencia. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
 <div class="head">
 <p class="eyebrow">Costos</p>
 <h2>Costo estimado frente a ejecutado</h2>
@@ -331,7 +331,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: SRS §2.3 · PRD §12 y §14.4 · specs/README.md · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:50. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Si 008 y 009 quedan integradas hoy, mover sus filas del backlog a "operación" y dejar la 010 primero. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado-backlog" class="alt dense">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Si 008 y 009 quedan integradas hoy, mover sus filas del backlog a "operación" y dejar la 010 primero. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado-backlog" class="alt dense">
 <div class="head">
 <p class="eyebrow">Cierre · estado de cada entregable (variante B: 008 y 009 en backlog)</p>
 <h2>Lo entregado, sin eufemismos</h2>
@@ -348,7 +348,7 @@ td.w { font-weight: 800; color: var(--red); }
 </table>
 <div class="footer"><p>Fuente: PRD §14.4 y §15 (C-15, C-17) · specs/README.md · Por confirmar (estado final 008/009)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:55. Usar esta lámina si la 008 y la 009 NO quedan integradas y desplegadas antes de la defensa; si quedan, usar estado-integradas. Decir cada "no" en voz alta: es lo que la rúbrica C7 llama declarar sin eufemismos. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. Usar esta lámina si la 008 y la 009 NO quedan integradas y desplegadas antes de la defensa; si quedan, usar estado-integradas. Decir cada "no" en voz alta: es lo que la rúbrica C7 llama declarar sin eufemismos. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
 <p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
 <div class="cols3">
 <div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz con datos y corrigió el límite de la foto</p></div>
@@ -359,5 +359,5 @@ td.w { font-weight: 800; color: var(--red); }
 <h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
 <div class="footer"><p>Fuente: PRD §14.2, §14.4 y §15 · docs/poc/resultados.md · E3 L10</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. Si la 009 queda integrada, quitar "purga" de la tarjeta. Abrir a preguntas.</div>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. Si la 009 queda integrada, quitar "purga" de la tarjeta. Abrir a preguntas.</div>
 </body></html>
