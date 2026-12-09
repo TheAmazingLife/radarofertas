@@ -123,5 +123,5 @@ Lo que falta para operar un piloto con usuarios reales, por orden de riesgo. La 
 + *Política de privacidad y términos definitivos*, y los puntos legales abiertos de la corrección de E1: portabilidad (P-27) y plazo de borrado de cuentas inactivas (P-43) (PRD §16.1).
 + *Turnos de moderación* (P-1), sin los cuales R-15 no tiene mitigación.
 + *Límite de 60 consultas/min por IP* (ADR-003, RNF-S-6), única protección de las lecturas anónimas tras ADR-006.
-+ *Filtros y búsqueda por texto* (RF-6 y RF-12, _Should_), y las pantallas de la baja de cuenta y de «Mis publicaciones», en construcción en el rediseño de ADR-010, sin integrar. RF-8 y las API de la baja y de «Mis publicaciones» ya están en `main` (specs 010 a 012, PR \#38 a \#40) y faltan su recorrido en un navegador y el release. Antes de publicar la baja, el equipo debe decidir P-44 a P-46 del PRD.
++ *Publicar los Should y el rediseño.* RF-6, RF-8 y RF-12, la baja de cuenta y «Mis publicaciones» están en `main` desde el 09-12-2026 (specs 010 a 012 y el rediseño de ADR-010, PR \#38 a \#42) y esperan un segundo release. Falta probar el hook `useOfertasCercanas` (no hay jsdom), y el equipo debe decidir ADR-010, que sigue en «Propuesta». Antes de publicar la baja, el equipo debe decidir P-44 a P-46 del PRD.
 + *Actualizar el SRS a v1.1* con los cambios C-1 a C-18 del PRD §15, que cada ADR deja pendientes.

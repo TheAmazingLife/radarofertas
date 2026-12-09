@@ -77,7 +77,7 @@ M. Figueroa no expone en la demo: tiene el entorno local levantado con el seed y
 
 **Lámina 12, costos · M. Figueroa (0:45).** Estimado: 960 horas del semestre valorizadas en $14,8 millones con un valor hora que todavía no tiene fuente. Ejecutado: horas de la bitácora (**Por confirmar**) y facturación de los paneles (**Por confirmar**, objetivo US$ 0). Operación proyectada: US$ 0 mientras el egress quede bajo la cuota; si se supera, Supabase Pro a US$ 25 al mes.
 
-**Lámina 13, continuidad · M. Figueroa (0:45).** Quién mantiene después del semestre (nombre **por confirmar**; la rúbrica pide un responsable identificado), cómo se publica una versión (pull request de `main` a `production`), qué se vigila cada semana y el backlog en orden de riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y los filtros (010). Lo que se vigila incluye los minutos de GitHub Actions, porque la purga cada 30 min deja poco margen, y que `schedule` puede atrasarse. "Daniel cierra."
+**Lámina 13, continuidad · M. Figueroa (0:45).** Quién mantiene después del semestre (nombre **por confirmar**; la rúbrica pide un responsable identificado), cómo se publica una versión (pull request de `main` a `production`), qué se vigila cada semana y el backlog en orden de riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y el segundo release, con las 010 a 012 y el rediseño (PR #38 a #42). Lo que se vigila incluye los minutos de GitHub Actions, porque la purga cada 30 min deja poco margen, y que `schedule` puede atrasarse. "Daniel cierra."
 
 ### Bloque 5 · Cierre profesional · D. Soto · 1:35
 

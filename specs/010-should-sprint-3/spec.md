@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Historia 2 (RF-8) planificada e implementada en la rama `010-confirmaciones` e integrada a `main` el 09-12-2026 (PR #38), sin publicar en producción. Historias 1 (RF-6) y 3 (RF-12) fuera de este plan: las construye en el cliente el rediseño de ADR-010, en otra rama
+**Status**: Historia 2 (RF-8) planificada e implementada en la rama `010-confirmaciones` e integrada a `main` el 09-12-2026 (PR #38), sin publicar en producción. Historias 1 (RF-6) y 3 (RF-12) fuera de este plan: las construyó en el cliente el rediseño de ADR-010, integrado a `main` el 09-12-2026 (PR #42, merge `4409c82`), también sin publicar en producción
 
 **Input**: User description: "Filtros por categoría y radio (RF-6), confirmación 'Sigue disponible' (RF-8) y búsqueda por texto (RF-12) del PRD. Son los requisitos Should que el SRS Anexo D asignaba al sprint 3, después de E3."
 
@@ -12,7 +12,7 @@
 
 **Contexto**: se escribe el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Should que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §4.3; informe de E4). El 09-12-2026 se generan `plan.md` y `tasks.md` **solo para la Historia 2** (RF-8, "Sigue disponible"); los supuestos que eso exigió están en [Clarifications](#clarifications) y en [research.md](research.md).
 
-**Alcance del plan**: la Historia 1 (RF-6, filtros) y la Historia 3 (RF-12, búsqueda) las construye en el cliente el rediseño visual de ADR-010, que se trabaja en otra rama. Quedan fuera de `plan.md` y `tasks.md`; sus escenarios y requisitos (FR-001, FR-002, FR-006 a FR-009) se mantienen aquí como referencia y se validan en esa rama.
+**Alcance del plan**: la Historia 1 (RF-6, filtros) y la Historia 3 (RF-12, búsqueda) las construyó en el cliente el rediseño visual de ADR-010, integrado a `main` el 09-12-2026 (PR #42). Quedan fuera de `plan.md` y `tasks.md`; sus escenarios y requisitos (FR-001, FR-002, FR-006 a FR-009) se mantienen aquí como referencia. El estado de cada historia está en su sección.
 
 ## Clarifications
 
@@ -31,6 +31,8 @@ Supuestos para la Historia 2, tomados al planificar sin consulta al equipo. Ning
 ### User Story 1 - Filtrar por categoría y radio (Priority: P3)
 
 Una persona que explora el mapa o la lista acota las ofertas por categoría y por radio: 1, 3, 5 o 10 km.
+
+**Estado (09-12-2026)**: construida en el cliente con el rediseño de ADR-010 e integrada a `main` (PR #42); sin publicar en producción, a la espera del próximo release `main → production`. El radio viaja a la API en la consulta existente (`radio_km`, solo 1, 3, 5 o 10); la categoría se filtra en el cliente sobre lo que la API devolvió, así que solo filtra lo que ya llegó dentro del radio (`apps/web/src/mapa/filtros.ts`; ADR-010, "Consecuencias"). En `sessionStorage` se guardan solo el radio y la categoría, nunca la posición (PR #42). Las pruebas de `filtros.test.ts` cubren la categoría y la lectura de los filtros guardados; el PR #42 informa Vitest 258 de 258. **Pendiente**: la prueba del hook `useOfertasCercanas`, que lleva el radio a la API, porque el proyecto no tiene jsdom.
 
 **Why this priority**: RF-6 es Should. Mejora la exploración cuando hay muchas ofertas, pero el MVP funciona sin él.
 
@@ -63,6 +65,8 @@ Un usuario con cuenta toca "Sigue disponible" en una oferta y el contador sube e
 ### User Story 3 - Buscar por texto (Priority: P3)
 
 Una persona escribe "leche" y ve solo las ofertas que tienen "leche" en la descripción, ordenadas por distancia, eventualmente combinadas con los filtros.
+
+**Estado (09-12-2026)**: construida en el cliente con el rediseño de ADR-010 e integrada a `main` (PR #42); sin publicar en producción. Busca en la descripción sin distinguir mayúsculas ni tildes y conserva el orden por distancia con que llega la lista; se combina con la categoría (`apps/web/src/mapa/filtros.ts` y sus pruebas). Filtra solo las ofertas que ya llegaron dentro del radio. El texto buscado no sale del navegador.
 
 **Why this priority**: RF-12 es Should. Es útil con muchas ofertas, pero no es necesario para demostrar el flujo principal.
 
@@ -116,6 +120,6 @@ Una persona escribe "leche" y ve solo las ofertas que tienen "leche" en la descr
 
 - Depende de la 005 (mapa, lista y consultas) y de la 001 (cuenta para confirmar).
 - La relación `confirma` ya está en el esquema de la migración `0001`; no hace falta una migración nueva para RF-8, salvo que el plan decida otra cosa.
-- **Por confirmar** fuera de este plan: si la búsqueda usa `ILIKE`, texto completo de PostgreSQL u otra técnica (RF-12, rama de ADR-010). La presentación del contador de confirmaciones quedó decidida en el plan (research D5).
+- La búsqueda (RF-12) no usa la base: el rediseño de ADR-010 la hace en el cliente, por subcadena sin tildes ni mayúsculas, sobre las ofertas ya cargadas (PR #42). Si la API llega a paginar, habrá que llevarla al servidor (ADR-010, "Consecuencias"). La presentación del contador de confirmaciones quedó decidida en el plan (research D5).
 - Supuestos de la Historia 2 (09-12-2026, ver Clarifications): voto repetido 409; oferta no disponible 404; autoconfirmación 403; una cuenta suspendida sí confirma; el contador se ve solo en la ficha.
 - La distinción visual de ofertas muy confirmadas es un Could del PRD §4.3 y no forma parte de esta especificación.
