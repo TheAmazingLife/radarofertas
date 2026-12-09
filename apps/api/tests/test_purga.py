@@ -310,3 +310,77 @@ def test_alerta_si_una_oferta_sigue_60_min_despues_de_vencer(
     resultado = purgar(bd, falla)
     assert resultado.quedan == 1
     assert resultado.alerta is alerta
+
+
+def test_si_falla_el_barrido_de_huerfanas_la_purga_sigue(client, bd, almacen, sembrar):
+    oferta = sembrar(UN_DIA + 60)
+
+    class ListadoQueFalla(fotos.AlmacenLocal):
+        def anteriores_a(self, limite):
+            raise ConnectionError("R2 no responde")
+
+    resultado = purgar(bd, ListadoQueFalla(almacen.directorio))
+    assert (resultado.ofertas, resultado.huerfanas) == (1, 0)
+    assert not existe(bd, oferta)
+
+
+# --- Backend R2 de la purga (sin red: cliente S3 falso) ---
+
+
+class ClienteR2Falso:
+    def __init__(self, errores=(), objetos=()):
+        self.errores = set(errores)
+        self.objetos = list(objetos)
+        self.lotes = []
+
+    def delete_objects(self, Bucket, Delete):
+        claves = [o["Key"] for o in Delete["Objects"]]
+        self.lotes.append((Bucket, len(claves), Delete["Quiet"]))
+        errores = [
+            {"Key": c, "Code": "InternalError"} for c in claves if c in self.errores
+        ]
+        return {"Errors": errores} if errores else {}
+
+    def get_paginator(self, operacion):
+        assert operacion == "list_objects_v2"
+        objetos = self.objetos
+
+        class Paginador:
+            def paginate(self, Bucket):
+                yield {"Contents": objetos[:2]}
+                yield {"Contents": objetos[2:]}
+                yield {}  # página vacía: sin "Contents"
+
+        return Paginador()
+
+
+def test_r2_borra_en_lotes_de_1000_y_devuelve_las_fallidas():
+    claves = [fotos.nueva_clave("image/jpeg") for _ in range(1500)]
+    cliente = ClienteR2Falso(errores=[claves[3]])
+    fallidas = fotos.AlmacenR2(cliente, "fotos").borrar_varias(claves + [claves[0]])
+    assert fallidas == {claves[3]}
+    assert cliente.lotes == [("fotos", 1000, True), ("fotos", 500, True)]
+
+
+def test_r2_lista_solo_fotos_validas_anteriores_al_limite():
+    from datetime import datetime, timedelta, timezone
+
+    ahora = datetime.now(timezone.utc)
+    vieja, nueva = fotos.nueva_clave("image/jpeg"), fotos.nueva_clave("image/webp")
+    cliente = ClienteR2Falso(
+        objetos=[
+            {"Key": vieja, "LastModified": ahora - timedelta(hours=25)},
+            {"Key": nueva, "LastModified": ahora - timedelta(hours=1)},
+            {"Key": "respaldos/x.dump", "LastModified": ahora - timedelta(days=3)},
+        ]
+    )
+    limite = ahora - timedelta(hours=24)
+    assert fotos.AlmacenR2(cliente, "fotos").anteriores_a(limite) == [vieja]
+
+
+def test_almacen_local_ignora_claves_no_validas_y_directorio_inexistente(tmp_path):
+    from datetime import datetime, timezone
+
+    local = fotos.AlmacenLocal(tmp_path / "no-existe")
+    assert local.anteriores_a(datetime.now(timezone.utc)) == []
+    assert local.borrar_varias(["../fuera.jpg"]) == set()
