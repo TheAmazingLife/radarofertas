@@ -9,26 +9,7 @@ Quince minutos estrictos de exposición y diez de preguntas (enunciado §6, E5; 
 | `construir.py` | Arma el HTML único desde `presentacion/` |
 | [`guion.md`](guion.md) | Reparto de los seis integrantes por bloque, tiempos (13:45 en total) y qué dice cada uno |
 | [`demo.md`](demo.md) | Guion paso a paso de la demo, cuentas, datos sintéticos, plan de respaldo con el entorno local y checklist del video de contingencia |
-| [`preguntas.md`](preguntas.md) | 48 preguntas probables de la comisión, con respuesta corta y fuente |
-
-## Variante de la lámina de estado
-
-La 008 (reportes y límites) y la 009 (purga y respaldo) se construían el 09-12-2026, en paralelo a esta presentación. La lámina 14 tiene dos versiones:
-
-| Variante | Archivo | Cuándo se usa |
-|---|---|---|
-| B (predeterminada) | `slides/estado-backlog.html` | Si la 008 o la 009 no quedan integradas a `main` **y** publicadas en producción |
-| A | `slides/estado-integradas.html` | Si las dos quedan integradas, publicadas y con su verificación anotada |
-
-```bash
-python docs/e5/construir.py              # variante B
-```
-
-```bash
-python docs/e5/construir.py integradas   # variante A
-```
-
-Con la variante A hay que revisar también las láminas 7, 8, 10, 13 y 15 y las preguntas 23, 28 y 36, que nombran la 008 y la 009 como pendientes.
+| [`preguntas.md`](preguntas.md) | 51 preguntas probables de la comisión, con respuesta corta y fuente |
 
 ## Pendiente antes de exponer
 
@@ -39,8 +20,8 @@ rg -n "Por confirmar|por confirmar|Por asignar" docs/e5
 ```
 
 - **Mediciones**: las del 09-12-2026 están en [`mediciones-2026-12-09.md`](mediciones-2026-12-09.md), copiadas tal como las entregó la sesión coordinadora, y ya están en las láminas 10, 11 y 14. Siguen sin medir: latencia p95 del mapa con k6, egress real, tiempo de despliegue, cobertura de la API con la base (Docker) y arranque del entorno local (RNF-P-1).
-- **Estado final de la 008 y la 009**: elegir la variante y ajustar las láminas que las mencionan.
+- **Release `main → production`**: la 008, la 009 (#26 y #28), la PWA instalable (#30) y el seed (#31) están en `main` desde el 09-12-2026, pero producción no tiene la migración `0004`, los secretos de la purga y del respaldo ni la purga corriendo. Las láminas 7, 8, 9, 10, 13, 14 y 15, el guion y las preguntas lo dicen así. Si el release se hace antes de la defensa, actualizar esas filas con la fecha y con la primera ejecución de la purga observada.
 - **Datos del equipo**: horas ejecutadas (bitácora), facturación de los paneles, responsable de la mantención después del semestre, roles del curso, fecha de la defensa, quién lleva el cronómetro.
-- **Antes de la demo**: Docker instalado en el computador de respaldo (no está en la máquina del dueño del repositorio) y respaldo local ensayado; release `main → production` (RF-7 no está publicado), cuentas de la demo, ofertas sintéticas cargadas la misma mañana, entorno local levantado y video de contingencia grabado ([`demo.md`](demo.md)).
+- **Antes de la demo**: Docker instalado en el computador de respaldo (no está en la máquina del dueño del repositorio) y respaldo local ensayado; decidir el entorno principal según [`demo.md`](demo.md), cuentas de la demo, seed cargado unos 30 min antes (o, en producción, ofertas publicadas esa mañana), entorno local levantado y video de contingencia grabado ([`demo.md`](demo.md)).
 
 La fuente se escribe a mano en estos archivos; si se edita en otra herramienta, hay que volver a copiarla aquí y reconstruir el HTML.

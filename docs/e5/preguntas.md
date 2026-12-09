@@ -7,7 +7,7 @@ Cómo usar este banco:
 - Cada pregunta tiene una respuesta corta (dos o tres frases) y su fuente. Quien responda dice la respuesta con sus palabras y, si la comisión insiste, abre la fuente.
 - "Primero" indica quién conoce mejor el tema, no quién debe contestar. En el ensayo, cada uno practica preguntas de componentes que **no** hizo.
 - Si no se sabe o no se midió, se dice: "No lo medimos" o "No lo sé; está en tal documento". Nunca se inventa una cifra (AGENTS.md; enunciado §9.2).
-- Las respuestas marcadas **Por confirmar** se completan cuando la sesión coordinadora entregue las mediciones o cuando se sepa el estado final de la 008 y la 009.
+- Las respuestas marcadas **Por confirmar** se completan cuando el equipo tenga el dato (plan de Actions, horas, facturación, responsable). Si el release a producción se hace antes de la defensa, revisar las preguntas que dicen "falta el release".
 
 ## Problema y valor
 
@@ -106,7 +106,7 @@ La foto se vuelve a codificar en el navegador, lo que descarta los metadatos, y 
 *Fuente: PRD §13.3 (002, D4; 003, D6); docs/poc/resultados.md; `specs/006-despliegue-ci/quickstart.md` (rama 006-despliegue-produccion).*
 
 **23. ¿Cumplen la Ley 21.719?** · Primero: D. Soto
-En minimización sí: correo y hash, sin posición persistida, EXIF borrado. Lo que falta, y lo declaramos: la política de privacidad no tiene texto, no está definida la portabilidad (P-27) ni el plazo para cuentas inactivas (P-43), falta confirmar el DPA de Supabase en São Paulo (P-8) y, sin la purga, los datos vencidos no se borran en 25 h (**Por confirmar (estado final 008/009)**).
+En minimización sí: correo y hash, sin posición persistida, EXIF borrado. Lo que falta, y lo declaramos: la política de privacidad no tiene texto, no está definida la portabilidad (P-27) ni el plazo para cuentas inactivas (P-43), falta confirmar el DPA de Supabase en São Paulo (P-8) y, mientras la purga no corra en producción, los datos vencidos no se borran en 25 h: la purga está en `main` desde el 09-12-2026, pero falta el release.
 *Fuente: PRD §11, §14.4 y §16.1.*
 
 **24. ¿Quién puede ver las fotos de ofertas pendientes o rechazadas?** · Primero: A. Ibacache
@@ -128,14 +128,14 @@ Hoy sí, y queda registrado quién la revisó. Es una decisión provisional que 
 *Fuente: PRD §13.3 (004, D5).*
 
 **28. ¿Qué impide el spam o que alguien publique cien ofertas?** · Primero: A. Ibacache
-Hoy, el moderador. El límite de 3 publicaciones en 10 min (RF-11), los reportes (RF-9) y la suspensión (RF-13) son la especificación 008: **Por confirmar (estado final 008/009)**. Sin verificación de correo, una suspensión se puede evadir creando otra cuenta (P-31).
+En `main`, la 008: límite de 3 publicaciones en 10 min por cuenta (RF-11, la cuarta recibe 429), reportes que ocultan la oferta (RF-9) y suspensión de cuentas por un moderador (RF-13). En producción todavía no: hasta el release, el único filtro es el moderador. Sin verificación de correo, una suspensión se puede evadir creando otra cuenta (P-31).
 *Fuente: PRD §14.4; `specs/008-reportes-control-cuenta/spec.md`; P-31.*
 
 ## Calidad, pruebas y validación
 
 **29. ¿Qué cobertura tienen?** · Primero: A. Ibacache
-PWA (09-12-2026, 142 pruebas): los módulos de lógica están entre 96 y 100 %, sobre la meta de 75 %; el total global es 22,3 % porque las pantallas `.tsx` no tienen pruebas, y la meta habla de "lógica de negocio y cálculos". API: 66 %, pero medida sin base de datos, con 99 de las 158 pruebas omitidas; el CI sí las corre todas. No es concluyente.
-*Fuente: docs/e5/mediciones-2026-12-09.md, §1 y §2; RNF-M-1.*
+API: 96 % en el CI de la 009 (09-12-2026), con 235 pruebas y ninguna omitida, incluidas las de integración contra PostGIS. PWA: los módulos de lógica están entre 96 y 100 %, sobre la meta de 75 %; el total global es 22,3 % porque las pantallas `.tsx` no tienen pruebas, y la meta habla de "lógica de negocio y cálculos". El CI corre 156 pruebas de la PWA.
+*Fuente: CI de la 009, corrida 48232766195; docs/e5/mediciones-2026-12-09.md, §2; RNF-M-1.*
 
 **30. ¿Por qué no hicieron la validación con usuarios?** · Primero: A. Ibacache
 Porque la construcción empezó tarde y se priorizó tener el flujo principal desplegado; la validación se fue postergando hasta no hacerse. La consecuencia es que no podemos afirmar el tiempo de publicar ni la satisfacción (RNF-U-2 y RNF-U-4 sin verificar). El protocolo está listo: 3 a 5 personas, éxito, tiempo y SUS.
@@ -153,68 +153,80 @@ Flake8 y Pytest en la API, contra un PostGIS temporal con las migraciones aplica
 Geometría esférica (Haversine, validada contra PostGIS) y criptografía aplicada (Argon2id, JWT firmado, ventana deslizante), más la ley de Little para dimensionar.
 *Fuente: PRD §9.6; E3 L6.*
 
+**34. ¿Las pruebas encontraron algún defecto real?** · Primero: A. Ibacache
+Sí. En la revisión del PR de la 008, el CI falló con un interbloqueo (`DeadlockDetected`): dos reportes simultáneos contra ofertas del mismo autor se esperaban mutuamente al bloquear la cuenta. Se corrigió antes de integrar y la prueba concurrente quedó en el CI.
+*Fuente: `specs/008-reportes-control-cuenta/research.md` (interbloqueo corregido).*
+
 ## Costos, operación y continuidad
 
-**34. ¿Cuánto costó el proyecto?** · Primero: M. Figueroa
+**35. ¿Cuánto costó el proyecto?** · Primero: M. Figueroa
 Estimado: 960 horas y $14.800.000 valorizados, con un valor hora de $15.000 que todavía no tiene fuente (P-7). Ejecutado: horas **Por confirmar (bitácora)**; infraestructura **Por confirmar (paneles de facturación)**, con objetivo US$ 0.
 *Fuente: SRS §9.3; PRD §13.1; E3 L10.*
 
-**35. ¿Cuándo dejaría de ser gratis?** · Primero: M. Figueroa
+**36. ¿Cuándo dejaría de ser gratis?** · Primero: M. Figueroa
 Si el egress de Supabase pasa de 5 GB/mes, la base pasa de 500 MB o se necesitan respaldos administrados: el escenario de pago es Supabase Pro, US$ 25/mes. Vercel Hobby además es solo para uso no comercial.
 *Fuente: PRD §10.1 y nota del §15.*
 
-**36. ¿Qué evita que Supabase pause el proyecto?** · Primero: M. Figueroa
-El job periódico de purga y respaldo mantiene actividad (R-13). Ese job es la especificación 009: **Por confirmar (estado final 008/009)**; si no está, la pausa tras 7 días de baja actividad es un riesgo abierto.
+**37. ¿Qué evita que Supabase pause el proyecto?** · Primero: M. Figueroa
+El job de la 009 (purga cada 30 min y respaldo horario a R2) mantiene actividad (R-13). Está en `main` desde el 09-12-2026, pero no corre en producción hasta el release; mientras tanto, la pausa tras 7 días de baja actividad es un riesgo abierto.
 *Fuente: PRD §10.1 (R-13); `specs/009-purga-respaldo/spec.md`.*
 
-**37. ¿Quién mantiene el sistema después del semestre?** · Primero: M. Figueroa
-**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: purga y respaldo, reportes y límites, y filtros.
+**38. ¿La purga cada 30 min cabe en los minutos gratis de GitHub Actions?** · Primero: M. Figueroa
+Justo. Son unos 1.440 a 1.488 min al mes de los 2.000 del plan Free, y deja unos 500 para el CI; el plan de la cuenta dueña está por confirmar. El otro riesgo es que GitHub atrase un `schedule`: con más de ~30 min de atraso, una oferta puede pasar de las 25 h. El cron diario de Vercel acota el peor caso a ~48 h y una alerta avisa, pero no lo impide.
+*Fuente: `specs/009-purga-respaldo/research.md`, D6 y D7.*
+
+**39. ¿Quién mantiene el sistema después del semestre?** · Primero: M. Figueroa
+**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: el release de la 008 y la 009, la política de privacidad y los filtros (010).
 *Fuente: SRS §2.3; PRD §2.1; `specs/README.md`.*
 
 ## Alcance y proceso
 
-**38. ¿Por qué quedaron fuera cuatro RF Must?** · Primero: D. Soto
-El 12-11-2026, sin código y con cinco días para E3, adoptamos una línea de corte: primero el flujo publicar, aprobar y ver, que es el valor del producto. Lo demás quedó comprometido para después de E3 y no alcanzó; lo dejamos especificado (008 y 009) y registrado como cambio respecto de E1 (C-17).
+**40. ¿Por qué quedaron fuera cuatro RF Must?** · Primero: D. Soto
+El 12-11-2026, sin código y con cinco días para E3, adoptamos una línea de corte: primero el flujo publicar, aprobar y ver, que es el valor del producto. Lo demás quedó comprometido para después de E3 y no alcanzó; lo especificamos (008 y 009), lo registramos como cambio respecto de E1 (C-17) y llegó a `main` el 09-12-2026. Falta el release a producción.
 *Fuente: PRD §14.1, §14.2, §14.4 y §15 (C-15, C-17).*
 
-**39. ¿Qué nunca estuvieron dispuestos a recortar?** · Primero: D. Soto
+**41. ¿Qué nunca estuvieron dispuestos a recortar?** · Primero: D. Soto
 El borrado de EXIF, la compresión de la foto y la aprobación previa: son las protecciones de datos de terceros.
 *Fuente: E3 L11; PRD §14.2.*
 
-**40. ¿Qué harían distinto?** · Primero: cualquiera
+**42. ¿Qué harían distinto?** · Primero: cualquiera
 Empezar a construir apenas cerró E2, fijar la validación con usuarios con fecha en la semana 10 y sembrar datos de prueba desde el principio.
 *Fuente: lámina 15; PRD §14.1.*
 
-**41. ¿Cómo se repartió el trabajo?** · Primero: cada uno lo suyo
+**43. ¿Cómo se repartió el trabajo?** · Primero: cada uno lo suyo
 Por especificación, con un responsable cada una (001 D. Soto, 002 J. San Martín, 003 A. Bustos, 004 A. Ibacache, 005 C. Figueroa, 006 M. Figueroa). El número de pull requests por persona al cierre: **Por confirmar (historial de GitHub)**.
 *Fuente: PRD §14.3; E3 L4.*
 
-**42. ¿Usaron inteligencia artificial?** · Primero: D. Soto
+**44. ¿Usaron inteligencia artificial?** · Primero: D. Soto
 Sí; se declara en el informe final, en el anexo de uso de IA generativa, con qué se usó y cómo se revisó.
 *Fuente: docs/e4/README.md; enunciado §6, E4 (anexos).*
 
 ## Sobre la demo
 
-**43. ¿Esos datos son reales?** · Primero: J. San Martín
-No: son ofertas sintéticas, con carteles impresos por el equipo y precios inventados, cargadas el mismo día porque viven 24 h.
-*Fuente: [demo.md](demo.md), datos sintéticos.*
+**45. ¿Esos datos son reales?** · Primero: J. San Martín
+No: son ofertas sintéticas con precios inventados. En local salen de `db/seeds/demo.sql`, cargado poco antes porque viven 24 h; en producción se publican por la PWA esa mañana, con carteles impresos por el equipo. El seed nunca se carga en producción.
+*Fuente: [demo.md](demo.md), datos sintéticos; `db/seeds/README.md`.*
 
-**44. ¿Qué pasa si el usuario niega el permiso de ubicación?** · Primero: J. San Martín
+**46. ¿Por qué la demo no fue en producción?** · Primero: M. Figueroa
+(Solo si se hizo en local.) Porque la 008 y la 009 están en `main`, pero producción no tiene la migración `0004` ni la purga: falta el release. Preferimos mostrar el sistema completo en local y decirlo, antes que mostrar producción sin los reportes.
+*Fuente: [demo.md](demo.md), qué entorno es el principal.*
+
+**47. ¿Qué pasa si el usuario niega el permiso de ubicación?** · Primero: J. San Martín
 El mapa se centra en la Plaza de la Independencia y se pide ubicar el pin a mano. Si el GPS no responde en 5 s, se trata igual.
 *Fuente: PRD §5.1 (RF-2 EX-1); §13.3 (002).*
 
-**45. ¿Y si publico dos veces por un reintento?** · Primero: A. Bustos
+**48. ¿Y si publico dos veces por un reintento?** · Primero: A. Bustos
 El cliente genera el id de la oferta; repetir con el mismo id devuelve la oferta existente, sin duplicar.
 *Fuente: PRD §13.3 (003, D9).*
 
-**46. ¿Se puede instalar como aplicación? ¿Funciona sin conexión?** · Primero: J. San Martín
-No. El manifiesto no tiene íconos y no hay service worker, así que no cumple los requisitos de instalación de Chrome (no se verificó en el navegador) y no funciona sin conexión. Es un defecto declarado: se usa como sitio web móvil. El borrador sin conexión (RF-3 EX-3) ya estaba fuera del MVP.
-*Fuente: docs/e5/mediciones-2026-12-09.md, §4; PRD §14.2.*
+**49. ¿Se puede instalar como aplicación? ¿Funciona sin conexión?** · Primero: J. San Martín
+En `main` sí, desde el #30: manifiesto con íconos y service worker. En producción todavía no: la medición del 09-12-2026, hecha sobre producción, encontró el manifiesto sin íconos y sin service worker. Sin conexión abre solo la aplicación: el service worker guarda el HTML, el JS y los íconos, pero no las ofertas, las fotos ni el mapa, a propósito, para que lo reportado se oculte de inmediato (ADR-006) y no quede la posición en caché. El borrador sin conexión (RF-3 EX-3) ya estaba fuera del MVP.
+*Fuente: docs/e5/mediciones-2026-12-09.md, §4; `apps/web/src/pwa/opciones.ts` (PR #30); PRD §14.2.*
 
-**47. ¿Qué tan rápido carga en un teléfono?** · Primero: C. Figueroa
+**50. ¿Qué tan rápido carga en un teléfono?** · Primero: C. Figueroa
 Lighthouse móvil dio Performance 0,78 y 0,90 en dos corridas seguidas, con LCP de 4,8 y 3,4 s: la varianza es alta. El PRD no fija meta de LCP; accesibilidad dio 1,00 en la portada.
 *Fuente: docs/e5/mediciones-2026-12-09.md, §4.*
 
-**48. ¿Desde cuándo corren las 24 h?** · Primero: A. Bustos
+**51. ¿Desde cuándo corren las 24 h?** · Primero: A. Bustos
 Desde la creación, no desde la aprobación: si el moderador tarda 3 h, la oferta queda visible 21 h.
 *Fuente: PRD §13.3 (P-2); RB-1.*
