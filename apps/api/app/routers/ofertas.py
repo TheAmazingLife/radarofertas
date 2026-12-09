@@ -10,6 +10,10 @@ y `/ofertas/fotos/{clave}` tienen prioridad sobre un `/ofertas/{id}` de la 005.
 Quien publica se identifica con `cuenta_activa` (app/identidad.py). La oferta
 nace 'pendiente' y vence 24 h después de su creación (RB-1, P-2).
 
+Límite por cuenta (RF-11, especificación 008, research D6): 3 publicaciones en
+10 min deslizantes. Se comprueba antes de guardar la foto y otra vez con la
+cuenta bloqueada al insertar; la cuarta recibe 429 con `Retry-After`.
+
 Los errores llevan `detail` como texto listo para mostrar (research.md D11).
 Nada de la descripción, las coordenadas ni el id de la cuenta va a los logs
 (constitución II).
@@ -35,6 +39,7 @@ from fastapi import (
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from app import control_cuenta
 from app.db import conexion
 from app.fotos import (
     PESO_MAXIMO,
@@ -76,6 +81,22 @@ AREA_SERVICIO = Rectangulo(
 
 # Descripción o precio (RF-3). Se cuenta en caracteres, como char_length.
 LARGO_MAXIMO = 140
+
+
+class LimiteAlcanzado(Exception):
+    """La cuenta ya tiene 3 publicaciones en la ventana (RF-11)."""
+
+    def __init__(self, espera_segundos: int) -> None:
+        super().__init__(espera_segundos)
+        self.espera_segundos = espera_segundos
+
+
+def _limite(espera_segundos: int) -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+        detail=control_cuenta.mensaje_limite(espera_segundos),
+        headers={"Retry-After": str(espera_segundos)},
+    )
 
 
 class Categoria(BaseModel):
@@ -187,8 +208,15 @@ def _insertar(
 
     `now()` es el mismo en toda la transacción: `expires_at` queda exactamente
     24 h después de `created_at`.
+
+    Con la cuenta bloqueada se vuelve a contar la ventana de RF-11: así una
+    ráfaga concurrente no se salta el tope (research D6 de la 008).
     """
     with conexion() as conn:
+        control_cuenta.bloquear_cuenta(conn, cuenta_id)
+        espera = control_cuenta.espera_para_publicar(conn, cuenta_id)
+        if espera is not None:
+            raise LimiteAlcanzado(espera)
         fila = conn.execute(
             "insert into oferta (id, descripcion, ubicacion, imagen_key, "
             "categoria_id, user_id, created_at, expires_at) values "
@@ -197,11 +225,7 @@ def _insertar(
             "returning id, estado, created_at, expires_at",
             (oferta_id, descripcion, lon, lat, imagen_key, categoria_id, cuenta_id),
         ).fetchone()
-        conn.execute(
-            "insert into evento_emisor (user_id, created_at, tipo) "
-            "values (%s, now(), 'publicacion')",
-            (cuenta_id,),
-        )
+        control_cuenta.registrar_publicacion(conn, cuenta_id)
     return fila
 
 
@@ -246,9 +270,11 @@ def foto_local(clave: str, fotos: Almacen = Depends(almacen)) -> FileResponse:
     response_model=OfertaPublicada,
     responses={
         200: {"description": "Reintento: la misma cuenta ya publicó ese id"},
+        403: {"description": "Cuenta suspendida, aunque la sesión siga vigente"},
         409: {"description": "El id es de una oferta de otra cuenta"},
         413: {"description": "La foto pesa más de 500 KB"},
         415: {"description": "La foto no es WebP ni JPEG"},
+        429: {"description": "3 publicaciones en los últimos 10 min (RF-11)"},
         503: {"description": "No se pudo guardar; se puede reintentar"},
     },
 )
@@ -280,6 +306,10 @@ def publicar(
         ).fetchone()
         if hay_categoria is None:
             raise _invalido("Elige una categoría de la lista.")
+        # RF-11: sin subir nada a R2 si ya alcanzó el límite.
+        espera = control_cuenta.espera_para_publicar(conn, cuenta.id)
+        if espera is not None:
+            raise _limite(espera)
 
     # 3. Primero la foto: una oferta nunca apunta a una foto que no existe (D4).
     clave = nueva_clave(tipo)
@@ -296,6 +326,9 @@ def publicar(
     # 4. La oferta y su evento; si fallan, se borra la foto (FR-012).
     try:
         fila = _insertar(nuevo_id, cuenta.id, texto, lat_ok, lon_ok, clave, categoria)
+    except LimiteAlcanzado as limite:
+        _borrar_sin_fallar(fotos, clave)
+        raise _limite(limite.espera_segundos) from None
     except psycopg.errors.UniqueViolation:
         # Dos solicitudes con el mismo id a la vez: gana la primera.
         _borrar_sin_fallar(fotos, clave)
