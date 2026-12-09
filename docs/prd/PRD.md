@@ -503,7 +503,7 @@ Normativa: Ley 19.628 modificada por la Ley 21.719 (D.O. 13-12-2024), vigente de
 | Datos de terceros en fotos | El moderador rechaza fotos con rostros o patentes antes de publicarlas; aviso al capturar (R-4) | Guía E2 pregunta 7; SRS §12 |
 | Encargados | Vercel, Supabase y Cloudflare con DPA; los servidores de teselas reciben peticiones del navegador | SRS §5.3, actualizado por ADR-001 |
 | Transferencia internacional | Los proveedores guardan datos fuera de Chile; región de Supabase y cobertura del DPA **por confirmar** (P-8) | Guía E2 pregunta 7 |
-| Licencias | Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT), React (MIT), FastAPI (MIT), PostGIS (GPL-2.0), datos OSM (ODbL 1.0). Código del proyecto con licencia MIT | SRS §5.3 |
+| Licencias | Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT), React (MIT), react-leaflet 4.2.1 y su núcleo `@react-leaflet/core` 2.1.0 (Hippocratic-2.1), FastAPI (MIT), psycopg 3 (LGPL-3.0-only), PostGIS (GPL-2.0), datos OSM (ODbL 1.0). Código del proyecto con licencia MIT según el SRS, pero el repositorio no tiene archivo `LICENSE`: **Por confirmar (equipo)**, igual que la compatibilidad de react-leaflet y psycopg con esa licencia | SRS §5.3; `package.json` de `react-leaflet` y `@react-leaflet/core` en `apps/web/node_modules`; metadata de `psycopg` y `psycopg-binary` 3.3.9 (09-12-2026) |
 | Validaciones con usuarios | Consentimiento informado escrito (SRS Anexo F); sin grabación de rostro ni voz | SRS §5.3, Anexo F |
 
 Antes del 01-12-2026 debe estar publicada la política de privacidad (Guía E2 pregunta 7, control propuesto para R-11).
@@ -609,7 +609,7 @@ Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos
 | P-39 | ~~¿Con qué frecuencia corre la purga?~~ **Cerrada el 07-12-2026**: cada 30 min (§13.5). El plan de la 009 resolvió la conexión: el job usa el pooler de Supabase en modo sesión y corre `pg_dump` 17 en Docker (`postgres:17-alpine`). La conexión real contra Supabase queda **Por confirmar** hasta cargar los secretos (009 research D9) | Con ejecución horaria no hay holgura: cualquier atraso del cron supera las 25 h | RF-10, workflows | SRS RF-10 |
 | P-40 | ¿Dónde se ejecuta Haversine en el sistema? | Si la API ordena con `ST_Distance`, CI-1 valida una fórmula que el sistema no usa. El enunciado no acepta el uso instrumental de una biblioteca | CI-1, RF-5 | Enunciado §4.2.3; Guía E2 C2 |
 | P-41 | ¿El T1 de 30 s incluye el registro o el inicio de sesión? | SRS Anexo B.2 define T1 como "registro o login y publicar"; la métrica de §3.2 mide solo publicar | Validación de uso | SRS Anexo B.2, RNF-U-2 |
-| P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 23 RNF, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
+| P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 24 RNF en el §6, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
 | P-43 | ¿Tras cuánto tiempo de inactividad se elimina una cuenta, y cómo? | Lo observó la corrección de E1 (C6); el SRS solo contempla la baja voluntaria | Política de privacidad, modelo | §16.1; SRS §5.3 |
 
 ### 13.3 Decisiones del 12-11-2026
@@ -768,6 +768,7 @@ Las semanas salen de la carta Gantt del SRS (Anexo D, Tabla 1), hecha antes de E
 ### 14.1 Situación al 12-11-2026
 
 - **E3 es el martes 17-11-2026** (fecha confirmada por D. Soto el 12-11-2026). Quedan 5 días, con el fin de semana incluido.
+  - *Nota del 09-12-2026*: la fecha real de E3 queda **Por confirmar**. Este punto y `docs/plan-desarrollo.md` dicen 17-11-2026, pero `docs/e3/README.md` y la portada de la presentación (`docs/e3/presentacion/slides/portada.html`, integrada el 18-11-2026) dicen 19-11-2026. Ninguna fuente del repositorio lo zanja.
 - No hay código en el repositorio. Los sprints 1 y 2 y el hito "MVP demostrable" de la tabla no se cumplieron en las semanas planificadas.
 - La bitácora del SRS (Anexo C) fecha la semana 9 en el 08-10-2026; con E3 el 17-11, la numeración de semanas se corrió respecto de esa bitácora. Las fechas de E4 y E5 están **por confirmar**.
 - La Ley 21.719 rige desde el 01-12-2026. La política de privacidad y los términos no tienen responsable ni fecha en la tabla.
