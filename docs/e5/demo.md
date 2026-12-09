@@ -98,12 +98,27 @@ Si el paso 9 pone en riesgo el tiempo, se salta (punto de control del [guion](gu
 | Día anterior | Carteles impresos: los de la carga y el del paso en vivo | **Por asignar** |
 | Mañana de la defensa | Ofertas sintéticas cargadas y aprobadas en producción y en local | J. San Martín y A. Ibacache |
 | 1 h antes | `GET /health` de producción responde 200; el mapa muestra las ofertas sintéticas; la cola de moderación está vacía de ofertas ajenas | C. Figueroa |
+| Día anterior | Respaldo local ensayado de punta a punta en el computador que se llevará (ver "Requisito previo" en el plan de respaldo); Docker instalado | M. Figueroa, o quien tenga Docker |
 | 1 h antes | Entorno local arriba en el computador de respaldo con `docker compose up --build`; `http://localhost:8000/health` responde 200 y `http://localhost:5173` muestra las ofertas | M. Figueroa |
 | 30 min antes | Teléfono: batería sobre 80 %, datos móviles activos (no depender del wifi de la sala), permisos de cámara y ubicación concedidos al sitio, sesión cerrada, brillo alto, notificaciones silenciadas | J. San Martín |
 | 30 min antes | Proyección del teléfono probada con el proyector de la sala (cable o aplicación; **por confirmar** cuál) | J. San Martín |
 | 15 min antes | Una visita al mapa de producción para sacar del frío a la API (la primera respuesta tras inactividad puede tardar hasta 3 s, RNF-R-4) | C. Figueroa |
 
 ## Plan de respaldo
+
+### Requisito previo: un computador con Docker y el respaldo ensayado
+
+**Al 09-12-2026 el entorno local no está probado en la máquina del dueño del repositorio: Docker no está instalado en ella** (`docker: command not found`; tampoco Colima, Podman ni OrbStack; `mediciones-2026-12-09.md`, entorno y §3). Mientras eso siga así, el plan de respaldo no existe en la práctica. Antes de la defensa hay que hacer una de estas dos cosas:
+
+- Instalar Docker Desktop en esa máquina y levantar el entorno completo, o
+- Usar como computador de respaldo el de otro integrante que ya tenga Docker y haya levantado el entorno.
+
+En cualquiera de los dos casos, **ensayar el respaldo completo antes de la defensa**: `docker compose up --build`, `/health` en 200, la PWA en `localhost:5173`, cuentas creadas, rol de moderador asignado y una oferta publicada, aprobada y vista en el mapa. El tiempo de arranque en máquina limpia (RNF-P-1, ≤ 15 min) tampoco se ha medido. Registro del ensayo:
+
+| Computador | Fecha | Resultado | Quién |
+|---|---|---|---|
+| | | | |
+
 
 ### Cuándo se cambia al entorno local
 
