@@ -5,7 +5,7 @@ Los archivos `.sql` de esta carpeta son el esquema de RadarOfertas: PostgreSQL 1
 ## Reglas (plan de desarrollo §7)
 
 - **Una migración integrada no se edita nunca.** Todo cambio va en un archivo nuevo.
-- **Números reservados** para que dos ramas no choquen: `0003` es de la 003, `0004` de la 004, `0005` de la 005 y `0006` de la 006. La 006 no necesita ninguna: no cambia el esquema (`specs/006-despliegue-ci/research.md`, D4). La `0004` quedó sin usar: la 004 no cambia el esquema, porque `revisado_por` y `revisado_at` existen desde la `0001` (`specs/004-cola-aprobacion/research.md`, D6). La `0005` tampoco se usó (`specs/005-mapa-lista/research.md`, D3).
+- **Números reservados** para que dos ramas no choquen: `0003` es de la 003, `0004` de la 004, `0005` de la 005 y `0006` de la 006. La 006 no necesita ninguna: no cambia el esquema (`specs/006-despliegue-ci/research.md`, D4). La 004 no usó la `0004` (no cambia el esquema: `revisado_por` y `revisado_at` existen desde la `0001`, `specs/004-cola-aprobacion/research.md`, D6); ese número lo tomó la 008 (`0004_reportes_control_cuenta.sql`, `specs/008-reportes-control-cuenta/research.md`, D1). La `0005` tampoco se usó (`specs/005-mapa-lista/research.md`, D3).
 - **Toda tabla nueva activa la seguridad por filas** en su misma migración, como hace `0002`. Sin eso, Supabase la deja legible por su API de datos.
 - **Una migración se integra sola**, en su propio pull request, apenas esté lista.
 - **Los datos de prueba no van aquí**: van en `db/seeds/` y nunca se cargan en Supabase.
@@ -40,6 +40,7 @@ La única fuente de verdad sobre qué tiene la base de Supabase. Se actualiza en
 | `0001_esquema_inicial.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 | `0002_seguridad_por_filas.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 | `0003_categorias_provisionales.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa y D. Soto | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
+| `0004_reportes_control_cuenta.sql` | No: se aplica en el próximo release (ADR-009) | — | — |
 
 Las filas "por confirmar" se cierran la primera vez que alguien consulte la base de producción; no se inventan fechas (constitución V).
 
@@ -52,7 +53,7 @@ psql "$DATABASE_URL_PRODUCCION" -c "\dt"
 psql "$DATABASE_URL_PRODUCCION" -c "select * from categoria order by id;"
 ```
 
-El esquema de referencia es el que resulta de aplicar `0001`, `0002` y `0003` en ese orden sobre una base vacía, que es lo que hace el CI en cada corrida.
+El esquema de referencia es el que resulta de aplicar `0001` a `0004` en ese orden sobre una base vacía, que es lo que hace el CI en cada corrida.
 
 ## Después de E3
 

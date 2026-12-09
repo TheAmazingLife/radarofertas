@@ -15,6 +15,8 @@ interface Sesion {
   registrar: (email: string, password: string, aceptaTerminos: boolean) => Promise<void>
   iniciar: (email: string, password: string) => Promise<void>
   cerrar: () => void
+  /** Vuelve a leer la cuenta (estado, advertencias y suspensión; P-33). */
+  refrescar: () => Promise<void>
 }
 
 const SesionContext = createContext<Sesion | null>(null)
@@ -61,6 +63,15 @@ export function SesionProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const refrescar = useCallback(async () => {
+    if (leerToken() === null) return
+    try {
+      setCuenta(await api.obtenerCuenta())
+    } catch {
+      // Un 401 ya cerró la sesión; sin conexión se conserva lo que había.
+    }
+  }, [])
+
   const sesion = useMemo<Sesion>(
     () => ({
       cuenta,
@@ -69,8 +80,9 @@ export function SesionProvider({ children }: { children: ReactNode }) {
         abrir(await api.registrar(email, password, aceptaTerminos)),
       iniciar: async (email, password) => abrir(await api.iniciarSesion(email, password)),
       cerrar,
+      refrescar,
     }),
-    [cuenta, cargando, abrir, cerrar],
+    [cuenta, cargando, abrir, cerrar, refrescar],
   )
 
   return <SesionContext.Provider value={sesion}>{children}</SesionContext.Provider>
