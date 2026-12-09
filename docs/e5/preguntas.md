@@ -7,7 +7,7 @@ Cómo usar este banco:
 - Cada pregunta tiene una respuesta corta (dos o tres frases) y su fuente. Quien responda dice la respuesta con sus palabras y, si la comisión insiste, abre la fuente.
 - "Primero" indica quién conoce mejor el tema, no quién debe contestar. En el ensayo, cada uno practica preguntas de componentes que **no** hizo.
 - Si no se sabe o no se midió, se dice: "No lo medimos" o "No lo sé; está en tal documento". Nunca se inventa una cifra (AGENTS.md; enunciado §9.2).
-- Las respuestas marcadas **Por confirmar** se completan cuando el equipo tenga el dato (plan de Actions, horas, facturación, responsable). El primer release a producción se hizo el 09-12-2026 (PR #35). Si el segundo (con las 010 a 012) se hace antes de la defensa, revisar las preguntas que nombran RF-8, la baja o Mis publicaciones.
+- Las respuestas marcadas **Por confirmar** se completan cuando el equipo tenga el dato (plan de Actions, horas, facturación, responsable). El primer release a producción se hizo el 09-12-2026 (PR #35). Si el segundo (con las 010 a 012 y el rediseño del PR #42) se hace antes de la defensa, revisar las preguntas que nombran RF-6, RF-8, RF-12, la baja o Mis publicaciones.
 
 ## Problema y valor
 
@@ -176,7 +176,7 @@ Justo. Son unos 1.440 a 1.488 min al mes de los 2.000 del plan Free, y deja unos
 *Fuente: `specs/009-purga-respaldo/research.md`, D6 y D7.*
 
 **39. ¿Quién mantiene el sistema después del semestre?** · Primero: M. Figueroa
-**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y los filtros (010).
+**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y el segundo release, con las 010 a 012 y el rediseño (PR #38 a #42).
 *Fuente: SRS §2.3; PRD §2.1; `specs/README.md`.*
 
 ## Alcance y proceso
