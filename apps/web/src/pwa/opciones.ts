@@ -4,8 +4,8 @@ import type { ManifestOptions, VitePWAOptions } from 'vite-plugin-pwa'
  * Configuración de la PWA instalable (vite-plugin-pwa). La usa vite.config.ts
  * y la revisa opciones.test.ts.
  *
- * Colores de src/tema.css: el fondo y la barra del sistema toman `surface`,
- * el mismo color del encabezado. Los íconos salen de scripts/generar-iconos.sh.
+ * Colores de src/tema.css: el fondo toma `surface` y la barra del sistema,
+ * `primary`, el mismo color del encabezado. Los íconos salen de scripts/generar-iconos.sh.
  */
 export const MANIFIESTO: Partial<ManifestOptions> = {
   name: 'RadarOfertas',
@@ -16,8 +16,8 @@ export const MANIFIESTO: Partial<ManifestOptions> = {
   start_url: '/',
   scope: '/',
   display: 'standalone',
-  background_color: '#fcf9f8', // --color-surface
-  theme_color: '#fcf9f8', // --color-surface
+  background_color: '#f4f5ef', // --color-surface
+  theme_color: '#0f1d14', // --color-primary (encabezado)
   icons: [
     { src: '/iconos/icono-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
     { src: '/iconos/icono-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -41,11 +41,13 @@ export const OPCIONES_PWA: Partial<VitePWAOptions> = {
   // Los íconos ya entran al precaché por globPatterns; así no van repetidos.
   includeManifestIcons: false,
   workbox: {
-    // Solo el shell de la aplicación: HTML, JS, CSS, íconos y la fuente
-    // (Inter, subconjuntos latin y latin-ext, que cubren el español).
+    // Solo el shell de la aplicación: HTML, JS, CSS, íconos y las fuentes
+    // (Inter para el texto y Bricolage Grotesque para los títulos, subconjuntos
+    // latin y latin-ext, que cubren el español).
     globPatterns: [
       '**/*.{html,js,css}',
       'assets/inter-latin-*.woff2',
+      'assets/bricolage-grotesque-latin-*.woff2',
       'favicon.svg',
       'iconos/*.png',
     ],

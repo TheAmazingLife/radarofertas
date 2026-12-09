@@ -50,7 +50,7 @@ Los roles del curso (enunciado §8.1) solo están documentados para A. Bustos, l
 
 **Lámina 7, arquitectura · C. Figueroa (0:40).** Seguir una oferta por los contenedores: la PWA limpia la foto en el teléfono, la API en Vercel no guarda estado, PostGIS responde la consulta por cercanía con índice GiST y la foto vive en R2. Una frase por caja ligada a su RNF. "La posición de quien mira el mapa viaja en el cuerpo de la solicitud y no en la URL, para que no quede en ningún log."
 
-**Lámina 8, intercambios · C. Figueroa (0:40).** Decir cada fila con la forma "sacrificamos X para obtener Y por la restricción Z". Detenerse en la cuarta: "Sacrificamos cuatro requisitos Must del SRS, los reportes, la purga, el límite por cuenta y la suspensión, para tener el flujo principal desplegado a tiempo. Llegaron a `main` el 09-12, pero todavía no están en producción." Ceder a la demo: "Ahora lo van a ver funcionando."
+**Lámina 8, intercambios · C. Figueroa (0:40).** Decir cada fila con la forma "sacrificamos X para obtener Y por la restricción Z". Detenerse en la cuarta: "Sacrificamos cuatro requisitos Must del SRS, los reportes, la purga, el límite por cuenta y la suspensión, para tener el flujo principal desplegado a tiempo. Llegaron a `main` y a producción recién el 09-12, después de E3." Ceder a la demo: "Ahora lo van a ver funcionando."
 
 ### Bloque 3 · Demostración en vivo · 4:00
 
@@ -77,13 +77,13 @@ M. Figueroa no expone en la demo: tiene el entorno local levantado con el seed y
 
 **Lámina 12, costos · M. Figueroa (0:45).** Estimado: 960 horas del semestre valorizadas en $14,8 millones con un valor hora que todavía no tiene fuente. Ejecutado: horas de la bitácora (**Por confirmar**) y facturación de los paneles (**Por confirmar**, objetivo US$ 0). Operación proyectada: US$ 0 mientras el egress quede bajo la cuota; si se supera, Supabase Pro a US$ 25 al mes.
 
-**Lámina 13, continuidad · M. Figueroa (0:45).** Quién mantiene después del semestre (nombre **por confirmar**; la rúbrica pide un responsable identificado), cómo se publica una versión (pull request de `main` a `production`), qué se vigila cada semana y el backlog en orden de riesgo: el release de la 008 y la 009 (secretos y migración `0004`), la política de privacidad y los filtros (010). Lo que se vigila incluye los minutos de GitHub Actions, porque la purga cada 30 min deja poco margen, y que `schedule` puede atrasarse. "Daniel cierra."
+**Lámina 13, continuidad · M. Figueroa (0:45).** Quién mantiene después del semestre (nombre **por confirmar**; la rúbrica pide un responsable identificado), cómo se publica una versión (pull request de `main` a `production`), qué se vigila cada semana y el backlog en orden de riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y el segundo release, con las 010 a 012 y el rediseño (PR #38 a #42). Lo que se vigila incluye los minutos de GitHub Actions, porque la purga cada 30 min deja poco margen, y que `schedule` puede atrasarse. "Daniel cierra."
 
 ### Bloque 5 · Cierre profesional · D. Soto · 1:35
 
-**Lámina 14, estado de los entregables (0:50).** Doce RF Must están en `main`; producción tiene siete. La 008 y la 009 se integraron el 09-12, pero falta el release: cargar los secretos y aplicar la migración `0004`. Decirlo sin rodeos: "Está construido y probado en el CI, pero en producción todavía no corre la purga". Decir también cada "no": la validación que no se hizo y la política de privacidad sin texto. Si sobra tiempo, nombrar un defecto conocido (fotos pendientes accesibles por su dirección pública).
+**Lámina 14, estado de los entregables (0:50).** Los doce RF Must están en `main` y en producción desde el primer release, el 09-12 (PR #35), con la migración `0004` aplicada; la primera purga borró 7 ofertas vencidas y sus 7 fotos. Decirlo sin rodeos: "La purga corre en producción, pero el respaldo todavía no: falta su bucket". Decir también cada "no": la validación que no se hizo y la política de privacidad sin texto. Si sobra tiempo, nombrar un defecto conocido (fotos pendientes accesibles por su dirección pública).
 
-**Lámina 15, lecciones (0:45).** El acierto (medir antes de decidir), el error (construir tarde y postergar la validación) y la responsabilidad (el sistema no está listo para un piloto abierto mientras falten la purga en producción o la política de privacidad). Lo que haríamos distinto: fijar la validación con fecha y empezar a construir apenas cerró E2. Cerrar con la frase de la lámina y "¿Preguntas?".
+**Lámina 15, lecciones (0:45).** El acierto (medir antes de decidir), el error (construir tarde y postergar la validación) y la responsabilidad (el sistema no está listo para un piloto abierto mientras falten el respaldo en producción o la política de privacidad). Lo que haríamos distinto: fijar la validación con fecha y empezar a construir apenas cerró E2. Cerrar con la frase de la lámina y "¿Preguntas?".
 
 ## Ensayo
 

@@ -26,12 +26,12 @@ Requisitos que recorre: RF-14, RF-1, RF-2, RF-3, RF-15, RF-4 y RF-7, y RF-9 en e
 | Datos de la demo | Cargados a mano por la PWA (el seed **no** se carga en producción) | `db/seeds/demo.sql` y `db/seeds/fotos/` |
 | Fuente | `specs/006-despliegue-ci/quickstart.md`, registro del 17-11-2026 | `docker-compose.yml`, `db/seeds/README.md` |
 
-**Producción todavía no tiene lo que está en `main`.** Al 09-12-2026 no tiene la migración `0004` (reportes y control de cuenta), ni la purga y el respaldo de la 009, ni sus secretos, y tampoco la ficha y la ruta (RF-7) ni la PWA instalable (#30). Producción se publica con un pull request `main → production` que integra el dueño de la cuenta de Vercel (ADR-009, propuesta), y la `0004` se aplica en Supabase antes de integrarlo (`db/migrations/README.md`). Ese release, con sus secretos y su migración, está **pendiente**.
+**Producción tiene la 007, la 008, la 009 y la PWA instalable desde el primer release** (PR #35, 09-12-2026, 05:32:33 UTC; `specs/006-despliegue-ci/quickstart.md`, registro). Producción se publica con un pull request `main → production` que integra el dueño de la cuenta de Vercel (ADR-009, propuesta). La `0004` se aplicó en Supabase antes de integrarlo (`db/migrations/README.md`), y la primera purga, a mano, borró 7 ofertas vencidas y sus 7 fotos (`specs/009-purga-respaldo/quickstart.md` §6). Producción **no** tiene lo integrado a `main` después: RF-8 «Sigue disponible», la baja de cuenta y Mis publicaciones (PR #38 a #40), y el rediseño de la PWA con la identidad visual nueva, los filtros (RF-6) y la búsqueda (RF-12) (PR #42, ADR-010) esperan el siguiente release. **Mientras no se haga, producción y local se ven distintos**: producción conserva el aspecto anterior, y el local, con `main`, muestra el rediseño. El guion de abajo usa los rótulos del rediseño. El 09-12-2026 Vercel Hobby rechazaba despliegues por el límite diario ("Deployment rate limited"), así que el release puede tener que esperar un día. El respaldo horario no corre: falta el bucket privado de R2 y el workflow lo omite con un aviso (PR #37).
 
 Regla para decidir, el día anterior:
 
-- **Producción es el entorno principal solo si** el release quedó hecho, la `0004` aplicada, los secretos de la purga y del respaldo cargados, y el guion completo se ensayó ahí al menos una vez.
-- **Si no**, la demo se hace en el entorno local con el seed, y se dice al empezar, sin rodeos: "El release a producción no alcanzó a quedar verificado; les mostramos el mismo código de `main` corriendo en local, con PostgreSQL y PostGIS." Es el sistema real en ejecución, pero el equipo debe saber que la comisión puede valorar menos una demo sin producción; no se oculta.
+- **Producción es el entorno principal solo si** el guion completo se ensayó ahí al menos una vez. El release, la `0004` y la purga ya están (ver arriba); el respaldo no, y no hace falta para la demo.
+- **Si no**, la demo se hace en el entorno local con el seed, y se dice al empezar, sin rodeos: "El ensayo en producción no alcanzó a quedar hecho; les mostramos el mismo código de `main` corriendo en local, con PostgreSQL y PostGIS." Es el sistema real en ejecución, pero el equipo debe saber que la comisión puede valorar menos una demo sin producción; no se oculta.
 
 En cualquiera de los dos casos el otro entorno queda listo como respaldo. Si el principal es el local, el respaldo es el local en un segundo computador (ver "Plan de respaldo").
 
@@ -85,7 +85,7 @@ Lo que hay que saber del seed para la demo:
 |---|---|
 | Las fechas son relativas a la carga: cada oferta "se publicó" entre 8 min y 23 h antes y vence 24 h después de publicada | Cargarlo **unos 30 minutos antes** de la demo. Recargarlo es volver a correr el mismo comando |
 | La oferta de la Pastelería Rincón Dulce vence unos 50 min después de la carga, a propósito | Cargando 30 min antes, su ficha muestra que le quedan pocos minutos; si se carga antes de 50 min, ya no aparece. Sirve como ejemplo de vencimiento si preguntan |
-| El mapa consulta 5 km a la redonda (`RADIO_POR_DEFECTO_KM`; no hay selector de radio porque RF-6 es de la 010) | Desde Concepción centro o el campus se ven las 8 ofertas del centro y las 6 del Barrio Universitario. Las de Las Higueras y Talcahuano no aparecen: Talcahuano solo se ve consultando desde allá |
+| El mapa consulta 5 km a la redonda (`RADIO_POR_DEFECTO_KM`). Desde el rediseño (PR #42) hay selector de radio de 1, 3, 5 y 10 km y filtro por categoría; en producción, solo después del segundo release | Desde Concepción centro o el campus se ven las 8 ofertas del centro y las 6 del Barrio Universitario. Las de Las Higueras y Talcahuano no aparecen: Talcahuano solo se ve consultando desde allá |
 | Hay 3 ofertas pendientes (una ferretería, una verdulería y un minimarket) | La cola del moderador no está vacía: la oferta publicada en vivo queda al final, porque la cola va de la más antigua a la más nueva |
 | Si el navegador del computador no da la ubicación, el mapa se centra en la Plaza de la Independencia (RF-2 EX-1) | Desde ahí se ven las mismas ofertas del centro y del Barrio Universitario |
 
@@ -99,7 +99,7 @@ El seed no se carga en producción (`db/seeds/README.md`). Para que el mapa no e
 | Fotos | Carteles **impresos por el equipo**, con productos y precios inventados; o las fotos de `db/seeds/fotos/` elegidas desde el selector de archivos | Nunca una góndola real: sin rostros, patentes, locales ni precios reales |
 | 1 o 2 ofertas pendientes | Para que la cola no esté vacía | Publicarlas sin aprobar |
 
-Con el límite de RF-11 ya en `main`, una cuenta publica como máximo 3 ofertas cada 10 min: si el release está hecho, la carga de 8 a 10 ofertas toma al menos 30 minutos con una sola cuenta.
+Con el límite de RF-11 ya en `main`, una cuenta publica como máximo 3 ofertas cada 10 min: en producción rige desde el release #35, así que la carga de 8 a 10 ofertas toma al menos 30 minutos con una sola cuenta.
 
 ### Cartel del paso en vivo
 
@@ -115,7 +115,7 @@ Tiempos acumulados desde que se muestra la lámina 9. Lo que va entre comillas e
 | 1 | 0:10–0:20 | J. San Martín | Mostrar que la sesión de `publicador` está iniciada | "Para publicar sí se necesita cuenta; solo guardamos el correo y el hash de la contraseña." | Sesión iniciada |
 | 2 | 0:20–0:50 | J. San Martín | "Publicar una oferta" → fotografiar el cartel impreso (o elegir su foto) | "La foto se comprime y se le borra la ubicación aquí, en el dispositivo, antes de subirla." | Vista previa: "¿Se lee bien la rebaja?" |
 | 3 | 0:50–1:10 | J. San Martín | Paso de ubicación: el pin parte en el GPS; si la precisión es mala, arrastrarlo y "Confirmar ubicación" | "Si el GPS no es preciso, se ajusta el pin a mano." | Pin en el lugar |
-| 4 | 1:10–1:35 | J. San Martín | Descripción, categoría y "Publicar la rebaja" | "No aparece todavía: queda pendiente hasta que un moderador la revise." | "Tu oferta está en revisión" |
+| 4 | 1:10–1:35 | J. San Martín | Descripción, categoría y "Publicar" (tercer paso del rediseño; antes del PR #42 decía "Publicar la rebaja") | "No aparece todavía: queda pendiente hasta que un moderador la revise." | "Tu oferta está en revisión" |
 | 5 | 1:35–1:45 | — | Cambiar la pantalla al computador del moderador | — | — |
 | 6 | 1:45–2:20 | A. Ibacache | "Moderación": la cola tiene las pendientes del seed y, al final, la recién publicada. Aprobarla | "El moderador revisa la foto: si tiene rostros o patentes, la rechaza. Esta la apruebo." | La oferta sale de la cola |
 | 7 | 2:20–2:30 | — | Cambiar a la pantalla de `explorador` | — | — |
@@ -127,13 +127,13 @@ Tiempos acumulados desde que se muestra la lámina 9. Lo que va entre comillas e
 
 **Punto de control:** si a las 3:15 la ficha no terminó, se saltan los pasos 10 y 11 y se cierra con el paso 12.
 
-**Los pasos 10 y 11 solo entran si se ensayaron en el entorno principal.** Al 09-12-2026 la validación manual de la 008 en un navegador está **por confirmar** (`specs/008-reportes-control-cuenta/quickstart.md`) y en producción no existe sin la `0004`. Si en el ensayo fallan, se sacan del guion. Después de restaurar, la oferta reportada vuelve a estar visible y el estado de los datos queda como antes.
+**Los pasos 10 y 11 solo entran si se ensayaron en el entorno principal.** Al 09-12-2026 la validación manual de la 008 en un navegador está **por confirmar** (`specs/008-reportes-control-cuenta/quickstart.md`) aunque la 008 ya está en producción, con la `0004` aplicada. Si en el ensayo fallan, se sacan del guion. Después de restaurar, la oferta reportada vuelve a estar visible y el estado de los datos queda como antes.
 
 ## Antes de la sesión
 
 | Cuándo | Qué | Responsable |
 |---|---|---|
-| Día anterior | Release `main → production` con la `0004` aplicada y los secretos de la 009 cargados; decidir el entorno principal con la regla de arriba | J. San Martín (dueño de la cuenta de Vercel; **por confirmar**) |
+| Día anterior | Comprobar que producción responde (`/health`) y decidir el entorno principal con la regla de arriba. Si se quiere mostrar «Sigue disponible», hace falta antes un segundo release con la 010 | J. San Martín (dueño de la cuenta de Vercel; **por confirmar**) |
 | Día anterior | Docker instalado en el computador de respaldo y respaldo local ensayado de punta a punta (ver "Requisito previo") | M. Figueroa, o quien tenga Docker |
 | Día anterior | Cuentas de producción creadas, con rol de moderador y credenciales en el gestor del equipo | A. Ibacache |
 | Día anterior | Ensayo de los pasos 10 y 11 en el entorno principal; si fallan, sacarlos | C. Figueroa y A. Ibacache |
@@ -151,7 +151,7 @@ Tiempos acumulados desde que se muestra la lámina 9. Lo que va entre comillas e
 
 ### Requisito previo: un computador con Docker y el respaldo ensayado
 
-**Al 09-12-2026 el entorno local no está probado en la máquina del dueño del repositorio: Docker no está instalado en ella** (`docker: command not found`; tampoco Colima, Podman ni OrbStack; `mediciones-2026-12-09.md`, entorno y §3). Mientras eso siga así, el plan de respaldo no existe en la práctica, y si el release a producción tampoco queda listo, no hay dónde hacer la demo. Antes de la defensa hay que hacer una de estas dos cosas:
+**Al 09-12-2026 el entorno local no está probado en la máquina del dueño del repositorio: Docker no está instalado en ella** (`docker: command not found`; tampoco Colima, Podman ni OrbStack; `mediciones-2026-12-09.md`, entorno y §3). Mientras eso siga así, el plan de respaldo no existe en la práctica, y si el ensayo en producción falla, no hay dónde hacer la demo. Antes de la defensa hay que hacer una de estas dos cosas:
 
 - Instalar Docker Desktop en esa máquina y levantar el entorno completo, o
 - Usar como computador de respaldo el de otro integrante que ya tenga Docker y haya levantado el entorno.
@@ -208,6 +208,6 @@ Solo se usa si el docente lo autoriza **antes de que empiece la sesión**, ante 
 
 ## Después de la demo
 
-- Producción: si la purga ya corre allí, borra las ofertas de la demo a las 24 h; si no (release pendiente), se borran a mano junto con sus fotos (PRD §15, C-15).
+- Producción: la purga corre allí desde el release #35 y borra las ofertas de la demo a las 24 h, con sus fotos. Si se observa que no corre, se borran a mano (PRD §15, C-15).
 - Local: `docker compose down -v` borra todo.
 - Anotar en `specs/006-despliegue-ci/quickstart.md` o en el informe qué se mostró y en qué entorno, con fecha. No se registra como validación con usuarios: la comisión no es usuaria del escenario.

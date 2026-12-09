@@ -7,7 +7,7 @@ Cómo usar este banco:
 - Cada pregunta tiene una respuesta corta (dos o tres frases) y su fuente. Quien responda dice la respuesta con sus palabras y, si la comisión insiste, abre la fuente.
 - "Primero" indica quién conoce mejor el tema, no quién debe contestar. En el ensayo, cada uno practica preguntas de componentes que **no** hizo.
 - Si no se sabe o no se midió, se dice: "No lo medimos" o "No lo sé; está en tal documento". Nunca se inventa una cifra (AGENTS.md; enunciado §9.2).
-- Las respuestas marcadas **Por confirmar** se completan cuando el equipo tenga el dato (plan de Actions, horas, facturación, responsable). Si el release a producción se hace antes de la defensa, revisar las preguntas que dicen "falta el release".
+- Las respuestas marcadas **Por confirmar** se completan cuando el equipo tenga el dato (plan de Actions, horas, facturación, responsable). El primer release a producción se hizo el 09-12-2026 (PR #35). Si el segundo (con las 010 a 012 y el rediseño del PR #42) se hace antes de la defensa, revisar las preguntas que nombran RF-6, RF-8, RF-12, la baja o Mis publicaciones.
 
 ## Problema y valor
 
@@ -80,8 +80,8 @@ En la PoC, p95 de 2,36 s con 10 muestras (el SRS pide 20). En producción, el 09
 *Fuente: docs/poc/resultados.md (prueba 3); docs/e5/mediciones-2026-12-09.md, §4.*
 
 **17. ¿Cómo publican a producción?** · Primero: J. San Martín
-Con el repositorio privado, Vercel Hobby solo despliega commits del dueño de la cuenta. Por eso producción sale de la rama `production` y cada versión es un pull request `main → production` que integra el dueño. Está como propuesta en ADR-009 (PR #24).
-*Fuente: ADR-009 (rama `docs/rama-production-y-releases`); `specs/006-despliegue-ci/research.md`, D13.*
+Con el repositorio privado, Vercel Hobby solo despliega commits del dueño de la cuenta. Por eso producción sale de la rama `production` y cada versión es un pull request `main → production` que integra el dueño. Está como propuesta en ADR-009 (PR #24), y el primer release fue el PR #35, el 09-12-2026.
+*Fuente: ADR-009; `specs/006-despliegue-ci/research.md`, D13; `specs/006-despliegue-ci/quickstart.md`, registro.*
 
 ## Datos, seguridad y legal
 
@@ -106,11 +106,11 @@ La foto se vuelve a codificar en el navegador, lo que descarta los metadatos, y 
 *Fuente: PRD §13.3 (002, D4; 003, D6); docs/poc/resultados.md; `specs/006-despliegue-ci/quickstart.md` (rama 006-despliegue-produccion).*
 
 **23. ¿Cumplen la Ley 21.719?** · Primero: D. Soto
-En minimización sí: correo y hash, sin posición persistida, EXIF borrado. Lo que falta, y lo declaramos: la política de privacidad no tiene texto, no está definida la portabilidad (P-27) ni el plazo para cuentas inactivas (P-43), falta confirmar el DPA de Supabase en São Paulo (P-8) y, mientras la purga no corra en producción, los datos vencidos no se borran en 25 h: la purga está en `main` desde el 09-12-2026, pero falta el release.
+En minimización sí: correo y hash, sin posición persistida, EXIF borrado. Lo que falta, y lo declaramos: la política de privacidad no tiene texto, no está definida la portabilidad (P-27) ni el plazo para cuentas inactivas (P-43), falta confirmar el DPA de Supabase en São Paulo (P-8) y el respaldo, que guarda correos y hashes por 7 días, todavía no corre en producción. La purga sí: corre desde el release del 09-12-2026 y la primera ejecución borró 7 ofertas vencidas y sus 7 fotos.
 *Fuente: PRD §11, §14.4 y §16.1.*
 
 **24. ¿Quién puede ver las fotos de ofertas pendientes o rechazadas?** · Primero: A. Ibacache
-Cualquiera que conozca su dirección: se sirven por dirección pública con una clave aleatoria de 128 bits, no adivinable. Es un riesgo abierto que la purga acota a 24 h cuando exista.
+Cualquiera que conozca su dirección: se sirven por dirección pública con una clave aleatoria de 128 bits, no adivinable. Es un riesgo abierto que la purga, en producción desde el 09-12-2026, acota a unas 24 h.
 *Fuente: PRD §13.3 (P-9; 003, D5; 004, D7).*
 
 ## Moderación y control comunitario
@@ -128,7 +128,7 @@ Hoy sí, y queda registrado quién la revisó. Es una decisión provisional que 
 *Fuente: PRD §13.3 (004, D5).*
 
 **28. ¿Qué impide el spam o que alguien publique cien ofertas?** · Primero: A. Ibacache
-En `main`, la 008: límite de 3 publicaciones en 10 min por cuenta (RF-11, la cuarta recibe 429), reportes que ocultan la oferta (RF-9) y suspensión de cuentas por un moderador (RF-13). En producción todavía no: hasta el release, el único filtro es el moderador. Sin verificación de correo, una suspensión se puede evadir creando otra cuenta (P-31).
+La 008, en producción desde el release del 09-12-2026: límite de 3 publicaciones en 10 min por cuenta (RF-11, la cuarta recibe 429), reportes que ocultan la oferta (RF-9) y suspensión de cuentas por un moderador (RF-13). No se ha recorrido en un navegador (T018). Sin verificación de correo, una suspensión se puede evadir creando otra cuenta (P-31).
 *Fuente: PRD §14.4; `specs/008-reportes-control-cuenta/spec.md`; P-31.*
 
 ## Calidad, pruebas y validación
@@ -168,7 +168,7 @@ Si el egress de Supabase pasa de 5 GB/mes, la base pasa de 500 MB o se necesitan
 *Fuente: PRD §10.1 y nota del §15.*
 
 **37. ¿Qué evita que Supabase pause el proyecto?** · Primero: M. Figueroa
-El job de la 009 (purga cada 30 min y respaldo horario a R2) mantiene actividad (R-13). Está en `main` desde el 09-12-2026, pero no corre en producción hasta el release; mientras tanto, la pausa tras 7 días de baja actividad es un riesgo abierto.
+El job de la 009 (purga cada 30 min y respaldo horario a R2) mantiene actividad (R-13). La purga corre en producción desde el release del 09-12-2026; su primera ejecución programada está **por confirmar**, y hasta observarla la pausa tras 7 días de baja actividad sigue como riesgo abierto. El respaldo no corre: falta su bucket en R2.
 *Fuente: PRD §10.1 (R-13); `specs/009-purga-respaldo/spec.md`.*
 
 **38. ¿La purga cada 30 min cabe en los minutos gratis de GitHub Actions?** · Primero: M. Figueroa
@@ -176,13 +176,13 @@ Justo. Son unos 1.440 a 1.488 min al mes de los 2.000 del plan Free, y deja unos
 *Fuente: `specs/009-purga-respaldo/research.md`, D6 y D7.*
 
 **39. ¿Quién mantiene el sistema después del semestre?** · Primero: M. Figueroa
-**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: el release de la 008 y la 009, la política de privacidad y los filtros (010).
+**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y el segundo release, con las 010 a 012 y el rediseño (PR #38 a #42).
 *Fuente: SRS §2.3; PRD §2.1; `specs/README.md`.*
 
 ## Alcance y proceso
 
 **40. ¿Por qué quedaron fuera cuatro RF Must?** · Primero: D. Soto
-El 12-11-2026, sin código y con cinco días para E3, adoptamos una línea de corte: primero el flujo publicar, aprobar y ver, que es el valor del producto. Lo demás quedó comprometido para después de E3 y no alcanzó; lo especificamos (008 y 009), lo registramos como cambio respecto de E1 (C-17) y llegó a `main` el 09-12-2026. Falta el release a producción.
+El 12-11-2026, sin código y con cinco días para E3, adoptamos una línea de corte: primero el flujo publicar, aprobar y ver, que es el valor del producto. Lo demás quedó comprometido para después de E3 y no alcanzó; lo especificamos (008 y 009), lo registramos como cambio respecto de E1 (C-17) y llegó a `main` y a producción el 09-12-2026 (PR #26, #28 y #35).
 *Fuente: PRD §14.1, §14.2, §14.4 y §15 (C-15, C-17).*
 
 **41. ¿Qué nunca estuvieron dispuestos a recortar?** · Primero: D. Soto
@@ -208,7 +208,7 @@ No: son ofertas sintéticas con precios inventados. En local salen de `db/seeds/
 *Fuente: [demo.md](demo.md), datos sintéticos; `db/seeds/README.md`.*
 
 **46. ¿Por qué la demo no fue en producción?** · Primero: M. Figueroa
-(Solo si se hizo en local.) Porque la 008 y la 009 están en `main`, pero producción no tiene la migración `0004` ni la purga: falta el release. Preferimos mostrar el sistema completo en local y decirlo, antes que mostrar producción sin los reportes.
+(Solo si se hizo en local.) Porque no alcanzamos a ensayar el guion completo en producción, aunque la 008 y la 009 están ahí desde el release del 09-12-2026. Preferimos mostrar en local un recorrido ensayado y decirlo.
 *Fuente: [demo.md](demo.md), qué entorno es el principal.*
 
 **47. ¿Qué pasa si el usuario niega el permiso de ubicación?** · Primero: J. San Martín

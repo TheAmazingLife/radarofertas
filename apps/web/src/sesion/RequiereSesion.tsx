@@ -6,7 +6,7 @@
 
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { AVISO } from '../ui/estilos'
+import { SimboloRadar } from '../ui/Marca'
 import { useSesion } from './SesionContext'
 
 interface Props {
@@ -20,7 +20,15 @@ export default function RequiereSesion({ children, soloModerador = false }: Prop
   const ubicacion = useLocation()
 
   if (cargando) {
-    return <p className={`${AVISO} m-gutter`}>Cargando…</p>
+    return (
+      <div
+        className="flex h-full min-h-60 flex-col items-center justify-center gap-space-md p-gutter text-body-md text-on-surface-variant"
+        role="status"
+      >
+        <SimboloRadar tamano={56} animada />
+        Revisando tu sesión…
+      </div>
+    )
   }
   if (cuenta === null) {
     // Se recuerda de dónde venía para volver después de ingresar.

@@ -37,6 +37,7 @@ Según las reglas de abajo, la decisión de un ADR no se edita. Se actualizan so
 | [ADR-007](ADR-007-respaldo-solo-lo-que-persiste.md) | 2026-11-15 | El respaldo `pg_dump` incluye solo lo que persiste (P-38) | Aceptada | Iteración 7 |
 | [ADR-008](ADR-008-tailwind-para-los-estilos-de-la-pwa.md) | 2026-11-16 | Tailwind CSS para los estilos de la PWA | Aceptada | No cuenta como iteración |
 | [ADR-009](ADR-009-rama-production-y-releases.md) | 2026-11-18 | Producción se publica desde la rama `production` con releases manuales | **Propuesta** | Iteración 8 (por confirmar) |
+| [ADR-010](ADR-010-identidad-visual-y-flujo-de-la-pwa.md) | 2026-12-09 | Identidad visual nueva y rediseño del flujo de la PWA | **Propuesta** | Por confirmar |
 
 ## Reglas
 

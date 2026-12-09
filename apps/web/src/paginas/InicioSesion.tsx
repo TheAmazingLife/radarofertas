@@ -3,14 +3,18 @@ import type { FormEvent } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { ErrorApi } from '../sesion/api'
 import { useSesion } from '../sesion/SesionContext'
-import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA, TITULO } from '../ui/estilos'
+import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA } from '../ui/estilos'
+import Bienvenida from './Bienvenida'
+import CampoContrasena from './CampoContrasena'
+import { conservarDesde, leerDesde, textoContexto } from './destino'
 
 export default function InicioSesion() {
   const { iniciar } = useSesion()
   const navegar = useNavigate()
   const ubicacion = useLocation()
-  // Si llegó desde una pantalla protegida, vuelve a ella (ver RequiereSesion).
-  const destino = (ubicacion.state as { desde?: string } | null)?.desde ?? '/'
+  // Si llegó desde otra pantalla (RequiereSesion, Reportar o el encabezado),
+  // vuelve a ella; el enlace a registro conserva ese destino.
+  const desde = leerDesde(ubicacion.state)
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -28,7 +32,7 @@ export default function InicioSesion() {
     setEnviando(true)
     try {
       await iniciar(email, password)
-      navegar(destino, { replace: true })
+      navegar(desde ?? '/', { replace: true })
     } catch (causa) {
       setError(causa instanceof ErrorApi ? causa.message : 'Ocurrió un error. Inténtalo de nuevo.')
     } finally {
@@ -38,7 +42,7 @@ export default function InicioSesion() {
 
   return (
     <section className={PAGINA}>
-      <h2 className={TITULO}>Ingresar</h2>
+      <Bienvenida titulo="Ingresar" contexto={textoContexto(desde, 'ingresar')} />
 
       <form className={FORMULARIO} onSubmit={enviar} noValidate>
         <label className={CAMPO}>
@@ -48,23 +52,14 @@ export default function InicioSesion() {
             type="email"
             autoComplete="email"
             inputMode="email"
+            autoCapitalize="none"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
         </label>
 
-        <label className={CAMPO}>
-          Contraseña
-          <input
-            className={CONTROL}
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </label>
+        <CampoContrasena valor={password} onCambio={setPassword} autoComplete="current-password" />
 
         {error && (
           <p className={ERROR} role="alert">
@@ -72,14 +67,19 @@ export default function InicioSesion() {
           </p>
         )}
 
-        <button className={BOTON_PRIMARIO} type="submit" disabled={enviando}>
+        <button className={`${BOTON_PRIMARIO} mt-space-sm min-h-14 w-full`} type="submit" disabled={enviando}>
           {enviando ? 'Ingresando…' : 'Ingresar'}
         </button>
       </form>
 
-      <p className="text-body-md text-on-surface-variant">
+      <p className="text-center text-body-md text-on-surface-variant">
         ¿No tienes cuenta?{' '}
-        <Link className={ENLACE} to="/registro">
+        <Link
+          className={`${ENLACE} inline-flex min-h-12 items-center`}
+          to="/registro"
+          state={conservarDesde(desde)}
+          replace
+        >
           Crear cuenta
         </Link>
       </p>
