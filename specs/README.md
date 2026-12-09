@@ -4,7 +4,7 @@ Una carpeta por funcionalidad. Las 001 a 006 son la línea de corte de E3 (PRD �
 
 ## Estado al 09-12-2026
 
-Revisión sobre `main` en `c519ac1`, los `tasks.md` y los pull requests #22, #23, #26 y #28. Las tareas se contaron en cada `tasks.md`. El estado del CI de las 001 a 007 sigue **por confirmar**; el de la 008 y la 009 está en sus `tasks.md` y `quickstart.md`.
+Revisión sobre `main` en `7bd6ddb`, los `tasks.md` y los pull requests #22, #23, #26 y #28. Las tareas se contaron en cada `tasks.md`. El estado del CI de las 001 a 007 sigue **por confirmar**; el de la 008 y la 009 está en sus `tasks.md` y `quickstart.md`.
 
 | # | Especificación | RF | Estado | Tareas |
 |---|---|---|---|---|
