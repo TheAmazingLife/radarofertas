@@ -101,8 +101,23 @@ jobs:
           PG_RESTORE: docker run --rm -i postgres:17-alpine pg_restore
         run: |
           set -euo pipefail
-          if [ -z "$DATABASE_URL" ] || [ -z "$R2_RESPALDO_BUCKET" ]; then
-            echo "::error::Faltan los secretos RESPALDO_DATABASE_URL o R2_RESPALDO_BUCKET"
+          # Mientras no exista el bucket de respaldos (ningún secreto cargado),
+          # el respaldo se salta con un aviso para no marcar como fallida la
+          # purga cada hora. Si hay algunos secretos y faltan otros, es un
+          # error de configuración y el paso falla.
+          faltan=""
+          [ -n "$DATABASE_URL" ] || faltan="$faltan RESPALDO_DATABASE_URL"
+          [ -n "$R2_RESPALDO_ENDPOINT" ] || faltan="$faltan R2_RESPALDO_ENDPOINT"
+          [ -n "$R2_RESPALDO_BUCKET" ] || faltan="$faltan R2_RESPALDO_BUCKET"
+          [ -n "$AWS_ACCESS_KEY_ID" ] || faltan="$faltan R2_RESPALDO_ACCESS_KEY_ID"
+          [ -n "$AWS_SECRET_ACCESS_KEY" ] || faltan="$faltan R2_RESPALDO_SECRET_ACCESS_KEY"
+          n_faltan=$(echo "$faltan" | wc -w)
+          if [ "$n_faltan" -eq 5 ]; then
+            echo "::warning::Respaldo omitido: los secretos del respaldo no están cargados (RNF-D-2 sin cumplir hasta cargarlos)"
+            exit 0
+          fi
+          if [ "$n_faltan" -gt 0 ]; then
+            echo "::error::Faltan secretos del respaldo:$faltan"
             exit 1
           fi
           docker pull -q postgres:17-alpine > /dev/null
