@@ -90,11 +90,18 @@ def _sin_cache(datos: Confirmaciones, codigo: int = 200) -> JSONResponse:
 def _registrar(conn: psycopg.Connection, oferta_id: UUID, cuenta: Cuenta) -> int:
     """Inserta el voto y devuelve el contador nuevo (research D3).
 
-    Vigencia y estado se comprueban en la misma transacción que inserta: una
-    oferta que vence o se oculta antes no recibe el voto.
+    La oferta se lee con `for share` en la misma transacción que inserta. El
+    bloqueo choca con el UPDATE que la oculta (reporte o moderador, 008) y con
+    el DELETE de la purga, pero no con otros votos: si la oferta se oculta,
+    vence o se borra antes, no recibe el voto; si cambia mientras se espera el
+    bloqueo, PostgreSQL vuelve a evaluar el WHERE con la fila nueva y responde
+    404. Los contadores se leen aparte, sin bloqueo.
     """
     oferta = conn.execute(
-        _CONSULTA, {"id": oferta_id, "cuenta": cuenta.id}
+        "select user_id from oferta "
+        "where id = %s and estado = 'aprobada' and expires_at > now() "
+        "for share",
+        (oferta_id,),
     ).fetchone()
     if oferta is None:
         raise _no_disponible()
@@ -116,9 +123,6 @@ def _registrar(conn: psycopg.Connection, oferta_id: UUID, cuenta: Cuenta) -> int
             status_code=status.HTTP_409_CONFLICT,
             detail="Ya confirmaste esta oferta.",
         ) from None
-    except psycopg.errors.ForeignKeyViolation:
-        # La purga borró la oferta entre la lectura y la inserción.
-        raise _no_disponible() from None
 
     return conn.execute(
         "select count(*) as n from confirmacion where oferta_id = %s", (oferta_id,)

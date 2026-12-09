@@ -6,11 +6,14 @@ migración propia: `confirmacion` existe desde la 0001 (research D1).
 """
 
 import logging
+import time
 from concurrent.futures import ThreadPoolExecutor
 
+import psycopg
 import pytest
 
 from app import fotos
+from app.config import get_settings
 
 PLAZA = {"lat": -36.827, "lon": -73.0503}  # Plaza de la Independencia
 NO_DISPONIBLE = "Esta oferta ya no está disponible."
@@ -228,6 +231,30 @@ def test_una_oferta_que_no_existe_responde_404(client, cuentas, oferta_id):
     ):
         assert respuesta.status_code == 404
         assert respuesta.json()["detail"] == NO_DISPONIBLE
+
+
+def test_una_oferta_que_se_oculta_mientras_se_confirma_no_recibe_el_voto(
+    client, bd, cuentas, sembrar_oferta
+):
+    """Revisión del PR #38: la lectura bloquea la oferta (research D3)."""
+    autor, quien = cuentas(2)
+    oferta_id = sembrar_oferta(autor)
+
+    # Otra transacción oculta la oferta (como un reporte) y no confirma todavía.
+    with psycopg.connect(get_settings().database_url) as otra:
+        otra.execute(
+            "update oferta set estado = 'oculta' where id = %s", (oferta_id,)
+        )
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            voto = pool.submit(confirmar, client, quien, oferta_id)
+            time.sleep(0.5)
+            # Sin bloqueo, el voto ya habría entrado con la oferta aprobada.
+            assert not voto.done()
+            otra.commit()
+            respuesta = voto.result(timeout=10)
+
+    assert respuesta.status_code == 404
+    assert en_bd(bd, oferta_id) == 0
 
 
 # --- Supuestos: quién puede confirmar (research D4) -----------------------------

@@ -28,8 +28,8 @@ Decisiones de plan. Lo que el PRD ya decidió se cita y no se reabre: RF-8 (§5)
   - 404 "Esta oferta ya no está disponible." si el id no es válido, no existe, no está `aprobada` (pendiente, rechazada u `oculta`) o venció. Es el texto de la ficha (007 D4): no revela si la oferta existió. El GET responde igual en los mismos casos.
   - 403 "No puedes confirmar tu propia oferta." (D4).
   - 409 "Ya confirmaste esta oferta." si la PK ya tiene el par (FR-004, SC-002). El contador no cambia.
-- **Vence en ese momento** (spec, caso borde): la vigencia se comprueba en la misma transacción que inserta. Si vence antes, 404 y no se guarda nada. Si la purga borra la oferta entre la lectura y la inserción, la FK falla y también se responde 404.
-- **Concurrencia**: dos POST simultáneos de la misma cuenta: la PK deja pasar uno (201) y el otro recibe 409. De cuentas distintas: dos filas, ninguna se pierde. No hace falta bloquear la oferta, porque no hay contador que actualizar (D1).
+- **Vence, se oculta o se borra en ese momento** (spec, caso borde): la oferta se lee con `select … for share` en la misma transacción que inserta. Ese bloqueo choca con el `UPDATE` que la pasa a `oculta` (reporte o moderador, 008) y con el `DELETE` de la purga, pero no con otros votos (`for share` es compatible consigo mismo). Si la oferta cambia mientras el voto espera el bloqueo, PostgreSQL vuelve a evaluar el `WHERE` con la fila nueva y responde 404; si cambia antes, la lectura ya no la encuentra. En ambos casos no se guarda nada. Corrección de la revisión del PR #38: la primera versión leía sin bloqueo, y la FK solo impedía el borrado, no el cambio de estado.
+- **Concurrencia**: dos POST simultáneos de la misma cuenta: la PK deja pasar uno (201) y el otro recibe 409. De cuentas distintas: dos filas, ninguna se pierde, y los `for share` no se traban entre sí. No hay contador que actualizar (D1).
 - **Razón**: 409 es la convención del voto repetido en la 008; 404 con el texto de la ficha es la convención de "ya no está". Repetirlas evita casos nuevos en la PWA.
 
 ## D4. Quién puede confirmar
