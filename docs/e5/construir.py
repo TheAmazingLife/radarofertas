@@ -1,14 +1,12 @@
 """Arma RadarOfertas_E5_Defensa.html a partir de presentacion/.
 
-Uso:  python docs/e5/construir.py            (variante B, 008 y 009 en backlog)
-      python docs/e5/construir.py integradas (variante A, 008 y 009 integradas)
+Uso:  python docs/e5/construir.py
 
 Toma el orden de deck.json, los estilos de deck.css y cada lámina de slides/.
 Las notas del expositor (<aside>) quedan bajo cada lámina y no se imprimen.
 """
 import json
 import re
-import sys
 from pathlib import Path
 
 AQUI = Path(__file__).resolve().parent
@@ -25,11 +23,8 @@ body{counter-reset:page;padding:24px 0}
 
 
 def main() -> None:
-    variante = sys.argv[1] if len(sys.argv) > 1 else "backlog"
-    if variante not in ("backlog", "integradas"):
-        sys.exit("Variante desconocida: usa 'backlog' o 'integradas'")
     deck = json.loads((PRES / "deck.json").read_text(encoding="utf-8"))
-    orden = ["estado-" + variante if s.startswith("estado-") else s for s in deck["order"]]
+    orden = deck["order"]
     css = (PRES / "deck.css").read_text(encoding="utf-8")
     partes = []
     for nombre in orden:
@@ -48,7 +43,7 @@ def main() -> None:
     )
     destino = AQUI / "RadarOfertas_E5_Defensa.html"
     destino.write_text(salida, encoding="utf-8")
-    print(f"{destino.name}: {len(orden)} láminas, variante {variante}")
+    print(f"{destino.name}: {len(orden)} láminas")
 
 
 if __name__ == "__main__":

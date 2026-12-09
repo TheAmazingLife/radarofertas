@@ -96,7 +96,7 @@ section.alt tr.hd { background: #FFDAD3; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 .anim { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
 
-/* E5 · marcas de pendiente y variantes */
+/* E5 · marcas de pendiente */
 .pc { color: var(--red); font-weight: 600; }
 .ok { color: var(--green); font-weight: 600; }
 .k-ok { color: var(--green); }

@@ -108,7 +108,7 @@ section.alt tr.hd { background: #FFDAD3; }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
 .anim { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
 
-/* E5 · marcas de pendiente y variantes */
+/* E5 · marcas de pendiente */
 .pc { color: var(--red); font-weight: 600; }
 .ok { color: var(--green); font-weight: 600; }
 .k-ok { color: var(--green); }
@@ -234,7 +234,7 @@ td.w { font-weight: 800; color: var(--red); }
 <p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: E2 L8 a L10 e informe E4, cap. 3.</p>
 <div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga y el respaldo dependen de la 009: estado por confirmar.</div><div class="frame"><section id="intercambios">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga; en producción esperan el release.</div><div class="frame"><section id="intercambios">
 <div class="head">
 <p class="eyebrow">Intercambios asumidos</p>
 <h2>Lo que sacrificamos, a cambio de qué y por qué</h2>
@@ -244,17 +244,17 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>App nativa: push y tiendas</td><td>Una base de código, sin instalar</td><td>Calendario</td><td>R-7 · cámara en Safari</td></tr>
 <tr><td>Respaldos administrados y SLA</td><td>Operación a US$ 0</td><td>Costo</td><td>R-13 · R-14</td></tr>
 <tr><td>Inmediatez: visible al aprobarse</td><td>Sin spam ni rostros en el mapa</td><td>Legal</td><td>R-15 · demora</td></tr>
-<tr><td>4 RF Must del SRS (RF-9, 10, 11 y 13)</td><td>Flujo principal desplegado</td><td>Calendario</td><td>Spam sin freno; purga</td></tr>
+<tr><td>4 RF Must hasta el cierre (RF-9, 10, 11 y 13)</td><td>Flujo principal desplegado en E3</td><td>Calendario</td><td>Llegaron el 09-12, sin release</td></tr>
 </table>
 <div class="footer"><p>Fuente: PRD §12.1 (T1 a T3, E2 L11) · PRD §14.4 y §15 (C-17)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y quedaron fuera RF-9, RF-10, RF-11 y RF-13. Su estado final: por confirmar (estado final 008/009), y se declara en el cierre. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y RF-9, RF-10, RF-11 y RF-13 quedaron para después. Se construyeron recién el 09-12-2026 (008 y 009, integradas a main), y el costo fue real: estuvieron fuera de E3 y al día de la defensa todavía no están en producción. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
 <h1>Demo</h1>
 <p class="flow">Ingresar → fotografiar → ubicar → publicar → aprobar como moderador → verla en el mapa → ficha y ruta al local</p>
-<p class="note">Sistema en producción, datos sintéticos cargados antes · respaldo: entorno local con Docker Compose</p>
+<p class="note">Datos sintéticos · producción si el release está hecho; si no, el entorno local con el seed, y se dice</p>
 <div class="footer"><p>RadarOfertas MVP · E5</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del respaldo local. Guion completo en docs/e5/demo.md. Tres pantallas: teléfono de quien publica (proyectado), computador del moderador y el mapa. Si producción falla, decir "pasamos al entorno local" y seguir sin pausa: el respaldo se prepara antes. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
+</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Si se usa el entorno local, decirlo al empezar: "producción todavía no tiene la 008 y la 009, así que mostramos el sistema completo en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
 <div class="head">
 <p class="eyebrow">Calidad · requisitos no funcionales</p>
 <h2>Cada RNF crítico, con su método y su valor</h2>
@@ -269,7 +269,7 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>Accesibilidad (U-1)</td><td>≥ 0,90</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Cumple en portada</td></tr>
 <tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
 <tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
-<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>TC-05</td><td class="pc">Por confirmar (estado final 008/009)</td><td>—</td></tr>
+<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; no corre en producción</td><td>Sin verificar en producción</td></tr>
 </table>
 <div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · 006 quickstart (17-11) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
 </section>
@@ -279,17 +279,17 @@ td.w { font-weight: 800; color: var(--red); }
 <h2>Pruebas en cada cambio, sin validación</h2>
 </div>
 <div class="cols3">
-<div class="card"><p class="big" style="font-size:120px">158</p><p class="bigl">pruebas de la API; 99 de integración</p></div>
-<div class="card"><p class="big" style="font-size:120px">142</p><p class="bigl">pruebas de la PWA, todas aprobadas</p></div>
-<div class="card"><p class="big" style="font-size:120px">22,3 %</p><p class="bigl">cobertura global de la PWA</p></div>
+<div class="card"><p class="big" style="font-size:120px">235</p><p class="bigl">pruebas de la API en el CI, 0 omitidas</p></div>
+<div class="card"><p class="big" style="font-size:120px">156</p><p class="bigl">pruebas de la PWA en el CI</p></div>
+<div class="card"><p class="big" style="font-size:120px">96 %</p><p class="bigl">cobertura de la API en el CI</p></div>
 </div>
 <div class="cols">
-<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">PWA: lógica 96–100 %. API: 66 % sin base, no concluyente</p></div>
+<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">API: 96 % con integración. PWA: lógica 96–100 %, global 22,3 %</p></div>
 <div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Solo el protocolo: 3 a 5 personas y SUS</p></div>
 </div>
-<div class="footer"><p>Fuente: docs/e5/mediciones-2026-12-09.md · SRS Anexo B · PRD §14.4</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: CI de la 009, corrida 48232766195 (09-12-2026) · docs/e5/mediciones-2026-12-09.md · SRS Anexo B</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Corrida del 09-12-2026. La API tiene 158 pruebas: el CI las corre todas contra PostGIS, pero la medición local se hizo sin base (no había Docker), así que corrieron 59 y la cobertura de 66 % no representa la del CI: decir "no concluyente". La PWA: 142 pruebas; 22,3 % global porque las pantallas .tsx no tienen pruebas, y 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1 ("lógica de negocio y cálculos"); qué cuenta como lógica no está fijado. Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Cifras del CI de la rama de la 009, ya con la 008 integrada (corrida 48232766195 de GitHub Actions, 09-12-2026): API 235 pruebas aprobadas y 0 omitidas, con 96 % de cobertura (total de pytest-cov, integración contra PostGIS incluida); PWA 156 pruebas. La cobertura de la PWA es la medición local del 09-12-2026, anterior a la 008 y la 009: 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1, y 22,3 % global porque las pantallas .tsx no tienen pruebas. Un ejemplo de por qué sirven: en la 008, una prueba de reportes concurrentes falló en el CI con un interbloqueo real (DeadlockDetected); se corrigió con un solo UPDATE de la oferta y un bloqueo for no key update de la cuenta (specs/008, research). Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
 <div class="head">
 <p class="eyebrow">Costos</p>
 <h2>Costo estimado frente a ejecutado</h2>
@@ -320,46 +320,45 @@ td.w { font-weight: 800; color: var(--red); }
 <p class="lbl">Operación rutinaria</p>
 <div class="row"><p class="k">Responsable después del semestre</p><p class="v"><span class="pc">Por confirmar</span> · supuesto del SRS: un mantenedor, ~2 h/semana</p></div>
 <div class="row"><p class="k">Releases</p><p class="v">Pull request main → production, que integra el dueño de la cuenta de Vercel</p></div>
-<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Egress y pausa de Supabase (R-13) · respaldo (R-14) · cola de moderación (R-15)</p></div>
+<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Minutos de Actions · egress y pausa de Supabase · respaldo · cola de moderación</p></div>
 </div>
 <div class="card">
 <p class="lbl">Backlog priorizado por riesgo</p>
-<div class="row"><p class="k">1 · Purga y respaldo (009)</p><p class="v">Cumplir las 25 h y RPO ≤ 60 min</p></div>
-<div class="row"><p class="k">2 · Reportes y límites (008)</p><p class="v">Frenar spam y ofertas falsas</p></div>
-<div class="row"><p class="k">3 · Política de privacidad y filtros (010)</p><p class="v">Ley 21.719 vigente; RF-6, RF-8, RF-12</p></div>
+<div class="row"><p class="k">1 · Release de la 008 y la 009</p><p class="v">Migración 0004 y secretos; que la purga corra</p></div>
+<div class="row"><p class="k">2 · Política de privacidad</p><p class="v">Ley 21.719 vigente desde el 01-12-2026</p></div>
+<div class="row"><p class="k">3 · Filtros y búsqueda (010)</p><p class="v">RF-6, RF-8, RF-12</p></div>
 <div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
 </div>
 </div>
-<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 y §14.4 · specs/README.md · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 · specs/009 (research D6) · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Si 008 y 009 quedan integradas hoy, mover sus filas del backlog a "operación" y dejar la 010 primero. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado-backlog" class="alt dense">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado" class="alt dense">
 <div class="head">
-<p class="eyebrow">Cierre · estado de cada entregable (variante B: 008 y 009 en backlog)</p>
+<p class="eyebrow">Cierre · estado de cada entregable</p>
 <h2>Lo entregado, sin eufemismos</h2>
 </div>
-<table style="font-size:27px">
-<tr class="hd"><th style="width:30%">Comprometido</th><th style="width:44%">Estado final</th><th style="width:26%">Evidencia</th></tr>
-<tr><td>12 RF Must del MVP</td><td><b>8 construidos.</b> RF-9, RF-10, RF-11 y RF-13 no: especificados (008, 009)</td><td>PRD §14.4 · specs/</td></tr>
-<tr><td>Purga ≤ 25 h y respaldo</td><td><b>No cumple:</b> lo vencido se oculta, pero no se borra</td><td>PRD §14.4, C-15</td></tr>
+<table style="font-size:26px">
+<tr class="hd"><th style="width:27%">Comprometido</th><th style="width:50%">Estado final</th><th style="width:23%">Evidencia</th></tr>
+<tr><td>12 RF Must del MVP</td><td><b>12 en main</b> (008 y 009 el 09-12). <b>Producción tiene 7:</b> el release está pendiente</td><td>PR #26, #28 · PRD §14.4</td></tr>
+<tr><td>Purga ≤ 25 h y respaldo</td><td>Cada 30 min y horario a R2, restauración probada en el CI. <b>No corren aún en producción</b></td><td>specs/009 · CI</td></tr>
 <tr><td>Validación con 3 a 5 usuarios</td><td><b>No ejecutada</b>; solo el protocolo</td><td>PRD §14.4</td></tr>
 <tr><td>Política de privacidad</td><td><b>Sin texto</b> ("Texto por redactar"), con la ley vigente</td><td>Privacidad.tsx</td></tr>
-<tr><td>Cobertura ≥ 75 %</td><td>PWA: lógica 96–100 %, global 22,3 %. API: no concluyente</td><td>Mediciones 09-12</td></tr>
-<tr><td>PWA instalable</td><td><b>No:</b> manifiesto sin íconos y sin service worker</td><td>Mediciones 09-12</td></tr>
-<tr><td>Despliegue en producción</td><td>API y PWA publicadas; RF-7 <span class="pc">por confirmar (release)</span></td><td>006 quickstart</td></tr>
+<tr><td>Cobertura ≥ 75 %</td><td>API 96 % en el CI. PWA: lógica 96–100 %, global 22,3 %</td><td>CI · mediciones 09-12</td></tr>
+<tr><td>PWA instalable</td><td>En main desde el #30; <b>en producción no</b> hasta el release</td><td>Mediciones 09-12</td></tr>
 <tr><td>Informe final E4</td><td class="pc">Por confirmar (entrega del 10-12)</td><td>docs/e4/</td></tr>
 </table>
-<div class="footer"><p>Fuente: PRD §14.4 y §15 (C-15, C-17) · specs/README.md · Por confirmar (estado final 008/009)</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: PRD §14.4 · specs/008 y 009 · CI de la 009 (09-12-2026) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. Usar esta lámina si la 008 y la 009 NO quedan integradas y desplegadas antes de la defensa; si quedan, usar estado-integradas. Decir cada "no" en voz alta: es lo que la rúbrica C7 llama declarar sin eufemismos. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. La 008 y la 009 se integraron a main el 09-12-2026 (merge 7798140). Decir con la misma claridad lo que sí y lo que no: los 12 RF Must están en main, pero producción sigue con 7 porque el release (migración 0004 y secretos de la purga y del respaldo) está pendiente; si se hace antes de la defensa, cambiar esa fila y la de la purga y decir desde cuándo corre. La purga a las 25 h no se ha observado en producción. La validación con usuarios y la política de privacidad siguen pendientes. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública hasta la purga (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
 <p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
 <div class="cols3">
 <div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz con datos y corrigió el límite de la foto</p></div>
 <div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: se recortó alcance y no hay datos de usuarios</p></div>
-<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin purga ni política de privacidad, el sistema no está listo para un piloto abierto bajo la Ley 21.719</p></div>
+<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin la purga en producción ni política de privacidad, no está listo para un piloto abierto bajo la Ley 21.719</p></div>
 </div>
 <p class="statement" style="font-size:56px">El flujo principal funciona en producción; lo que falta está escrito, priorizado y declarado.</p>
 <h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
 <div class="footer"><p>Fuente: PRD §14.2, §14.4 y §15 · docs/poc/resultados.md · E3 L10</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. Si la 009 queda integrada, quitar "purga" de la tarjeta. Abrir a preguntas.</div>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. Cuando la purga corra en producción, quitar "purga" de la tarjeta. Abrir a preguntas.</div>
 </body></html>

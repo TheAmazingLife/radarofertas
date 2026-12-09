@@ -8,16 +8,16 @@
 <p class="lbl">Operación rutinaria</p>
 <div class="row"><p class="k">Responsable después del semestre</p><p class="v"><span class="pc">Por confirmar</span> · supuesto del SRS: un mantenedor, ~2 h/semana</p></div>
 <div class="row"><p class="k">Releases</p><p class="v">Pull request main → production, que integra el dueño de la cuenta de Vercel</p></div>
-<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Egress y pausa de Supabase (R-13) · respaldo (R-14) · cola de moderación (R-15)</p></div>
+<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Minutos de Actions · egress y pausa de Supabase · respaldo · cola de moderación</p></div>
 </div>
 <div class="card">
 <p class="lbl">Backlog priorizado por riesgo</p>
-<div class="row"><p class="k">1 · Purga y respaldo (009)</p><p class="v">Cumplir las 25 h y RPO ≤ 60 min</p></div>
-<div class="row"><p class="k">2 · Reportes y límites (008)</p><p class="v">Frenar spam y ofertas falsas</p></div>
-<div class="row"><p class="k">3 · Política de privacidad y filtros (010)</p><p class="v">Ley 21.719 vigente; RF-6, RF-8, RF-12</p></div>
+<div class="row"><p class="k">1 · Release de la 008 y la 009</p><p class="v">Migración 0004 y secretos; que la purga corra</p></div>
+<div class="row"><p class="k">2 · Política de privacidad</p><p class="v">Ley 21.719 vigente desde el 01-12-2026</p></div>
+<div class="row"><p class="k">3 · Filtros y búsqueda (010)</p><p class="v">RF-6, RF-8, RF-12</p></div>
 <div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
 </div>
 </div>
-<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 y §14.4 · specs/README.md · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
-<aside>M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Si 008 y 009 quedan integradas hoy, mover sus filas del backlog a "operación" y dejar la 010 primero. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" es la mitigación de R-10 declarada en el SRS, no una medición.</aside>
+<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 · specs/009 (research D6) · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
+<aside>M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</aside>
 </section>
