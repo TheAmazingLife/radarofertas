@@ -23,3 +23,6 @@ coverage/
 
 # Spec Kit: caché del catálogo de integraciones, propia de cada máquina
 .specify/integrations/.cache/
+
+# Informe E4: el PDF se genera al compilar; no se versiona
+docs/e4/informe/main.pdf

@@ -1,0 +1,170 @@
+# Bibliografía del informe E4 (formato Hayagriva de Typst).
+# Se cita con @clave, por ejemplo @ine-epf-2023.
+# Las entradas REF-1 a REF-11 vienen del SRS de E1 (tabla de referencias),
+# con sus mismas fechas de consulta; el comentario indica su número allí.
+# Si una cifra se vuelve a consultar, actualizar la fecha (url.date).
+
+# --- Curso y acreditación ---
+
+abet-2025:
+  type: web
+  title: Criteria for Accrediting Engineering Programs, 2025 – 2026
+  publisher: ABET
+  date: 2025
+  url:
+    value: https://www.abet.org/accreditation/accreditation-criteria/criteria-for-accrediting-engineering-programs-2025-2026/
+    date: 2026-12-02
+
+enunciado-pinf:
+  type: misc
+  title: Guía del Proyecto Semestral
+  publisher: Proyecto Informático, DIICC, Universidad de Concepción
+  date: 2026
+
+rubrica-pinf:
+  type: misc
+  title: Rúbricas del Proyecto Semestral
+  publisher: Proyecto Informático, DIICC, Universidad de Concepción
+  date: 2026
+
+# --- Referencias del SRS (E1) ---
+
+# REF-1
+ieee-830:
+  type: report
+  title: IEEE Recommended Practice for Software Requirements Specifications (IEEE Std 830-1998)
+  publisher: IEEE
+  date: 1998
+
+# REF-2 (EV-1)
+ine-epf-2023:
+  type: web
+  title: "Hogares en Chile gastan más de 1,4 millones de pesos en promedio al mes: el 21,2 % de ese monto es para alimentación"
+  publisher: Instituto Nacional de Estadísticas (INE)
+  date: 2023-10-26
+  url:
+    value: https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2023/10/26/hogares-en-chile-gastan-más-de-1-4-millones-de-pesos-en-promedio-al-mes-el-21-2-de-ese-monto-es-para-alimentación
+    date: 2026-10-08
+
+# REF-3 (EV-2)
+sernac-2021:
+  type: web
+  title: El SERNAC detectó una diferencia de cerca de $22 mil pesos al comparar canastas de alimentos básicos
+  publisher: Servicio Nacional del Consumidor (SERNAC)
+  date: 2021-09-15
+  url:
+    value: https://www.sernac.cl/604/w3-article-63379.html
+    date: 2026-10-08
+
+# REF-4
+ley-19628:
+  type: legislation
+  title: Ley N° 19.628 sobre Protección de la Vida Privada
+  publisher: Biblioteca del Congreso Nacional de Chile
+  date: 1999
+  url: https://www.bcn.cl/leychile
+
+# REF-4 (vigente desde el 01-12-2026)
+ley-21719:
+  type: legislation
+  title: Ley N° 21.719 que regula la protección y el tratamiento de los datos personales
+  publisher: Biblioteca del Congreso Nacional de Chile
+  date: 2024-12-13
+  url: https://www.bcn.cl/leychile
+
+# REF-5
+osm-odbl:
+  type: web
+  title: Open Database License (ODbL) 1.0
+  publisher: OpenStreetMap Foundation
+  url:
+    value: https://opendatacommons.org/licenses/odbl/1-0/
+    date: 2026-10-08
+
+# REF-5
+osm-tiles:
+  type: web
+  title: Tile Usage Policy
+  publisher: OpenStreetMap Foundation
+  url:
+    value: https://operations.osmfoundation.org/policies/tiles/
+    date: 2026-10-08
+
+# REF-6
+wcag-21:
+  type: web
+  title: Web Content Accessibility Guidelines (WCAG) 2.1
+  publisher: W3C
+  date: 2018-06-05
+  url: https://www.w3.org/TR/WCAG21/
+
+# REF-7 (EV-5)
+subtel-2025:
+  type: report
+  title: Informe del Sector Telecomunicaciones, diciembre 2025
+  publisher: Subsecretaría de Telecomunicaciones (SUBTEL)
+  date: 2026-03
+  url: https://www.subtel.gob.cl/wp-content/uploads/2026/03/Informe_del_Sector_Telecomunicaciones_Dic25.pdf
+
+# REF-8 (proveedor descartado en ADR-001; conservar si se cita el cambio)
+neon-free:
+  type: web
+  title: Free plan limits and quotas
+  publisher: Neon
+  url:
+    value: https://neon.com/faqs/free-plan-limits-and-quotas
+    date: 2026-10-08
+
+# REF-8
+vercel-cron:
+  type: web
+  title: "Cron jobs: usage and pricing"
+  publisher: Vercel
+  url:
+    value: https://vercel.com/docs/cron-jobs/usage-and-pricing
+    date: 2026-10-08
+
+# REF-8
+render-free:
+  type: web
+  title: Deploy for Free
+  publisher: Render
+  url:
+    value: https://render.com/docs/free
+    date: 2026-10-08
+
+# REF-9
+brooke-sus:
+  type: chapter
+  title: "SUS: A quick and dirty usability scale"
+  author: Brooke, John
+  date: 1996
+  page-range: 189-194
+  parent:
+    type: book
+    title: Usability Evaluation in Industry
+    publisher: Taylor & Francis
+
+# REF-10
+sinnott-haversine:
+  type: article
+  title: Virtues of the Haversine
+  author: Sinnott, Roger W.
+  date: 1984
+  page-range: 159
+  parent:
+    type: periodical
+    title: Sky and Telescope
+    volume: 68
+    issue: 2
+
+# REF-11
+sauro-lewis-2016:
+  type: book
+  title: "Quantifying the User Experience: Practical Statistics for User Research"
+  author:
+    - "Sauro, Jeff"
+    - "Lewis, James R."
+  edition: 2
+  date: 2016
+  publisher: Morgan Kaufmann
