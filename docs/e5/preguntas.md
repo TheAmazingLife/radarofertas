@@ -76,8 +76,8 @@ La API no tiene estado y la base es PostgreSQL estándar: con Docker Compose se 
 *Fuente: PRD §12 (R-10); RNF-P-1; `docker-compose.yml`.*
 
 **16. ¿Cuánto tarda la primera respuesta después de un rato sin uso?** · Primero: M. Figueroa
-En la PoC, p95 de 2,36 s con 10 muestras (el SRS pide 20). En producción: **Por confirmar (medición)**.
-*Fuente: docs/poc/resultados.md (prueba 3); PRD §6.1.*
+En la PoC, p95 de 2,36 s con 10 muestras (el SRS pide 20). En producción, el 09-12-2026 la primera solicitud a `/health` tardó 2,0 s y la mediana de diez fue 0,449 s, pero es una sola solicitud en frío y sin controlar los 30 min de inactividad: no es concluyente.
+*Fuente: docs/poc/resultados.md (prueba 3); docs/e5/mediciones-2026-12-09.md, §4.*
 
 **17. ¿Cómo publican a producción?** · Primero: J. San Martín
 Con el repositorio privado, Vercel Hobby solo despliega commits del dueño de la cuenta. Por eso producción sale de la rama `production` y cada versión es un pull request `main → production` que integra el dueño. Está como propuesta en ADR-009 (PR #24).
@@ -134,16 +134,16 @@ Hoy, el moderador. El límite de 3 publicaciones en 10 min (RF-11), los reportes
 ## Calidad, pruebas y validación
 
 **29. ¿Qué cobertura tienen?** · Primero: A. Ibacache
-**Por confirmar (medición)** con la corrida final. En E3 era 67 % en la API (sin las pruebas de integración) y 65 % en la lógica de la PWA, bajo la meta de 75 %.
-*Fuente: E3 L7 y L8; RNF-M-1.*
+PWA (09-12-2026, 142 pruebas): los módulos de lógica están entre 96 y 100 %, sobre la meta de 75 %; el total global es 22,3 % porque las pantallas `.tsx` no tienen pruebas, y la meta habla de "lógica de negocio y cálculos". API: 66 %, pero medida sin base de datos, con 99 de las 158 pruebas omitidas; el CI sí las corre todas. No es concluyente.
+*Fuente: docs/e5/mediciones-2026-12-09.md, §1 y §2; RNF-M-1.*
 
 **30. ¿Por qué no hicieron la validación con usuarios?** · Primero: A. Ibacache
 Porque la construcción empezó tarde y se priorizó tener el flujo principal desplegado; la validación se fue postergando hasta no hacerse. La consecuencia es que no podemos afirmar el tiempo de publicar ni la satisfacción (RNF-U-2 y RNF-U-4 sin verificar). El protocolo está listo: 3 a 5 personas, éxito, tiempo y SUS.
 *Fuente: PRD §14.4; SRS Anexo B.2 y B.3; E3 L9.*
 
 **31. ¿Cumplen los 400 ms del mapa?** · Primero: A. Ibacache
-**Por confirmar (medición)** con k6 y 10 usuarios concurrentes. Si no se midió, decirlo así.
-*Fuente: RNF-R-1; PRD §3.2.*
+No lo medimos: requiere k6 con 10 usuarios y 150 ofertas sintéticas, y no se hizo carga sobre producción. Diez solicitudes secuenciales a `/ofertas/categorias` dieron mediana de 0,478 s desde una red doméstica, pero no reemplazan esa prueba.
+*Fuente: docs/e5/mediciones-2026-12-09.md, §4; RNF-R-1.*
 
 **32. ¿Qué pruebas corren en el CI?** · Primero: M. Figueroa
 Flake8 y Pytest en la API, contra un PostGIS temporal con las migraciones aplicadas; ESLint, verificación de tipos, Vitest y build en la PWA, en cada push a `main` y cada pull request. La protección de `main` no está configurada.
@@ -207,6 +207,14 @@ El mapa se centra en la Plaza de la Independencia y se pide ubicar el pin a mano
 El cliente genera el id de la oferta; repetir con el mismo id devuelve la oferta existente, sin duplicar.
 *Fuente: PRD §13.3 (003, D9).*
 
-**46. ¿Desde cuándo corren las 24 h?** · Primero: A. Bustos
+**46. ¿Se puede instalar como aplicación? ¿Funciona sin conexión?** · Primero: J. San Martín
+No. El manifiesto no tiene íconos y no hay service worker, así que no cumple los requisitos de instalación de Chrome (no se verificó en el navegador) y no funciona sin conexión. Es un defecto declarado: se usa como sitio web móvil. El borrador sin conexión (RF-3 EX-3) ya estaba fuera del MVP.
+*Fuente: docs/e5/mediciones-2026-12-09.md, §4; PRD §14.2.*
+
+**47. ¿Qué tan rápido carga en un teléfono?** · Primero: C. Figueroa
+Lighthouse móvil dio Performance 0,78 y 0,90 en dos corridas seguidas, con LCP de 4,8 y 3,4 s: la varianza es alta. El PRD no fija meta de LCP; accesibilidad dio 1,00 en la portada.
+*Fuente: docs/e5/mediciones-2026-12-09.md, §4.*
+
+**48. ¿Desde cuándo corren las 24 h?** · Primero: A. Bustos
 Desde la creación, no desde la aprobación: si el moderador tarda 3 h, la oferta queda visible 21 h.
 *Fuente: PRD §13.3 (P-2); RB-1.*

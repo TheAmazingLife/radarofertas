@@ -264,31 +264,32 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, 6 teléfonos</td><td>Máx. 354 KB</td><td>Cumple</td></tr>
 <tr><td>GPS en la foto (S-4)</td><td>0 %</td><td>exiftool y exifr</td><td>0 (PoC y 1 foto de producción)</td><td>Cumple</td></tr>
 <tr><td>Error de Haversine (CI-1)</td><td>≤ 0,5 %</td><td>Frente a PostGIS</td><td>Máx. 0,20 %</td><td>Cumple</td></tr>
-<tr><td>Primera respuesta (R-4)</td><td>≤ 3 s</td><td>20 tras 30 min</td><td class="pc">Por confirmar (medición)</td><td>PoC: 2,36 s</td></tr>
-<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
+<tr><td>Primera respuesta (R-4)</td><td>≤ 3 s</td><td>20 tras 30 min</td><td>2,0 s (n = 1, 09-12)</td><td>No concluyente</td></tr>
+<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td>No medido</td><td>Sin verificar</td></tr>
+<tr><td>Accesibilidad (U-1)</td><td>≥ 0,90</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Cumple en portada</td></tr>
 <tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
 <tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
 <tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>TC-05</td><td class="pc">Por confirmar (estado final 008/009)</td><td>—</td></tr>
 </table>
-<div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · specs/006-despliegue-ci/quickstart.md (17-11) · PRD §6</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · 006 quickstart (17-11) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta de la PoC tuvo 10 muestras y no 20; la foto de 611 KB del iPhone 13 Pro se corrigió con la calidad (298 KB); la foto de producción revisada el 17-11-2026 no trae GPS. Completar las celdas "Por confirmar" con las mediciones de la sesión coordinadora antes de exponer; si alguna no se midió, decirlo así.</div><div class="frame"><section id="pruebas" class="dense xl3">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta en producción fue 2,0 s el 09-12-2026, pero con una sola solicitud y sin controlar los 30 min de inactividad, así que no es concluyente (la PoC dio p95 2,36 s con 10 muestras). La latencia del mapa no se midió: requiere k6 con 150 ofertas sintéticas. Accesibilidad 1,00 en Lighthouse, pero solo en la portada; el RNF pide las 4 vistas. Lighthouse móvil también dio Performance 0,78 y 0,90 en dos corridas (LCP 4,8 y 3,4 s): la varianza es alta y no hay meta de LCP en el PRD. Egress y despliegue siguen sin medición; si no se miden, decirlo.</div><div class="frame"><section id="pruebas" class="dense">
 <div class="head">
 <p class="eyebrow">Calidad · pruebas y validación</p>
-<h2>Pruebas en cada cambio; la validación con usuarios no se hizo</h2>
+<h2>Pruebas en cada cambio, sin validación</h2>
 </div>
 <div class="cols3">
-<div class="card"><p class="big pc" style="font-size:64px;letter-spacing:-1px">Por confirmar</p><p class="bigl">pruebas de la API (Pytest) · E3: 56</p></div>
-<div class="card"><p class="big pc" style="font-size:64px;letter-spacing:-1px">Por confirmar</p><p class="bigl">pruebas de la PWA (Vitest) · E3: 120</p></div>
-<div class="card"><p class="big pc" style="font-size:64px;letter-spacing:-1px">Por confirmar</p><p class="bigl">cobertura · meta 75 % · E3: 67 % y 65 %</p></div>
+<div class="card"><p class="big" style="font-size:120px">158</p><p class="bigl">pruebas de la API; 99 de integración</p></div>
+<div class="card"><p class="big" style="font-size:120px">142</p><p class="bigl">pruebas de la PWA, todas aprobadas</p></div>
+<div class="card"><p class="big" style="font-size:120px">22,3 %</p><p class="bigl">cobertura global de la PWA</p></div>
 </div>
 <div class="cols">
-<div class="card"><p class="lbl">Estrategia</p><p class="v">Unitarias (compresión, EXIF, Haversine, seguridad) e integración contra PostGIS en el CI</p></div>
-<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Protocolo listo: 3 a 5 personas, éxito, tiempo de publicar y SUS</p></div>
+<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">PWA: lógica 96–100 %. API: 66 % sin base, no concluyente</p></div>
+<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Solo el protocolo: 3 a 5 personas y SUS</p></div>
 </div>
-<div class="footer"><p>Fuente: E3 L7 (corrida del 17-11-2026) · SRS Anexo B · PRD §14.4 · medición final: Por confirmar (medición)</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: docs/e5/mediciones-2026-12-09.md · SRS Anexo B · PRD §14.4</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Reemplazar los tres "Por confirmar" con la corrida final (fecha y commit); las cifras de E3 quedan como referencia. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Corrida del 09-12-2026. La API tiene 158 pruebas: el CI las corre todas contra PostGIS, pero la medición local se hizo sin base (no había Docker), así que corrieron 59 y la cobertura de 66 % no representa la del CI: decir "no concluyente". La PWA: 142 pruebas; 22,3 % global porque las pantallas .tsx no tienen pruebas, y 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1 ("lógica de negocio y cálculos"); qué cuenta como lógica no está fijado. Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
 <div class="head">
 <p class="eyebrow">Costos</p>
 <h2>Costo estimado frente a ejecutado</h2>
@@ -342,7 +343,8 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>Purga ≤ 25 h y respaldo</td><td><b>No cumple:</b> lo vencido se oculta, pero no se borra</td><td>PRD §14.4, C-15</td></tr>
 <tr><td>Validación con 3 a 5 usuarios</td><td><b>No ejecutada</b>; solo el protocolo</td><td>PRD §14.4</td></tr>
 <tr><td>Política de privacidad</td><td><b>Sin texto</b> ("Texto por redactar"), con la ley vigente</td><td>Privacidad.tsx</td></tr>
-<tr><td>Cobertura ≥ 75 %</td><td class="pc">Por confirmar (medición)</td><td>CI</td></tr>
+<tr><td>Cobertura ≥ 75 %</td><td>PWA: lógica 96–100 %, global 22,3 %. API: no concluyente</td><td>Mediciones 09-12</td></tr>
+<tr><td>PWA instalable</td><td><b>No:</b> manifiesto sin íconos y sin service worker</td><td>Mediciones 09-12</td></tr>
 <tr><td>Despliegue en producción</td><td>API y PWA publicadas; RF-7 <span class="pc">por confirmar (release)</span></td><td>006 quickstart</td></tr>
 <tr><td>Informe final E4</td><td class="pc">Por confirmar (entrega del 10-12)</td><td>docs/e4/</td></tr>
 </table>

@@ -1,17 +1,17 @@
-<section id="pruebas" class="dense xl3">
+<section id="pruebas" class="dense">
 <div class="head">
 <p class="eyebrow">Calidad · pruebas y validación</p>
-<h2>Pruebas en cada cambio; la validación con usuarios no se hizo</h2>
+<h2>Pruebas en cada cambio, sin validación</h2>
 </div>
 <div class="cols3">
-<div class="card"><p class="big pc" style="font-size:64px;letter-spacing:-1px">Por confirmar</p><p class="bigl">pruebas de la API (Pytest) · E3: 56</p></div>
-<div class="card"><p class="big pc" style="font-size:64px;letter-spacing:-1px">Por confirmar</p><p class="bigl">pruebas de la PWA (Vitest) · E3: 120</p></div>
-<div class="card"><p class="big pc" style="font-size:64px;letter-spacing:-1px">Por confirmar</p><p class="bigl">cobertura · meta 75 % · E3: 67 % y 65 %</p></div>
+<div class="card"><p class="big" style="font-size:120px">158</p><p class="bigl">pruebas de la API; 99 de integración</p></div>
+<div class="card"><p class="big" style="font-size:120px">142</p><p class="bigl">pruebas de la PWA, todas aprobadas</p></div>
+<div class="card"><p class="big" style="font-size:120px">22,3 %</p><p class="bigl">cobertura global de la PWA</p></div>
 </div>
 <div class="cols">
-<div class="card"><p class="lbl">Estrategia</p><p class="v">Unitarias (compresión, EXIF, Haversine, seguridad) e integración contra PostGIS en el CI</p></div>
-<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Protocolo listo: 3 a 5 personas, éxito, tiempo de publicar y SUS</p></div>
+<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">PWA: lógica 96–100 %. API: 66 % sin base, no concluyente</p></div>
+<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Solo el protocolo: 3 a 5 personas y SUS</p></div>
 </div>
-<div class="footer"><p>Fuente: E3 L7 (corrida del 17-11-2026) · SRS Anexo B · PRD §14.4 · medición final: Por confirmar (medición)</p><p class="pg"></p></div>
-<aside>A. Ibacache · 0:40. Reemplazar los tres "Por confirmar" con la corrida final (fecha y commit); las cifras de E3 quedan como referencia. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</aside>
+<div class="footer"><p>Fuente: docs/e5/mediciones-2026-12-09.md · SRS Anexo B · PRD §14.4</p><p class="pg"></p></div>
+<aside>A. Ibacache · 0:40. Corrida del 09-12-2026. La API tiene 158 pruebas: el CI las corre todas contra PostGIS, pero la medición local se hizo sin base (no había Docker), así que corrieron 59 y la cobertura de 66 % no representa la del CI: decir "no concluyente". La PWA: 142 pruebas; 22,3 % global porque las pantallas .tsx no tienen pruebas, y 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1 ("lógica de negocio y cálculos"); qué cuenta como lógica no está fijado. Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</aside>
 </section>

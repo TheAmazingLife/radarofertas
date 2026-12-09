@@ -9,7 +9,7 @@ Quince minutos estrictos de exposición y diez de preguntas (enunciado §6, E5; 
 | `construir.py` | Arma el HTML único desde `presentacion/` |
 | [`guion.md`](guion.md) | Reparto de los seis integrantes por bloque, tiempos (13:45 en total) y qué dice cada uno |
 | [`demo.md`](demo.md) | Guion paso a paso de la demo, cuentas, datos sintéticos, plan de respaldo con el entorno local y checklist del video de contingencia |
-| [`preguntas.md`](preguntas.md) | 46 preguntas probables de la comisión, con respuesta corta y fuente |
+| [`preguntas.md`](preguntas.md) | 48 preguntas probables de la comisión, con respuesta corta y fuente |
 
 ## Variante de la lámina de estado
 
@@ -38,9 +38,9 @@ Buscar las marcas y reemplazarlas por el dato con su fuente, o decir en la expos
 rg -n "Por confirmar|por confirmar|Por asignar" docs/e5
 ```
 
-- **Mediciones** (sesión coordinadora): primera respuesta en producción, latencia p95 del mapa, egress real, tiempo de despliegue, número de pruebas y cobertura final.
+- **Mediciones**: las del 09-12-2026 están en [`mediciones-2026-12-09.md`](mediciones-2026-12-09.md), copiadas tal como las entregó la sesión coordinadora, y ya están en las láminas 10, 11 y 14. Siguen sin medir: latencia p95 del mapa con k6, egress real, tiempo de despliegue, cobertura de la API con la base (Docker) y arranque del entorno local (RNF-P-1).
 - **Estado final de la 008 y la 009**: elegir la variante y ajustar las láminas que las mencionan.
 - **Datos del equipo**: horas ejecutadas (bitácora), facturación de los paneles, responsable de la mantención después del semestre, roles del curso, fecha de la defensa, quién lleva el cronómetro.
-- **Antes de la demo**: release `main → production` (RF-7 no está publicado), cuentas de la demo, ofertas sintéticas cargadas la misma mañana, entorno local levantado y video de contingencia grabado ([`demo.md`](demo.md)).
+- **Antes de la demo**: Docker instalado en el computador de respaldo (no está en la máquina del dueño del repositorio) y respaldo local ensayado; release `main → production` (RF-7 no está publicado), cuentas de la demo, ofertas sintéticas cargadas la misma mañana, entorno local levantado y video de contingencia grabado ([`demo.md`](demo.md)).
 
 La fuente se escribe a mano en estos archivos; si se edita en otra herramienta, hay que volver a copiarla aquí y reconstruir el HTML.
