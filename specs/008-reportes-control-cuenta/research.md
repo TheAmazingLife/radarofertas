@@ -59,6 +59,7 @@ Decisiones de plan. Lo que el PRD ya decidió se cita y no se reabre: P-4, P-12,
 
 - **Decisión**: cuando una oferta pasa a `oculta` por su tercer reporte y al menos uno de sus reportes no es "agotada", se registra un evento `advertencia` para quien publicó (RB-7; FR-007; un reporte "agotada" más uno "spam" sí advierte, spec caso borde). Luego, con la cuenta bloqueada (D3), si hay 3 o más advertencias en las últimas 24 h y la cuenta no está suspendida, se registra un evento `suspension` (P-12, P-13).
 - **Ventana**: deslizante sobre marcas de tiempo (`now() - interval '24 hours'`), sin zona horaria ni reinicio a medianoche.
+- **Tercer reporte por contenido inapropiado**: si el reporte que completa los tres es de contenido inapropiado, aplican las dos reglas: la oferta queda en revisión del moderador (D5) y, como hay reportes que no son "agotada", suma advertencia (FR-007; spec, caso borde "contenido inapropiado y agotada").
 - **Rechazo del moderador**: no toca `evento_emisor`; no suma advertencia (P-33).
 - **Una oferta oculta por contenido inapropiado** ya no recibe reportes (solo se reportan ofertas `aprobada`), así que no puede sumar una advertencia más tarde; su consecuencia la decide el moderador (D5).
 
