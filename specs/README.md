@@ -16,7 +16,7 @@ Revisión sobre `main` en `7bd6ddb`, los `tasks.md` y los pull requests #22, #23
 | 006 | [Despliegue e integración continua](006-despliegue-ci/spec.md) | — | En `main`, con el despliegue registrado | 17/32 |
 | 007 | [Ficha de detalle y ruta](007-ficha-detalle-ruta/spec.md) | RF-7 | Integrada (PR #22, 07-12-2026); recorrido en navegador integrado el 08-12-2026 (PR #23); prueba en teléfonos pendiente | 16/17 |
 | 008 | [Reportes, advertencias y límites por cuenta](008-reportes-control-cuenta/spec.md) | RF-9, RF-11, RF-13 | Integrada (PR #26, 09-12-2026); falta T018, el recorrido en navegador | 17/18 |
-| 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Implementada e integrada el 09-12-2026 (PR #28); falta cargar secretos y validar en producción | 23/26 |
+| 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Implementada e integrada el 09-12-2026 (PR #28); la purga corre en producción desde el release #35. Falta el respaldo: bucket privado de R2 y sus secretos | 23/26 |
 | 010 | [Filtros, confirmaciones y búsqueda](010-should-sprint-3/spec.md) | RF-6, RF-8, RF-12 | RF-8 planificada, implementada e integrada (PR #38, 09-12-2026); falta T008, el recorrido en navegador. RF-6 y RF-12 fuera de su plan: los construye en el cliente el rediseño de ADR-010, en otra rama | 7/8 (solo RF-8) |
 | 011 | [Baja voluntaria de cuenta](011-baja-cuenta/spec.md) | RF-14; PRD §8.4 y §11 | Implementada e integrada (PR #39, 09-12-2026); sin migración | Ver su `tasks.md` |
 | 012 | [Mis publicaciones (API)](012-mis-publicaciones/spec.md) | RF-3, RF-13; reabre P-33 (09-12-2026) | Implementada e integrada (PR #40, 09-12-2026); solo la API, sin migración. La pantalla es del rediseño (ADR-010) | Ver su `tasks.md` |
@@ -30,10 +30,10 @@ Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y medic
 - **005**: `quickstart` (T018) y aviso de recortes (T019).
 - **006**: el despliegue (T007, T008, T010, T011, T013) está en `main` desde el 09-12-2026 (pull request #18). Siguen T012, T014, T015 a T018, T020 a T023 y T028 a T032. T015, T016 y T032 dependen de la cuenta de Vercel y de permisos de administración, a cargo de J. San Martín.
 - **007**: probar "Ir al local" en Android e iPhone (T012). T016 ya está hecha: nueve escenarios del `quickstart` se recorrieron en un navegador y el séptimo depende de teléfonos. El `tasks.md` y el `quickstart` de la 007 fechan ese recorrido el 09-12-2026, pero su commit es del 08-12-2026 en hora de Chile (`b5f01d4`).
-- **008**: el recorrido manual del `quickstart` en un navegador (T018), que necesita la `0004` aplicada.
-- **009**: T001 quedó a medias (sin PostGIS local; las pruebas de integración corrieron en el CI); T025, cargar los secretos en Vercel y GitHub (dueño de las cuentas), y T026, la validación en producción: respaldo real, RTO, minutos por ejecución y 168 copias.
+- **008**: el recorrido manual del `quickstart` en un navegador (T018). La `0004` ya está aplicada en Supabase (`db/migrations/README.md`).
+- **009**: T001 quedó a medias (sin PostGIS local; las pruebas de integración corrieron en el CI); T025 a medias: los secretos de la purga funcionan (la primera purga en producción respondió 200, quickstart §6), pero faltan el bucket privado de respaldos y sus secretos, y el `CRON_SECRET` de Vercel está **por confirmar**; T026, la validación en producción: respaldo real, RTO, minutos por ejecución y 168 copias.
 
-Según la rama `production`, que sigue en `3ac9e30` (16-11-2026), nada de lo integrado a `main` después de esa fecha está publicado: producción se publica desde la rama `production` con un pull request de release (ADR-009), y el primero está pendiente. La `0004` de la 008 se aplica en ese release (`db/migrations/README.md`).
+Producción se publica desde la rama `production` con un pull request de release (ADR-009). El primero, el PR #35, se integró el 09-12-2026 a las 05:32:33 UTC con la 007, la 008, la 009 y la PWA instalable; `production` quedó en `33d9bfa`. La `0004` se aplicó en Supabase antes de integrarlo (`db/migrations/README.md`), y la primera purga, a mano, borró 7 ofertas vencidas y sus 7 fotos (009 quickstart §6). Lo integrado a `main` después (PR #36 a #40, entre ellos las 010 a 012) espera el siguiente release.
 
 El detalle del estado del desarrollo, los riesgos y el camino crítico está en el [plan de desarrollo](../docs/plan-desarrollo.md), §1 (con fecha 16-11-2026) y en el registro del [quickstart de la 006](006-despliegue-ci/quickstart.md).
 
@@ -50,7 +50,7 @@ El alcance Must del PRD §4.2 tiene 12 RF. Las especificaciones 001 a 006 cubren
 
 La 010 no depende de ninguna pregunta abierta del PRD: le faltan solo decisiones de plan. P-1 (calendario de moderación) y P-25 (nombres de las categorías) siguen abiertas y afectan a la 008 y a la 003, pero no las bloquean. Lo que queda, por riesgo:
 
-1. El release a producción (ADR-009): aplicar la `0004` y cargar los secretos de la purga y el respaldo. Hasta entonces, el límite de 25 h no se cumple en producción (009, T025 y T026).
+1. El respaldo en producción: crear el bucket privado de R2 y cargar sus secretos. Hasta entonces, el workflow omite el respaldo con un aviso (PR #37) y producción no tiene copia de la base (009, T025 y T026). El siguiente release lleva a producción las 010 a 012.
 2. El recorrido en navegador de la 008 (T018) y la prueba en teléfonos de la 007 (T012).
 3. La 010 (Should): el recorrido en navegador de RF-8 (T008), ya integrado (PR #38); RF-6 y RF-12 dependen del rediseño de ADR-010.
 4. Las pantallas de la 011 (`/cuenta`) y la 012 (`/mis-publicaciones`), que son del rediseño de ADR-010, y las preguntas de la baja (PRD P-44 a P-46).
