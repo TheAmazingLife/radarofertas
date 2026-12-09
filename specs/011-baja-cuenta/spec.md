@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implementada e integrada a `main` el 09-12-2026 (PR #39). Solo la API; la pantalla `/cuenta` es del rediseño visual (ADR-010), sin integrar. Sin publicar en producción
+**Status**: Implementada e integrada a `main` el 09-12-2026 (PR #39). La pantalla `/cuenta` llegó con el rediseño visual (ADR-010, PR #42). Las dos están en producción desde el segundo release (PR #45, 09-12-2026): sin sesión, `DELETE /auth/cuenta` responde 401 y `/cuenta` carga (006 quickstart, registro). Falta el recorrido con sesión en un navegador y en teléfonos (T014)
 
 **Input**: User description: "Baja voluntaria de cuenta. Quien tiene cuenta puede eliminarla desde la PWA reingresando su contraseña. Se borran de inmediato y físicamente la cuenta, sus ofertas con sus fotos, sus reportes, sus confirmaciones y sus eventos. Tras la baja, la sesión que tenía deja de servir."
 

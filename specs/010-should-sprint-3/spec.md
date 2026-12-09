@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Historia 2 (RF-8) planificada e implementada en la rama `010-confirmaciones` e integrada a `main` el 09-12-2026 (PR #38), sin publicar en producción. Historias 1 (RF-6) y 3 (RF-12) fuera de este plan: las construyó en el cliente el rediseño de ADR-010, integrado a `main` el 09-12-2026 (PR #42, merge `4409c82`), también sin publicar en producción
+**Status**: Historia 2 (RF-8) planificada e implementada en la rama `010-confirmaciones` e integrada a `main` el 09-12-2026 (PR #38) y publicada en producción con el segundo release (PR #45, 09-12-2026). Historias 1 (RF-6) y 3 (RF-12) fuera de este plan: las construyó en el cliente el rediseño de ADR-010, integrado a `main` el 09-12-2026 (PR #42, merge `4409c82`), y publicadas con el mismo release
 
 **Input**: User description: "Filtros por categoría y radio (RF-6), confirmación 'Sigue disponible' (RF-8) y búsqueda por texto (RF-12) del PRD. Son los requisitos Should que el SRS Anexo D asignaba al sprint 3, después de E3."
 
@@ -32,7 +32,7 @@ Supuestos para la Historia 2, tomados al planificar sin consulta al equipo. Ning
 
 Una persona que explora el mapa o la lista acota las ofertas por categoría y por radio: 1, 3, 5 o 10 km.
 
-**Estado (09-12-2026)**: construida en el cliente con el rediseño de ADR-010 e integrada a `main` (PR #42); sin publicar en producción, a la espera del próximo release `main → production`. El radio viaja a la API en la consulta existente (`radio_km`, solo 1, 3, 5 o 10); la categoría se filtra en el cliente sobre lo que la API devolvió, así que solo filtra lo que ya llegó dentro del radio (`apps/web/src/mapa/filtros.ts`; ADR-010, "Consecuencias"). En `sessionStorage` se guardan solo el radio y la categoría, nunca la posición (PR #42). Las pruebas de `filtros.test.ts` cubren la categoría y la lectura de los filtros guardados; el PR #42 informa Vitest 258 de 258. **Pendiente**: la prueba del hook `useOfertasCercanas`, que lleva el radio a la API, porque el proyecto no tiene jsdom.
+**Estado (09-12-2026)**: construida en el cliente con el rediseño de ADR-010 e integrada a `main` (PR #42); en producción desde el segundo release (PR #45, 09-12-2026), sin recorrido con sesión ni en teléfonos. En producción, `POST /ofertas/cercanas` con `radio_km` 3 respondió 200 (006 quickstart, registro). El radio viaja a la API en la consulta existente (`radio_km`, solo 1, 3, 5 o 10); la categoría se filtra en el cliente sobre lo que la API devolvió, así que solo filtra lo que ya llegó dentro del radio (`apps/web/src/mapa/filtros.ts`; ADR-010, "Consecuencias"). En `sessionStorage` se guardan solo el radio y la categoría, nunca la posición (PR #42). Las pruebas de `filtros.test.ts` cubren la categoría y la lectura de los filtros guardados; el PR #42 informa Vitest 258 de 258. **Pendiente**: la prueba del hook `useOfertasCercanas`, que lleva el radio a la API, porque el proyecto no tiene jsdom.
 
 **Why this priority**: RF-6 es Should. Mejora la exploración cuando hay muchas ofertas, pero el MVP funciona sin él.
 
@@ -66,7 +66,7 @@ Un usuario con cuenta toca "Sigue disponible" en una oferta y el contador sube e
 
 Una persona escribe "leche" y ve solo las ofertas que tienen "leche" en la descripción, ordenadas por distancia, eventualmente combinadas con los filtros.
 
-**Estado (09-12-2026)**: construida en el cliente con el rediseño de ADR-010 e integrada a `main` (PR #42); sin publicar en producción. Busca en la descripción sin distinguir mayúsculas ni tildes y conserva el orden por distancia con que llega la lista; se combina con la categoría (`apps/web/src/mapa/filtros.ts` y sus pruebas). Filtra solo las ofertas que ya llegaron dentro del radio. El texto buscado no sale del navegador.
+**Estado (09-12-2026)**: construida en el cliente con el rediseño de ADR-010 e integrada a `main` (PR #42); en producción desde el segundo release (PR #45, 09-12-2026). Busca en la descripción sin distinguir mayúsculas ni tildes y conserva el orden por distancia con que llega la lista; se combina con la categoría (`apps/web/src/mapa/filtros.ts` y sus pruebas). Filtra solo las ofertas que ya llegaron dentro del radio. El texto buscado no sale del navegador.
 
 **Why this priority**: RF-12 es Should. Es útil con muchas ofertas, pero no es necesario para demostrar el flujo principal.
 
