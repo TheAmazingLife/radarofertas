@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-09
 
-**Status**: Implementada en la rama `011-baja-cuenta`, pendiente de revisión e integración a `main`
+**Status**: Implementada e integrada a `main` el 09-12-2026 (PR #39). Solo la API; la pantalla `/cuenta` es del rediseño visual (ADR-010), sin integrar. Sin publicar en producción
 
 **Input**: User description: "Baja voluntaria de cuenta. Quien tiene cuenta puede eliminarla desde la PWA reingresando su contraseña. Se borran de inmediato y físicamente la cuenta, sus ofertas con sus fotos, sus reportes, sus confirmaciones y sus eventos. Tras la baja, la sesión que tenía deja de servir."
 

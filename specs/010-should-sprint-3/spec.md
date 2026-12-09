@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Historia 2 (RF-8) planificada e implementada en la rama `010-confirmaciones` (09-12-2026). Historias 1 (RF-6) y 3 (RF-12) fuera de este plan: las construye en el cliente el rediseño de ADR-010, en otra rama
+**Status**: Historia 2 (RF-8) planificada e implementada en la rama `010-confirmaciones` e integrada a `main` el 09-12-2026 (PR #38), sin publicar en producción. Historias 1 (RF-6) y 3 (RF-12) fuera de este plan: las construye en el cliente el rediseño de ADR-010, en otra rama
 
 **Input**: User description: "Filtros por categoría y radio (RF-6), confirmación 'Sigue disponible' (RF-8) y búsqueda por texto (RF-12) del PRD. Son los requisitos Should que el SRS Anexo D asignaba al sprint 3, después de E3."
 

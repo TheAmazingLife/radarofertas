@@ -1,6 +1,6 @@
 # Especificaciones
 
-Una carpeta por funcionalidad. Las 001 a 006 son la línea de corte de E3 (PRD §14.2) y tienen código integrado a `main`; la 007 se planificó e implementó el 07-12-2026; la 008 y la 009 se planificaron, implementaron e integraron el 09-12-2026; la 010 es el **backlog declarado** al cierre del proyecto, y su Historia 2 (RF-8) se planificó e implementó el 09-12-2026 (PR #38, sin integrar). Cada especificación cita los requisitos del PRD por su identificador; ante una diferencia, manda el PRD.
+Una carpeta por funcionalidad. Las 001 a 006 son la línea de corte de E3 (PRD §14.2) y tienen código integrado a `main`; la 007 se planificó e implementó el 07-12-2026; la 008 y la 009 se planificaron, implementaron e integraron el 09-12-2026; la 010 es el **backlog declarado** al cierre del proyecto, y su Historia 2 (RF-8) se planificó, implementó e integró el 09-12-2026 (PR #38). La 011 (baja de cuenta) y la 012 (Mis publicaciones, API) se especificaron e integraron el mismo día (PR #39 y #40). Cada especificación cita los requisitos del PRD por su identificador; ante una diferencia, manda el PRD.
 
 ## Estado al 09-12-2026
 
@@ -39,7 +39,7 @@ El detalle del estado del desarrollo, los riesgos y el camino crítico está en 
 
 ## Backlog al cierre
 
-El alcance Must del PRD §4.2 tiene 12 RF. Las especificaciones 001 a 006 cubren 7; la 007 cubre RF-7; las 008 y 009 cubren los 4 restantes y el `pg_dump` (RNF-D-2). Las 008 a 010 se escribieron el 07-12-2026 para dejar el alcance documentado. La 008 y la 009 se planificaron e implementaron después y se integraron el 09-12-2026 (PR #26 y #28), así que los 12 RF Must están construidos (PRD §14.4). **Solo la 010, con los Should del sprint 3, sigue como backlog**. El 09-12-2026 se planificó e implementó su Historia 2 (RF-8, PR #38); RF-6 y RF-12 los construye en el cliente el rediseño de ADR-010, en otra rama.
+El alcance Must del PRD §4.2 tiene 12 RF. Las especificaciones 001 a 006 cubren 7; la 007 cubre RF-7; las 008 y 009 cubren los 4 restantes y el `pg_dump` (RNF-D-2). Las 008 a 010 se escribieron el 07-12-2026 para dejar el alcance documentado. La 008 y la 009 se planificaron e implementaron después y se integraron el 09-12-2026 (PR #26 y #28), así que los 12 RF Must están construidos (PRD §14.4). De la 010, con los Should del sprint 3, solo RF-8 dejó el backlog: el 09-12-2026 se planificó, implementó e integró su Historia 2 (PR #38). **RF-6 y RF-12 siguen pendientes**: los construye en el cliente el rediseño de ADR-010, en otra rama, sin integrar.
 
 | Bloque | RF | Decisiones del PRD que lo enmarcan |
 |---|---|---|
@@ -52,7 +52,8 @@ La 010 no depende de ninguna pregunta abierta del PRD: le faltan solo decisiones
 
 1. El release a producción (ADR-009): aplicar la `0004` y cargar los secretos de la purga y el respaldo. Hasta entonces, el límite de 25 h no se cumple en producción (009, T025 y T026).
 2. El recorrido en navegador de la 008 (T018) y la prueba en teléfonos de la 007 (T012).
-3. La 010 (Should): integrar RF-8 (PR #38) y su recorrido en navegador (T008); RF-6 y RF-12 dependen del rediseño de ADR-010.
+3. La 010 (Should): el recorrido en navegador de RF-8 (T008), ya integrado (PR #38); RF-6 y RF-12 dependen del rediseño de ADR-010.
+4. Las pantallas de la 011 (`/cuenta`) y la 012 (`/mis-publicaciones`), que son del rediseño de ADR-010, y las preguntas de la baja (PRD P-44 a P-46).
 
 ## Asignación
 
