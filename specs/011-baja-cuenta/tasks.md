@@ -10,7 +10,7 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 
 **Evidencia local (09-12-2026)**: Flake8 sin errores; Pytest con las 6 unitarias de `baja.py` en verde y las 16 de integración omitidas (en el equipo no hay Docker; corren en el CI). La rama no toca `apps/web`. T001: claves foráneas verificadas leyendo `0001` (cascada en `oferta.user_id`, `reporte.user_id`, `confirmacion.user_id`, `evento_emisor.user_id`; `set null` en `oferta.revisado_por`); `0002` y `0004` no las cambian.
 
-**Evidencia del CI (09-12-2026)**: PR #39, corrida 48247279174 de GitHub Actions: Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 257 pruebas en verde, las 22 de `test_baja_cuenta.py` incluidas; cobertura de `baja.py` 100 % y de `routers/cuenta.py` 90 %. La PWA también en verde. Esa corrida incluía una primera versión de la PWA y respondía 403 a la contraseña errada; ambas cosas cambiaron después y el CI se volvió a correr (ver el PR).
+**Evidencia del CI (09-12-2026)**: PR #39, corrida 48247279174 de GitHub Actions: Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 257 pruebas en verde, las 22 de `test_baja_cuenta.py` incluidas; cobertura de `baja.py` 100 % y de `routers/cuenta.py` 90 %. La PWA también en verde. Esa corrida incluía una primera versión de la PWA y respondía 403 a la contraseña errada; ambas cosas cambiaron después. Corrida 48248126736, ya con el 401 y sin cambios en `apps/web`: 257 pruebas en verde (las 22 de `test_baja_cuenta.py` incluidas), las mismas coberturas y la PWA en verde.
 
 ## Phase 1: Setup
 
