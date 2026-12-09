@@ -46,6 +46,10 @@ async function pedir<T>(ruta: string, opciones: RequestInit = {}): Promise<T> {
   if (!respuesta.ok) {
     throw new ErrorApi(respuesta.status, await mensajeDeError(respuesta))
   }
+  // 204 no trae cuerpo (baja de cuenta, especificación 011).
+  if (respuesta.status === 204) {
+    return undefined as T
+  }
   return (await respuesta.json()) as T
 }
 

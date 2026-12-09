@@ -1,4 +1,4 @@
-import { ArrowLeft, LogIn, LogOut, Radar, ShieldCheck } from 'lucide-react'
+import { ArrowLeft, LogIn, LogOut, Radar, ShieldCheck, UserRound } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { useSesion } from '../sesion/SesionContext'
 import { esPestana } from './rutas'
@@ -36,6 +36,13 @@ export default function Encabezado() {
           <Link className={ACCION} to="/moderacion" aria-label="Moderación">
             <ShieldCheck aria-hidden="true" size={20} />
             <span className="max-sm:hidden">Moderación</span>
+          </Link>
+        )}
+        {cuenta && (
+          // Mi cuenta y la baja voluntaria (especificación 011).
+          <Link className={ACCION} to="/cuenta" aria-label="Mi cuenta">
+            <UserRound aria-hidden="true" size={20} />
+            <span className="max-sm:hidden">Cuenta</span>
           </Link>
         )}
         {cuenta ? (

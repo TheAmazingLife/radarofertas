@@ -12,6 +12,8 @@ import RequiereSesion from './sesion/RequiereSesion'
 import Encabezado from './shell/Encabezado'
 import NavInferior from './shell/NavInferior'
 import Cola from './moderacion/Cola'
+import AvisoCuentaEliminada from './cuenta/AvisoCuentaEliminada'
+import MiCuenta from './cuenta/MiCuenta'
 
 const PruebaCaptura = lazy(() => import('./captura/PaginaPrueba'))
 
@@ -20,6 +22,7 @@ export default function App() {
     <div className="flex h-full flex-col">
       <Encabezado />
       <main className="isolate min-h-0 flex-1 overflow-y-auto">
+        <AvisoCuentaEliminada />
         <Routes>
           <Route path="/" element={<Mapa />} />
           <Route path="/registro" element={<Registro />} />
@@ -30,6 +33,7 @@ export default function App() {
           <Route path="/lista" element={<Lista />} />
           <Route path="/oferta/:id" element={<Ficha />} />
           <Route path="/moderacion" element={<RequiereSesion soloModerador><Cola /></RequiereSesion>} />
+          <Route path="/cuenta" element={<RequiereSesion><MiCuenta /></RequiereSesion>} />
 
           {import.meta.env.DEV && (
             <Route
