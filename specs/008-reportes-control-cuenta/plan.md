@@ -20,7 +20,7 @@ Enfoque: una migración `0004` que amplía el check de `oferta.estado` con `ocul
 
 **Primary Dependencies**: FastAPI, psycopg 3 (API). React 18, React Router, `lucide-react` y Tailwind (PWA, ADR-008). Ninguna dependencia nueva
 
-**Storage**: PostgreSQL + PostGIS. Migración `0004_reportes_control_cuenta.sql`: check de `oferta.estado` con `oculta`, columnas `oferta.n_reportes` y `oferta.revision_pendiente`. Sin tablas nuevas; `reporte` y `evento_emisor` se usan tal como están en la `0001`
+**Storage**: PostgreSQL + PostGIS. Migración `0004_reportes_control_cuenta.sql`, en una transacción: check de `oferta.estado` con `oculta`, columnas `oferta.n_reportes`, `oferta.revision_pendiente` y `oferta.inapropiado_desestimado` (esta última, tras la revisión del PR #26; research D5). Sin tablas nuevas; `reporte` y `evento_emisor` se usan tal como están en la `0001`
 
 **Testing**: Pytest de integración contra PostGIS (fixtures `client`, `bd`, `crear_cuenta`); en este equipo no hay Docker, así que la integración se valida en el CI (servicio PostGIS con las migraciones). Vitest para los clientes de la PWA
 
