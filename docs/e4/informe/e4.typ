@@ -64,6 +64,9 @@
 //   #show: figuras
 #let figuras(body) = {
   show figure.where(kind: table): set figure.caption(position: top)
+  // Las tablas largas se parten entre páginas (por omisión una figura no se parte
+  // y la tabla se sale del margen).
+  show figure.where(kind: table): set block(breakable: true)
   show figure.caption: it => align(left, block(below: 4pt, text(size: 9pt, fill: c-accent, weight: "bold", it)))
   show figure: it => block(above: 6pt, below: 10pt, width: 100%, it)
   set math.equation(numbering: "(1)", supplement: [Ecuación])
