@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Versión | 0.3 (cierre del proyecto, 07-12-2026: alcance final, backlog, ventana de RF-11 y decisiones de control comunitario y retención) |
-| Fecha | 12-11-2026, actualizado el 07-12-2026 |
-| Estado | Diseño cerrado (E1 y E2 entregadas); MVP construido hasta la línea de corte de E3. El alcance final y el backlog están en §14.4 |
+| Versión | 0.4 (09-12-2026: la 008 y la 009 integradas, los 12 RF Must construidos y el release pendiente). La 0.3 (07-12-2026) fijó el alcance final, el backlog, la ventana de RF-11 y las decisiones de control comunitario y retención |
+| Fecha | 12-11-2026, actualizado el 09-12-2026 |
+| Estado | Diseño cerrado (E1 y E2 entregadas); los 12 RF Must construidos e integrados a `main`, con el release a producción y las validaciones pendientes. El alcance final y el backlog están en §14.4 |
 | Equipo | Daniel Soto · Cristóbal Figueroa · Alan Ibacache · Alonso Bustos · Martín Figueroa · Joaquín San Martín |
 
 Este documento reúne todo lo que el equipo sabe del producto, para iterarlo y sacar de él las tarjetas del backlog y el roadmap. Es la fuente de verdad del producto; la del diseño es `docs/e2/`.
@@ -171,14 +171,16 @@ El SRS declara este conjunto "congelado después de E1" (SRS §9.1). La aprobaci
 | RF-4 | Mapa con agrupación de marcadores |
 | RF-5 | Lista ordenada por cercanía |
 | RF-7 | Ficha de detalle y ruta al local |
-| RF-9 | Reporte y ocultamiento |
-| RF-10 | Caducidad automática (24 h) y purga |
-| RF-11 | Límite de publicaciones por cuenta |
-| RF-13 | Advertencias y suspensión |
+| RF-9 | Reporte y ocultamiento. Construido en la 008 (PR #26) |
+| RF-10 | Caducidad automática (24 h) y purga. Construido en la 009 (PR #28) |
+| RF-11 | Límite de publicaciones por cuenta. Construido en la 008 (PR #26) |
+| RF-13 | Advertencias y suspensión. Construido en la 008 (PR #26) |
 | RF-14 | Registro e inicio de sesión |
 | RF-15 | Aprobación previa por moderador (nuevo en E2; ID provisional) |
 
-Además, aunque no son RF, el MVP necesita el `pg_dump` horario a R2 (RNF-D-2) y la purga cada 30 min desde GitHub Actions, que E2 L10 y L13 asignan al sprint 1.
+Además, aunque no son RF, el MVP necesita el `pg_dump` horario a R2 (RNF-D-2) y la purga cada 30 min desde GitHub Actions, que E2 L10 y L13 asignan al sprint 1. Los dos quedaron construidos en la 009 (PR #28, 09-12-2026).
+
+Al 09-12-2026 los 12 RF de esta tabla están construidos e integrados a `main`. Falta validarlos y publicarlos en producción; el detalle está en el §14.4.
 
 ### 4.3 Fuera del MVP
 
@@ -206,11 +208,11 @@ Detalle completo de flujos en SRS §3.2. Aquí van el enunciado vigente, los cri
 | RF-6 | Filtros | S | Explorador | Con radio de 1 km se excluyen todas las ofertas más lejanas. Radios: 1, 3, 5, 10 km; también por categoría | — |
 | RF-7 | Ficha y ruta | M | Explorador, validador | Oferta publicada hace 3 h: la ficha muestra "hace 3 h" y "quedan 21 h"; "Ir al local" abre la app de navegación con las coordenadas | Sin cuenta para ver; "quedan 21 h" depende de P-2 |
 | RF-8 | Confirmación "Sigue disponible" | S | Validador (con cuenta) | El contador sube en 1; un segundo voto de la misma cuenta se rechaza | — |
-| RF-9 | Reporte y ocultamiento | M | Validador (con cuenta) | Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta. Motivos: agotada, precio falso, spam, contenido inapropiado | Estado resultante `oculta` (§13.5) |
-| RF-10 | Caducidad y purga | M | Sistema | Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen | Pendientes y rechazadas se purgan a las 24 h con su foto (§13.5) |
-| RF-11 | Límite por cuenta | M | Contribuyente, sistema | Con 3 publicaciones en los últimos 10 min, la cuarta recibe HTTP 429 con el tiempo restante; pasada la ventana desde la primera, se acepta. Cuenta suspendida: HTTP 403 | Ventana unificada a 10 min el 07-12-2026 (§13.4) |
+| RF-9 | Reporte y ocultamiento | M | Validador (con cuenta) | Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta. Motivos: agotada, precio falso, spam, contenido inapropiado | Estado resultante `oculta` (§13.5). Construido en la 008 (PR #26) |
+| RF-10 | Caducidad y purga | M | Sistema | Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen | Pendientes y rechazadas se purgan a las 24 h con su foto (§13.5). Construido en la 009 (PR #28). El "1 h después" se cumple mientras el `schedule` de GitHub no se atrase más de unos 30 min (009 research D6) |
+| RF-11 | Límite por cuenta | M | Contribuyente, sistema | Con 3 publicaciones en los últimos 10 min, la cuarta recibe HTTP 429 con el tiempo restante; pasada la ventana desde la primera, se acepta. Cuenta suspendida: HTTP 403 | Ventana unificada a 10 min el 07-12-2026 (§13.4). Construido en la 008 (PR #26) |
 | RF-12 | Búsqueda por texto | S | Explorador | Buscando "leche" solo se listan las ofertas con "leche" en la descripción, ordenadas por distancia; combinable con RF-6 | — |
-| RF-13 | Advertencias y suspensión | M | Sistema | Con 2 publicaciones ocultadas por reportes en las últimas 24 h, al ocultarse una tercera se suspende la capacidad de publicar por 7 días. Los reportes "agotada" no suman advertencia (RB-7) | RB-7 cambió; ventana y duración fijadas el 07-12-2026 (§13.5) |
+| RF-13 | Advertencias y suspensión | M | Sistema | Con 2 publicaciones ocultadas por reportes en las últimas 24 h, al ocultarse una tercera se suspende la capacidad de publicar por 7 días. Los reportes "agotada" no suman advertencia (RB-7) | RB-7 cambió; ventana y duración fijadas el 07-12-2026 (§13.5). Construido en la 008 (PR #26) |
 | RF-14 | Registro e inicio de sesión | M | Todos los que publican, votan o reportan | Con correo y contraseña válidos se crea la cuenta y se abre una sesión autenticada | — |
 | RF-15 | Aprobación previa (ID provisional) | M | Moderador | La oferta nace `pendiente`. El moderador ve la cola ordenada por antigüedad y aprueba (`aprobada`) o rechaza (`rechazada`); se registra quién y cuándo (`revisado_at`). El mapa y la lista solo devuelven `aprobada` | Nuevo en E2 (E2 L2, L11; Guía E2 C5) |
 
@@ -224,8 +226,8 @@ Tomados de SRS §3.2 salvo indicación.
 - **RF-4**: al mover el mapa fuera del radio cargado, consultar la nueva zona (FA-1); sin ofertas → "No hay ofertas cerca" con invitación a publicar (EX-1); falla de teselas → proveedor alternativo CARTO (EX-2, R-6).
 - **RF-5**: sin GPS, distancias desde el centro predefinido, indicándolo (FA-1).
 - **RF-7**: la oferta venció o se ocultó con la ficha abierta → "Esta oferta ya no está disponible" (EX-1); sin app de navegación → Google Maps en el navegador (EX-2). Mostrar "La disponibilidad no está garantizada" (SRS §7.1).
-- **RF-9**: reporte por contenido inapropiado o ilegal → oculta de inmediato; si un segundo reporte independiente lo ratifica, se suspende a quien publicó (FA-1, RB-5). Reporte duplicado de la misma cuenta → rechazado (EX-1). Dos reportes simultáneos no deben perder la cuenta: `UPDATE … SET n = n + 1 … RETURNING n` (Guía E2 C2).
-- **RF-10**: si falla el borrado de una foto, reintentar en la siguiente ejecución; tras 3 fallos, alerta. La oferta ya es invisible por el filtro de `expires_at` (EX-1).
+- **RF-9**: reporte por contenido inapropiado o ilegal → oculta de inmediato; la suspensión no es automática: la decide un moderador, que puede suspender 7 días o restaurar la oferta (FA-1, RB-5, §13.5 P-34; 008 research D5). Reporte duplicado de la misma cuenta → rechazado (EX-1). Una cuenta no reporta su propia oferta (403; 008 research D4). Dos reportes simultáneos no deben perder la cuenta: `UPDATE … SET n = n + 1 … RETURNING n` (Guía E2 C2).
+- **RF-10**: si falla el borrado de una foto, reintentar en la siguiente ejecución; tras 3 fallos, alerta. La oferta ya es invisible por el filtro de `expires_at` (EX-1). La 009 avisa si una oferta sigue en la base 40 min después de vencer, lo que puede ocurrir ya en el segundo fallo: es más estricto que lo pedido (009 research D8).
 - **RF-15**: rechazar fotos con rostros o patentes antes de publicarlas (Guía E2 pregunta 7, R-4). Qué ve el contribuyente mientras espera: "Tu oferta está en revisión" (Guía E2 C5, secuencia).
 
 ---
@@ -248,9 +250,15 @@ Fuente: SRS §4, salvo cambios marcados.
 | ID | Objetivo | Verificación | Cambio desde E1 |
 |---|---|---|---|
 | RNF-D-1 | ≥ 99 % entre 08:00 y 22:00 (~4,2 h de caída al mes) | UptimeRobot cada 5 min contra `/health`, que no consulta la BD | — |
-| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | `pg_dump` horario a un bucket privado de R2, solo de `usuario`, `evento_emisor` y `categoria` (ADR-007); restauración cronometrada al construir el job (después de E3) | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10). Las ofertas no se respaldan: así la purga ≤ 25 h alcanza también a las copias (ADR-007) |
+| RNF-D-2 | RPO ≤ 60 min · RTO ≤ 30 min | Job construido en la 009 (PR #28): `pg_dump` horario a un bucket privado de R2, solo de `usuario`, `evento_emisor` y `categoria` (ADR-007). La copia lleva solo datos; el esquema sale de `db/migrations/` (009 research D9). La restauración se probó en el CI; el RTO en producción queda **Por confirmar** (009 quickstart §6) | En E1 se cubría con la restauración instantánea de 6 h de Neon. Supabase Free no tiene respaldos (ADR-001; E2 L10). Las ofertas no se respaldan: así la purga ≤ 25 h alcanza también a las copias (ADR-007) |
 
-Respaldo: retención de 7 días (ADR-001; 168 copias de < 1 MB, < 170 MB, según la Guía E2, pregunta 3). Solo incluye `usuario`, `evento_emisor` y `categoria`: como las ofertas no se respaldan, una restauración no las trae de vuelta (ADR-007). Alarma si el job falla 2 veces seguidas (**propuesta**, P-16).
+Respaldo: retención de 7 días (ADR-001; 168 copias de < 1 MB, < 170 MB, según la Guía E2, pregunta 3). Solo incluye `usuario`, `evento_emisor` y `categoria`: como las ofertas no se respaldan, una restauración no las trae de vuelta (ADR-007).
+
+Estado al 09-12-2026 (009, PR #28):
+
+- El job está construido: `.github/workflows/purga-respaldo.yml` y `db/respaldo/respaldar.sh`. La copia lleva solo datos (`--data-only`); para restaurar se aplican las migraciones, se vacían las tres tablas y se carga la copia (`db/respaldo/restaurar.sh`; 009 research D9).
+- La restauración se probó en el CI sobre una base casi vacía: quedaron 1 fila en `usuario`, 1 en `evento_emisor`, 7 en `categoria` y 0 en `oferta` (009 quickstart §6). El RTO y el tamaño de la copia en producción quedan **Por confirmar** hasta cargar los secretos.
+- GitHub avisa por correo desde el primer fallo del workflow, lo que cubre el caso de dos fallos seguidos (009 research D8). El umbral de 2 fallos sigue como **propuesta** (P-16).
 
 ### 6.3 Seguridad
 
@@ -327,9 +335,9 @@ Idea central: casi todo nace y muere en un día. Persisten la cuenta (`USUARIO`)
 | Entidad | Ciclo | Atributos | Notas |
 |---|---|---|---|
 | `USUARIO` | Persiste | `id`, `email` (único), `password_hash`, `rol` (usuario / moderador), `estado` (activo / suspendido), `created_at` | Solo correo y hash (RNF-S-1) |
-| `OFERTA` | 24 h | `id`, `descripcion`, `precio_ref`, `ubicacion` geography(Point, 4326), `imagen_key`, `estado` (pendiente / aprobada / rechazada / oculta), `categoria_id`, `user_id`, `created_at`, `expires_at` (derivado de `created_at`) | `oculta` representa el ocultamiento por reportes (§13.5, P-4). Se purga con sus votos y su foto, en cualquier estado |
+| `OFERTA` | 24 h | `id`, `descripcion`, `precio_ref`, `ubicacion` geography(Point, 4326), `imagen_key`, `estado` (pendiente / aprobada / rechazada / oculta), `n_reportes`, `revision_pendiente`, `inapropiado_desestimado`, `categoria_id`, `user_id`, `created_at`, `expires_at` (derivado de `created_at`) | El estado `oculta` representa el ocultamiento por reportes (§13.5, P-4); la migración `0004` lo agrega al check de `estado`. `n_reportes` es el contador atómico de reportes (§5.1). `revision_pendiente`: la oferta se ocultó por contenido inapropiado y espera al moderador. `inapropiado_desestimado`: el moderador restauró la oferta, y sus reportes de contenido inapropiado dejan de contar para el umbral y la advertencia. Las tres columnas son de la `0004` (008 research D1 y D5). Se purga con sus votos y su foto, en cualquier estado |
 | `CATEGORIA` | Fija, 7 filas | `id`, `nombre`, `icono_slug`, `orden_ui` | Los 7 nombres no están listados en los documentos; solo aparece "Farmacias y Cuidado Personal" (SRS RF-3) (P-25) |
-| `EVENTO_EMISOR` | 90 días | `user_id` + `created_at` (clave parcial), `tipo` (publicación / advertencia / suspensión) | Sirve a la ventana de RF-11 y a las advertencias de RF-13. Guarda el evento, no el contenido. La purga borra lo anterior a 90 días (§13.5, P-14) |
+| `EVENTO_EMISOR` | 90 días | `user_id` + `created_at` (clave parcial), `tipo` (publicación / advertencia / suspensión) | Sirve a la ventana de RF-11 y a las advertencias de RF-13. Guarda el evento, no el contenido. La purga borra lo anterior a 90 días (§13.5, P-14). La suspensión rige 7 días desde su evento `suspension` y no agrega columnas a `USUARIO`: la API calcula el estado efectivo de la cuenta en cada solicitud (008 research D7) |
 
 ### 8.2 Relaciones
 
@@ -364,7 +372,7 @@ Idea central: casi todo nace y muere en un día. Persisten la cuenta (`USUARIO`)
 
 ### 8.5 Datos de desarrollo
 
-20 ofertas sintéticas alrededor del Campus Concepción de la UdeC para pruebas (SRS §5.1). Las pruebas de carga usan 150 ofertas sintéticas (RNF-R-1). Para la validación, R-3 propone sembrar ofertas reales de los 15 locales observados (E2 L12).
+20 ofertas sintéticas alrededor del Campus Concepción de la UdeC para pruebas (SRS §5.1). Las pruebas de carga usan 150 ofertas sintéticas (RNF-R-1). Para la validación, R-3 propone sembrar ofertas reales de los 15 locales observados (E2 L12). Los datos de demostración de `db/seeds/demo.sql` (PR #31) se reparten en otras zonas; la diferencia está registrada en el §14.4.
 
 ---
 
@@ -383,7 +391,7 @@ Pesos (ADR-002): costo 25 %, fricción y accesibilidad 25 %, calendario 15 %, mi
 | PWA móvil | React + Leaflet (Leaflet.markercluster) | Dibuja el mapa y la lista; muestra la cola al moderador; borra EXIF y comprime la foto antes de subirla |
 | API REST | FastAPI serverless en Vercel, sin estado | JWT, límite de tasa, aprobación, moderación, consultas geoespaciales, endpoint de purga protegido con token |
 | Base de datos | PostgreSQL + PostGIS en Supabase | `geography` Point con GiST; solo correo y hash |
-| Purga y respaldo | GitHub Actions cada hora | Invoca la purga (RF-10) y hace `pg_dump` a un bucket privado de R2. Cron diario de Vercel como respaldo |
+| Purga y respaldo | Purga cada 30 min (:17 y :47) y `pg_dump` horario (:17) en un solo job de GitHub Actions, más un cron diario de Vercel a `GET /purga` como red de seguridad | Invoca la purga (RF-10) y hace `pg_dump` a un bucket privado de R2 (009, PR #28; research D6 y D7) |
 
 | Origen → destino | Qué | Protocolo |
 |---|---|---|
@@ -421,7 +429,7 @@ Fuente: Guía E2 C5 (PlantUML/Mermaid). Los pasos 5 y 6 se actualizaron el 16-11
 | RNF-S-4 0 % EXIF con GPS | Borrado en el cliente | PWA | TC-01 |
 | RNF-S-2 3 en 10 min | Ventana deslizante; 429 | API | TC-08 |
 | RF-10, RNF-R-3 | Purga cada 30 min; cron diario de Vercel de respaldo | Purga, BD | TC-05, TC-18 |
-| RNF-D-2 RPO ≤ 60 min | `pg_dump` horario a R2 privado | Purga | Sprint 1 |
+| RNF-D-2 RPO ≤ 60 min | `pg_dump` horario a R2 privado | Purga | 009, PR #28 |
 | RF-3 visible ≤ 5 s | El mapa solo devuelve aprobadas | API, BD | Por definir (P-23) |
 
 ### 9.5 Prueba de concepto (19, 22 y 26-10-2026)
@@ -463,7 +471,7 @@ Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarroll
 
 | Servicio | Límite | Respuesta del diseño |
 |---|---|---|
-| Supabase Free | Pausa el proyecto tras 7 días de baja actividad | El job horario mantiene actividad (R-13) |
+| Supabase Free | Pausa el proyecto tras 7 días de baja actividad | El job de purga y respaldo, cada 30 min, mantiene actividad (R-13) |
 | Supabase Free | Sin respaldos administrados | `pg_dump` horario a R2 privado (R-14, RNF-D-2) |
 | Supabase Free | 5 GB de egress, 500 MB de BD, 1 GB de archivos, 50.000 MAU | Egress medido 0,64 GB; BD < 1 MB; fotos en R2; 500 MAU estimados |
 | Vercel Hobby | Solo uso personal, no comercial | Proyecto académico sin ingresos; si se monetiza, plan pagado |
@@ -471,7 +479,7 @@ Fuente: SRS §2.7; E2 L3. El enunciado exige al menos dos aplicaciones desarroll
 | Vercel Hobby | Al exceder una cuota, la función se pausa hasta 30 días | Uso bajo; monitoreo con UptimeRobot |
 | Cloudflare R2 | 10 GB, 1 M escrituras y 10 M lecturas al mes; egress gratis | Uso estimado bajo el 5 % |
 | Teselas OSM | Política de uso razonable | Caché en el navegador y CARTO como alternativa (R-6) |
-| GitHub Actions | Sin límite en repos públicos | Si el repo es privado, revisar la cuota de minutos (P-21, decidida el 15-11-2026: privado, §13.3) |
+| GitHub Actions | Sin límite en repos públicos; en privados, 2.000 min/mes (Free) o 3.000 (Pro) | El repo es privado (P-21, §13.3). La purga y el respaldo gastan unos 1.440 min/mes (48 ejecuciones al día de menos de 60 s). Con Free, el margen total queda en 12 a 15 %, según cuánto corra el CI. El plan de la cuenta queda **Por confirmar** (009 research D6) |
 
 Fuente: Guía E2 preguntas 2 y 6; E2 L1.
 
@@ -495,7 +503,7 @@ Normativa: Ley 19.628 modificada por la Ley 21.719 (D.O. 13-12-2024), vigente de
 | Datos de terceros en fotos | El moderador rechaza fotos con rostros o patentes antes de publicarlas; aviso al capturar (R-4) | Guía E2 pregunta 7; SRS §12 |
 | Encargados | Vercel, Supabase y Cloudflare con DPA; los servidores de teselas reciben peticiones del navegador | SRS §5.3, actualizado por ADR-001 |
 | Transferencia internacional | Los proveedores guardan datos fuera de Chile; región de Supabase y cobertura del DPA **por confirmar** (P-8) | Guía E2 pregunta 7 |
-| Licencias | Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT), React (MIT), FastAPI (MIT), PostGIS (GPL-2.0), datos OSM (ODbL 1.0). Código del proyecto con licencia MIT | SRS §5.3 |
+| Licencias | Leaflet (BSD-2-Clause), Leaflet.markercluster (MIT), React (MIT), react-leaflet 4.2.1 y su núcleo `@react-leaflet/core` 2.1.0 (Hippocratic-2.1), FastAPI (MIT), psycopg 3 (LGPL-3.0-only), PostGIS (GPL-2.0), datos OSM (ODbL 1.0). Código del proyecto con licencia MIT según el SRS, pero el repositorio no tiene archivo `LICENSE`: **Por confirmar (equipo)**, igual que la compatibilidad de react-leaflet y psycopg con esa licencia | SRS §5.3; `package.json` de `react-leaflet` y `@react-leaflet/core` en `apps/web/node_modules`; metadata de `psycopg` y `psycopg-binary` 3.3.9 (09-12-2026) |
 | Validaciones con usuarios | Consentimiento informado escrito (SRS Anexo F); sin grabación de rostro ni voz | SRS §5.3, Anexo F |
 
 Antes del 01-12-2026 debe estar publicada la política de privacidad (Guía E2 pregunta 7, control propuesto para R-11).
@@ -512,7 +520,7 @@ Exposición = probabilidad × impacto (Baja 1, Media 2, Alta 3). (E2 L12)
 | R-3 · Validación sin voluntarios o con el mapa vacío | M · A | 6 | Sube de 2 a 6 | Muestreo en el campus; sembrar ofertas reales de los 15 locales observados | < 3 voluntarios en la semana 12, o < 10 ofertas a 1 km |
 | R-2 · Ofertas falsas o spam | M · M | 4 | Baja de 6 a 4 | 3 reportes de spam o falsa ocultan; "agotada" oculta sin advertencia (RB-7); el moderador filtra el spam evidente | > 10 % de las ofertas semanales rechazadas como spam o falsas |
 | R-11 · Incumplimiento de la Ley 21.719 | M · M | 4 | Sin cambio | Hash Argon2id (E2 decía bcrypt; ver §13.3), DPA de Supabase, política de privacidad | Vulnerabilidad en la autenticación |
-| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota, medido sin caché de borde (las respuestas con ofertas no la usan: ADR-006); el job horario mantiene actividad | > 3 GB de egress al día 20 |
+| R-13 · Supabase restringe o pausa el proyecto | B · A | 3 | Reemplaza a R-12 (Neon) | Egress en 13 % de la cuota, medido sin caché de borde (las respuestas con ofertas no la usan: ADR-006); el job de purga y respaldo mantiene actividad | > 3 GB de egress al día 20 |
 | R-4 · Fotos con rostros o patentes | — | 3 (antes 6) | Baja | El moderador rechaza la foto antes de publicarla; aviso al capturar | Denuncia por privacidad de terceros |
 | R-1 · Denegación de GPS | — | 4 (antes 6) | Baja | Pin manual sobre el mapa centrado | Denegación > 35 % |
 | R-5 · Sobrecarga académica | — | 4 | — | Tareas de ≤ 4 h; reunión semanal | Integrante con avance < 50 % en el sprint |
@@ -594,14 +602,14 @@ Preguntas agregadas en la auditoría del 12-11-2026. No están en los documentos
 | P-32 | ¿Cómo se entera el moderador de que hay ofertas pendientes, y qué pasa con lo publicado fuera de su horario? | La meta es una mediana de 15 min, pero las notificaciones push están en Won't y no hay ningún aviso | RF-15, R-15 | E2 L12; SRS §9.1 |
 | P-33 | ~~¿Qué retorno recibe quien publica: vista de sus ofertas, motivo de rechazo, aviso de las 2 advertencias? ¿Un rechazo del moderador suma advertencia?~~ **Cerrada el 07-12-2026**: aviso en la app, sin vista propia ni motivo; el rechazo no suma advertencia (§13.5) | RB-7 dice "se notifica" sin canal; el modelo no guarda motivo de rechazo; el spam que filtra el moderador hoy no tiene consecuencia | RF-13, RF-15, modelo | SRS §6; Guía E2 C5 |
 | P-34 | ~~¿Se mantiene RB-5 (un reporte de contenido inapropiado oculta; dos suspenden) ahora que hay aprobación previa?~~ **Cerrada el 07-12-2026**: el reporte oculta de inmediato, pero la suspensión espera la revisión de un moderador; RB-5 cambia (§13.5) | La Guía E2 responde que ocultar con un solo reporte "le daría demasiado poder a un usuario"; contradice RB-5 y RF-9 FA-1 | RF-9, RF-13 | SRS §6; Guía E2, preguntas probables |
-| P-35 | Si una oferta se oculta con reportes de motivos distintos (2 "agotada" y 1 "spam"), ¿suma advertencia? | RB-7 exime los reportes "agotada", pero RB-2 suma los tres motivos en un mismo umbral | RF-9, RF-13 | SRS §6; E2 L12 |
+| P-35 | ~~Si una oferta se oculta con reportes de motivos distintos (2 "agotada" y 1 "spam"), ¿suma advertencia?~~ **Cerrada el 09-12-2026** en el plan de la 008: sí suma si al menos un reporte no es "agotada"; no cuenta un reporte de contenido inapropiado desestimado por el moderador (RB-7; 008 research D5 y D8; §13.5) | RB-7 exime los reportes "agotada", pero RB-2 suma los tres motivos en un mismo umbral | RF-9, RF-13 | SRS §6; E2 L12 |
 | P-36 | ¿Cómo se refresca el mapa para cumplir "visible en ≤ 5 s", y es compatible con la caché de borde de R-13? | Una caché de 30 a 60 s (SRS R-12) rompe los 5 s y el ocultamiento inmediato de RF-9. P-23 solo pregunta cómo medirlo | RF-3, RF-4, RF-9 | SRS R-12; E2 L12 |
 | P-37 | ¿Cómo viaja la posición del explorador a la API sin quedar en los logs? | RNF-M-3 registra la ruta de cada solicitud; si latitud y longitud van en la URL quedan en los logs de la API y de Vercel, contra la restricción de no persistir la posición | RF-4, RF-5, RNF-M-3 | SRS §5.3, RNF-M-3 |
 | P-38 | ¿El `pg_dump` respalda las ofertas, o solo `usuario`, `evento_emisor` y `categoria`? | Con retención de 7 días, las ofertas purgadas siguen en las copias y se incumple la purga ≤ 25 h. **Propuesta**: respaldar solo lo que persiste | RNF-D-2, RF-10 | Guía E2 pregunta 3 |
-| P-39 | ~~¿Con qué frecuencia corre la purga?~~ **Cerrada el 07-12-2026**: cada 30 min, y falta verificar en el plan que `pg_dump` desde GitHub Actions alcance la BD de Supabase Free (§13.5) | Con ejecución horaria no hay holgura: cualquier atraso del cron supera las 25 h | RF-10, workflows | SRS RF-10 |
+| P-39 | ~~¿Con qué frecuencia corre la purga?~~ **Cerrada el 07-12-2026**: cada 30 min (§13.5). El plan de la 009 resolvió la conexión: el job usa el pooler de Supabase en modo sesión y corre `pg_dump` 17 en Docker (`postgres:17-alpine`). La conexión real contra Supabase queda **Por confirmar** hasta cargar los secretos (009 research D9) | Con ejecución horaria no hay holgura: cualquier atraso del cron supera las 25 h | RF-10, workflows | SRS RF-10 |
 | P-40 | ¿Dónde se ejecuta Haversine en el sistema? | Si la API ordena con `ST_Distance`, CI-1 valida una fórmula que el sistema no usa. El enunciado no acepta el uso instrumental de una biblioteca | CI-1, RF-5 | Enunciado §4.2.3; Guía E2 C2 |
 | P-41 | ¿El T1 de 30 s incluye el registro o el inicio de sesión? | SRS Anexo B.2 define T1 como "registro o login y publicar"; la métrica de §3.2 mide solo publicar | Validación de uso | SRS Anexo B.2, RNF-U-2 |
-| P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 23 RNF, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
+| P-42 | ¿Qué RNF son críticos y se miden para E3, y dónde queda el registro de auditoría? | Hay 24 RNF en el §6, cada uno con su herramienta; la rúbrica pide medir los críticos. El enunciado pide auditoría y `revisado_por` se borra con la oferta | Plan de pruebas | Rúbricas R3-C4; Enunciado §5.3 |
 | P-43 | ¿Tras cuánto tiempo de inactividad se elimina una cuenta, y cómo? | Lo observó la corrección de E1 (C6); el SRS solo contempla la baja voluntaria | Política de privacidad, modelo | §16.1; SRS §5.3 |
 
 ### 13.3 Decisiones del 12-11-2026
@@ -726,6 +734,16 @@ Tomadas por D. Soto (PO) al cerrar el alcance. Cierran las preguntas que bloquea
 | P-34 | Un reporte de contenido inapropiado oculta de inmediato, pero la suspensión de quien publicó espera la revisión de un moderador. RB-5 cambia en consecuencia | Definitiva |
 | P-16 | Los cuatro umbrales siguen como propuesta de la Guía E2; no se adoptan formalmente y no bloquean la planificación | Sin cambio |
 
+Decisiones del plan de la especificación 008 (`specs/008-reportes-control-cuenta/research.md`), integradas a `main` con el PR #26 el 09-12-2026. Precisan la tabla anterior; las tomó la sesión que implementó la 008 y las marcadas **Por confirmar** las tiene que ratificar el equipo.
+
+| Tema | Decisión | Alcance |
+|---|---|---|
+| P-35 · Motivos mezclados | Una oferta ocultada por tres reportes suma advertencia si al menos uno no es "agotada" (2 "agotada" y 1 "spam" sí advierte). Un reporte de contenido inapropiado que el moderador desestimó no cuenta (RB-7; D5 y D8) | Cerrada el 09-12-2026 |
+| Suspensión que aplica el moderador (D5) | 7 días, igual que la suspensión por advertencias (P-13). El PRD no fijaba otra duración | **Por confirmar** (equipo) |
+| Reporte de contenido inapropiado desestimado (D5) | Al restaurar, deja de contar para el umbral de 3 y para la advertencia; la fila del reporte se conserva, para que la misma cuenta no vuelva a reportar. Si ese reporte fue el tercero, la advertencia ya registrada no se revierte, porque `evento_emisor` no guarda a qué oferta corresponde | Decisión de plan, con el límite declarado |
+| Autorreporte (D4) | Una cuenta no reporta su propia oferta: 403 | Decisión de plan |
+| Cuenta suspendida (D2) | Puede reportar: la suspensión es de la capacidad de publicar (RF-13), no de reportar | Decisión de plan |
+
 ---
 
 ## 14. Hitos
@@ -750,6 +768,7 @@ Las semanas salen de la carta Gantt del SRS (Anexo D, Tabla 1), hecha antes de E
 ### 14.1 Situación al 12-11-2026
 
 - **E3 es el martes 17-11-2026** (fecha confirmada por D. Soto el 12-11-2026). Quedan 5 días, con el fin de semana incluido.
+  - *Nota del 09-12-2026*: la fecha real de E3 queda **Por confirmar**. Este punto y `docs/plan-desarrollo.md` dicen 17-11-2026, pero `docs/e3/README.md` y la portada de la presentación (`docs/e3/presentacion/slides/portada.html`, integrada el 18-11-2026) dicen 19-11-2026. Ninguna fuente del repositorio lo zanja.
 - No hay código en el repositorio. Los sprints 1 y 2 y el hito "MVP demostrable" de la tabla no se cumplieron en las semanas planificadas.
 - La bitácora del SRS (Anexo C) fecha la semana 9 en el 08-10-2026; con E3 el 17-11, la numeración de semanas se corrió respecto de esa bitácora. Las fechas de E4 y E5 están **por confirmar**.
 - La Ley 21.719 rige desde el 01-12-2026. La política de privacidad y los términos no tienen responsable ni fecha en la tabla.
@@ -771,7 +790,7 @@ Lo que la E3 evalúa y hoy falta (Enunciado §6; Rúbricas R3):
 | Tramo | Contenido |
 |---|---|
 | Para el 17-11 | Flujo principal desplegado de extremo a extremo: registro e inicio de sesión mínimos (RF-14), foto comprimida y sin EXIF (RF-1), pin (RF-2), publicación `pendiente` (RF-3), aprobación mínima (RF-15), mapa (RF-4) y lista (RF-5). CI con lint y pruebas. ADR y resultados de la PoC en el repositorio (P-20). Respuesta a las observaciones de E1 que se alcancen a cerrar (§16.1), partiendo por el detalle de RF-14 |
-| Comprometido después de E3 | RF-7, RF-9, RF-10 con purga y respaldo, RF-11, RF-13; medición completa de RNF; validación de uso con 3 a 5 usuarios si no alcanza a hacerse antes; política de privacidad publicada antes del 01-12-2026. **No ejecutado al 07-12-2026; ver §14.4** |
+| Comprometido después de E3 | RF-7, RF-9, RF-10 con purga y respaldo, RF-11, RF-13; medición completa de RNF; validación de uso con 3 a 5 usuarios si no alcanza a hacerse antes; política de privacidad publicada antes del 01-12-2026. **No ejecutado al 07-12-2026.** Los RF se construyeron entre el 07 y el 09-12-2026; la medición, la validación, la política y el release siguen pendientes (§14.4) |
 | Candidatos a salir del MVP | Borrador sin conexión (RF-3 EX-3); RF-9 FA-1 si se elimina RB-5 (P-34) |
 
 Sacar del MVP un RF Must es un cambio respecto del SRS y se anota en el §15 con su causa.
@@ -800,24 +819,35 @@ La 003 es la más pesada y depende de la 002; si se atrasa, es la que arriesga l
 
 Condiciones no compensables del curso (Rúbricas): demostración en vivo del flujo principal en E5, los siete artefactos de diseño identificables en E4, y E4 y E5 con nota ≥ 4,0.
 
-### 14.4 Alcance final y backlog al cierre (07-12-2026)
+### 14.4 Alcance final y backlog al cierre (07-12-2026, actualizado el 09-12-2026)
 
-Al cierre del proyecto, el MVP Must del §4.2 quedó construido en 8 de sus 12 RF: siete al 07-12-2026 y RF-7, que se especificó e implementó ese mismo día y se fusionó en `main` el 09-12-2026. Los otros 4 y el respaldo no se implementaron después de E3, que era el compromiso del §14.2. Para no dejarlos como una omisión, el 07-12-2026 se escribieron cuatro especificaciones de backlog (007 a 010) con sus requisitos y sus decisiones de plan pendientes; la 007 ya está construida y validada en navegador, y las 008 a 010 siguen sin plan ni tareas y no se implementan antes de la entrega final (ver `specs/README.md`).
+Al 07-12-2026 el MVP Must del §4.2 tenía construidos 7 de sus 12 RF; los demás no se implementaron después de E3, que era el compromiso del §14.2. Ese día se escribieron cuatro especificaciones de backlog (007 a 010). Después:
+
+- RF-7 (007) entró a `main` el 07-12-2026 (PR #22) y su recorrido en navegador el 08-12-2026 (PR #23), según la fecha de los commits de merge en hora de Chile. La versión anterior de esta sección decía 09-12-2026, que es la fecha en UTC.
+- El 09-12-2026 se integraron la 008, con RF-9, RF-11 y RF-13 (PR #26), y la 009, con RF-10 y el respaldo RNF-D-2 (PR #28).
+
+Con eso, **los 12 RF Must del §4.2 están construidos e integrados a `main`**. Construido no quiere decir publicado ni validado: lo que falta está en las consecuencias de abajo. La 010 (Should) sigue como backlog, sin plan ni tareas (`specs/README.md`).
 
 | Alcance | RF | Estado al 09-12-2026 | Especificación |
 |---|---|---|---|
-| Construido | RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15 | Código en `main`; RF-7 desde el 09-12-2026, validado en navegador y sin probar en teléfonos. El registro del despliegue del 17-11-2026 está en `main` desde el 09-12-2026 (pull request #18). Quedan validaciones y mediciones sin evidencia | 001 a 005 y 007 |
-| No construido | RF-9, RF-11, RF-13 | Diferidos en la 003 y la 005; el endpoint de reportes no existe | 008 |
-| No construido | RF-10 y RNF-D-2 | La purga y el respaldo no existen: las consultas excluyen lo vencido, pero nada borra | 009 |
+| Construido | RF-1, RF-2, RF-3, RF-4, RF-5, RF-14, RF-15 | Código en `main`. El registro del despliegue del 17-11-2026 está en `main` desde el 09-12-2026 (PR #18). Quedan validaciones y mediciones sin evidencia | 001 a 006 |
+| Construido | RF-7 | En `main` desde el 07-12-2026 (PR #22); recorrido en navegador integrado el 08-12-2026 (PR #23); sin probar en teléfonos (T012) | 007 |
+| Construido | RF-9, RF-11, RF-13 | En `main` desde el 09-12-2026 (PR #26). El CI pasó 3 corridas seguidas (corrida 48232055767, 208 pruebas de la API). La revisión independiente encontró un interbloqueo entre reportes concurrentes, que se corrigió (008 research D3). Falta el recorrido en navegador (T018) y aplicar la migración `0004` en Supabase | 008 |
+| Construido | RF-10, RNF-D-2 | En `main` desde el 09-12-2026 (PR #28). CI con 235 pruebas de la API, ninguna omitida, y el paso de respaldo y restauración en verde (009 quickstart §6). Sin secretos cargados: no corre contra producción | 009 |
 | No construido (Should) | RF-6, RF-8, RF-12 | El sprint 3 no se ejecutó | 010 |
 
 Consecuencias que el informe de E4 debe declarar:
 
-- El límite de 25 h de la constitución no se cumple en producción: las ofertas vencidas dejan de mostrarse, pero sus filas y sus fotos siguen existiendo (C-15).
-- RF-9, RF-10, RF-11 y RF-13 son Must del SRS y no están construidos; RF-7 está construido pero tampoco desplegado. Es un cambio de alcance respecto de E1 y se registra en el §15.
-- La política de privacidad sigue sin texto definitivo (`apps/web/src/paginas/Privacidad.tsx` muestra "Texto por redactar") y la Ley 21.719 rige desde el 01-12-2026.
-- Los datos de prueba (`db/seeds/`) y la validación con usuarios no se ejecutaron; no se pueden presentar como resultados.
-- La 010 solo necesita decisiones de plan; la 007 ya se implementó. Las 008 y 009 ya no dependen de preguntas abiertas: P-3, P-4, P-12, P-13, P-14, P-33, P-34 y P-39 se cerraron en el §13.5, y la ventana de RF-11 en el §13.4. P-16 queda como propuesta y no bloquea.
+- **Según la rama `production`, nada de lo integrado a `main` después del 16-11-2026 está publicado.** Desde ADR-009 (PR #24, integrado a `main` el 09-12-2026 con estado "Propuesta"), producción se publica desde la rama `production` con un pull request de release que integra el dueño de la cuenta de Vercel (C-19). Al 09-12-2026, `production` sigue en `3ac9e30`, el merge del PR #17 del 16-11-2026 (`git ls-remote`). El primer release está pendiente.
+- El límite de 25 h está implementado (009), pero nada borra en producción hasta que el dueño de la cuenta cargue los secretos de la purga y del respaldo y haga el release (009, T025 y T026). Mientras tanto, las ofertas vencidas siguen en la base y en R2 (C-15).
+- La migración `0004` de la 008 no se ha aplicado en Supabase; se aplica en el release (`db/migrations/README.md`; ADR-009).
+- La 008 no se ha recorrido en un navegador (T018 de su `tasks.md`).
+- La PWA es instalable desde el 09-12-2026 (PR #30): manifiesto con íconos y un service worker que solo precachea el shell. No se probó en teléfonos ni en Safari iOS.
+- Hay datos sintéticos en `db/seeds/demo.sql` (PR #31), solo para la base local. Sus 20 ofertas aprobadas se reparten en Concepción centro (8), el Barrio Universitario (6), Talcahuano centro (4) y Las Higueras, en Talcahuano (2) (`db/seeds/README.md`). El §8.5 y el SRS §5.1 dicen "alrededor del Campus Concepción". La diferencia es deliberada, para mostrar el filtro por radio en la demostración, y queda registrada aquí. Las 150 ofertas de la prueba de carga (RNF-R-1) siguen sin existir.
+- La validación con usuarios no se ejecutó; no se puede presentar como resultado.
+- La política de privacidad sigue sin texto definitivo en `main` (`apps/web/src/paginas/Privacidad.tsx` muestra "Texto por redactar"). Su texto está en el PR #25, sin integrar, y la Ley 21.719 rige desde el 01-12-2026.
+- **La baja de cuenta no existe.** El SRS §5.3 la promete, y este PRD la repite en el §8.4 y el §11, pero la API solo tiene registro, inicio de sesión y `/auth/yo` (`apps/api/app/routers/auth.py`). Es una limitación del MVP; P-31 sigue abierta.
+- La 010 solo necesita decisiones de plan. P-16 queda como propuesta y no bloquea.
 
 ---
 
@@ -828,8 +858,8 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 | # | Cambio | E1 decía | Ahora | Disparador (evidencia) | Efecto verificado | Fuente | Pendiente |
 |---|---|---|---|---|---|---|---|
 | C-1 | Base de datos | Neon PostgreSQL (Free, 1 GB) | Supabase PostgreSQL + PostGIS (ADR-001) | Dimensionamiento: ~111 CU-h/mes estimadas frente a 100 gratuitas; la BD nunca se suspende con una consulta cada ~34 s (R-12) | PoC: egress 0,64 GB/mes (13 %); primera respuesta p95 2,36 s | SRS §2.3; E2 L3, L7 | Actualizar SRS §2.3, §4, §5.3, §7.4, §9.3, REF-8 |
-| C-2 | Respaldos | Restauración instantánea de 6 h de Neon | `pg_dump` horario a un bucket privado de R2 (Supabase Free no respalda), solo de `usuario`, `evento_emisor` y `categoria` (ADR-007) | Consecuencia de C-1. El alcance, por P-38: un respaldo completo de 7 días incumplía la purga ≤ 25 h | Restauración por cronometrar al construir el job (después de E3) | E2 L10, L11; ADR-001; ADR-007 | RNF-D-2; prueba de restauración |
-| C-3 | Pausa del proveedor | — | Supabase pausa tras 7 días de baja actividad; el job horario mantiene actividad (R-13) | Consecuencia de C-1 | — | Guía E2 pregunta 2 | — |
+| C-2 | Respaldos | Restauración instantánea de 6 h de Neon | `pg_dump` horario a un bucket privado de R2 (Supabase Free no respalda), solo de `usuario`, `evento_emisor` y `categoria` (ADR-007) | Consecuencia de C-1. El alcance, por P-38: un respaldo completo de 7 días incumplía la purga ≤ 25 h | Job construido (009, PR #28). En el CI, la copia trae solo las tres tablas y se restaura desde las migraciones (009 quickstart §6). RTO en producción **Por confirmar** | E2 L10, L11; ADR-001; ADR-007 | Cargar los secretos y cronometrar la restauración en producción (009, T026) |
+| C-3 | Pausa del proveedor | — | Supabase pausa tras 7 días de baja actividad; el job de purga y respaldo mantiene actividad (R-13) | Consecuencia de C-1 | — | Guía E2 pregunta 2 | — |
 | C-4 | Restricción de costo | "Exactamente US$ 0"; excluía alternativas | El costo se puntúa (25 %, escala a 12 meses) (ADR-002) | Excluir por costo dejaba fuera a ALT-2 sin compararla | Matriz y sensibilidad de E2 | E2 L5; Guía E2 C4 | Actualizar SRS §2.6 |
 | C-5 | Mapa sin cuenta | Explorador "usuario registrado / lector"; autenticación para todo | El mapa, la lista y la ficha se ven sin cuenta; la cuenta se pide para publicar, confirmar y reportar (ADR-003) | R-9 (fricción del registro) | — | Guía E2 C1, C6 | Perfiles (SRS §2.4); RNF-S-6, después de E3 |
 | C-6 | ALT-4 | Monolito en VPS de US$ 6–12/mes | Evaluada en Oracle Always Free (ADR-004); queda como plan B (4,15) | Compararla con un VPS pagado no era justo | Subió a rival más cercana | E2 L4; Guía E2 C3 | — |
@@ -841,10 +871,10 @@ La E4 exige presentar los requisitos finales y justificar cada cambio respecto d
 | C-12 | Modelo de datos | Tabla relacional (SRS §5.1); `Reporte` y `Confirmacion` con `id` propio y (oferta_id, user_id) único | MER de Chen; `USUARIO.rol`; `OFERTA.estado` con pendiente/aprobada/rechazada; relación `aprueba` con `revisado_at`; PK compuesta en `reporte` y `confirmacion`; `EVENTO_EMISOR` como entidad débil | C-8 y revisión de E2 | — | E2 L2; Guía E2 C2 | — (P-4 y P-14 cerradas en §13.5) |
 | C-13 | Población | Estudiantes y transeúntes del centro y del campus, ~25.000 | Jóvenes de 17 a 30 años del Gran Concepción, ~25.000 | — | — | Guía E2 C1 | P-5 |
 | C-14 | Caché de borde | Caché de 30–60 s en la consulta geográfica (mitigación de R-12) | Las respuestas con ofertas no usan caché; el mapa se refresca al volver a la aplicación y con un botón (ADR-006) | Rompía los ≤ 5 s de RF-3 y el ocultamiento inmediato de RF-9 (P-36). La PoC ya había medido el egress sin caché: 0,64 GB/mes (13 %) | — | ADR-006; PRD §13.3 | Actualizar SRS §12 (R-12) |
-| C-15 | Purga y respaldo fuera de la demostración de E3 | RF-10 es Must y entraba al MVP demostrable de la semana 13; el respaldo se sumó al sprint 1 en E2 (§14) | La purga (RF-10) y el `pg_dump` (RNF-D-2) no llegan a E3 y quedan comprometidos para después (§14.2). Las consultas públicas sí excluyen lo vencido a las 24 h, pero nada borra físicamente las ofertas ni sus fotos: hasta que exista la purga no se cumple el límite de 25 h | Al 12-11-2026 no había código y quedaban 5 días (§14.1). La purga exige un endpoint, el borrado de las fotos en R2 y un workflow horario: una especificación propia que no cabía antes de E3 | — | PRD §14.2; `specs/006-despliegue-ci/research.md`, D1; constitución IV y VI | Especificación escrita el 07-12-2026 (009); falta implementarla. P-3, P-14 y P-39 quedaron cerradas en el §13.5; borrar a mano las ofertas reales que entren en la demostración |
+| C-15 | Purga y respaldo fuera de la demostración de E3 | RF-10 es Must y entraba al MVP demostrable de la semana 13; el respaldo se sumó al sprint 1 en E2 (§14) | La purga (RF-10) y el `pg_dump` (RNF-D-2) no llegan a E3 y quedan comprometidos para después (§14.2). Las consultas públicas sí excluyen lo vencido a las 24 h, pero nada borra físicamente las ofertas ni sus fotos: hasta que exista la purga no se cumple el límite de 25 h | Al 12-11-2026 no había código y quedaban 5 días (§14.1). La purga exige un endpoint, el borrado de las fotos en R2 y un workflow horario: una especificación propia que no cabía antes de E3 | CI del PR #28: 235 pruebas de la API, ninguna omitida (009 quickstart §6). Sin medición en producción | PRD §14.2; `specs/006-despliegue-ci/research.md`, D1; constitución IV y VI | Implementada el 09-12-2026 (PR #28). Falta cargar los secretos y validar en producción (009, T025 y T026); mientras tanto, borrar a mano las ofertas reales de la demostración |
 | C-16 | Ventana del límite de publicaciones | RF-11 hablaba de "los últimos 5 min" y RB-6 y RNF-S-2, de "10 min" | Ventana deslizante única de 10 min (RF-11; §13.4) | Contradicción interna del PRD; RB-6, RNF-S-2, la 003 y TC-08 ya usaban 10 min | — | PRD §5, §13.4 | Actualizar el SRS §3.2 y §6 si se reabre |
-| C-17 | Alcance final del MVP | 12 RF Must (11 de E1 más RF-15 de E2) desplegados y validados antes de E3 | 8 RF Must construidos: 7 al cierre y RF-7 el 09-12-2026 (spec 007, fusionada en `main`); RF-9, RF-10, RF-11 y RF-13 quedan como backlog documentado (008 y 009), igual que RNF-D-2 | E3 cerró con la línea de corte del §14.2 y el tiempo posterior no alcanzó (C-15) | — | PRD §14.2, §14.4; `specs/README.md` | Declararlo en E4 y E5; completar 008 y 009 en el piloto |
-| C-18 | Control comunitario y retención | El SRS no definía el estado de la oferta ocultada, la ventana ni la duración de la suspensión, la retención de eventos ni la purga de pendientes y rechazadas; RB-5 suspendía con dos reportes de contenido inapropiado | Estado `oculta` (P-4); advertencias en ventana deslizante de 24 h (P-12); suspensión de 7 días (P-13); `evento_emisor` retenido 90 días (P-14); pendientes y rechazadas purgadas a las 24 h (P-3); purga cada 30 min (P-39); un reporte de contenido inapropiado oculta de inmediato, pero la suspensión la decide un moderador (P-34, RB-5); el aviso a quien publica es en la app y el rechazo no suma advertencia (P-33) | Preguntas abiertas de la Guía E2 que bloqueaban las especificaciones 008 y 009; la minimización de la Ley 21.719 exige una retención acotada | — | PRD §13.5; Guía E2 C2, C5, C6; constitución II y VI | Actualizar el SRS §3.2, §5.1 y §6; migración del check de `estado` al implementar la 008 |
+| C-17 | Alcance final del MVP | 12 RF Must (11 de E1 más RF-15 de E2) desplegados y validados antes de E3 | Los 12 RF Must construidos e integrados a `main`, pero no antes de E3: 7 al 07-12-2026; RF-7 el 07-12-2026 (007, PR #22); RF-9, RF-11 y RF-13 el 09-12-2026 (008, PR #26), y RF-10 con RNF-D-2 el mismo día (009, PR #28). Ninguno validado con usuarios | E3 cerró con la línea de corte del §14.2 y el tiempo posterior no alcanzó (C-15) | — | PRD §14.2, §14.4; `specs/README.md` | RF-9, RF-10, RF-11, RF-13 y RNF-D-2 salen del backlog. Falta aplicar la `0004` en Supabase, cargar los secretos de la purga y el respaldo, hacer el release (ADR-009) y recorrer la 008 en un navegador (T018); declararlo en E4 y E5. La 010 (Should) sigue como backlog |
+| C-18 | Control comunitario y retención | El SRS no definía el estado de la oferta ocultada, la ventana ni la duración de la suspensión, la retención de eventos ni la purga de pendientes y rechazadas; RB-5 suspendía con dos reportes de contenido inapropiado | Estado `oculta` (P-4); advertencias en ventana deslizante de 24 h (P-12); suspensión de 7 días (P-13); `evento_emisor` retenido 90 días (P-14); pendientes y rechazadas purgadas a las 24 h (P-3); purga cada 30 min (P-39); un reporte de contenido inapropiado oculta de inmediato, pero la suspensión la decide un moderador (P-34, RB-5); el aviso a quien publica es en la app y el rechazo no suma advertencia (P-33) | Preguntas abiertas de la Guía E2 que bloqueaban las especificaciones 008 y 009; la minimización de la Ley 21.719 exige una retención acotada | — | PRD §13.5; Guía E2 C2, C5, C6; constitución II y VI | Actualizar el SRS §3.2, §5.1 y §6; migración 0004 escrita e integrada (PR #26), por aplicar en Supabase en el próximo release |
 | C-19 | Publicación a producción | — (el SRS no definía el flujo de despliegue; RNF-P-3 del PRD: ≤ 5 min desde el merge a `main`) | Producción se publica desde la rama `production`. Un release es un pull request `main → production` que integra el dueño de la cuenta de Vercel; las migraciones se acumulan en `main` y se aplican en el release, y deben ser compatibles hacia atrás. RNF-P-3 se cuenta desde el merge a `production` (ADR-009) | El 17-11-2026 Vercel Hobby bloqueó el despliegue del pull request #18 porque su autor no es el dueño de la cuenta: con el repositorio privado (P-21), solo se despliegan sus commits (006, research D13) | Rama de producción cambiada en los dos proyectos de Vercel el 18-11-2026; primer release por verificar | ADR-009; `db/migrations/README.md` | Primer release; actualizar FR-008 de la 006 y `docs/plan-desarrollo.md` §1.5 cuando se integre el pull request #18 |
 
 Cambios que no son de diseño pero sí de cifras: la contingencia de ~US$ 12/mes (Neon Launch) del SRS §7.4 y §9.3 quedó obsoleta; el escenario de pago ahora es Supabase Pro a US$ 25/mes (Guía E2 pregunta 1).
