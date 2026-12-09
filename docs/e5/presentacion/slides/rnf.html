@@ -1,0 +1,19 @@
+<section id="rnf" class="alt">
+<div class="head">
+<p class="eyebrow">Calidad · requisitos no funcionales</p>
+<h2>Cada RNF crítico, con su método y su valor</h2>
+</div>
+<table style="font-size:27px">
+<tr class="hd"><th style="width:23%">Requisito</th><th style="width:15%">Objetivo</th><th style="width:22%">Método</th><th style="width:25%">Valor obtenido</th><th style="width:15%">Veredicto</th></tr>
+<tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, 6 teléfonos</td><td>Máx. 354 KB</td><td>Cumple</td></tr>
+<tr><td>GPS en la foto (S-4)</td><td>0 %</td><td>exiftool y exifr</td><td>0 (PoC y 1 foto de producción)</td><td>Cumple</td></tr>
+<tr><td>Error de Haversine (CI-1)</td><td>≤ 0,5 %</td><td>Frente a PostGIS</td><td>Máx. 0,20 %</td><td>Cumple</td></tr>
+<tr><td>Primera respuesta (R-4)</td><td>≤ 3 s</td><td>20 tras 30 min</td><td class="pc">Por confirmar (medición)</td><td>PoC: 2,36 s</td></tr>
+<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
+<tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
+<tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
+<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>TC-05</td><td class="pc">Por confirmar (estado final 008/009)</td><td>—</td></tr>
+</table>
+<div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · specs/006-despliegue-ci/quickstart.md (17-11) · PRD §6</p><p class="pg"></p></div>
+<aside>A. Ibacache · 0:50. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta de la PoC tuvo 10 muestras y no 20; la foto de 611 KB del iPhone 13 Pro se corrigió con la calidad (298 KB); la foto de producción revisada el 17-11-2026 no trae GPS. Completar las celdas "Por confirmar" con las mediciones de la sesión coordinadora antes de exponer; si alguna no se midió, decirlo así.</aside>
+</section>

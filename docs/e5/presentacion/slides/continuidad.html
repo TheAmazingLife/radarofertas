@@ -1,0 +1,23 @@
+<section id="continuidad" class="dense">
+<div class="head">
+<p class="eyebrow">Mantención y continuidad</p>
+<h2>Qué se necesita para que siga funcionando</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Operación rutinaria</p>
+<div class="row"><p class="k">Responsable después del semestre</p><p class="v"><span class="pc">Por confirmar</span> · supuesto del SRS: un mantenedor, ~2 h/semana</p></div>
+<div class="row"><p class="k">Releases</p><p class="v">Pull request main → production, que integra el dueño de la cuenta de Vercel</p></div>
+<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Egress y pausa de Supabase (R-13) · respaldo (R-14) · cola de moderación (R-15)</p></div>
+</div>
+<div class="card">
+<p class="lbl">Backlog priorizado por riesgo</p>
+<div class="row"><p class="k">1 · Purga y respaldo (009)</p><p class="v">Cumplir las 25 h y RPO ≤ 60 min</p></div>
+<div class="row"><p class="k">2 · Reportes y límites (008)</p><p class="v">Frenar spam y ofertas falsas</p></div>
+<div class="row"><p class="k">3 · Política de privacidad y filtros (010)</p><p class="v">Ley 21.719 vigente; RF-6, RF-8, RF-12</p></div>
+<div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 y §14.4 · specs/README.md · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
+<aside>M. Figueroa · 0:50. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Si 008 y 009 quedan integradas hoy, mover sus filas del backlog a "operación" y dejar la 010 primero. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" es la mitigación de R-10 declarada en el SRS, no una medición.</aside>
+</section>

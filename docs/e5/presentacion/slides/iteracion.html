@@ -1,0 +1,21 @@
+<section id="iteracion" class="alt dense">
+<div class="head">
+<p class="eyebrow">La iteración más significativa del semestre</p>
+<h2>Neon → Supabase reordenó el diseño</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Disparador y alternativas</p>
+<div class="row"><p class="k">Disparador (R-12)</p><p class="v">~111 CU-h/mes estimadas frente a 100 gratuitas en Neon: el servicio se caería a fin de mes</p></div>
+<div class="row"><p class="k">Alternativas</p><p class="v">Neon con mitigaciones · Neon de pago · VPS · Supabase Free, la única a US$ 0 sin recortar horas</p></div>
+</div>
+<div class="card">
+<p class="lbl">Efecto verificado y en cadena</p>
+<div class="row"><p class="k">Medido en la PoC</p><p class="v">Egress 0,64 GB/mes (13 % de la cuota) · primera respuesta p95 2,36 s</p></div>
+<div class="row"><p class="k">Lo que arrastró</p><p class="v">Respaldo propio solo de lo que persiste (ADR-007) · sin caché de borde (ADR-006) · R-12 cerrado, R-13 y R-14 nuevos</p></div>
+</div>
+</div>
+<div class="band"><p>Otras iteraciones: foto 250 → 500 KB por el JPEG de Safari (ADR-005) · aprobación previa (RF-15) · mapa sin cuenta (ADR-003)</p></div>
+<div class="footer"><p>Fuente: ADR-001, ADR-006, ADR-007 · PRD §15 (C-1 a C-3) · docs/poc/resultados.md</p><p class="pg"></p></div>
+<aside>A. Bustos · 0:50. Por qué es la más significativa: no cambió solo un proveedor, cambió qué cuota manda (de cómputo a egress), obligó a construir un respaldo propio y llevó a ADR-006 y ADR-007. Honestidad: el disparador fue una estimación sobre la cuota, no una medición fallida (ADR-001 lo declara); el efecto sí se midió en la PoC (19 y 22-10-2026). El egress es una proyección desde 5 respuestas, no tráfico real (P-6).</aside>
+</section>
