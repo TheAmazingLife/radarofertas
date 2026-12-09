@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RadarOfertas MVP · E5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#ddd}
+body{counter-reset:page;padding:24px 0}
+.frame{width:1920px;height:1080px;margin:0 auto;zoom:.5;position:relative;overflow:hidden;box-shadow:0 2px 12px #0003}
+.frame>section{position:absolute;inset:0;width:1920px;height:1080px}
+.notes{width:960px;margin:8px auto 32px;font:15px/1.45 Inter,Arial,sans-serif;color:#333}
+@media print{body{padding:0;background:#fff}.frame{zoom:1;box-shadow:none;page-break-after:always}.notes{display:none}@page{size:1920px 1080px;margin:0}}
+:root {
+  --bg: #FCF9F8;
+  --bg2: #F0EDED;
+  --ink: #1C1B1B;
+  --muted: #4A3632;
+  --red: #B12408;
+  --green: #006C49;
+  --line: #E3BEB7;
+  --card: #FFFFFF;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+
+section {
+  background: var(--bg);
+  padding: 96px 112px 136px;
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  counter-increment: page;
+}
+section.alt { background: var(--bg2); }
+
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-size: 28px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--red); }
+h2 { font-size: 80px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; color: var(--ink); }
+h3 { font-size: 44px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.15; color: var(--ink); }
+p { font-size: 32px; line-height: 1.35; color: var(--muted); }
+.note { font-size: 30px; color: var(--muted); }
+
+.footer {
+  position: absolute; left: 112px; bottom: 52px; width: 1696px;
+  display: flex; justify-content: space-between;
+}
+.footer p { font-size: 24px; color: var(--muted); }
+.footer .pg::after { content: counter(page); }
+
+/* Portada */
+section.cover { background: var(--ink); justify-content: center; gap: 36px; }
+.cover .eyebrow { color: #FFB4A5; font-size: 30px; }
+.cover h1 { font-size: 160px; font-weight: 800; letter-spacing: -6px; line-height: 1; color: var(--bg); }
+.cover .mvp { color: #FF7A5C; }
+.cover .sub { font-size: 56px; font-weight: 600; color: var(--bg); }
+.cover .q { font-size: 40px; color: #E5E2E1; }
+.cover .team { font-size: 34px; color: #E5E2E1; }
+.cover .bar { width: 200px; height: 10px; background: var(--red); }
+.cover .footer p { color: #E5E2E1; font-size: 28px; }
+
+/* Demo */
+section.demo { background: var(--red); justify-content: center; align-items: flex-start; gap: 40px; }
+.demo h1 { font-size: 300px; font-weight: 800; letter-spacing: -10px; line-height: 0.95; color: var(--bg); }
+.demo .flow { font-size: 52px; font-weight: 600; line-height: 1.25; color: var(--bg); }
+.demo .note { font-size: 36px; color: #FFDAD3; }
+.demo .footer p { color: #FFDAD3; }
+
+/* Tablas */
+table { font-size: 32px; color: var(--ink); width: 100%; }
+th { text-align: left; font-weight: 800; }
+td { padding: 16px 20px; }
+tr.hd { background: #FFDAD3; }
+section.alt tr.hd { background: #FFDAD3; }
+
+/* Tarjetas */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; flex: 1; }
+.cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 36px; }
+.grow { flex: 1; }
+.card {
+  background: var(--card); border: 2px solid var(--line); border-radius: 20px;
+  padding: 44px; display: flex; flex-direction: column; gap: 26px;
+}
+.card .lbl { font-size: 28px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--red); }
+.card p { font-size: 32px; }
+.row { display: flex; flex-direction: column; gap: 6px; }
+.row .k { font-size: 30px; font-weight: 800; color: var(--ink); }
+.row .v { font-size: 32px; color: var(--muted); }
+
+.dense .card { gap: 18px; padding: 36px; }
+.dense .card .v { font-size: 30px; }
+.dense .row .k { font-size: 28px; }
+
+.cols > .card { justify-content: space-between; }
+.xl .big { font-size: 200px; letter-spacing: -7px; }
+.xl3 .big { font-size: 170px; letter-spacing: -6px; }
+.xl3 td { padding: 22px 20px; }
+
+.big { font-size: 150px; font-weight: 800; letter-spacing: -5px; line-height: 1; color: var(--red); }
+.bigl { font-size: 32px; font-weight: 600; color: var(--muted); }
+
+.band {
+  background: var(--ink); border-radius: 20px; padding: 32px 44px;
+}
+.band p { font-size: 34px; color: var(--bg); }
+
+.statement { font-size: 72px; font-weight: 800; letter-spacing: -2px; line-height: 1.15; color: var(--ink); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.anim { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+
+/* E5 · marcas de pendiente */
+.pc { color: var(--red); font-weight: 600; }
+.ok { color: var(--green); font-weight: 600; }
+.k-ok { color: var(--green); }
+.flow4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.flow4 .card { gap: 14px; padding: 32px; }
+.flow4 .n { font-size: 72px; font-weight: 800; color: var(--red); line-height: 1; }
+.arch { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.arch .card { gap: 12px; padding: 30px; }
+.arch .card .v { font-size: 28px; }
+.legend { font-size: 26px; color: var(--muted); }
+td.w { font-weight: 800; color: var(--red); }
+</style></head><body>
+<div class="frame"><section id="portada" class="cover" data-transition="fade">
+<p class="eyebrow">Proyecto Informático · Universidad de Concepción</p>
+<div class="bar"></div>
+<h1>RadarOfertas <span class="mvp">MVP</span></h1>
+<p class="sub">E5 · Defensa final con demostración en vivo</p>
+<p class="q">Rebajas de góndola del Gran Concepción, en el mapa antes de que terminen</p>
+<p class="team">D. Soto · J. San Martín · A. Bustos · A. Ibacache · C. Figueroa · M. Figueroa</p>
+<div class="footer"><p>Ingeniería Civil Informática</p><p>Fecha de la defensa: por confirmar</p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:15. Saludar, nombrar al equipo y anunciar el orden: problema, por qué se diseñó así, demo en vivo, calidad y costos, cierre. No leer la lámina.</div><div class="frame"><section id="problema" class="dense">
+<div class="head">
+<p class="eyebrow">Problema</p>
+<h2>La rebaja existe, pero no llega a quien está cerca</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Qué pasa hoy</p>
+<div class="row"><p class="k">Síntoma</p><p class="v">Saldos y productos por vencer se rebajan por horas y no se publican en internet</p></div>
+<div class="row"><p class="k">Causa</p><p class="v">Asimetría informativa: la rebaja es transitoria y local, nadie la digitaliza</p></div>
+<div class="row"><p class="k">Cómo se hace hoy</p><p class="v">Boca a boca o grupos de WhatsApp y Facebook: sin ubicación, sin búsqueda, sin vencimiento</p></div>
+</div>
+<div class="card">
+<p class="lbl">Por qué importa</p>
+<div class="row"><p class="k">21,2 % del gasto del hogar</p><p class="v">es alimentos y bebidas en las capitales regionales (INE, IX EPF)</p></div>
+<div class="row"><p class="k">$21.699 de diferencia</p><p class="v">en una canasta de 37 productos según dónde se compre (SERNAC 2021, medido en la RM)</p></div>
+<div class="row"><p class="k">Lo que no sabemos</p><p class="v">Cuántas rebajas de Concepción quedan sin publicar: sigue como hipótesis</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: PRD §1.2 y §1.3 (EV-1, EV-2; EV-3 y EV-4 sin resultados) · SRS §2.3</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Contarlo como lo viviría un estudiante: la farmacia de la esquina rebaja un protector solar hasta las 20 h y quien pasa a las 21 h no se enteró. Las dos cifras son de fuentes públicas; la del SERNAC es de la Región Metropolitana, decirlo. Ser explícitos: la frecuencia de estas rebajas en Concepción (encuesta EV-3 y observación de 15 locales EV-4) no se midió; es la observación C1 de E1 que sigue abierta.</div><div class="frame"><section id="solucion" class="alt dense">
+<div class="head">
+<p class="eyebrow">Solución construida</p>
+<h2>Fotografiar, ubicar, aprobar y ver en el mapa</h2>
+</div>
+<div class="flow4">
+<div class="card"><p class="n">1</p><p class="lbl">Fotografía</p><p class="v">La foto se comprime y pierde el GPS en el teléfono, antes de subir</p></div>
+<div class="card"><p class="n">2</p><p class="lbl">Ubica</p><p class="v">El pin parte en la posición del teléfono y se ajusta a mano</p></div>
+<div class="card"><p class="n">3</p><p class="lbl">Aprueba</p><p class="v">La oferta nace pendiente; un moderador la aprueba o rechaza</p></div>
+<div class="card"><p class="n">4</p><p class="lbl">Encuentra</p><p class="v">Mapa y lista por cercanía, sin cuenta; ficha con ruta al local</p></div>
+</div>
+<div class="band"><p><b>Valor para quien compra:</b> ver una rebaja cercana mientras sigue vigente, sin crear cuenta. Cada oferta vive 24 h.</p></div>
+<div class="footer"><p>Fuente: PRD §1.1, §3.1 y §4.2 · RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Unir necesidad y solución: el problema es que la información no llega a quien está cerca y queda obsoleta; por eso hay mapa por cercanía y vencimiento de 24 h. La magnitud del valor en términos del usuario (el SRS §7.4 estima ~$9.200 al mes por hogar) es una hipótesis con dos supuestos sin medir: decirlo así si preguntan, no presentarlo como resultado. Ceder la palabra a Alonso Bustos.</div><div class="frame"><section id="restricciones">
+<div class="head">
+<p class="eyebrow">Fundamentación del diseño · requisitos y restricciones</p>
+<h2>Cuatro restricciones gobernaron el diseño</h2>
+</div>
+<table style="font-size:30px">
+<tr class="hd"><th style="width:22%">Restricción</th><th style="width:40%">Qué exige</th><th style="width:38%">Cómo se refleja en el diseño</th></tr>
+<tr><td>Costo</td><td>US$ 0 al mes en niveles gratuitos</td><td>Vercel Hobby, Supabase Free, R2; fotos fuera de la base</td></tr>
+<tr><td>Legal · Ley 21.719</td><td>Minimizar datos; rige desde el 01-12-2026</td><td>Cuenta con correo y hash Argon2id; EXIF borrado en el teléfono</td></tr>
+<tr><td>Usabilidad</td><td>Publicar con una mano en ≤ 30 s</td><td>PWA sin instalación; ubicación pedida sin toque extra</td></tr>
+<tr><td>Calendario</td><td>MVP en la semana 13, 10 h/semana por persona</td><td>Una sola base de código; línea de corte del 12-11</td></tr>
+</table>
+<div class="band"><p><b>RNF críticos:</b> foto ≤ 500 KB · 0 % GPS · mapa p95 ≤ 400 ms · primera respuesta ≤ 3 s · purga ≤ 25 h</p></div>
+<div class="footer"><p>Fuente: PRD §6 y §10 · SRS §2.6 · ADR-002 · AGENTS.md</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> A. Bustos · 0:30. Estas cuatro restricciones vienen del SRS §2.6 y explican casi todas las decisiones que siguen. Desde ADR-002 el costo se puntúa en la matriz en vez de excluir alternativas. Los RNF críticos de la banda se verán con sus valores medidos en la lámina de calidad.</div><div class="frame"><section id="matriz" class="alt">
+<div class="head">
+<p class="eyebrow">Fundamentación del diseño · alternativas y criterio</p>
+<h2>Cuatro arquitecturas distintas, una matriz ponderada</h2>
+</div>
+<table style="font-size:28px">
+<tr class="hd"><th style="width:32%">Alternativa</th><th>Costo 25</th><th>Fricción 25</th><th>Calendario 15</th><th>Datos 15</th><th>Mapa 10</th><th>Moderación 10</th><th>Total</th></tr>
+<tr><td><b>ALT-1 · PWA + API propia</b></td><td>5</td><td>4</td><td>3</td><td>5</td><td>4</td><td>5</td><td class="w">4,35</td></tr>
+<tr><td>ALT-4 · Monolito Django en Oracle Free</td><td>4</td><td>4</td><td>4</td><td>5</td><td>3</td><td>5</td><td>4,15</td></tr>
+<tr><td>ALT-2 · App nativa con Supabase</td><td>3</td><td>2</td><td>2</td><td>4</td><td>4</td><td>4</td><td>2,95</td></tr>
+<tr><td>ALT-3 · Bot de Telegram + uMap</td><td>4</td><td>2</td><td>4</td><td>1</td><td>2</td><td>3</td><td>2,75</td></tr>
+</table>
+<div class="cols">
+<div class="card"><p class="lbl">Sensibilidad</p><p class="v">Con ±10 puntos en cada peso, ALT-1 gana los 12 casos (margen mínimo 0,06)</p></div>
+<div class="card"><p class="lbl">Condición para reabrir</p><p class="v">Egress de la base sobre 2,5 GB/mes: gana ALT-4. La PoC midió 0,64 GB/mes</p></div>
+</div>
+<div class="footer"><p>Fuente: ADR-002 y ADR-004 (puntajes) · E2 L5, L6 · PRD §9.1 · docs/poc/resultados.md</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> A. Bustos · 0:50. Las cuatro alternativas difieren en arquitectura, no en lenguaje. Pesos de ADR-002: costo y fricción 25 % por ser la propuesta de valor y la restricción dura. ALT-4 queda como plan B. Honestidad: mover un punto el costo o la fricción de ALT-1 o ALT-4 sí cambia la ganadora; por eso la decisión quedó condicionada al egress medido, y el egress se midió.</div><div class="frame"><section id="iteracion" class="alt dense">
+<div class="head">
+<p class="eyebrow">La iteración más significativa del semestre</p>
+<h2>Neon → Supabase reordenó el diseño</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Disparador y alternativas</p>
+<div class="row"><p class="k">Disparador (R-12)</p><p class="v">~111 CU-h/mes estimadas frente a 100 gratuitas en Neon: el servicio se caería a fin de mes</p></div>
+<div class="row"><p class="k">Alternativas</p><p class="v">Neon con mitigaciones · Neon de pago · VPS · Supabase Free, la única a US$ 0 sin recortar horas</p></div>
+</div>
+<div class="card">
+<p class="lbl">Efecto verificado y en cadena</p>
+<div class="row"><p class="k">Medido en la PoC</p><p class="v">Egress 0,64 GB/mes (13 % de la cuota) · primera respuesta p95 2,36 s</p></div>
+<div class="row"><p class="k">Lo que arrastró</p><p class="v">Respaldo propio solo de lo que persiste (ADR-007) · sin caché de borde (ADR-006) · R-12 cerrado, R-13 y R-14 nuevos</p></div>
+</div>
+</div>
+<div class="band"><p>Otras iteraciones: foto 250 → 500 KB por el JPEG de Safari (ADR-005) · aprobación previa (RF-15) · mapa sin cuenta (ADR-003)</p></div>
+<div class="footer"><p>Fuente: ADR-001, ADR-006, ADR-007 · PRD §15 (C-1 a C-3) · docs/poc/resultados.md</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> A. Bustos · 0:50. Por qué es la más significativa: no cambió solo un proveedor, cambió qué cuota manda (de cómputo a egress), obligó a construir un respaldo propio y llevó a ADR-006 y ADR-007. Honestidad: el disparador fue una estimación sobre la cuota, no una medición fallida (ADR-001 lo declara); el efecto sí se midió en la PoC (19 y 22-10-2026). El egress es una proyección desde 5 respuestas, no tráfico real (P-6).</div><div class="frame"><section id="arquitectura" class="dense">
+<div class="head">
+<p class="eyebrow">Arquitectura · C4 nivel 2 (contenedores)</p>
+<h2>Cada contenedor responde a un RNF crítico</h2>
+</div>
+<div class="arch">
+<div class="card"><p class="lbl">PWA · React + Leaflet</p><p class="v">Comprime la foto y borra el EXIF (RNF-S-4); mapa agrupado y lista con Haversine</p></div>
+<div class="card"><p class="lbl">API · FastAPI en Vercel</p><p class="v">Sin estado; JWT, aprobación y consulta geográfica. La posición viaja en el cuerpo, no en la URL</p></div>
+<div class="card"><p class="lbl">PostgreSQL + PostGIS</p><p class="v">Supabase Free, São Paulo; geography con índice GiST; solo correo y hash</p></div>
+<div class="card"><p class="lbl">Cloudflare R2</p><p class="v">Fotos ≤ 500 KB con clave aleatoria; egress sin costo</p></div>
+<div class="card"><p class="lbl">GitHub Actions</p><p class="v">CI en cada cambio; purga cada 30 min y pg_dump horario (009)</p></div>
+<div class="card"><p class="lbl">Externos por URI</p><p class="v">Teselas OSM con CARTO de respaldo; ruta en Google Maps, Waze o Apple Maps</p></div>
+</div>
+<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: E2 L8 a L10 e informe E4, cap. 3.</p>
+<div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga; en producción esperan el release.</div><div class="frame"><section id="intercambios">
+<div class="head">
+<p class="eyebrow">Intercambios asumidos</p>
+<h2>Lo que sacrificamos, a cambio de qué y por qué</h2>
+</div>
+<table style="font-size:29px">
+<tr class="hd"><th style="width:28%">Se sacrificó</th><th style="width:30%">Para obtener</th><th style="width:18%">Por la restricción</th><th style="width:24%">Riesgo que deja</th></tr>
+<tr><td>App nativa: push y tiendas</td><td>Una base de código, sin instalar</td><td>Calendario</td><td>R-7 · cámara en Safari</td></tr>
+<tr><td>Respaldos administrados y SLA</td><td>Operación a US$ 0</td><td>Costo</td><td>R-13 · R-14</td></tr>
+<tr><td>Inmediatez: visible al aprobarse</td><td>Sin spam ni rostros en el mapa</td><td>Legal</td><td>R-15 · demora</td></tr>
+<tr><td>4 RF Must hasta el cierre (RF-9, 10, 11 y 13)</td><td>Flujo principal desplegado en E3</td><td>Calendario</td><td>Llegaron el 09-12, sin release</td></tr>
+</table>
+<div class="footer"><p>Fuente: PRD §12.1 (T1 a T3, E2 L11) · PRD §14.4 y §15 (C-17)</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y RF-9, RF-10, RF-11 y RF-13 quedaron para después. Se construyeron recién el 09-12-2026 (008 y 009, integradas a main), y el costo fue real: estuvieron fuera de E3 y al día de la defensa todavía no están en producción. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
+<h1>Demo</h1>
+<p class="flow">Ingresar → fotografiar → ubicar → publicar → aprobar como moderador → verla en el mapa → ficha y ruta al local</p>
+<p class="note">Datos sintéticos · producción si el release está hecho; si no, el entorno local con el seed, y se dice</p>
+<div class="footer"><p>RadarOfertas MVP · E5</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Si se usa el entorno local, decirlo al empezar: "producción todavía no tiene la 008 y la 009, así que mostramos el sistema completo en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
+<div class="head">
+<p class="eyebrow">Calidad · requisitos no funcionales</p>
+<h2>Cada RNF crítico, con su método y su valor</h2>
+</div>
+<table style="font-size:27px">
+<tr class="hd"><th style="width:23%">Requisito</th><th style="width:15%">Objetivo</th><th style="width:22%">Método</th><th style="width:25%">Valor obtenido</th><th style="width:15%">Veredicto</th></tr>
+<tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, 6 teléfonos</td><td>Máx. 354 KB</td><td>Cumple</td></tr>
+<tr><td>GPS en la foto (S-4)</td><td>0 %</td><td>exiftool y exifr</td><td>0 (PoC y 1 foto de producción)</td><td>Cumple</td></tr>
+<tr><td>Error de Haversine (CI-1)</td><td>≤ 0,5 %</td><td>Frente a PostGIS</td><td>Máx. 0,20 %</td><td>Cumple</td></tr>
+<tr><td>Primera respuesta (R-4)</td><td>≤ 3 s</td><td>20 tras 30 min</td><td>2,0 s (n = 1, 09-12)</td><td>No concluyente</td></tr>
+<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td>No medido</td><td>Sin verificar</td></tr>
+<tr><td>Accesibilidad (U-1)</td><td>≥ 0,90</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Cumple en portada</td></tr>
+<tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
+<tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
+<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; no corre en producción</td><td>Sin verificar en producción</td></tr>
+</table>
+<div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · 006 quickstart (17-11) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta en producción fue 2,0 s el 09-12-2026, pero con una sola solicitud y sin controlar los 30 min de inactividad, así que no es concluyente (la PoC dio p95 2,36 s con 10 muestras). La latencia del mapa no se midió: requiere k6 con 150 ofertas sintéticas. Accesibilidad 1,00 en Lighthouse, pero solo en la portada; el RNF pide las 4 vistas. Lighthouse móvil también dio Performance 0,78 y 0,90 en dos corridas (LCP 4,8 y 3,4 s): la varianza es alta y no hay meta de LCP en el PRD. Egress y despliegue siguen sin medición; si no se miden, decirlo.</div><div class="frame"><section id="pruebas" class="dense">
+<div class="head">
+<p class="eyebrow">Calidad · pruebas y validación</p>
+<h2>Pruebas en cada cambio, sin validación</h2>
+</div>
+<div class="cols3">
+<div class="card"><p class="big" style="font-size:120px">235</p><p class="bigl">pruebas de la API en el CI, 0 omitidas</p></div>
+<div class="card"><p class="big" style="font-size:120px">156</p><p class="bigl">pruebas de la PWA en el CI</p></div>
+<div class="card"><p class="big" style="font-size:120px">96 %</p><p class="bigl">cobertura de la API en el CI</p></div>
+</div>
+<div class="cols">
+<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">API: 96 % con integración. PWA: lógica 96–100 %, global 22,3 %</p></div>
+<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Solo el protocolo: 3 a 5 personas y SUS</p></div>
+</div>
+<div class="footer"><p>Fuente: CI de la 009, corrida 48232766195 (09-12-2026) · docs/e5/mediciones-2026-12-09.md · SRS Anexo B</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Cifras del CI de la rama de la 009, ya con la 008 integrada (corrida 48232766195 de GitHub Actions, 09-12-2026): API 235 pruebas aprobadas y 0 omitidas, con 96 % de cobertura (total de pytest-cov, integración contra PostGIS incluida); PWA 156 pruebas. La cobertura de la PWA es la medición local del 09-12-2026, anterior a la 008 y la 009: 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1, y 22,3 % global porque las pantallas .tsx no tienen pruebas. Un ejemplo de por qué sirven: en la 008, una prueba de reportes concurrentes falló en el CI con un interbloqueo real (DeadlockDetected); se corrigió con un solo UPDATE de la oferta y un bloqueo for no key update de la cuenta (specs/008, research). Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
+<div class="head">
+<p class="eyebrow">Costos</p>
+<h2>Costo estimado frente a ejecutado</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Estimado (SRS §9.3)</p>
+<div class="row"><p class="k">Horas del semestre</p><p class="v">960 h · $14.800.000 CLP valorizados ($15.000/h, sin fuente aún)</p></div>
+<div class="row"><p class="k">Infraestructura</p><p class="v">US$ 0 al mes en niveles gratuitos</p></div>
+<div class="row"><p class="k">Escenario de pago</p><p class="v">Supabase Pro US$ 25/mes si se sale del nivel gratuito</p></div>
+</div>
+<div class="card">
+<p class="lbl">Ejecutado</p>
+<div class="row"><p class="k">Horas del semestre</p><p class="v"><span class="pc">Por confirmar (bitácora)</span> · tramo E2–E3: 60 h de 180 h (−67 %)</p></div>
+<div class="row"><p class="k">Infraestructura</p><p class="v"><span class="pc">Por confirmar (paneles de facturación)</span> · objetivo US$ 0</p></div>
+<div class="row"><p class="k">Operación proyectada</p><p class="v">US$ 0 mientras el egress quede bajo 5 GB/mes (PoC: 0,64)</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: SRS §9.3 · PRD §10.1, §13.1 y §15 · E3 L10 · docs/poc/resultados.md</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El costo valorizado depende de un valor hora sin fuente (observación C7 de E1, P-7): decirlo. Las horas de la fase de diseño no se registraron. La desviación de E3 se explicó por el inicio tardío del desarrollo y se compensó con la línea de corte. Contrastar con el valor: el ahorro por hogar del SRS §7.4 (~$9.200 al mes) es hipótesis, no medición. Llenar las dos marcas con la bitácora y la captura de los paneles de Vercel, Supabase y Cloudflare.</div><div class="frame"><section id="continuidad" class="dense">
+<div class="head">
+<p class="eyebrow">Mantención y continuidad</p>
+<h2>Qué se necesita para que siga funcionando</h2>
+</div>
+<div class="cols">
+<div class="card">
+<p class="lbl">Operación rutinaria</p>
+<div class="row"><p class="k">Responsable después del semestre</p><p class="v"><span class="pc">Por confirmar</span> · supuesto del SRS: un mantenedor, ~2 h/semana</p></div>
+<div class="row"><p class="k">Releases</p><p class="v">Pull request main → production, que integra el dueño de la cuenta de Vercel</p></div>
+<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Minutos de Actions · egress y pausa de Supabase · respaldo · cola de moderación</p></div>
+</div>
+<div class="card">
+<p class="lbl">Backlog priorizado por riesgo</p>
+<div class="row"><p class="k">1 · Release de la 008 y la 009</p><p class="v">Migración 0004 y secretos; que la purga corra</p></div>
+<div class="row"><p class="k">2 · Política de privacidad</p><p class="v">Ley 21.719 vigente desde el 01-12-2026</p></div>
+<div class="row"><p class="k">3 · Filtros y búsqueda (010)</p><p class="v">RF-6, RF-8, RF-12</p></div>
+<div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
+</div>
+</div>
+<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 · specs/009 (research D6) · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta hasta que se integre el PR #24. "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado" class="alt dense">
+<div class="head">
+<p class="eyebrow">Cierre · estado de cada entregable</p>
+<h2>Lo entregado, sin eufemismos</h2>
+</div>
+<table style="font-size:26px">
+<tr class="hd"><th style="width:27%">Comprometido</th><th style="width:50%">Estado final</th><th style="width:23%">Evidencia</th></tr>
+<tr><td>12 RF Must del MVP</td><td><b>12 en main</b> (008 y 009 el 09-12). <b>Producción tiene 7:</b> el release está pendiente</td><td>PR #26, #28 · PRD §14.4</td></tr>
+<tr><td>Purga ≤ 25 h y respaldo</td><td>Cada 30 min y horario a R2, restauración probada en el CI. <b>No corren aún en producción</b></td><td>specs/009 · CI</td></tr>
+<tr><td>Validación con 3 a 5 usuarios</td><td><b>No ejecutada</b>; solo el protocolo</td><td>PRD §14.4</td></tr>
+<tr><td>Política de privacidad</td><td><b>Sin texto</b> ("Texto por redactar"), con la ley vigente</td><td>Privacidad.tsx</td></tr>
+<tr><td>Cobertura ≥ 75 %</td><td>API 96 % en el CI. PWA: lógica 96–100 %, global 22,3 %</td><td>CI · mediciones 09-12</td></tr>
+<tr><td>PWA instalable</td><td>En main desde el #30; <b>en producción no</b> hasta el release</td><td>Mediciones 09-12</td></tr>
+<tr><td>Informe final E4</td><td class="pc">Por confirmar (entrega del 10-12)</td><td>docs/e4/</td></tr>
+</table>
+<div class="footer"><p>Fuente: PRD §14.4 · specs/008 y 009 · CI de la 009 (09-12-2026) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. La 008 y la 009 se integraron a main el 09-12-2026 (merge 7798140). Decir con la misma claridad lo que sí y lo que no: los 12 RF Must están en main, pero producción sigue con 7 porque el release (migración 0004 y secretos de la purga y del respaldo) está pendiente; si se hace antes de la defensa, cambiar esa fila y la de la purga y decir desde cuándo corre. La purga a las 25 h no se ha observado en producción. La validación con usuarios y la política de privacidad siguen pendientes. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública hasta la purga (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
+<p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
+<div class="cols3">
+<div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz con datos y corrigió el límite de la foto</p></div>
+<div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: se recortó alcance y no hay datos de usuarios</p></div>
+<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin la purga en producción ni política de privacidad, no está listo para un piloto abierto bajo la Ley 21.719</p></div>
+</div>
+<p class="statement" style="font-size:56px">El flujo principal funciona en producción; lo que falta está escrito, priorizado y declarado.</p>
+<h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
+<div class="footer"><p>Fuente: PRD §14.2, §14.4 y §15 · docs/poc/resultados.md · E3 L10</p><p class="pg"></p></div>
+</section>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. Cuando la purga corra en producción, quitar "purga" de la tarjeta. Abrir a preguntas.</div>
+</body></html>
