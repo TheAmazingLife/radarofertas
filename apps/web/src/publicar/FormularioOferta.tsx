@@ -55,6 +55,8 @@ interface Props {
   onCambiarFoto: () => void
   onMoverPin: () => void
   onPublicada: () => void
+  /** La API rechazó con 403 (cuenta suspendida): Publicar relee la cuenta (008, P-33). */
+  onSuspendida?: () => void
 }
 
 const ERROR_GENERICO = 'Ocurrió un error. Inténtalo de nuevo.'
@@ -76,6 +78,7 @@ export function FormularioOferta({
   onCambiarFoto,
   onMoverPin,
   onPublicada,
+  onSuspendida,
 }: Props) {
   const { captura, descripcion, categoriaId } = borrador
   const miniatura = useMiniatura(captura.foto.archivo)
@@ -127,6 +130,7 @@ export function FormularioOferta({
       // Un 401 ya cerró la sesión: RequiereSesion lleva a /ingresar y el
       // borrador queda en memoria para el regreso (historia 3).
       setErrorApi(causa instanceof ErrorApi ? causa.message : ERROR_GENERICO)
+      if (causa instanceof ErrorApi && causa.codigo === 403) onSuspendida?.()
     } finally {
       setEnviando(false)
     }

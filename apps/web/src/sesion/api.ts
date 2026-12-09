@@ -9,6 +9,10 @@ export interface Cuenta {
   email: string
   rol: 'usuario' | 'moderador'
   estado: 'activo' | 'suspendido'
+  /** Advertencias de las últimas 24 h (especificación 008, P-33). */
+  advertencias?: number
+  /** Hasta cuándo rige la suspensión por advertencias; null si no hay. */
+  suspendida_hasta?: string | null
 }
 
 export interface SesionAbierta {

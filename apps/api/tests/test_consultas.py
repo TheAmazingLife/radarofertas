@@ -193,7 +193,93 @@ def test_rechaza_coordenadas_no_finitas(client, valor):
 
 
 def test_la_posicion_no_se_acepta_en_la_url(client):
-    # Solo existe el POST: un GET con la posición en la URL no se atiende.
+    # Solo existe el POST. Un GET con la posición en la URL no se lee: desde la
+    # 007, `/ofertas/cercanas` cae en la ruta del detalle y responde 404.
     respuesta = client.get("/ofertas/cercanas", params=PLAZA)
 
-    assert respuesta.status_code == 405
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "Esta oferta ya no está disponible."}
+
+
+# --- Detalle de una oferta (007, contracts/detalle.openapi.yaml) -------------
+
+
+CAMPOS_DETALLE = {
+    "id",
+    "descripcion",
+    "categoria",
+    "foto_url",
+    "created_at",
+    "expires_at",
+    "lat",
+    "lon",
+}
+
+
+def test_detalle_de_una_oferta_aprobada_y_vigente(client, sembrar):
+    oferta = sembrar(300, descripcion="Pan amasado 2x1")
+
+    respuesta = client.get(f"/ofertas/{oferta['id']}")
+
+    assert respuesta.status_code == 200
+    assert respuesta.headers["cache-control"] == "no-store"
+    cuerpo = respuesta.json()
+    assert set(cuerpo) == CAMPOS_DETALLE
+    assert cuerpo["id"] == oferta["id"]
+    assert cuerpo["descripcion"] == "Pan amasado 2x1"
+    assert cuerpo["categoria"] == {
+        "id": 5,
+        "nombre": "Farmacias y cuidado personal",
+        "icono_slug": "farmacia",
+    }
+    assert cuerpo["foto_url"] == fotos.url_publica(oferta["clave"])
+    assert cuerpo["lat"] == pytest.approx(PLAZA["lat"] + 300 * GRADOS_POR_METRO)
+    assert cuerpo["lon"] == pytest.approx(PLAZA["lon"])
+
+
+def test_el_detalle_no_trae_datos_de_la_cuenta(client, sembrar):
+    oferta = sembrar(300)
+
+    cuerpo = client.get(f"/ofertas/{oferta['id']}").json()
+
+    # RNF-S-1: ni la cuenta que publicó ni un campo con la clave interna. La
+    # foto se sirve por su dirección pública, que incluye la clave; cómo se
+    # protege esa dirección sigue abierto en P-9.
+    assert "user_id" not in cuerpo
+    assert "email" not in cuerpo
+    assert "imagen_key" not in cuerpo
+
+
+@pytest.mark.parametrize("estado", ["pendiente", "rechazada"])
+def test_una_oferta_no_aprobada_no_entrega_detalle(client, sembrar, estado):
+    oferta = sembrar(300, estado=estado)
+
+    respuesta = client.get(f"/ofertas/{oferta['id']}")
+
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "Esta oferta ya no está disponible."}
+
+
+def test_una_oferta_vencida_no_entrega_detalle(client, sembrar):
+    oferta = sembrar(300, vencida=True)
+
+    respuesta = client.get(f"/ofertas/{oferta['id']}")
+
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "Esta oferta ya no está disponible."}
+
+
+@pytest.mark.parametrize("oferta_id", ["no-es-un-uuid", "12345", "fotos"])
+def test_un_id_con_formato_invalido_recibe_404(client, oferta_id):
+    # No toca la base: el formato se descarta antes de consultar (research D4).
+    respuesta = client.get(f"/ofertas/{oferta_id}")
+
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "Esta oferta ya no está disponible."}
+
+
+def test_un_id_inexistente_recibe_el_mismo_404(client, bd):
+    respuesta = client.get("/ofertas/00000000-0000-0000-0000-000000000000")
+
+    assert respuesta.status_code == 404
+    assert respuesta.json() == {"detail": "Esta oferta ya no está disponible."}

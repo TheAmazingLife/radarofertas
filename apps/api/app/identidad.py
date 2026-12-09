@@ -8,6 +8,9 @@ Contrato en specs/001-cuentas-sesion/contracts/identidad.md.
 Las tres dependencias devuelven la cuenta leída de la base de datos en esa
 misma solicitud, nunca datos del token: así una suspensión o un cambio de rol
 rigen de inmediato aunque la sesión siga abierta (PRD §6.3).
+
+El `estado` es el efectivo (especificación 008, research D7): también vale
+'suspendido' mientras rija una suspensión de 7 días por advertencias (RF-13).
 """
 
 from typing import Literal
@@ -17,6 +20,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel
 
+from app.control_cuenta import estado_efectivo
 from app.db import conexion
 from app.seguridad import leer_token
 
@@ -49,12 +53,10 @@ def cuenta_actual(
     if cuenta_id is None:
         raise _sin_sesion()
     with conexion() as conn:
-        fila = conn.execute(
-            "select id, rol, estado from usuario where id = %s", (cuenta_id,)
-        ).fetchone()
+        fila = estado_efectivo(conn, cuenta_id)
     if fila is None:
         raise _sin_sesion()
-    return Cuenta(**fila)
+    return Cuenta(id=fila["id"], rol=fila["rol"], estado=fila["estado"])
 
 
 def cuenta_activa(cuenta: Cuenta = Depends(cuenta_actual)) -> Cuenta:

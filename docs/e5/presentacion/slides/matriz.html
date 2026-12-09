@@ -1,0 +1,19 @@
+<section id="matriz" class="alt">
+<div class="head">
+<p class="eyebrow">Fundamentación del diseño · alternativas y criterio</p>
+<h2>Cuatro arquitecturas distintas, una matriz ponderada</h2>
+</div>
+<table style="font-size:28px">
+<tr class="hd"><th style="width:32%">Alternativa</th><th>Costo 25</th><th>Fricción 25</th><th>Calendario 15</th><th>Datos 15</th><th>Mapa 10</th><th>Moderación 10</th><th>Total</th></tr>
+<tr><td><b>ALT-1 · PWA + API propia</b></td><td>5</td><td>4</td><td>3</td><td>5</td><td>4</td><td>5</td><td class="w">4,35</td></tr>
+<tr><td>ALT-4 · Monolito Django en Oracle Free</td><td>4</td><td>4</td><td>4</td><td>5</td><td>3</td><td>5</td><td>4,15</td></tr>
+<tr><td>ALT-2 · App nativa con Supabase</td><td>3</td><td>2</td><td>2</td><td>4</td><td>4</td><td>4</td><td>2,95</td></tr>
+<tr><td>ALT-3 · Bot de Telegram + uMap</td><td>4</td><td>2</td><td>4</td><td>1</td><td>2</td><td>3</td><td>2,75</td></tr>
+</table>
+<div class="cols">
+<div class="card"><p class="lbl">Sensibilidad</p><p class="v">Con ±10 puntos en cada peso, ALT-1 gana los 12 casos (margen mínimo 0,06)</p></div>
+<div class="card"><p class="lbl">Condición para reabrir</p><p class="v">Egress de la base sobre 2,5 GB/mes: gana ALT-4. La PoC midió 0,64 GB/mes</p></div>
+</div>
+<div class="footer"><p>Fuente: ADR-002 y ADR-004 (puntajes) · E2 L5, L6 · PRD §9.1 · docs/poc/resultados.md</p><p class="pg"></p></div>
+<aside>A. Bustos · 0:50. Las cuatro alternativas difieren en arquitectura, no en lenguaje. Pesos de ADR-002: costo y fricción 25 % por ser la propuesta de valor y la restricción dura. ALT-4 queda como plan B. Honestidad: mover un punto el costo o la fricción de ALT-1 o ALT-4 sí cambia la ganadora; por eso la decisión quedó condicionada al egress medido, y el egress se midió.</aside>
+</section>

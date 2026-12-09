@@ -161,3 +161,7 @@ def test_cliente_r2_usa_el_endpoint_y_las_sumas_cuando_se_requieren():
     assert cliente.meta.endpoint_url == "https://cuenta.r2.cloudflarestorage.com"
     assert cliente.meta.config.request_checksum_calculation == "when_required"
     assert cliente.meta.config.response_checksum_validation == "when_required"
+    # Tiempos acotados para la purga (specs/009-purga-respaldo).
+    assert cliente.meta.config.connect_timeout == 5
+    assert cliente.meta.config.read_timeout == 20
+    assert cliente.meta.config.retries["total_max_attempts"] == 2

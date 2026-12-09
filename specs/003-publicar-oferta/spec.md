@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada en E3; cierre parcial al 07-12-2026 (quedan T024 y T025)
 
 **Input**: User description: "Publicar oferta (RF-3 del PRD). Con la foto y el pin listos (002) y la sesión abierta (001), quien publica elige la categoría, escribe la descripción o el precio y publica. La oferta nace pendiente y espera la aprobación de un moderador (004)."
 
@@ -106,4 +106,4 @@ Si la sesión venció o la cuenta está suspendida, la publicación se rechaza c
 - El borrador sin conexión (RF-3 EX-3) es candidato a salir del MVP; aquí solo se garantiza que un reintento no pierde la foto ni el pin mientras la aplicación siga abierta.
 - Para la demostración de E3 hace falta un catálogo de categorías y un área de servicio; si P-24 y P-25 no se resuelven a tiempo, se usan valores provisionales marcados como tales. Así se hizo el 15-11-2026: el área de servicio es un rectángulo aproximado de Tomé a Lota y el catálogo es provisional (research.md D7 y D8).
 - "Descripción o precio" es un solo texto de 1 a 140 caracteres, como en el SRS (RF-3). Si el precio se guarda además como número queda a criterio del plan.
-- Cómo ve quien publica el estado de sus ofertas, y si se le informa un rechazo, es la pregunta P-33; no se construye aquí.
+- Cómo ve quien publica el estado de sus ofertas, y si se le informa un rechazo, es la pregunta P-33: cerrada el 07-12-2026 con un aviso en la app, sin vista "Mis ofertas" ni motivo de rechazo (PRD §13.5). No se construye aquí.

@@ -8,10 +8,10 @@ Lo que la 006 entrega al equipo (plan de desarrollo §5): qué variable necesita
 
 | Aplicación | Proyecto | Directorio raíz | Dirección |
 |---|---|---|---|
-| PWA | `radarofertas-web` | `apps/web` | `https://radarofertas-web.vercel.app` — **Por confirmar** al crearlo |
-| API | `radarofertas-api` | `apps/api` | `https://radarofertas-api.vercel.app` — **Por confirmar** al crearlo |
+| PWA | `radarofertas-web` | `apps/web` | `https://radarofertas-web.vercel.app` |
+| API | `radarofertas-api` | `apps/api` | `https://radarofertas-api.vercel.app` |
 
-Las direcciones definitivas se copian en `AGENTS.md` (FR-011) y en [despliegue.md](despliegue.md) en cuanto existan. El subdominio gratuito basta para E3; el dominio propio es un Could (PRD §4.3).
+Las dos direcciones responden desde el 17-11-2026 ([quickstart.md](../quickstart.md), registro) y están copiadas en `AGENTS.md` (FR-011). El subdominio gratuito basta para E3; el dominio propio es un Could (PRD §4.3).
 
 ## Matriz de variables
 
@@ -53,7 +53,7 @@ Ninguno todavía. El CI actual no necesita credenciales: usa la base del servici
 | Despliegues de preview | Desactivados | Desactivados | CORS no los admite (research D6) |
 | Rama de producción | `main` | `main` | RNF-P-3: integrar es publicar |
 
-**Por confirmar**: el nombre exacto de cada opción en el panel de Vercel y si el nivel Hobby permite desactivar los previews; se comprueba al crear los proyectos y se corrige esta tabla.
+Al crear los proyectos (17-11-2026, J. San Martín) quedaron desactivados los previews en los dos y activado el acceso a las variables de sistema en la API: el nivel Hobby permite ambas cosas. **Por confirmar**: el nombre exacto de cada opción en el panel de Vercel.
 
 ## Valores ya verificados (15-11-2026)
 

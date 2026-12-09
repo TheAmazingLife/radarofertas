@@ -33,6 +33,12 @@ Auditoría del PRD del 12-11-2026 (pregunta P-38): ADR-001 y RF-10 son incompati
 
 Al construir el job, que queda para después de E3 (PRD §14.2), se fijan el comando exacto y el procedimiento de restauración, y se cronometran contra el RTO. Una cosa queda abierta: si la copia lleva el esquema, o si se parte de las migraciones de `db/migrations/`. En el segundo caso, `categoria` ya viene cargada por la migración `0003`, y la restauración no debe duplicarla.
 
+### Respuesta al construir el job (09-12-2026, especificación 009, PR #28)
+
+- **La copia lleva solo datos** (`pg_dump --format=custom --data-only` de las tres tablas). Para restaurar se aplican las migraciones de `db/migrations/` en una base limpia, se vacían `usuario`, `evento_emisor` y `categoria` y se carga la copia con `pg_restore --data-only` (`db/respaldo/restaurar.sh`). El vaciado evita duplicar `categoria`. El esquema, la seguridad por filas y PostGIS ya están versionados en las migraciones (009 research D9).
+- **`pg_dump` y `pg_restore` 17 corren en Docker** (`postgres:17-alpine`) en vez de instalar `postgresql-client-17`, porque Supabase usa PostgreSQL 17 y `ubuntu-latest` trae el cliente 16 (009 research D9). Reemplaza en este punto lo que ADR-001 decía sobre `postgresql-client-17`.
+- **La retención de 7 días se calcula por el nombre del archivo**, que lleva la hora UTC (`radarofertas-AAAAMMDDTHHMMZ.dump`), no por `LastModified` (`db/respaldo/respaldar.sh`; 009 research D10). Se recomienda además la regla de ciclo de vida en el bucket.
+
 ## Consecuencias
 
 **Positivas**
@@ -58,9 +64,9 @@ Al construir el job, que queda para después de E3 (PRD §14.2), se fijan el com
 
 | Medición | Resultado | Veredicto |
 |---|---|---|
-| Contenido de una copia | — | *Pendiente* (después de E3) |
-| RTO medido | — | *Pendiente* (después de E3) |
-| Tamaño y duración de la copia | — | *Pendiente* (después de E3) |
+| Contenido de una copia | En el CI (paso "Respaldo y restauración" de `ci.yml`, 09-12-2026): con una oferta en la base de origen, la copia trajo solo `usuario`, `evento_emisor` y `categoria`. Restaurada desde las migraciones en una base nueva, quedaron 1, 1 y 7 filas y `oferta` vacía (009 quickstart §6). Falta `pg_restore --list` sobre una copia real de producción | Cumple en el CI |
+| RTO medido | **Por confirmar**. El script tardó 1 s en el CI sobre una base casi vacía y en la misma máquina: no sirve como RTO de producción | *Pendiente* hasta cargar los secretos (009, T026) |
+| Tamaño y duración de la copia | **Por confirmar** en producción. En el CI la copia pesó 2.176 bytes, sobre una base casi vacía | *Pendiente* (009, T026) |
 
 ## Documentos afectados
 
@@ -68,7 +74,7 @@ Al construir el job, que queda para después de E3 (PRD §14.2), se fijan el com
 |---|---|---|
 | ADR-001 | Campo Estado: lo que se respalda queda reemplazado por este ADR | Hecho (15-11-2026) |
 | PRD | RNF-D-2 (§6.2), retención (§8.4), P-38 en §13.3 y C-2 en el registro de cambios (§15) | Hecho (15-11-2026) |
-| Workflow de `pg_dump` (`.github/workflows/`) | Respaldar solo `usuario`, `evento_emisor` y `categoria` | Pendiente (después de E3) |
+| Workflow de `pg_dump` (`.github/workflows/purga-respaldo.yml`, `db/respaldo/`) | Respaldar solo `usuario`, `evento_emisor` y `categoria` | Hecho (PR #28) |
 
 ## Fuentes
 
@@ -76,3 +82,4 @@ Al construir el job, que queda para después de E3 (PRD §14.2), se fijan el com
 - PRD §13.2 (P-14 y P-38) y RF-10.
 - `AGENTS.md`, "Restricciones que no se negocian" (purga ≤ 25 h).
 - `db/migrations/0001_esquema_inicial.sql` (tablas) y `0003` (catálogo de categorías).
+- `specs/009-purga-respaldo/research.md`, D9 y D10, y `quickstart.md` §6.

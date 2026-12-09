@@ -8,6 +8,8 @@
 
 Este documento explica quién hace qué, en qué orden, qué archivos son de cada uno y cómo integrar sin pisarse. El qué construir está en el PRD (`docs/prd/PRD.md`) y en cada especificación (`specs/`); los comandos, en `AGENTS.md`.
 
+> **Actualización del 07-12-2026**: el estado de desarrollo al cierre, el alcance final y el backlog están en el PRD §14.4 y en `specs/README.md`. Este documento conserva el estado y las decisiones del 16-11-2026.
+
 ## 1. Estado al 16-11-2026
 
 Revisión hecha el lunes 16-11-2026 a las 14:30 sobre el repositorio (`main` en `cb29a1b`, las ramas remotas y los `tasks.md`). No se consultó GitHub: el estado del CI y de las revisiones de cada pull request está **por confirmar**.
@@ -161,7 +163,7 @@ Estos los toca más de una persona. Cada uno tiene su regla.
 | Archivo | Regla |
 |---|---|
 | `apps/web/src/App.tsx` | Cada especificación agrega **solo su ruta**, una línea. Rutas reservadas: `/publicar` (003, que incluye los pasos de 002), `/moderacion` (004), `/lista` (005). No se reordena ni se reformatea lo demás |
-| `apps/web/src/index.css` | No se edita. Cada carpeta trae su propio archivo `.css` y lo importa desde su componente |
+| `apps/web/src/tema.css` y `apps/web/src/ui/estilos.ts` | `tema.css` es la única hoja de estilos propia (ADR-008): las pantallas se escriben con utilidades de Tailwind en su componente y no se crean archivos `.css` por carpeta. Los tokens de diseño viven en `tema.css` y las clases que se repiten, en `ui/estilos.ts`. Si hace falta uno nuevo, se agrega sin cambiar los existentes y se avisa al equipo |
 | `apps/api/app/main.py` | No hace falta tocarlo: los cuatro routers ya están registrados |
 | `apps/api/app/config.py` y los `.env.example` | Se agrega la variable nueva al final, con su comentario. Se avisa al equipo, porque cada uno debe ponerla en su `.env` |
 | `apps/api/requirements.txt` y `apps/web/package.json` | Se agrega la dependencia en un pull request aparte y pequeño, que se integra de inmediato. Si `package-lock.json` da conflicto, no se resuelve a mano: se toma el de `main` y se corre `npm install` de nuevo |

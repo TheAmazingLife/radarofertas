@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft
+**Status**: Implementada en E3; cierre parcial al 07-12-2026 (quedan T001, T024, T025, T026 y T028)
 
 **Input**: User description: "Captura de foto y pin (RF-1 y RF-2 del PRD). Quien publica toma o elige una foto, que se comprime y se limpia de metadatos en su teléfono, y fija la ubicación del local con el GPS y ajuste manual del pin. Todo ocurre en el cliente; el resultado alimenta la publicación (003)."
 
