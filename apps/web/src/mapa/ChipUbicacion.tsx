@@ -31,7 +31,7 @@ export default function ChipUbicacion({ flotante = false }: Props) {
         onClick={() => setAbierto((valor) => !valor)}
       >
         <span
-          className={`inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full bg-tertiary-fixed px-3 text-label-md text-on-tertiary-fixed ring-1 ring-tertiary-fixed-dim group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary-container ${sombra}`}
+          className={`inline-flex h-9 min-w-0 items-center gap-1.5 rounded-full bg-tertiary-fixed px-3 text-label-md text-on-tertiary-fixed ring-1 ring-tertiary-fixed-dim group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary ${sombra}`}
         >
           <LocateOff aria-hidden="true" size={14} className="shrink-0" />
           <span className="truncate">Desde Plaza de la Independencia</span>

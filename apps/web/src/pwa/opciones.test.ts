@@ -49,6 +49,12 @@ describe('service worker', () => {
     }
   })
 
+  it('precachea las dos fuentes, para que los títulos funcionen sin conexión', () => {
+    const patrones = OPCIONES_PWA.workbox?.globPatterns ?? []
+    expect(patrones).toContain('assets/inter-latin-*.woff2')
+    expect(patrones).toContain('assets/bricolage-grotesque-latin-*.woff2')
+  })
+
   it('se actualiza solo y borra los precachés viejos', () => {
     expect(OPCIONES_PWA.registerType).toBe('autoUpdate')
     expect(OPCIONES_PWA.workbox?.skipWaiting).toBe(true)

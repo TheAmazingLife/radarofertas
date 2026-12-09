@@ -41,11 +41,13 @@ export const OPCIONES_PWA: Partial<VitePWAOptions> = {
   // Los íconos ya entran al precaché por globPatterns; así no van repetidos.
   includeManifestIcons: false,
   workbox: {
-    // Solo el shell de la aplicación: HTML, JS, CSS, íconos y la fuente
-    // (Inter, subconjuntos latin y latin-ext, que cubren el español).
+    // Solo el shell de la aplicación: HTML, JS, CSS, íconos y las fuentes
+    // (Inter para el texto y Bricolage Grotesque para los títulos, subconjuntos
+    // latin y latin-ext, que cubren el español).
     globPatterns: [
       '**/*.{html,js,css}',
       'assets/inter-latin-*.woff2',
+      'assets/bricolage-grotesque-latin-*.woff2',
       'favicon.svg',
       'iconos/*.png',
     ],

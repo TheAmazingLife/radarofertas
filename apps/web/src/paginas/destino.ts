@@ -9,12 +9,12 @@ const RUTAS_DE_CUENTA = new Set(['/ingresar', '/registro'])
 /**
  * La ruta guardada en `state.desde`, si es una ruta interna de la aplicación.
  * Se descartan las de ingreso y registro (no tiene sentido volver a ellas) y
- * las que empiezan con `//`, que el navegador leería como otro sitio.
+ * las que empiezan con `//` o `/\`, que el navegador leería como otro sitio.
  */
 export function leerDesde(state: unknown): string | null {
   if (typeof state !== 'object' || state === null) return null
   const desde = (state as { desde?: unknown }).desde
-  if (typeof desde !== 'string' || !desde.startsWith('/') || desde.startsWith('//')) return null
+  if (typeof desde !== 'string' || !desde.startsWith('/') || /^\/[/\\]/.test(desde)) return null
   const ruta = desde.split(/[?#]/)[0]
   return RUTAS_DE_CUENTA.has(ruta) ? null : desde
 }

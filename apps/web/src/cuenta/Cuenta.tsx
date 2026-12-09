@@ -38,7 +38,7 @@ import {
   SOBRETITULO,
   TARJETA,
 } from '../ui/estilos'
-import { ContrasenaIncorrecta, eliminarCuenta } from './baja'
+import { eliminarCuenta, esSesionInvalida } from './baja'
 
 const FILA =
   'flex min-h-14 items-center gap-3 px-4 text-body-lg text-on-surface transition hover:bg-surface-container-low'
@@ -227,11 +227,7 @@ function EliminarCuenta({
       await eliminarCuenta(password)
       onEliminada()
     } catch (causa) {
-      if (
-        causa instanceof ErrorApi &&
-        causa.codigo === 401 &&
-        !(causa instanceof ContrasenaIncorrecta)
-      ) {
+      if (esSesionInvalida(causa)) {
         onSesionInvalida()
         return
       }

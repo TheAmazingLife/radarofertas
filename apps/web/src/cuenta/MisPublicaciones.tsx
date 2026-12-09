@@ -4,7 +4,7 @@
 
 import { Clock, EyeOff, Hourglass, Plus, RefreshCw, Store, XCircle } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { formatearTiempoRestante, formatearTiempoTranscurrido } from '../mapa/formato'
 import { ErrorApi } from '../sesion/api'
@@ -57,7 +57,7 @@ const VENCIDA = {
 const VACIA: Record<Pestana, string> = {
   revision: 'No tienes ofertas esperando revisión.',
   publicadas: 'No tienes ofertas en el mapa ahora.',
-  no_publicadas: 'Ninguna de tus ofertas fue rechazada ni ocultada.',
+  no_publicadas: 'Ninguna de tus ofertas fue rechazada, ocultada ni venció.',
 }
 
 export default function MisPublicaciones() {
@@ -66,19 +66,24 @@ export default function MisPublicaciones() {
   const [error, setError] = useState<string | null>(null)
   const [cargando, setCargando] = useState(true)
   const [pestana, setPestana] = useState<Pestana | null>(null)
+  // Número de la última carga: si dos responden en desorden, se descarta la vieja.
+  const ultimaCarga = useRef(0)
 
   const cargar = useCallback(async () => {
+    const numero = ++ultimaCarga.current
     setCargando(true)
     setError(null)
     try {
       const recibidas = await obtenerMisOfertas()
+      if (numero !== ultimaCarga.current) return
       setOfertas(recibidas)
       // La primera vez se abre en la pestaña que tiene algo.
       setPestana((actual) => actual ?? pestanaInicial(recibidas))
     } catch (causa) {
+      if (numero !== ultimaCarga.current) return
       setError(causa instanceof ErrorApi ? causa.message : ERROR_GENERICO)
     } finally {
-      setCargando(false)
+      if (numero === ultimaCarga.current) setCargando(false)
     }
   }, [])
 
@@ -156,6 +161,12 @@ export default function MisPublicaciones() {
       </div>
 
       <div id={`${ids}-panel`} role="tabpanel" aria-labelledby={`${ids}-tab-${activa}`}>
+        {error && ofertas !== null && (
+          // Falló una recarga: se avisa y se siguen mostrando los datos anteriores.
+          <p className={`${ERROR} mb-space-sm`} role="alert">
+            {error}
+          </p>
+        )}
         {error && ofertas === null ? (
           <div className="flex flex-col gap-space-sm">
             <p className={ERROR} role="alert">

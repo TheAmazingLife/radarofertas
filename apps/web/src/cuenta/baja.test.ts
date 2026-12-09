@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { borrarToken, guardarToken, leerToken } from '../sesion/almacen'
 import { ErrorApi } from '../sesion/api'
-import { ContrasenaIncorrecta, eliminarCuenta } from './baja'
+import { ContrasenaIncorrecta, eliminarCuenta, esSesionInvalida } from './baja'
 
 describe('eliminarCuenta', () => {
   const fetchFalso = vi.fn<typeof fetch>()
@@ -70,5 +70,18 @@ describe('eliminarCuenta', () => {
 
     await expect(eliminarCuenta('x')).rejects.toMatchObject({ codigo: 401 })
     expect(fetchFalso).not.toHaveBeenCalled()
+  })
+})
+
+describe('esSesionInvalida', () => {
+  it('cierra la sesión solo ante el 401 que no es por contraseña', () => {
+    expect(esSesionInvalida(new ErrorApi(401, 'Inicia sesión para continuar.'))).toBe(true)
+    expect(esSesionInvalida(new ContrasenaIncorrecta())).toBe(false)
+  })
+
+  it('los demás errores no cierran la sesión', () => {
+    expect(esSesionInvalida(new ErrorApi(503, 'No podemos eliminar tu cuenta.'))).toBe(false)
+    expect(esSesionInvalida(new ErrorApi(0, 'Sin conexión.'))).toBe(false)
+    expect(esSesionInvalida(new Error('otro'))).toBe(false)
   })
 })

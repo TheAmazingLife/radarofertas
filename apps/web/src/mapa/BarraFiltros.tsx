@@ -11,7 +11,7 @@ const BOTON_CHIP =
   'group flex min-h-12 shrink-0 cursor-pointer items-center outline-none'
 
 const CHIP =
-  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-label-lg transition duration-150 group-active:scale-[0.96] group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary-container'
+  'inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-label-lg transition duration-150 group-active:scale-[0.96] group-focus-visible:outline-3 group-focus-visible:outline-offset-2 group-focus-visible:outline-primary'
 
 const CHIP_ACTIVO = 'bg-primary text-on-primary'
 const CHIP_INACTIVO = 'bg-surface-container-lowest text-on-surface ring-1 ring-outline-variant'
@@ -31,12 +31,20 @@ export default function BarraFiltros({ ofertas, flotante = false }: Props) {
   const { radioKm, categoria, elegirRadio, elegirCategoria } = useFiltros()
   const [radioAbierto, setRadioAbierto] = useState(false)
   const contenedor = useRef<HTMLDivElement>(null)
+  const botonRadio = useRef<HTMLButtonElement>(null)
   const idPanel = useId()
 
   const categorias = useMemo(
     () => categoriasPresentes(ofertas, categoria),
     [ofertas, categoria],
   )
+
+  // Al cerrar con el teclado o eligiendo, el foco vuelve al botón del radio
+  // (si no, cae en <body> y quien navega con teclado pierde su lugar).
+  const cerrarRadio = () => {
+    setRadioAbierto(false)
+    botonRadio.current?.focus()
+  }
 
   // El selector de radio se cierra con Escape o al tocar fuera de él.
   useEffect(() => {
@@ -45,7 +53,10 @@ export default function BarraFiltros({ ofertas, flotante = false }: Props) {
       if (!contenedor.current?.contains(evento.target as Node)) setRadioAbierto(false)
     }
     const alTeclear = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setRadioAbierto(false)
+      if (evento.key === 'Escape') {
+        setRadioAbierto(false)
+        botonRadio.current?.focus()
+      }
     }
     document.addEventListener('pointerdown', alTocar)
     document.addEventListener('keydown', alTeclear)
@@ -71,9 +82,9 @@ export default function BarraFiltros({ ofertas, flotante = false }: Props) {
         aria-label="Filtros de ofertas"
       >
         <button
+          ref={botonRadio}
           className={BOTON_CHIP}
           type="button"
-          aria-haspopup="true"
           aria-expanded={radioAbierto}
           aria-controls={idPanel}
           aria-label={`Radio de búsqueda: ${radioKm} km. Cambiar`}
@@ -147,7 +158,7 @@ export default function BarraFiltros({ ofertas, flotante = false }: Props) {
                   aria-pressed={activo}
                   onClick={() => {
                     elegirRadio(opcion)
-                    setRadioAbierto(false)
+                    cerrarRadio()
                   }}
                 >
                   <span className="flex items-center gap-0.5">

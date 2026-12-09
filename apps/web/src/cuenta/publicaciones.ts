@@ -74,10 +74,14 @@ export const PESTANAS: { valor: Pestana; texto: string }[] = [
   { valor: 'no_publicadas', texto: 'No visibles' },
 ]
 
-/** Una aprobada vencida (aún no purgada) ya no está en el mapa: va a "No visibles". */
+/**
+ * Una vencida (aún no purgada) ya no se puede mostrar: va a "No visibles",
+ * esté aprobada o se haya quedado pendiente sin revisar.
+ */
 export function pestanaDe({ estado, vigente }: Pick<MiOferta, 'estado' | 'vigente'>): Pestana {
+  if (!vigente) return 'no_publicadas'
   if (estado === 'pendiente') return 'revision'
-  if (estado === 'aprobada' && vigente) return 'publicadas'
+  if (estado === 'aprobada') return 'publicadas'
   return 'no_publicadas'
 }
 

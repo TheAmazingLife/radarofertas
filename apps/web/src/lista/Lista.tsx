@@ -70,7 +70,7 @@ export default function Lista() {
               className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-on-surface-variant"
             />
             <input
-              className="min-h-12 w-full rounded-full border border-outline-variant bg-surface-container-lowest py-3 pl-12 pr-12 text-body-lg text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-3 focus:outline-primary-container [&::-webkit-search-cancel-button]:hidden"
+              className="min-h-12 w-full rounded-full border border-outline-variant bg-surface-container-lowest py-3 pl-12 pr-12 text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-3 focus:outline-primary [&::-webkit-search-cancel-button]:hidden"
               type="search"
               inputMode="search"
               enterKeyHint="search"
@@ -184,7 +184,7 @@ export default function Lista() {
         )}
 
         {!esperando && !error && visibles.length > 0 && (
-          <div className="mt-space-sm flex flex-col items-center gap-space-sm rounded-3xl bg-primary p-space-lg text-center text-on-primary">
+          <div className="foco-oscuro mt-space-sm flex flex-col items-center gap-space-sm rounded-3xl bg-primary p-space-lg text-center text-on-primary">
             <p className="font-display text-headline-sm text-white">¿Viste una rebaja cerca?</p>
             <p className="text-body-md text-on-primary/80">
               Publícala para que otras personas la encuentren.

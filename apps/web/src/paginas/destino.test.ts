@@ -19,6 +19,7 @@ describe('leerDesde', () => {
     [{ desde: 42 }],
     [{ desde: 'https://otro.sitio' }],
     [{ desde: '//otro.sitio/ruta' }],
+    [{ desde: '/\\otro.sitio' }],
     [{ desde: '/ingresar' }],
     [{ desde: '/registro' }],
     [{ desde: '/registro?x=1' }],

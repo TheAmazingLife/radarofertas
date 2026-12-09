@@ -18,7 +18,7 @@ export default function Encabezado() {
   const hayAnterior = (window.history.state as { idx?: number } | null)?.idx
 
   return (
-    <header className="z-10 flex min-h-14 shrink-0 items-center justify-between gap-space-sm bg-primary px-gutter-sm pt-[env(safe-area-inset-top)] text-on-primary">
+    <header className="foco-oscuro z-10 flex min-h-14 shrink-0 items-center justify-between gap-space-sm bg-primary px-gutter-sm pt-[env(safe-area-inset-top)] text-on-primary">
       <div className="flex min-w-0 items-center gap-space-xs">
         {!esPestana(pathname) && (
           <button

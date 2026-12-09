@@ -60,3 +60,12 @@ async function detalle(respuesta: Response): Promise<string> {
   }
   return ERROR_GENERICO
 }
+
+/**
+ * Si el error de la baja significa que la sesión ya no sirve. Solo el 401 que
+ * no es por contraseña cierra la sesión: con la contraseña equivocada se
+ * conserva para que la persona lo intente de nuevo.
+ */
+export function esSesionInvalida(causa: unknown): boolean {
+  return causa instanceof ErrorApi && causa.codigo === 401 && !(causa instanceof ContrasenaIncorrecta)
+}

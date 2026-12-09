@@ -51,6 +51,7 @@ describe('mis publicaciones', () => {
 
   it('una aprobada vencida sale del mapa y va a No visibles', () => {
     expect(pestanaDe({ estado: 'aprobada', vigente: false })).toBe('no_publicadas')
+    expect(pestanaDe({ estado: 'pendiente', vigente: false })).toBe('no_publicadas')
   })
 
   it('cuenta por pestaña y abre en la primera con ofertas', () => {

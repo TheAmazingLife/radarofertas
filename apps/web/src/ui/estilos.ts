@@ -51,7 +51,7 @@ export const CAMPO = 'flex flex-col gap-1.5 text-label-lg text-on-surface-varian
 
 /** Campo de texto. Letra de 16 px: con menos, Safari iOS acerca la página. */
 export const CONTROL =
-  'min-h-12 w-full rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-lg text-on-surface placeholder:text-on-surface-variant/70 focus:border-primary focus:outline-3 focus:outline-primary-container aria-invalid:border-error'
+  'min-h-12 w-full rounded-2xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-body-lg text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-3 focus:outline-primary aria-invalid:border-error'
 
 export const AVISO =
   'rounded-2xl bg-surface-container-low px-4 py-3 text-body-md text-on-surface-variant'

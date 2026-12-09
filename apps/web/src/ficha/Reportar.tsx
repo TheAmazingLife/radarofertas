@@ -21,7 +21,7 @@ const HOJA =
   'fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-t-[1.75rem] bg-surface-container-lowest p-0 text-on-surface shadow-[0_-12px_40px_-12px_rgba(15,29,20,0.35)] transition-transform duration-200 ease-out starting:translate-y-full backdrop:bg-primary/55'
 
 const OPCION =
-  'flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl bg-surface-container-low px-4 text-body-lg font-medium text-on-surface ring-1 ring-transparent transition has-checked:bg-primary-fixed has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-3 has-focus-visible:outline-primary-container'
+  'flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl bg-surface-container-low px-4 text-body-lg font-medium text-on-surface ring-1 ring-transparent transition has-checked:bg-primary-fixed has-checked:ring-2 has-checked:ring-primary has-focus-visible:outline-3 has-focus-visible:outline-primary'
 
 interface Props {
   ofertaId: string

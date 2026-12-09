@@ -6,6 +6,7 @@ import { useSesion } from '../sesion/SesionContext'
 import { BOTON_PRIMARIO, CAMPO, CONTROL, ENLACE, ERROR, FORMULARIO, PAGINA } from '../ui/estilos'
 import Bienvenida from './Bienvenida'
 import CampoContrasena from './CampoContrasena'
+import { DESDE_REGISTRO } from './PaginaLegal'
 import { conservarDesde, leerDesde, textoContexto } from './destino'
 
 const LARGO_MINIMO = 8
@@ -18,6 +19,8 @@ export default function Registro() {
   // Al terminar vuelve a la pantalla de la que venía, igual que al ingresar.
   const desde = leerDesde(ubicacion.state)
   const estado = conservarDesde(desde)
+  // Para que términos y privacidad ofrezcan volver aquí.
+  const estadoLegal = { ...estado, [DESDE_REGISTRO]: true }
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -96,11 +99,11 @@ export default function Registro() {
           />
           <span>
             Acepto los{' '}
-            <Link className={ENLACE} to="/terminos" state={estado}>
+            <Link className={ENLACE} to="/terminos" state={estadoLegal}>
               términos
             </Link>{' '}
             y la{' '}
-            <Link className={ENLACE} to="/privacidad" state={estado}>
+            <Link className={ENLACE} to="/privacidad" state={estadoLegal}>
               política de privacidad
             </Link>
             .
