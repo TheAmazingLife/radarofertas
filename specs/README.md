@@ -19,6 +19,7 @@ Revisión sobre `main` en `7bd6ddb`, los `tasks.md` y los pull requests #22, #23
 | 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Implementada e integrada el 09-12-2026 (PR #28); falta cargar secretos y validar en producción | 23/26 |
 | 010 | [Filtros, confirmaciones y búsqueda](010-should-sprint-3/spec.md) | RF-6, RF-8, RF-12 | RF-8 planificada, implementada e integrada (PR #38, 09-12-2026); falta T008, el recorrido en navegador. RF-6 y RF-12 fuera de su plan: los construye en el cliente el rediseño de ADR-010, en otra rama | 7/8 (solo RF-8) |
 | 011 | [Baja voluntaria de cuenta](011-baja-cuenta/spec.md) | RF-14; PRD §8.4 y §11 | Implementada e integrada (PR #39, 09-12-2026); sin migración | Ver su `tasks.md` |
+| 012 | [Mis publicaciones (API)](012-mis-publicaciones/spec.md) | RF-3, RF-13; reabre P-33 (09-12-2026) | Implementada e integrada (PR #40, 09-12-2026); solo la API, sin migración. La pantalla es del rediseño (ADR-010) | Ver su `tasks.md` |
 
 Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y mediciones que no se ejecutaron antes de la entrega del 10-12-2026. **No se marcan como hechas sin evidencia** (constitución V; enunciado §9.2). El detalle de lo que queda, por especificación:
 

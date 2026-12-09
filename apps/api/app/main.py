@@ -12,6 +12,7 @@ from app.routers import (
     confirmaciones,
     consultas,
     cuenta,
+    mis_ofertas,
     moderacion,
     ofertas,
     purga,
@@ -39,6 +40,7 @@ app.include_router(reportes.router)
 app.include_router(reportes.router_moderacion)
 app.include_router(confirmaciones.router)
 app.include_router(purga.router)
+app.include_router(mis_ofertas.router)
 
 
 @app.get("/health")

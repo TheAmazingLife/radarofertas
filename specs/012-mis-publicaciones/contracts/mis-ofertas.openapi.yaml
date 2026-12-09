@@ -1,0 +1,61 @@
+openapi: 3.1.0
+info:
+  title: RadarOfertas · mis publicaciones (especificación 012)
+  version: 0.1.0
+  description: |
+    Ofertas de la cuenta de la sesión, en cualquier estado, creadas hace menos
+    de 25 h. Decisiones en ../research.md. Los `detail` de error son texto
+    listo para mostrar (003 D11). Ninguna respuesta identifica a otras cuentas
+    (constitución II).
+paths:
+  /cuenta/ofertas:
+    get:
+      summary: Mis publicaciones, de la más reciente a la más antigua
+      description: |
+        Acepta cuentas suspendidas (research D3). Máximo 100 ofertas
+        (research D5). Una oferta vencida que la purga todavía no borró viene
+        con `vigente: false`.
+      security: [{ bearer: [] }]
+      responses:
+        "200":
+          description: Lista, posiblemente vacía
+          headers:
+            Cache-Control: { schema: { type: string, const: no-store } }
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 100
+                items: { $ref: "#/components/schemas/MiOferta" }
+        "401": { description: "Inicia sesión para continuar. (sin sesión, token no válido o cuenta inexistente)" }
+        "503": { description: "No pudimos cargar tus publicaciones. Inténtalo de nuevo." }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer }
+  schemas:
+    MiOferta:
+      type: object
+      additionalProperties: false
+      required: [id, descripcion, categoria, foto_url, lat, lon, estado, en_revision, vigente, created_at, expires_at]
+      properties:
+        id: { type: string, format: uuid }
+        descripcion: { type: string, description: Descripción o precio en un solo texto (RF-3; 003 D12) }
+        categoria:
+          type: object
+          required: [id, nombre, icono_slug]
+          properties:
+            id: { type: integer }
+            nombre: { type: string }
+            icono_slug: { type: string }
+        foto_url: { type: string, description: URL pública de la foto (FOTOS_URL_BASE) }
+        lat: { type: number }
+        lon: { type: number }
+        estado: { type: string, enum: [pendiente, aprobada, rechazada, oculta] }
+        en_revision:
+          type: boolean
+          description: Oculta por contenido inapropiado y a la espera de un moderador (P-34)
+        vigente:
+          type: boolean
+          description: expires_at > now() según la base (research D6)
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
