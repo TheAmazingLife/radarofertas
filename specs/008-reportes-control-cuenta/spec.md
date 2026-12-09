@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-07
 
-**Status**: Backlog — no planificada
+**Status**: Implementada en el PR #26 (09-12-2026); recorrido en navegador **por confirmar**
 
 **Input**: User description: "Reporte y ocultamiento (RF-9), límite de publicaciones por cuenta (RF-11) y advertencias con suspensión (RF-13) del PRD. Un usuario con cuenta reporta ofertas; las ofertas con tres reportes independientes dejan de mostrarse; cada cuenta tiene un tope de publicaciones y puede ser suspendida por acumular advertencias."
 
