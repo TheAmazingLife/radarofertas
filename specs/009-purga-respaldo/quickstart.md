@@ -62,7 +62,7 @@ time DATABASE_URL=postgresql://radar:radar@localhost:5432/restaurada db/respaldo
 
 ## 5. Restauración (procedimiento de emergencia)
 
-1. Crear una base limpia (proyecto nuevo de Supabase o la misma base vaciada).
+1. Crear una base limpia: un proyecto nuevo de Supabase o una base sin esquema. `restaurar.sh` se niega a correr si la base ya tiene la tabla `usuario`: no restaura encima del esquema existente. Para reutilizar la misma base, hay que vaciarla antes (borrar el esquema `public` y recrearlo), sabiendo que eso borra también las ofertas vigentes.
 2. Descargar la copia más reciente: `aws s3 cp s3://$R2_RESPALDO_BUCKET/respaldos/<copia>.dump . --endpoint-url $R2_RESPALDO_ENDPOINT`.
 3. `DATABASE_URL=<cadena en modo sesión de la base nueva> db/respaldo/restaurar.sh <copia>.dump`: aplica `db/migrations/`, vacía `usuario`, `evento_emisor` y `categoria` y carga los datos.
 4. Apuntar `DATABASE_URL` de la API a la base nueva y redesplegar.

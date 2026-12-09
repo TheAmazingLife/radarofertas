@@ -63,7 +63,8 @@ components:
   schemas:
     Resultado:
       type: object
-      required: [ofertas, fotos, fotos_fallidas, huerfanas, eventos, quedan, alerta]
+      required:
+        [ofertas, fotos, fotos_fallidas, huerfanas, eventos, quedan, alerta, huerfanas_error]
       properties:
         ofertas:
           type: integer
@@ -85,4 +86,9 @@ components:
           description: Ofertas vencidas que siguen en la base al terminar
         alerta:
           type: boolean
-          description: Alguna oferta sigue en la base más de 60 min después de vencer
+          description: Alguna oferta sigue en la base más de 40 min después de vencer
+        huerfanas_error:
+          type: boolean
+          description: >
+            El barrido de huérfanas falló (por ejemplo, el token de R2 no puede
+            listar el bucket). El workflow lo muestra como advertencia.

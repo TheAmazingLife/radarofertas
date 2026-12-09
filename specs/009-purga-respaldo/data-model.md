@@ -24,7 +24,8 @@ Nunca se toca: `usuario`, `categoria`, ni ofertas vigentes (SC-002).
 | `huerfanas` | entero | Fotos huérfanas borradas |
 | `eventos` | entero | Filas de `evento_emisor` borradas |
 | `quedan` | entero | Ofertas vencidas que siguen en la base al terminar (por fallos o por el tope del lote) |
-| `alerta` | booleano | Alguna oferta sigue en la base más de 60 min después de vencer (research D8) |
+| `alerta` | booleano | Alguna oferta sigue en la base más de 40 min después de vencer (research D8) |
+| `huerfanas_error` | booleano | El barrido de huérfanas falló (por ejemplo, el token no puede listar el bucket) |
 
 Sin datos personales: solo conteos (FR-014).
 

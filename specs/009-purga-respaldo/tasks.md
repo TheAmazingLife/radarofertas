@@ -79,7 +79,7 @@ API en `apps/api/app/`; pruebas en `apps/api/tests/test_purga.py`; scripts en `d
 
 ## Phase 5: User Story 3 - Fallas y reintentos (Priority: P2)
 
-**Goal**: una foto que no se pudo borrar se reintenta en la siguiente ejecución; si la oferta sigue 60 min después de vencer, hay alerta; cualquier fallo hace fallar el job.
+**Goal**: una foto que no se pudo borrar se reintenta en la siguiente ejecución; si la oferta sigue 40 min después de vencer, hay alerta; cualquier fallo hace fallar el job.
 
 **Independent Test**: con un almacén que falla, la oferta queda; al volver R2, la siguiente purga la borra; con una oferta vencida hace 61 min que no se puede borrar, `alerta = true`.
 

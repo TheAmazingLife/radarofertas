@@ -18,7 +18,7 @@ El esquema no va en la copia: sale de `db/migrations/` (research D9).
 
 - Bucket privado de R2, distinto del bucket público de fotos (`specs/006-despliegue-ci/research.md`).
 - Clave: `respaldos/radarofertas-AAAAMMDDTHHMMZ.dump` (UTC). El orden alfabético es el orden temporal.
-- Retención: tras cada subida se borran las copias con `LastModified` de más de 7 días. Con una por hora quedan 168.
+- Retención: tras cada subida se borran las copias cuyo **nombre** es anterior al de hace 7 días (`radarofertas-AAAAMMDDTHHMMZ.dump` calculado con la hora UTC de hace 7 días). Se compara el nombre, no `LastModified`: la hora va en el nombre y así no depende de cómo la CLI de AWS formatea las fechas. Con una por hora quedan 168. Todo lo que esté bajo `respaldos/` entra en la comparación: un archivo con otro nombre puede borrarse o quedarse para siempre según su orden alfabético, así que no se sube nada más a ese prefijo.
 
 ## Cómo se produce y cómo se restaura
 
