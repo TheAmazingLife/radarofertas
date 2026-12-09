@@ -94,7 +94,7 @@ API en `apps/api/app/`; pruebas en `apps/api/tests/test_purga.py`; scripts en `d
 ## Phase 6: Polish & Cross-Cutting Concerns
 
 - [x] T021 [P] Cron diario en `apps/api/vercel.json` (`23 6 * * *` a `/purga`, research D7) — la vista previa de la API en Vercel se desplegó con el cron
-- [x] T022 Suite completa de la API (`pytest --cov=app`) y Flake8 en verde en local; CI en verde en el pull request — en el CI: 180 pasan y 1 se omite (`oculta`), cobertura total 97 %. En local solo Flake8 y las pruebas sin base (sin PostGIS, ver T001)
+- [x] T022 Suite completa de la API (`pytest --cov=app`) y Flake8 en verde en local; CI en verde en el pull request — en el CI, tras rebasar sobre `main` con la `0004`: 235 pasan y ninguna se omite. En local solo Flake8 y las pruebas sin base (sin PostGIS, ver T001)
 - [x] T023 Registro de lo validado en `specs/009-purga-respaldo/quickstart.md` §6, con fecha y fuente; lo no medido queda **por confirmar**
 - [x] T024 Lista para la sesión coordinadora: cambios en `docs/prd/PRD.md` (C-15, §9.2, §14.4), ADR-007 (pregunta abierta respondida), variables nuevas y secretos a cargar — en el mensaje final y en la nota de la carpeta compartida
 - [ ] T025 Configurar en Vercel `PURGA_TOKEN` y `CRON_SECRET` y en GitHub los secretos de quickstart §1 (**dueño de las cuentas**)
