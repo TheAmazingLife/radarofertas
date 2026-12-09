@@ -18,6 +18,7 @@ Revisión sobre `main` en `7bd6ddb`, los `tasks.md` y los pull requests #22, #23
 | 008 | [Reportes, advertencias y límites por cuenta](008-reportes-control-cuenta/spec.md) | RF-9, RF-11, RF-13 | Integrada (PR #26, 09-12-2026); falta T018, el recorrido en navegador | 17/18 |
 | 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Implementada e integrada el 09-12-2026 (PR #28); falta cargar secretos y validar en producción | 23/26 |
 | 010 | [Filtros, confirmaciones y búsqueda](010-should-sprint-3/spec.md) | RF-6, RF-8, RF-12 | Backlog Should, no planificada | — |
+| 011 | [Baja voluntaria de cuenta](011-baja-cuenta/spec.md) | RF-14; PRD §8.4 y §11 | Implementada en la rama `011-baja-cuenta` (09-12-2026), en revisión; sin migración | Ver su `tasks.md` |
 
 Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y mediciones que no se ejecutaron antes de la entrega del 10-12-2026. **No se marcan como hechas sin evidencia** (constitución V; enunciado §9.2). El detalle de lo que queda, por especificación:
 
