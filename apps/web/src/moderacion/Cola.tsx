@@ -37,6 +37,8 @@ export default function Cola() {
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
   const [enProceso, setEnProceso] = useState<string | null>(null)
+  // "Recargar" también recarga las ocultas por contenido inapropiado (008).
+  const [recarga, setRecarga] = useState(0)
 
   const cargar = useCallback(async () => {
     setCargando(true)
@@ -81,7 +83,10 @@ export default function Cola() {
         <button
           className={BOTON_SECUNDARIO}
           type="button"
-          onClick={() => void cargar()}
+          onClick={() => {
+            void cargar()
+            setRecarga((n) => n + 1)
+          }}
           disabled={cargando}
         >
           <RefreshCw aria-hidden="true" className={cargando ? 'animate-spin' : ''} size={18} />
@@ -165,7 +170,7 @@ export default function Cola() {
         ))}
       </ul>
 
-      <Revisiones />
+      <Revisiones recarga={recarga} />
     </section>
   )
 }

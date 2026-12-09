@@ -52,7 +52,7 @@ export default function Publicar() {
   return (
     <>
       <AvisoAdvertencias texto={avisoAdvertencias(cuenta)} />
-      <PublicarConCuenta key={cuenta.id} cuentaId={cuenta.id} onPublicada={refrescar} />
+      <PublicarConCuenta key={cuenta.id} cuentaId={cuenta.id} refrescarCuenta={refrescar} />
     </>
   )
 }
@@ -72,10 +72,10 @@ function AvisoAdvertencias({ texto }: { texto: string | null }) {
 
 function PublicarConCuenta({
   cuentaId,
-  onPublicada,
+  refrescarCuenta,
 }: {
   cuentaId: string
-  onPublicada: () => Promise<void>
+  refrescarCuenta: () => Promise<void>
 }) {
   const navegar = useNavigate()
   const [borrador, setBorrador] = useState<Borrador>(() => leerBorrador(cuentaId))
@@ -146,8 +146,11 @@ function PublicarConCuenta({
       }
       // Misma foto, otro pin (RF-3 EX-2; contrato 002 → 003).
       onMoverPin={() => setPaso({ tipo: 'captura', pasoInicial: 'ubicacion', inicial: captura })}
+      // Un 403 al publicar es una suspensión: al releer la cuenta, Publicar
+      // muestra hasta cuándo rige (P-33).
+      onSuspendida={() => void refrescarCuenta()}
       onPublicada={() => {
-        void onPublicada()
+        void refrescarCuenta()
         descartarBorrador()
         setBorrador(borradorNuevo(cuentaId))
         setPaso({ tipo: 'enviada' })

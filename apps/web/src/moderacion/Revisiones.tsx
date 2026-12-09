@@ -23,7 +23,12 @@ function mensajeDe(error: unknown): string {
   return error instanceof ErrorApi ? error.message : ERROR_GENERICO
 }
 
-export default function Revisiones() {
+interface Props {
+  /** Cambia cada vez que la cola pide recargar: la sección se recarga también. */
+  recarga?: number
+}
+
+export default function Revisiones({ recarga = 0 }: Props) {
   const [ofertas, setOfertas] = useState<OfertaEnRevision[]>([])
   const [error, setError] = useState<string | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
@@ -40,7 +45,7 @@ export default function Revisiones() {
 
   useEffect(() => {
     void cargar()
-  }, [cargar])
+  }, [cargar, recarga])
 
   async function decidir(oferta: OfertaEnRevision, accion: 'suspender' | 'restaurar') {
     setEnProceso(oferta.id)
