@@ -17,9 +17,9 @@ Revisión sobre `main` en `7bd6ddb`, los `tasks.md` y los pull requests #22, #23
 | 007 | [Ficha de detalle y ruta](007-ficha-detalle-ruta/spec.md) | RF-7 | Integrada (PR #22, 07-12-2026); recorrido en navegador integrado el 08-12-2026 (PR #23); prueba en teléfonos pendiente | 16/17 |
 | 008 | [Reportes, advertencias y límites por cuenta](008-reportes-control-cuenta/spec.md) | RF-9, RF-11, RF-13 | Integrada (PR #26, 09-12-2026); falta T018, el recorrido en navegador | 17/18 |
 | 009 | [Purga y respaldo](009-purga-respaldo/spec.md) | RF-10; RNF-D-2 | Implementada e integrada el 09-12-2026 (PR #28); la purga corre en producción desde el release #35. Falta el respaldo: bucket privado de R2 y sus secretos | 23/26 |
-| 010 | [Filtros, confirmaciones y búsqueda](010-should-sprint-3/spec.md) | RF-6, RF-8, RF-12 | RF-8 planificada, implementada e integrada (PR #38, 09-12-2026); falta T008, el recorrido en navegador. RF-6 y RF-12 fuera de su plan: los construye en el cliente el rediseño de ADR-010, en otra rama | 7/8 (solo RF-8) |
-| 011 | [Baja voluntaria de cuenta](011-baja-cuenta/spec.md) | RF-14; PRD §8.4 y §11 | Implementada e integrada (PR #39, 09-12-2026); sin migración | Ver su `tasks.md` |
-| 012 | [Mis publicaciones (API)](012-mis-publicaciones/spec.md) | RF-3, RF-13; reabre P-33 (09-12-2026) | Implementada e integrada (PR #40, 09-12-2026); solo la API, sin migración. La pantalla es del rediseño (ADR-010) | Ver su `tasks.md` |
+| 010 | [Filtros, confirmaciones y búsqueda](010-should-sprint-3/spec.md) | RF-6, RF-8, RF-12 | RF-8 planificada, implementada e integrada (PR #38, 09-12-2026); falta T008, el recorrido en navegador. RF-6 y RF-12 fuera de su plan: construidos en el cliente por el rediseño de ADR-010 e integrados (PR #42, 09-12-2026); falta probar el hook `useOfertasCercanas` (sin jsdom). Nada de la 010 está en producción | 7/8 (solo RF-8) |
+| 011 | [Baja voluntaria de cuenta](011-baja-cuenta/spec.md) | RF-14; PRD §8.4 y §11 | Implementada e integrada (PR #39, 09-12-2026); sin migración. La pantalla `/cuenta` llegó con el rediseño (PR #42). Sin publicar en producción | Ver su `tasks.md` |
+| 012 | [Mis publicaciones (API)](012-mis-publicaciones/spec.md) | RF-3, RF-13; reabre P-33 (09-12-2026) | Implementada e integrada (PR #40, 09-12-2026); solo la API, sin migración. La pantalla `/mis-publicaciones` llegó con el rediseño (ADR-010, PR #42). Sin publicar en producción | Ver su `tasks.md` |
 
 Las tareas sin marcar de las 001 a 006 son, en su mayoría, validaciones y mediciones que no se ejecutaron antes de la entrega del 10-12-2026. **No se marcan como hechas sin evidencia** (constitución V; enunciado §9.2). El detalle de lo que queda, por especificación:
 
@@ -39,7 +39,7 @@ El detalle del estado del desarrollo, los riesgos y el camino crítico está en 
 
 ## Backlog al cierre
 
-El alcance Must del PRD §4.2 tiene 12 RF. Las especificaciones 001 a 006 cubren 7; la 007 cubre RF-7; las 008 y 009 cubren los 4 restantes y el `pg_dump` (RNF-D-2). Las 008 a 010 se escribieron el 07-12-2026 para dejar el alcance documentado. La 008 y la 009 se planificaron e implementaron después y se integraron el 09-12-2026 (PR #26 y #28), así que los 12 RF Must están construidos (PRD §14.4). De la 010, con los Should del sprint 3, solo RF-8 dejó el backlog: el 09-12-2026 se planificó, implementó e integró su Historia 2 (PR #38). **RF-6 y RF-12 siguen pendientes**: los construye en el cliente el rediseño de ADR-010, en otra rama, sin integrar.
+El alcance Must del PRD §4.2 tiene 12 RF. Las especificaciones 001 a 006 cubren 7; la 007 cubre RF-7; las 008 y 009 cubren los 4 restantes y el `pg_dump` (RNF-D-2). Las 008 a 010 se escribieron el 07-12-2026 para dejar el alcance documentado. La 008 y la 009 se planificaron e implementaron después y se integraron el 09-12-2026 (PR #26 y #28), así que los 12 RF Must están construidos (PRD §14.4). De la 010, con los Should del sprint 3, solo RF-8 dejó el backlog: el 09-12-2026 se planificó, implementó e integró su Historia 2 (PR #38). RF-6 y RF-12 los construyó en el cliente el rediseño de ADR-010, integrado a `main` el 09-12-2026 (PR #42, merge `4409c82`), junto con las pantallas de la 011 y la 012. Nada de eso está en producción: espera el próximo release `main → production`. Las capturas de E2 y `docs/mockups/` ya no reflejan el aspecto actual; las nuevas están en `docs/capturas/2026-12-09-rebranding/`.
 
 | Bloque | RF | Decisiones del PRD que lo enmarcan |
 |---|---|---|
@@ -52,8 +52,8 @@ La 010 no depende de ninguna pregunta abierta del PRD: le faltan solo decisiones
 
 1. El respaldo en producción: crear el bucket privado de R2 y cargar sus secretos. Hasta entonces, el workflow omite el respaldo con un aviso (PR #37) y producción no tiene copia de la base (009, T025 y T026). El siguiente release lleva a producción las 010 a 012.
 2. El recorrido en navegador de la 008 (T018) y la prueba en teléfonos de la 007 (T012).
-3. La 010 (Should): el recorrido en navegador de RF-8 (T008), ya integrado (PR #38); RF-6 y RF-12 dependen del rediseño de ADR-010.
-4. Las pantallas de la 011 (`/cuenta`) y la 012 (`/mis-publicaciones`), que son del rediseño de ADR-010, y las preguntas de la baja (PRD P-44 a P-46).
+3. La 010 (Should): marcar el recorrido en navegador de RF-8 (T008; el PR #42 registra uno en local) y probar el hook `useOfertasCercanas`, pendiente porque no hay jsdom.
+4. Un segundo release `main → production` con las 010 a 012 y el rediseño (PR #38 a #42); las preguntas de la baja (PRD P-44 a P-46), y la decisión del equipo sobre ADR-010, que sigue en "Propuesta".
 
 ## Asignación
 
