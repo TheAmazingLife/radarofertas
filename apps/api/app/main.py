@@ -11,6 +11,7 @@ from app.routers import (
     auth,
     confirmaciones,
     consultas,
+    cuenta,
     moderacion,
     ofertas,
     purga,
@@ -30,6 +31,7 @@ app.add_middleware(
 )
 
 app.include_router(auth.router)
+app.include_router(cuenta.router)
 app.include_router(ofertas.router)
 app.include_router(consultas.router)
 app.include_router(moderacion.router)
