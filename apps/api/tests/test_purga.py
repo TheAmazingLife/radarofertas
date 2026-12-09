@@ -8,7 +8,6 @@ import logging
 import os
 import time
 
-import psycopg
 import pytest
 
 from app import fotos
@@ -158,22 +157,12 @@ def test_borra_la_vencida_con_su_foto_reportes_y_confirmaciones(
     assert contar(bd, "confirmacion") == 1
 
 
-@pytest.mark.parametrize("estado", ["pendiente", "aprobada", "rechazada"])
+# `oculta` llega con la 0004 (008); la purga no filtra por estado (research D2).
+@pytest.mark.parametrize("estado", ["pendiente", "aprobada", "rechazada", "oculta"])
 def test_borra_vencidas_en_cualquier_estado(client, bd, almacen, sembrar, estado):
     oferta = sembrar(UN_DIA + 60, estado=estado)  # P-3
     assert purga(client).json()["ofertas"] == 1
     assert not existe(bd, oferta) and not foto_existe(almacen, oferta)
-
-
-def test_borra_las_ocultas_si_el_estado_existe(client, bd, almacen, sembrar):
-    # El estado `oculta` llega con la migración 0004 de la 008; la purga no
-    # depende de ella porque no filtra por estado.
-    try:
-        oferta = sembrar(UN_DIA + 60, estado="oculta")
-    except psycopg.errors.CheckViolation:
-        pytest.skip("El check de oferta.estado todavía no admite 'oculta' (0004)")
-    assert purga(client).json()["ofertas"] == 1
-    assert not existe(bd, oferta)
 
 
 @pytest.mark.parametrize(

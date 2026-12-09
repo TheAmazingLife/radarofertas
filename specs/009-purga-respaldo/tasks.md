@@ -48,7 +48,7 @@ API en `apps/api/app/`; pruebas en `apps/api/tests/test_purga.py`; scripts en `d
 ### Tests for User Story 1
 
 - [x] T005 [P] [US1] `apps/api/tests/test_purga.py`: token (sin cabecera 401, token errado 401, sin `PURGA_TOKEN` ni `CRON_SECRET` configurados 503, `CRON_SECRET` por `GET` 200)
-- [x] T006 [P] [US1] `apps/api/tests/test_purga.py`: oferta de 24 h 1 s borrada con su foto, sus reportes y sus confirmaciones; `pendiente`, `aprobada` y `rechazada` vencidas también; `oculta` también si el check de la `0004` ya existe (si no, se omite); oferta vigente intacta con su foto; oferta con `expires_at` futuro pero `created_at` de hace 25 h, borrada (research D2) — la de `oculta` se omite hasta la `0004`
+- [x] T006 [P] [US1] `apps/api/tests/test_purga.py`: oferta de 24 h 1 s borrada con su foto, sus reportes y sus confirmaciones; `pendiente`, `aprobada` y `rechazada` vencidas también; `oculta` también (la `0004` de la 008 ya está en `main`); oferta vigente intacta con su foto; oferta con `expires_at` futuro pero `created_at` de hace 25 h, borrada (research D2) — `oculta` incluida tras integrar la `0004`
 - [x] T007 [P] [US1] `apps/api/tests/test_purga.py`: `evento_emisor` de 91 días borrado y de 89 días conservado (P-14); dos purgas seguidas: la segunda responde todo en 0 (FR-004); lote: con tope 2 y 3 vencidas, `quedan = 1`
 - [x] T008 [P] [US1] `apps/api/tests/test_purga.py`: foto huérfana de más de 24 h borrada; foto de menos de 24 h sin oferta conservada; archivo con nombre no válido nunca se toca (research D5)
 - [x] T009 [P] [US1] `apps/api/tests/test_purga.py`: la línea de log de la purga solo trae conteos: ni ids, ni claves de fotos, ni descripciones, ni correos (FR-014)
