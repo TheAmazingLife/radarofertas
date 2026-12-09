@@ -46,7 +46,7 @@ La única fuente de verdad sobre qué tiene la base de Supabase. El pull request
 | `0001_esquema_inicial.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | Antes de ADR-009 | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 | `0002_seguridad_por_filas.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa | Antes de ADR-009 | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
 | `0003_categorias_provisionales.sql` | Sí (fecha exacta **por confirmar**) | M. Figueroa y D. Soto | Antes de ADR-009 | D. Soto, el 15-11-2026, con consultas de solo lectura por el pooler: las seis tablas existen, la seguridad por filas está activa en todas y `categoria` tiene 7 filas |
-| `0004_reportes_control_cuenta.sql` | No: se aplica en el próximo release (ADR-009) | — | — | — |
+| `0004_reportes_control_cuenta.sql` | Sí, el 09-12-2026, con `psql` por el pooler antes de integrar el release | TheAmazingLife (asistido por Claude Code) | #35 | Consulta posterior: el check de `oferta.estado` incluye `oculta`, existen `n_reportes` (integer, default 0), `revision_pendiente` e `inapropiado_desestimado` (boolean, default false) y las 7 ofertas siguieron presentes. Antes de aplicarla, `select version()` dio PostgreSQL 17.11 |
 
 Las filas "por confirmar" se cierran la primera vez que alguien consulte la base de producción; no se inventan fechas (constitución V).
 
