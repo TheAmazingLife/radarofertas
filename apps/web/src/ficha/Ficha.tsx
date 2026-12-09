@@ -25,6 +25,7 @@ import {
 import { obtenerOferta, type OfertaDetalle } from './api'
 import { enlaceNavegacion } from './enlace'
 import { haVencido } from './estado'
+import Confirmar from './Confirmar'
 import Reportar from './Reportar'
 
 const ERROR_GENERICO = 'No pudimos cargar la oferta. Inténtalo de nuevo.'
@@ -187,6 +188,8 @@ export default function Ficha() {
           </a>
         </div>
       </article>
+
+      <Confirmar ofertaId={oferta.id} />
 
       <Reportar
         ofertaId={oferta.id}

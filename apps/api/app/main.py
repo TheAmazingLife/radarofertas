@@ -7,7 +7,16 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.registro import RegistroSolicitudes
-from app.routers import auth, consultas, cuenta, moderacion, ofertas, purga, reportes
+from app.routers import (
+    auth,
+    confirmaciones,
+    consultas,
+    cuenta,
+    moderacion,
+    ofertas,
+    purga,
+    reportes,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 
@@ -28,6 +37,7 @@ app.include_router(consultas.router)
 app.include_router(moderacion.router)
 app.include_router(reportes.router)
 app.include_router(reportes.router_moderacion)
+app.include_router(confirmaciones.router)
 app.include_router(purga.router)
 
 
