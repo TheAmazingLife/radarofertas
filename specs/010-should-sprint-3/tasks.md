@@ -10,9 +10,11 @@
 
 Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o comprobación anotada).
 
+**Evidencia (09-12-2026)**: CI del PR #38 (GitHub Actions, run 48246901494): Flake8 y Pytest contra PostGIS con las migraciones 0001 a 0004, 257 pruebas en verde, 22 de ellas en `test_confirmaciones.py`; cobertura de `confirmaciones.py` 89 % (las líneas sin cubrir son los errores de la base, 503, y la carrera con la purga). PWA: ESLint, `tsc`, Vitest (177 pruebas, 9 de `confirmaciones.test.ts`) y build en verde en local y en el CI. T001: comprobado leyendo `0001_esquema_inicial.sql`, `0002_seguridad_por_filas.sql`, `purga.py` y `test_purga.py::test_borra_la_vencida_con_su_foto_reportes_y_confirmaciones`. En el equipo de desarrollo no había Docker, así que las pruebas de integración se corrieron solo en el CI.
+
 ## Phase 1: Setup
 
-- [ ] T001 Comprobar que no hace falta migración: `confirmacion` con PK (`user_id`, `oferta_id`) y `on delete cascade` en `db/migrations/0001_esquema_inicial.sql`, seguridad por filas en `0002`, y la purga la borra por cascada (`apps/api/app/purga.py`, `apps/api/tests/test_purga.py`) (research D1)
+- [X] T001 Comprobar que no hace falta migración: `confirmacion` con PK (`user_id`, `oferta_id`) y `on delete cascade` en `db/migrations/0001_esquema_inicial.sql`, seguridad por filas en `0002`, y la purga la borra por cascada (`apps/api/app/purga.py`, `apps/api/tests/test_purga.py`) (research D1)
 
 ## Phase 2: Foundational
 
@@ -24,16 +26,16 @@ Sin tareas: la tabla, la sesión (`identidad.cuenta_actual`) y la ficha ya exist
 
 **Independent Test**: confirmar una oferta con dos cuentas y comprobar el contador y el rechazo del voto repetido.
 
-- [ ] T002 [P] [US2] Pruebas en `apps/api/tests/test_confirmaciones.py`: 201 con `n_confirmaciones` 1 y fila en `confirmacion`; dos cuentas → 2; voto repetido 409 sin cambiar el contador; POST concurrentes de la misma cuenta → un solo 201; sin sesión 401; autoconfirmación 403; cuenta suspendida 201; pendiente, rechazada, oculta, vencida, inexistente o id inválido → 404 en POST y GET; GET sin sesión con `confirmada` null, con sesión true/false, con token inválido null; ninguna respuesta trae ids de cuenta
-- [ ] T003 [US2] Crear `apps/api/app/routers/confirmaciones.py` con `POST` y `GET /ofertas/{oferta_id}/confirmaciones` (research D2 a D4, D6) y registrarlo en `apps/api/app/main.py`
-- [ ] T004 [P] [US2] Cliente en `apps/web/src/ficha/confirmaciones.ts` (`obtenerConfirmaciones`, `confirmarOferta`, `textoConfirmaciones`) con pruebas en `apps/web/src/ficha/confirmaciones.test.ts`
-- [ ] T005 [US2] Componente `apps/web/src/ficha/Confirmar.tsx` (botón "Sigue disponible", contador, aviso sin sesión, errores) y montaje en `apps/web/src/ficha/Ficha.tsx`, solo el import y una línea (research D5)
+- [X] T002 [P] [US2] Pruebas en `apps/api/tests/test_confirmaciones.py`: 201 con `n_confirmaciones` 1 y fila en `confirmacion`; dos cuentas → 2; voto repetido 409 sin cambiar el contador; POST concurrentes de la misma cuenta → un solo 201; sin sesión 401; autoconfirmación 403; cuenta suspendida 201; pendiente, rechazada, oculta, vencida, inexistente o id inválido → 404 en POST y GET; GET sin sesión con `confirmada` null, con sesión true/false, con token inválido null; ninguna respuesta trae ids de cuenta
+- [X] T003 [US2] Crear `apps/api/app/routers/confirmaciones.py` con `POST` y `GET /ofertas/{oferta_id}/confirmaciones` (research D2 a D4, D6) y registrarlo en `apps/api/app/main.py`
+- [X] T004 [P] [US2] Cliente en `apps/web/src/ficha/confirmaciones.ts` (`obtenerConfirmaciones`, `confirmarOferta`, `textoConfirmaciones`) con pruebas en `apps/web/src/ficha/confirmaciones.test.ts`
+- [X] T005 [US2] Componente `apps/web/src/ficha/Confirmar.tsx` (botón "Sigue disponible", contador, aviso sin sesión, errores) y montaje en `apps/web/src/ficha/Ficha.tsx`, solo el import y una línea (research D5)
 
 ## Phase 4: Polish
 
-- [ ] T006 Flake8 y Pytest (API), ESLint, typecheck, Vitest y build (PWA) en verde, local y en el CI
-- [ ] T007 Actualizar `specs/README.md` (estado de la 010) y la evidencia de este archivo
-- [ ] T008 Recorrido manual de [quickstart.md](quickstart.md) en un navegador
+- [X] T006 Flake8 y Pytest (API), ESLint, typecheck, Vitest y build (PWA) en verde, local y en el CI
+- [X] T007 Actualizar `specs/README.md` (estado de la 010) y la evidencia de este archivo
+- [ ] T008 Recorrido manual de [quickstart.md](quickstart.md) en un navegador. **Por confirmar**: no se ha recorrido (sin Docker en el equipo de desarrollo)
 
 ## Dependencies
 
