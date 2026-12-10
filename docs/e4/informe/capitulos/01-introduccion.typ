@@ -12,7 +12,7 @@
   fuentes: [PRD §2.1 (escenario) y §2.3 (volúmenes del piloto); SRS §1 y §2. Población actualizada por PRD §15, C-13 (jóvenes de 17 a 30 años del Gran Concepción).],
 )
 
-RadarOfertas es el proyecto semestral de Proyecto Informático (Ingeniería Civil Informática, Universidad de Concepción), desarrollado por un equipo de seis estudiantes en 2026. Es una aplicación web progresiva (PWA): se abre desde el navegador del teléfono, sin instalarla desde una tienda, y en ella la comunidad publica y encuentra rebajas presenciales de corta duración en el Gran Concepción (PRD §1.1).
+RadarOfertas es el proyecto semestral de la asignatura *Proyecto Informático* (Ingeniería Civil Informática, Universidad de Concepción), desarrollado por un equipo de seis estudiantes en 2026. Es una aplicación web progresiva (PWA): se abre desde el navegador del teléfono, sin instalarla desde una tienda, y en ella la comunidad publica y encuentra rebajas presenciales de corta duración en el Gran Concepción (PRD §1.1).
 
 El proyecto pasó por cuatro entregas antes de este informe: la especificación de requisitos (SRS, E1, octubre de 2026), la revisión preliminar de diseño (E2), con la prueba de concepto de octubre, y la revisión crítica de diseño (E3), expuesta con el software en ejecución (`docs/e3/README.md`). Este informe (E4) es el registro final: reúne el diseño, lo construido, lo verificado y lo que quedó pendiente, para que un ingeniero que no participó pueda continuar el sistema. La @tab-escenario resume el escenario de aplicación.
 
@@ -20,13 +20,20 @@ El proyecto pasó por cuatro entregas antes de este informe: la especificación 
   #data-table(
     columns: (20%, 58%, 22%),
     header: ([Componente], [Descripción], [Fuente]),
-    [Dominio], [Comercio minorista presencial (supermercados, farmacias, minimarkets, almacenes) y la compra peatonal cotidiana], [SRS §2.3],
-    [Comunidad usuaria], [Jóvenes de 17 a 30 años del Gran Concepción; el SRS hablaba de estudiantes y transeúntes del centro de Concepción y de los campus de la UdeC y la USS. Su tamaño, unas 25.000 personas, es un supuesto sin fuente (@tab-dimensionamiento). Sigue abierta la edad mínima: con 17 años el servicio llega a menores y la política de privacidad debe preverlo (P-5)], [PRD §2.1; §15, C-13],
-    [Área de servicio], [Rectángulo que cubre el Gran Concepción, de Tomé a Lota (latitud −37,15 a −36,50; longitud −73,25 a −72,85). Fuera de él la publicación se rechaza. Es provisional: los límites no se han contrastado sobre OpenStreetMap], [PRD §13.3 (P-24, D7 de la 003)],
-    [Condiciones de operación], [Teléfonos con 4G/5G o Wi-Fi pública, usados en la vía pública o dentro del local, con luz y cobertura variables. Chile registra 135 accesos a internet por cada 100 habitantes (EV-5, @subtel-2025)], [SRS §2.3],
-    [Plataformas], [Cualquier navegador móvil moderno (Safari en iOS, Chrome y Firefox en Android), sin paquetes APK ni IPA], [SRS §2.5],
-    [Recursos], [Infraestructura solo en niveles gratuitos (Vercel, Supabase, Cloudflare R2, GitHub Actions), con objetivo de US\$ 0 al mes. Después del semestre, un mantenedor voluntario con unas 2 h semanales (supuesto)], [SRS §2.3, §7.3; ADR-001; ADR-002],
-    [Calendario], [Producto mínimo con los requisitos obligatorios desplegado y validado en la semana 13, antes de E3; 10 h semanales por integrante], [SRS §2.6; PRD §10],
+    [Dominio],
+      [Comercio minorista presencial (supermercados, farmacias, minimarkets, almacenes) y la compra peatonal cotidiana], [SRS §2.3],
+    [Comunidad usuaria],
+      [Jóvenes de 17 a 30 años del Gran Concepción; el SRS hablaba de estudiantes y transeúntes del centro de Concepción y de los campus de la UdeC y la USS. Su tamaño, unas 25.000 personas, es un supuesto sin fuente (@tab-dimensionamiento). Sigue abierta la edad mínima: con 17 años el servicio llega a menores y la política de privacidad debe preverlo (P-5)], [PRD §2.1; §15, C-13],
+    [Área de servicio],
+      [Rectángulo que cubre el Gran Concepción, de Tomé a Lota. Fuera de él la publicación se rechaza. Es provisional: los límites no se han contrastado sobre OpenStreetMap], [PRD §13.3 (P-24, D7 de la 003)],
+    [Condiciones de operación],
+      [Teléfonos con 4G/5G o Wi-Fi pública, usados en la vía pública o dentro del local, con luz y cobertura variables. Chile registra 135 accesos a internet por cada 100 habitantes (EV-5, @subtel-2025)], [SRS §2.3],
+    [Plataformas],
+      [Cualquier navegador móvil moderno (Safari en iOS, Chrome y Firefox en Android), sin paquetes APK ni IPA], [SRS §2.5],
+    [Recursos],
+      [Infraestructura solo en niveles gratuitos (Vercel, Supabase, Cloudflare R2, GitHub Actions), con objetivo de US\$ 0 al mes. Después del semestre, un mantenedor voluntario con unas 2 h semanales (supuesto)], [SRS §2.3, §7.3; ADR-001; ADR-002],
+    [Calendario],
+      [Producto mínimo con los requisitos obligatorios desplegado y validado en la semana 13, antes de E3; 10 h semanales por integrante], [SRS §2.6; PRD §10],
   )
 ] <tab-escenario>
 
@@ -52,11 +59,25 @@ Los objetivos específicos son los cinco del SRS §1.2, actualizados en el PRD �
   #data-table(
     columns: (8%, 34%, 40%, 18%),
     header: ([ID], [Objetivo], [Criterio de verificación], [Fuente]),
-    [O1], [Permitir que un usuario con cuenta publique una oferta presencial con foto y ubicación en 30 s o menos], [Mediana del tiempo para publicar ≤ 30 s y ≥ 80 % de participantes que publican sin ayuda, en una validación con 3 a 5 personas; SUS ≥ 75. Foto de 500 KB o menos y sin etiquetas GPS], [PRD §3.2; RNF-U-2, RNF-U-4, RF-1, RNF-S-4],
-    [O2], [Mostrar las ofertas aprobadas en un mapa con agrupación de marcadores y en una lista ordenada por distancia, visibles sin cuenta], [p95 ≤ 400 ms en consultas de radio 5 km con 10 usuarios concurrentes; error de la distancia ≤ 0,5 % frente a la distancia geodésica; un usuario a 1 km ve la oferta en menos de 2 s], [PRD §3.1, §3.2; RNF-R-1, RF-5; ADR-003],
-    [O3], [Dar a cada oferta un ciclo de vida de 24 h con purga automática], [El 100 % de lo vencido deja de mostrarse a las 24 h y se borra, con su foto, en 25 h o menos], [PRD §3.2; RF-10],
-    [O4], [Moderar en dos capas: aprobación previa por un moderador y ocultamiento por 3 reportes independientes], [El mapa y la lista solo devuelven ofertas aprobadas, visibles 5 s o menos después de la recarga que sigue a la aprobación; con 3 reportes de cuentas distintas la oferta deja de aparecer en toda consulta], [PRD §3.1; RF-15, RF-3, RF-9; P-36],
-    [O5], [Autenticar con minimización de datos, según la Ley 21.719], [Solo correo y hash de la contraseña por cuenta; la posición de quien consulta no se guarda; 0 datos personales en los registros], [PRD §3.1; RNF-S-1, RNF-M-3],
+    [O1],
+      [Permitir que un usuario con cuenta publique una oferta presencial con foto y ubicación en 30 s o menos], [Mediana del tiempo para publicar ≤ 30 s y ≥ 80 % de participantes que publican sin ayuda, en una validación con 3 a 5 personas; SUS ≥ 75. Foto de 500 KB o menos y sin etiquetas GPS],
+      [PRD §3.2; RNF-U-2, RNF-U-4, RF-1, RNF-S-4],
+    [O2],
+      [Mostrar las ofertas aprobadas en un mapa con agrupación de marcadores y en una lista ordenada por distancia, visibles sin cuenta],
+      [p95 ≤ 400 ms en consultas de radio 5 km con 10 usuarios concurrentes; error de la distancia ≤ 0,5 % frente a la distancia geodésica; un usuario a 1 km ve la oferta en menos de 2 s],
+      [PRD §3.1, §3.2; RNF-R-1, RF-5; ADR-003],
+    [O3],
+      [Dar a cada oferta un ciclo de vida de 24 h con purga automática],
+      [El 100 % de lo vencido deja de mostrarse a las 24 h y se borra, con su foto, en 25 h o menos],
+      [PRD §3.2; RF-10],
+    [O4],
+      [Moderar en dos capas: aprobación previa por un moderador y ocultamiento por 3 reportes independientes], 
+      [El mapa y la lista solo devuelven ofertas aprobadas, visibles 5 s o menos después de la recarga que sigue a la aprobación; con 3 reportes de cuentas distintas la oferta deja de aparecer en toda consulta],
+      [PRD §3.1; RF-15, RF-3, RF-9; P-36],
+    [O5],
+      [Autenticar con minimización de datos, según la Ley 21.719],
+      [Solo correo y hash de la contraseña por cuenta; la posición de quien consulta no se guarda; 0 datos personales en los registros],
+      [PRD §3.1; RNF-S-1, RNF-M-3],
   )
 ] <tab-objetivos>
 
@@ -76,14 +97,30 @@ Esta sección es la referencia única del estado del sistema al cierre (09-12-20
   #data-table(
     columns: (30%, 22%, 48%),
     header: ([Contenido], [Estado], [Situación al cierre]),
-    [RF-14 cuentas, RF-1 y RF-2 foto y ubicación, RF-3 publicación, RF-15 aprobación, RF-4 y RF-5 mapa y lista (specs 001 a 005)], [En producción desde el 17-11-2026], [Línea de corte de E3. Funcionan de extremo a extremo; algunas validaciones manuales de las specs quedaron sin registro (`specs/README.md`)],
-    [RF-7 ficha y ruta (007)], [En producción desde el 09-12-2026], [Recorrido en un navegador; falta probarla en teléfonos],
-    [RF-9 reportes, RF-11 límite por cuenta y RF-13 advertencias (008)], [En producción desde el 09-12-2026], [Probados en el CI, incluidas 20 publicaciones concurrentes (3 aceptadas, 17 rechazadas). Recorrido en un navegador: #pend(body: [Por confirmar (equipo)])],
-    [RF-10 purga cada 30 min y RNF-D-2 respaldo horario (009)], [En producción la purga; el respaldo no], [La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. *No hay ejecuciones programadas*: al 09-12-2026 a las 18:42 UTC no se registraba ninguna (`docs/e5/mediciones-2026-12-09-local.md` §7). *El respaldo no corre*: faltan su bucket privado en R2 y sus secretos, así que producción no tiene copia de la base],
-    [RF-8 «Sigue disponible», RF-6 filtros, RF-12 búsqueda (Should), baja de cuenta (011), «Mis publicaciones» (012) y rediseño de la PWA (ADR-010)], [En `main`, sin desplegar], [Probados en el CI; esperan el segundo release (ADR-009). Recorrido de RF-8 en un navegador: #pend(body: [Por confirmar (equipo)])],
-    [Infraestructura: CI, entornos y despliegue (006)], [En operación], [El CI corre en cada pull request; falta hacerlo obligatorio antes de integrar (protección de `main`)],
-    [Borrador sin conexión (RF-3 EX-3) y límite de consultas por IP (RNF-S-6)], [Fuera del producto mínimo], [El borrador vive en memoria; RNF-S-6 se adoptó en ADR-003 y no se construyó (P-15)],
-    [Mapa sin conexión, modo oscuro, pagos, notificaciones, apps nativas, panel para comercios], [Fuera desde E1], [PRD §4.3; SRS §9.1],
+    [RF-14 cuentas, RF-1 y RF-2 foto y ubicación, RF-3 publicación, RF-15 aprobación, RF-4 y RF-5 mapa y lista (specs 001 a 005)],
+      [En producción desde el 17-11-2026],
+      [Línea de corte de E3. Funcionan de extremo a extremo; algunas validaciones manuales de las specs quedaron sin registro (`specs/README.md`)],
+    [RF-7 ficha y ruta (007)],
+      [En producción desde el 09-12-2026],
+      [Recorrido en un navegador; falta probarla en teléfonos],
+    [RF-9 reportes, RF-11 límite por cuenta y RF-13 advertencias (008)],
+      [En producción desde el 09-12-2026],
+      [Probados en el CI, incluidas 20 publicaciones concurrentes (3 aceptadas, 17 rechazadas). Recorrido en un navegador: #pend(body: [Por confirmar (equipo)])],
+    [RF-10 purga cada 30 min y RNF-D-2 respaldo horario (009)],
+      [En producción la purga; el respaldo no],
+      [La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. *No hay ejecuciones programadas*: al 09-12-2026 a las 18:42 UTC no se registraba ninguna (`docs/e5/mediciones-2026-12-09-local.md` §7). *El respaldo no corre*: faltan su bucket privado en R2 y sus secretos, así que producción no tiene copia de la base],
+    [RF-8 «Sigue disponible», RF-6 filtros, RF-12 búsqueda (Should), baja de cuenta (011), «Mis publicaciones» (012) y rediseño de la PWA (ADR-010)],
+      [En `main`, sin desplegar],
+      [Probados en el CI; esperan el segundo release (ADR-009). Recorrido de RF-8 en un navegador: #pend(body: [Por confirmar (equipo)])],
+    [Infraestructura: CI, entornos y despliegue (006)],
+      [En operación],
+      [El CI corre en cada pull request; falta hacerlo obligatorio antes de integrar (protección de `main`)],
+    [Borrador sin conexión (RF-3 EX-3) y límite de consultas por IP (RNF-S-6)],
+      [Fuera del producto mínimo],
+      [El borrador vive en memoria; RNF-S-6 se adoptó en ADR-003 y no se construyó (P-15)],
+    [Mapa sin conexión, modo oscuro, pagos, notificaciones, apps nativas, panel para comercios],
+      [Fuera desde E1],
+      [PRD §4.3; SRS §9.1],
   )
 ] <tab-alcance>
 

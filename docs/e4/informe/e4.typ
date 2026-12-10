@@ -12,7 +12,7 @@
 // ---------- Guías de redacción ----------
 
 // Poner en `false` antes de entregar: oculta todas las guías (#guia) de una vez.
-#let mostrar-guias = true
+#let mostrar-guias = false
 
 // Guía de una sección: qué criterio de la rúbrica R4 cubre, qué exige el
 // enunciado (§6, E4) y de dónde sale el contenido.
