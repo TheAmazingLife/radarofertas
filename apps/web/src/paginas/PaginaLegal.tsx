@@ -1,4 +1,5 @@
 import { ArrowLeft } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useSesion } from '../sesion/SesionContext'
 import { AVISO, BOTON_SECUNDARIO, PAGINA, SOBRETITULO } from '../ui/estilos'
@@ -11,9 +12,10 @@ function vieneDelRegistro(state: unknown): boolean {
   return typeof state === 'object' && state !== null && DESDE_REGISTRO in state
 }
 
-// Términos y privacidad comparten la página. El texto lo redacta el equipo;
-// aquí no se inventa contenido legal.
-export default function PaginaLegal({ titulo }: { titulo: string }) {
+// Términos y privacidad comparten la página. El texto lo redacta el equipo y
+// llega como `children`; sin texto, la página avisa que está por redactar.
+// Aquí no se inventa contenido legal.
+export default function PaginaLegal({ titulo, children }: { titulo: string; children?: ReactNode }) {
   const { cuenta } = useSesion()
   const navegar = useNavigate()
   const { state } = useLocation()
@@ -31,7 +33,7 @@ export default function PaginaLegal({ titulo }: { titulo: string }) {
         <p className={SOBRETITULO}>RadarOfertas</p>
         <h2 className="font-display text-headline-lg-mobile">{titulo}</h2>
       </header>
-      <p className={AVISO}>Texto por redactar.</p>
+      {children ?? <p className={AVISO}>Texto por redactar.</p>}
       {alRegistro ? (
         <Link className={`${BOTON_SECUNDARIO} self-start`} to="/registro" state={conservarDesde(desde)}>
           <ArrowLeft aria-hidden="true" size={18} />
