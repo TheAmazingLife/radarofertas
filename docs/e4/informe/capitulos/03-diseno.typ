@@ -114,7 +114,7 @@ La @tab-rnf reúne los 24 RNF finales. La justificación de cada valor viene del
     [RNF-M-3], [Solicitudes registradas en JSON (id, ruta, código, latencia)], [100 %; 0 datos sensibles], [Es la fuente para medir RNF-R-1 en producción],
     [RNF-P-1], [Entorno local con Docker Compose, sin cuentas en la nube], [Levantable en ≤ 15 min], [Permite que un integrante o un mantenedor posterior levante el sistema, y es la base de la migración de contingencia (R-10). Los 15 min no tienen una fuente externa: son un supuesto de diseño del SRS],
     [RNF-P-2], [Memoria del backend por proceso], [≤ 512 MB], [Mantiene abierta la salida a la instancia gratuita de Render, de 512 MB (R-10) @render-free],
-    [RNF-P-3], [Tiempo desde la integración hasta producción], [≤ 5 min], [Permite corregir defectos durante las sesiones de evaluación y demostración. ADR-009, en propuesta, lo cuenta desde el merge a `production` (C-19)],
+    [RNF-P-3], [Tiempo desde la integración hasta producción], [≤ 5 min], [Permite corregir defectos durante las sesiones de evaluación y demostración. ADR-009 lo cuenta desde el merge a `production` (C-19)],
   )
 ] <tab-rnf>
 
@@ -130,7 +130,7 @@ La @tab-evolucion resume cada cambio respecto del SRS v1.0.0 de E1, con su causa
 
 #tabla([Cambios de la especificación respecto del SRS de E1])[
   #data-table(
-    columns: (6%, 13%, 20%, 24%, 24%, 13%),
+    columns: (6%, 12%, 19%, 24%, 28%, 11%),
     size: 7.5pt,
     header: ([\#], [Cambio], [E1 decía], [Versión final], [Causa (evidencia)], [Origen]),
     [C-1], [Base de datos], [Neon PostgreSQL Free (1 GB)], [Supabase PostgreSQL + PostGIS, región São Paulo], [Estimación de \~111 horas de cómputo (CU-h) al mes frente a 100 gratuitas: la BD nunca escala a cero (R-12). Efecto: PoC, egress 0,64 GB/mes y arranque en frío p95 2,36 s], [ADR-001],
@@ -151,7 +151,7 @@ La @tab-evolucion resume cada cambio respecto del SRS v1.0.0 de E1, con su causa
     [C-16], [Ventana de RF-11], [«Últimos 5 min» en RF-11 y «10 min» en RB-6 y RNF-S-2], [Ventana deslizante única de 10 min], [Contradicción interna; la 003 y TC-08 ya usaban 10 min], [Construcción],
     [C-17], [Alcance final del MVP], [12 RF Must desplegados y validados antes de E3], [8 RF Must construidos; RF-9, 10, 11 y 13 y RNF-D-2 como backlog (008 y 009). Al cierre, los 12 están en producción (@tab-alcance)], [Línea de corte de E3 y tiempo posterior insuficiente (C-15)], [Construcción],
     [C-18], [Control comunitario y retención], [Sin estado de oferta ocultada, ventana ni duración de suspensión, ni retención de eventos; RB-5 suspendía con dos reportes], [Estado `oculta`; ventana de 24 h; suspensión de 7 días; `evento_emisor` 90 días; pendientes y rechazadas purgadas a las 24 h; purga cada 30 min; suspensión por contenido inapropiado decidida por un moderador; aviso en la app], [Preguntas abiertas que bloqueaban la 008 y la 009; la Ley 21.719 exige retención acotada], [Construcción],
-    [C-19], [Publicación a producción], [— (RNF-P-3: ≤ 5 min desde el merge a `main`)], [Producción se publica desde la rama `production` con releases manuales; RNF-P-3 se cuenta desde ese merge], [Vercel Hobby bloqueó el despliegue del pull request \#18 (17-11-2026) porque su autor no era el dueño de la cuenta], [ADR-009 (propuesta); primer release, PR \#35],
+    [C-19], [Publicación a producción], [— (RNF-P-3: ≤ 5 min desde el merge a `main`)], [Producción se publica desde la rama `production` con releases manuales; RNF-P-3 se cuenta desde ese merge], [Vercel Hobby bloqueó el despliegue del pull request \#18 (17-11-2026) porque su autor no era el dueño de la cuenta], [ADR-009 (aceptado el 10-12-2026); primer release, PR \#35],
   )
 ] <tab-evolucion>
 
@@ -178,14 +178,14 @@ El proyecto declara ocho restricciones (@tab-restricciones): las tres obligatori
     [_Usability_ y ergonomía], [Publicar con una mano en < 30 s, en la vía pública y con luz solar], [Catálogo §5.2], [Mediana ≤ 30 s y ≥ 80 % sin ayuda (RNF-U-2); controles ≥ 48 × 48 px (RNF-U-3)], [Formulario extenso de inventario],
     [_Interoperability_ (interoperabilidad)], [La ruta al local se delega a las apps de navegación por URI; el mapa base viene de OpenStreetMap con CARTO como alternativa], [Catálogo §5.2], [Esquemas `geo:`, Google Maps y Waze funcionan en iOS y Android], [Motor de ruteo propio (OSRM)],
     [_Sustainability_ (sustentabilidad)], [Purga sin intervención humana; operación posterior por un mantenedor voluntario con \~2 h/semana (supuesto)], [Catálogo §5.2], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h], [Histórico indefinido de fotos en alta resolución],
-    [_Constructability_ (constructibilidad)], [Toda tecnología crítica dominada por un integrante o aprendible en ≤ 2 semanas], [SRS], [Inventario de competencias (React, Leaflet, FastAPI, PostGIS): #pend(body: [Por confirmar (inventario, P-26)])], [Motor propio de agrupación y teselas vectoriales],
-    [_Engineering standards_ (estándares técnicos)], [WCAG 2.1 AA en las vistas (RNF-U-1) @wcag-21; contratos de la API en OpenAPI 3.0.3; GeoJSON RFC 7946 y WGS 84 (EPSG:4326) para coordenadas; fechas `date-time` de OpenAPI (RFC 3339, perfil de ISO 8601); arquitectura en notación C4; modelo conceptual en notación de Chen], [Catálogo §5.2], [Lighthouse y lector de pantalla (RNF-U-1); validación de los contratos OpenAPI; revisión de los diagramas de @arquitectura], [No se registró una alternativa descartada: #pend(body: [Por confirmar (equipo)])],
+    [_Constructability_ (constructibilidad)], [Toda tecnología crítica dominada por un integrante o aprendible en ≤ 2 semanas], [SRS], [Todos los integrantes conocían React y FastAPI; Leaflet y PostGIS se aprendieron durante el proyecto], [Motor propio de agrupación y teselas vectoriales],
+    [_Engineering standards_ (estándares técnicos)], [WCAG 2.1 AA en las vistas (RNF-U-1) @wcag-21; contratos de la API en OpenAPI 3.0.3; GeoJSON RFC 7946 y WGS 84 (EPSG:4326) para coordenadas; fechas `date-time` de OpenAPI (RFC 3339, perfil de ISO 8601); arquitectura en notación C4; modelo conceptual en notación de Chen], [Catálogo §5.2], [Lighthouse y lector de pantalla (RNF-U-1); validación de los contratos OpenAPI; revisión de los diagramas de @arquitectura], [No hubo alternativas descartadas por adoptar un estándar],
   )
 ] <tab-restricciones>
 
 Los niveles gratuitos imponen condiciones que el diseño atiende de forma explícita: Supabase Free pausa el proyecto tras 7 días de baja actividad y no respalda la base (de ahí el job horario y el `pg_dump` de C-2); Vercel Hobby limita el cron a uno diario y es solo para uso no comercial (de ahí la purga en GitHub Actions, con el cron diario de Vercel solo como red de seguridad); R2 incluye 10 GB y egress sin costo (de ahí que las fotos no vayan a Supabase).
 
-Estado al cierre: la facturación en US\$ 0 #pend(body: [Por confirmar (equipo: paneles de Vercel, Supabase y Cloudflare)]); el calendario se desvió (C-17), y en lo legal falta la política de privacidad (@tab-alcance).
+Estado al cierre: la facturación está en US\$ 0, sin tarjeta asociada, en los paneles de Vercel, Supabase y Cloudflare (10-12-2026); el calendario se desvió (C-17), y en lo legal falta la política de privacidad (@tab-alcance).
 
 == Espacio de soluciones <alternativas>
 
@@ -274,7 +274,7 @@ La decisión tenía una condición explícita de reapertura (ADR-004, precisada 
 - *ALT-2, app móvil (2,95).* Exige instalar una app desde la tienda (fricción) y cuesta US\$ 25; la revisión de la tienda pone en riesgo el calendario.
 - *ALT-3, Telegram (2,75).* Obliga a entregar el número de teléfono a un tercero, contra la minimización de la Ley 21.719; exige Telegram, y uMap no tiene API de escritura, lo que quita el control de la interfaz.
 
-*¿Cambió la decisión después de E2?* No. Se construyó ALT-1 (React + Leaflet en `apps/web`, FastAPI en `apps/api`, Supabase y R2). Las decisiones posteriores (ADR-006 a ADR-008, y ADR-009 en propuesta) declaran que no cambian la alternativa elegida ni los puntajes, y la condición de reapertura no se disparó.
+*¿Cambió la decisión después de E2?* No. Se construyó ALT-1 (React + Leaflet en `apps/web`, FastAPI en `apps/api`, Supabase y R2). Las decisiones posteriores (ADR-006 a ADR-009) declaran que no cambian la alternativa elegida ni los puntajes, y la condición de reapertura no se disparó.
 
 == Iteraciones del diseño <iteraciones>
 
@@ -299,7 +299,7 @@ Se presentan las tres iteraciones cuyo efecto se volvió a medir después del ca
 
 *Intercambio de cada iteración.* En I-1 se aceptó perder los respaldos administrados y quedar con una BD de 500 MB en vez de 1 GB, con un `pg_dump` propio como condición (ADR-001, consecuencias negativas 1 y 5). En I-2 se duplica el peso máximo de la foto y quien tenga mala señal dentro del local tarda más en subirla; no está medido (ADR-005). En I-3 la decisión dejó de ser robusta: el margen mínimo bajó de 0,39 a 0,06 y un punto de costo o fricción cambia la ganadora (ADR-004).
 
-*Otros cambios de diseño que no se cuentan como iteración verificada.* ADR-002 (el costo se puntúa) nació de una revisión interna, sin medición. La aprobación previa (C-8), explorar sin cuenta (ADR-003), las consultas sin caché de borde (ADR-006) y el respaldo parcial (ADR-007) tienen su efecto verificado pendiente en el propio ADR: la validación con usuarios no se ha ejecutado, la visibilidad en ≤ 5 s no se ha medido, y la restauración solo se probó en el CI sobre una base casi vacía, sin cronometrar el RTO real. ADR-008 (Tailwind) no cuenta como iteración por decisión del equipo del 02-12-2026: su disparador fue la llegada de los mockups. ADR-009 está en propuesta y declara «por confirmar» si cuenta como iteración.
+*Otros cambios de diseño que no se cuentan como iteración verificada.* ADR-002 (el costo se puntúa) nació de una revisión interna, sin medición. La aprobación previa (C-8), explorar sin cuenta (ADR-003), las consultas sin caché de borde (ADR-006) y el respaldo parcial (ADR-007) tienen su efecto verificado pendiente en el propio ADR: la validación con usuarios no se ha ejecutado, la visibilidad en ≤ 5 s no se ha medido, y la restauración solo se probó en el CI sobre una base casi vacía, sin cronometrar el RTO real. ADR-008 (Tailwind) no cuenta como iteración por decisión del equipo del 02-12-2026: su disparador fue la llegada de los mockups. ADR-009, aceptado el 10-12-2026, deja «por confirmar» si cuenta como iteración.
 
 == Intercambios asumidos <intercambios>
 
@@ -317,7 +317,7 @@ Los tres primeros intercambios se declararon en E2; T-4 y T-5 salieron del desar
     size: 8pt,
     header: ([\#], [Se sacrificó (X)], [Para obtener (Y)], [En razón de (Z)], [Costo real y riesgo que deja], [Fuente]),
     [T-1], [La app nativa: notificaciones _push_ y presencia en tiendas], [Una sola base de código y cero instalación], [_Schedule_: MVP en la semana 13 con 10 h/semana por persona], [Sin avisos de ofertas cercanas; la cámara depende del navegador (R-7, selector de galería como respaldo)], [E2],
-    [T-2], [Respaldos administrados y SLA; primera respuesta de hasta 3 s], [Operación a US\$ 0 en niveles gratuitos], [_Cost_], [Arranque en frío p95 2,36 s (PoC). La pausa de Supabase (R-13) y la pérdida de datos (R-14) quedan a cargo de la purga y del respaldo propios, que al cierre no corren como se diseñó (@tab-alcance). La purga consume casi toda la cuota gratuita de GitHub Actions (@costo-operacion)], [E2; ADR-001],
+    [T-2], [Respaldos administrados y SLA; primera respuesta de hasta 3 s], [Operación a US\$ 0 en niveles gratuitos], [_Cost_], [Arranque en frío p95 2,36 s (PoC). La pausa de Supabase (R-13) y la pérdida de datos (R-14) quedan a cargo de la purga y del respaldo propios, que al cierre corren con ejecuciones irregulares (@tab-alcance) y usan buena parte de la cuota de GitHub Actions (@costo-operacion)], [E2; ADR-001],
     [T-3], [Inmediatez: la oferta aparece al aprobarse, no al publicarse], [Que no lleguen al mapa spam ni fotos con rostros o patentes], [_Legal considerations_: datos de terceros (Leyes 19.628 y 21.719)], [Demora en la aprobación (R-15, exposición 9); el calendario de turnos de moderación sigue pendiente], [E2; C-8],
     [T-4], [Restaurar las ofertas, votos y reportes desde un respaldo], [Que ninguna copia conserve ofertas más de 25 h], [_Legal considerations_: minimización y retención acotada], [Tras una restauración el mapa queda vacío hasta que se publique de nuevo; solo se recuperan cuentas, eventos y categorías], [ADR-007; C-2],
     [T-5], [La caché de borde que protegía la cuota de egress y frenaba lecturas masivas], [Que una oferta aprobada se vea en ≤ 5 s desde la recarga y que una ocultada deje de verse de inmediato], [_Cost_: el margen de egress medido sin caché (13 %) permite renunciar a ella sin salir de US\$ 0], [R-13 pierde una mitigación; sin el límite por IP (RNF-S-6, no construido), las lecturas anónimas no tienen protección contra el abuso], [ADR-006; C-14],
@@ -395,7 +395,7 @@ La arquitectura final es la de ALT-1 presentada en E2, contrastada con el códig
     edge(<c-pur>, <c-bd>, "--|>", rel[`pg_dump` \[SQL/TLS\]], label-side: center),
     edge(<c-pur>, <c-r2>, "--|>", rel[Sube el respaldo \[S3 API\]], label-side: center),
   ),
-  caption: [Diagrama de contenedores (C4 nivel 2). Fuente: elaboración propia a partir de E2, del PRD y del código. Borde y flechas punteadas: contenedor de la especificación 009, integrado en `main` el 09-12-2026; en producción corre la purga, no el respaldo.],
+  caption: [Diagrama de contenedores (C4 nivel 2). Fuente: elaboración propia a partir de E2, del PRD y del código. Borde y flechas punteadas: contenedor de la especificación 009, integrado en `main` el 09-12-2026; su estado en producción está en @tab-alcance.],
 ) <fig-c4-2>
 
 El diagrama difiere de E2 en cuatro puntos, todos registrados. (1) La lectura de fotos desde R2 no estaba en ningún diagrama de E2: la PWA las lee por una dirección pública con una clave aleatoria de 128 bits. (2) La foto llega a la API en la misma solicitud `POST /ofertas` y es la API la que la sube a R2. (3) La API usa el pooler de Supabase y la API de datos de Supabase quedó cerrada con seguridad por filas (RLS) sin políticas (migración `0002`; ADR-001, consecuencia 6). (4) La purga corre cada 30 min y no cada hora (C-18). El contenedor de purga y respaldo es un workflow de GitHub Actions que corre a los :17 (purga y respaldo) y a los :47 (solo purga), con un cron diario de Vercel como red de seguridad.
@@ -489,7 +489,7 @@ La @fig-secuencia muestra el flujo principal: publicar, aprobar y ver en el mapa
 
 === Relación entre la arquitectura y los RNF críticos
 
-La @tab-arq-rnf explica cómo cada decisión de arquitectura atiende un RNF crítico Los valores medidos están en @tab-medicion-rnf.
+La @tab-arq-rnf explica cómo cada decisión de arquitectura atiende un RNF crítico. Los valores medidos están en @tab-medicion-rnf.
 
 #tabla([Arquitectura frente a los RNF críticos])[
   #data-table(

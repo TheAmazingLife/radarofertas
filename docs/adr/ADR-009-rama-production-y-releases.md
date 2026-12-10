@@ -2,9 +2,9 @@
 
 | Campo | Valor |
 |---|---|
-| Estado | **Propuesta**. La configuración de Vercel ya se aplicó el 18-11-2026; falta que el equipo la confirme |
+| Estado | **Aceptada** por el equipo el 10-12-2026. La configuración de Vercel se aplicó el 18-11-2026 y se usó en los releases de los PR #35 y #45 (09-12-2026) |
 | Fecha | 2026-11-18 |
-| Decide | **Por confirmar** (quien administra los proyectos de Vercel, con el equipo) |
+| Decide | El equipo, el 10-12-2026 |
 | Iteración | 9 (para E3, criterio C1). **Por confirmar** si cuenta como iteración de diseño |
 | Alcance | Cómo llega el código a producción y cuándo se aplican las migraciones en Supabase. No cambia requisitos funcionales, modelo de datos ni la API |
 

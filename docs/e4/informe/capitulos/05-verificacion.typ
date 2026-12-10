@@ -59,36 +59,36 @@ La tabla distingue el origen de cada valor: «PoC» es una medición de octubre 
 
 #tabla([Medición de los requisitos no funcionales])[
   #data-table(
-    columns: (10%, 18%, 25%, 15%, 12%, 20%),
+    columns: (9%, 15%, 24%, 23%, 13%, 16%),
     header: ([RNF], [Objetivo], [Método reproducible], [Valor medido], [Veredicto], [Evidencia]),
-    [RNF-R-1], [p95 ≤ 400 ms, radio 5 km, 10 usuarios concurrentes], [k6: 10 usuarios virtuales (VU) por 10 min y estrés con 50 VU sobre 150 ofertas sintéticas (TC-13), contra la API y la base locales en contenedores], [Local: p95 148 ms con 10 VU (61.131 solicitudes, 0 fallidas); p95 624 ms con 50 VU (13.157, 0 fallidas)], [Cumple en local; producción sin medir], [Medición del 09-12-2026. Las VU no hacen pausas: unas 100 solicitudes/s, mucho más que 10 personas mirando el mapa. No incluye la red ni el arranque de Vercel ni Supabase; en producción solo hay 10 solicitudes secuenciales a `/ofertas/categorias` (mediana 0,478 s), que no sustituyen la prueba de carga],
-    [RNF-R-2], [Foto ≤ 500 KB], [PoC: peso de la salida por teléfono. Sistema: la API rechaza con 413 lo que supera 500 KB], [PoC: máx. 354 KB (iPhone 13); 298 KB en el iPhone 13 Pro tras ajustar la calidad; 29–80 KB en Android], [Cumple (PoC); control en el servidor], [PoC, prueba 1; `test_una_foto_de_mas_de_500_kb_responde_413`. Falta la auditoría de 30 cargas en DevTools],
-    [RNF-R-3], [BD ≤ 100 MB], [`pg_database_size()` diario], [PoC: tablas de 72 KB como cota], [Sin medir (sistema)], [PoC, prueba 5. La purga que acota el tamaño está en producción desde el release \#35, pero sin ejecuciones programadas (@tab-alcance)],
-    [RNF-R-4], [Primera respuesta tras 30 min sin tráfico ≤ 3 s], [Primeras solicitudes tras 30 min sin tráfico (SRS pide 20)], [PoC: p95 2,36 s, p50 1,83 s (n = 10). Sistema: la primera solicitud de una serie a `/health` tardó 2,0 s (n = 1)], [Cumple (PoC); sistema no concluyente], [PoC, datos crudos de arranque en frío. Medición del 09-12-2026: sin 30 min de inactividad controlada ni 20 muestras],
-    [RNF-D-1], [≥ 99 % entre 08:00 y 22:00], [UptimeRobot cada 5 min contra `/health`], [#pend(body: [Por confirmar (medición)])], [Sin medir], [`/health` respondió 200 en producción el 17-11-2026],
-    [RNF-D-2], [RPO ≤ 60 min, RTO ≤ 30 min], [`pg_dump` horario a R2 y restauración cronometrada], [CI: la copia trae solo `usuario`, `evento_emisor` y `categoria`; restaurada en una base nueva quedan 1, 1 y 7 filas y `oferta` 0. RTO en producción: #pend(body: [Por confirmar (medición): RTO cronometrado con una copia real, spec 009, quickstart §4.4])], [Parcial: construido y probado en el CI; no corre en producción], [Registro de validación de la 009; PR \#28 y \#37; ADR-007. El 1 s del CI, sobre una base casi vacía, no es el RTO. Faltan el bucket privado de R2 y sus secretos, y el workflow omite el respaldo con un aviso; luego, la validación en producción],
-    [RNF-S-1], [Solo correo y hash; tokens firmados], [Pruebas de integración sobre el esquema y los logs; revisión de la tabla `usuario`], [Seis columnas, hash `$argon2id$`, logs sin correo ni contraseña], [Cumple (sistema)], [`test_registro_guarda_solo_correo_y_hash`; `test_los_logs_no_contienen_correo_password_ni_token`],
-    [RNF-S-2], [Máx. 3 publicaciones en 10 min], [20 POST concurrentes → 3 aceptados y 17 HTTP 429 (TC-08)], [3 respuestas 201 y 17 con HTTP 429, contra PostGIS en el CI], [Cumple (CI); sin probar en producción], [`test_limite.py`],
-    [RNF-S-3], [TLS ≥ 1.2 y HSTS; cifrado en reposo], [Negociación con `openssl s_client` forzando TLS 1.1, 1.2 y 1.3 contra la PWA y la API publicadas; cabeceras con `curl -I`; documentación de cifrado de Supabase y R2], [TLS 1.1 rechazado por ambos servidores (alerta 70, _protocol version_); TLS 1.2 y 1.3 aceptados. HSTS `max-age=63072000; includeSubDomains; preload` en ambos], [Cumple en tránsito; en reposo, según la documentación del proveedor, sin verificar], [Medición del 09-12-2026. La PWA por HTTP redirige a HTTPS (308) y la conexión al pooler va cifrada. No se corrió SSL Labs],
-    [RNF-S-4], [0 % de fotos con GPS en EXIF], [PoC: exiftool y exifr sobre la salida. Sistema: detector `tieneGpsExif` en cada foto procesada], [PoC: 0 fotos con GPS. Producción: la foto revisada el 17-11-2026 no trae GPS], [Cumple], [PoC; `exif.test.ts` (TC-01); registro de despliegue de la 006],
-    [RNF-S-5], [Consultas parametrizadas; campos validados; 0 hallazgos altos], [Semgrep o Snyk en cada PR; OWASP ZAP baseline], [Semgrep 1.187.0 con las reglas `p/python`, `p/typescript`, `p/react`, `p/owasp-top-ten` y `p/secrets` sobre 200 archivos: 0 hallazgos en el código; 2 de severidad alta en los Dockerfile, que no declaran `USER` y corren como root], [No cumple (2 altos, fuera del código de producción)], [Medición del 09-12-2026. Las imágenes son las del entorno local y la contingencia R-10; producción corre en funciones de Vercel. Validación por esquema y texto guardado sin interpretar (`test_el_html_se_guarda_como_texto`). Semgrep no corre en cada PR, y OWASP ZAP no se corrió],
-    [RNF-S-6], [60 consultas/min por IP en el mapa sin cuenta], [—], [—], [No construido], [Adoptado en ADR-003; ninguna especificación lo cubre],
-    [RNF-U-1], [WCAG 2.1 AA en las 4 vistas principales], [Lighthouse CI ≥ 90 y TalkBack en la tarea principal], [Accesibilidad 1,00 en la portada (Lighthouse 13.7.0, móvil)], [Parcial], [Medición del 09-12-2026. Faltan las otras tres vistas y TalkBack],
-    [RNF-U-2], [≥ 80 % publica sin ayuda; mediana ≤ 30 s], [Validación de uso cronometrada], [—], [Sin medir], [Validación no ejecutada (@validacion)],
-    [RNF-U-3], [Controles ≥ 48 × 48 px], [Lighthouse «tap targets» y revisión en un teléfono de 6"], [#pend(body: [Por confirmar (medición)])], [Sin medir], [Recorrido manual previsto en la 002, sin registro],
-    [RNF-U-4], [SUS ≥ 75], [Cuestionario SUS], [—], [Sin medir], [Validación no ejecutada (@validacion)],
-    [RNF-C-1], [Chrome Android y Safari iOS (2 últimas), Firefox Android], [Playwright en tres motores y teléfonos reales], [PoC: compresión y mapa en teléfonos Android y iPhone. Sistema: solo Chromium (007)], [Parcial], [PoC; recorrido de la 007. Sin prueba en teléfonos del sistema final],
-    [RNF-C-2], [API REST con GeoJSON], [OpenAPI 3.0 validado contra RFC 7946], [Contratos OpenAPI por especificación; respuesta GeoJSON probada], [Parcial], [Contratos OpenAPI de las especificaciones; `test_responde_geojson_sin_datos_de_la_cuenta`. Sin validación formal contra RFC 7946],
-    [RNF-M-1], [Cobertura ≥ 75 %], [Pytest y Vitest con cobertura], [API: 96 % con base (299 pruebas). PWA: módulos `.ts` con pruebas entre 90 y 100 %; 11 módulos `.ts` sin pruebas], [Cumple en la API; parcial en la PWA], [Medición local del 09-12-2026, commit `691aa32` (@tab-cobertura); CI, corrida 48233026954],
-    [RNF-M-2], [0 errores de lint], [Flake8 y ESLint en el CI], [0 errores], [Cumple], [CI de `main`, corrida 48233026954, 09-12-2026, commit `7798140`],
-    [RNF-M-3], [Una línea JSON por solicitud con id, ruta, código y latencia; sin datos sensibles], [Pruebas sobre la salida del registro], [Sin correo, token, descripción ni coordenadas en los logs], [Cumple en lo probado], [`app/registro.py`; pruebas de logs de `test_auth.py`, `test_ofertas.py`, `test_consultas.py` y `test_health.py`. No se valida cada línea contra un esquema],
-    [RNF-P-1], [Entorno local con Docker Compose en ≤ 15 min], [Arranque en una máquina limpia siguiendo el README], [#pend(body: [Por confirmar (medición)])], [Sin medir], [Probado desde un volumen vacío el 15-11-2026, sin máquina limpia ni tiempo],
-    [RNF-P-2], [Backend ≤ 512 MB de RAM], [`podman stats` cada 5 s durante la prueba de carga y estrés, con la API limitada a 512 MB], [Máximo 86,5 MB (141 muestras), con 50 VU], [Cumple], [Medición del 09-12-2026],
-    [RNF-P-3], [≤ 5 min desde merge hasta producción], [Tres mediciones de merge a despliegue], [#pend(body: [Por confirmar (medición)])], [Sin medir], [Falta comprobar que Vercel despliega solo al integrar],
+    [RNF-R-1], [p95 ≤ 400 ms, radio 5 km, 10 usuarios], [k6 sobre 150 ofertas sintéticas (TC-13): 10 usuarios virtuales (VU) por 10 min y estrés con 50 VU, contra la API y la base locales], [p95 148 ms con 10 VU y 624 ms con 50 VU, 0 solicitudes fallidas. Producción: 10 solicitudes secuenciales a `/ofertas/categorias`, mediana 0,478 s], [Cumple en local; producción sin medir], [09-12-2026. Sin pausas (≈ 100 solicitudes/s) ni red de producción],
+    [RNF-R-2], [Foto ≤ 500 KB], [PoC: peso de la salida por teléfono. Sistema: la API rechaza con 413 lo que supera 500 KB], [Máx. 354 KB (iPhone 13); 298 KB en el 13 Pro tras ajustar la calidad; 29–80 KB en Android], [Cumple (PoC); control en el servidor], [PoC, prueba 1; prueba del 413 en `test_ofertas.py`. Falta la auditoría de 30 cargas],
+    [RNF-R-3], [BD ≤ 100 MB], [`pg_database_size()` diario], [PoC: tablas de 72 KB como cota], [Sin medir (sistema)], [PoC, prueba 5],
+    [RNF-R-4], [≤ 3 s tras 30 min sin tráfico], [Primeras solicitudes tras 30 min sin tráfico (SRS pide 20)], [PoC: p95 2,36 s, p50 1,83 s (n = 10). Sistema: primera solicitud a `/health`, 2,0 s (n = 1); mediana de 10, 0,449 s], [Cumple (PoC); sistema no concluyente], [PoC, datos crudos. Sistema: sin inactividad controlada],
+    [RNF-D-1], [≥ 99 % entre 08:00 y 22:00], [UptimeRobot cada 5 min contra `/health`], [No se midió: el monitor no se configuró], [Sin medir], [—],
+    [RNF-D-2], [RPO ≤ 60 min, RTO ≤ 30 min], [`pg_dump` horario a R2 y restauración cronometrada], [CI: la copia trae solo las tres tablas que persisten y se restaura sin ofertas. Producción: sin restaurar una copia real], [Parcial: RTO sin medir y RPO sin garantía], [Registro de la 009; ADR-007. El 1 s del CI no es el RTO],
+    [RNF-S-1], [Solo correo y hash; tokens firmados], [Pruebas de integración sobre el esquema y los logs], [Seis columnas, hash `$argon2id$`, logs sin correo ni contraseña], [Cumple (sistema)], [`test_auth.py`],
+    [RNF-S-2], [Máx. 3 publicaciones en 10 min], [20 POST concurrentes de una cuenta (TC-08)], [3 respuestas 201 y 17 con HTTP 429, contra PostGIS en el CI], [Cumple (CI); sin probar en producción], [`test_limite.py`],
+    [RNF-S-3], [TLS ≥ 1.2 y HSTS; cifrado en reposo], [`openssl s_client` forzando TLS 1.1, 1.2 y 1.3, y `curl -I`, contra la PWA y la API publicadas], [TLS 1.1 rechazado; 1.2 y 1.3 aceptados. HSTS de 2 años con `preload` en ambas; HTTP redirige a HTTPS], [Cumple en tránsito; en reposo, sin verificar], [09-12-2026. No se corrió SSL Labs],
+    [RNF-S-4], [0 % de fotos con GPS en EXIF], [PoC: exiftool y exifr sobre la salida. Sistema: detector `tieneGpsExif`], [PoC: 0 fotos con GPS. Producción: la foto revisada el 17-11-2026, sin GPS], [Cumple], [PoC; `exif.test.ts` (TC-01); registro de la 006],
+    [RNF-S-5], [Consultas parametrizadas; campos validados; 0 hallazgos altos], [Semgrep o Snyk en cada PR; OWASP ZAP], [Semgrep 1.187.0, cinco conjuntos de reglas, 200 archivos: 0 hallazgos en el código y 2 altos en los Dockerfile, que corren como root], [No cumple (2 altos, fuera de producción)], [09-12-2026. Texto guardado sin interpretar, probado. Semgrep no corre en cada PR; ZAP no se corrió],
+    [RNF-S-6], [60 consultas/min por IP sin cuenta], [—], [—], [No construido], [Adoptado en ADR-003],
+    [RNF-U-1], [WCAG 2.1 AA en las 4 vistas principales], [Lighthouse CI ≥ 90 y TalkBack en la tarea principal], [Accesibilidad 1,00 en la portada (Lighthouse 13.7.0, móvil)], [Parcial], [09-12-2026. Faltan tres vistas y TalkBack],
+    [RNF-U-2], [≥ 80 % sin ayuda; mediana ≤ 30 s], [Validación de uso cronometrada], [—], [Sin medir], [@validacion],
+    [RNF-U-3], [Controles ≥ 48 × 48 px], [Tamaño de cada control en producción, sin sesión, con Chromium emulando un teléfono de 390 × 844 (Playwright), en vez de Lighthouse y un teléfono real], [142 de 169 en 10 pantallas. Fallan «Ingresar» (114 × 40), el zoom del mapa (44 × 44) y la casilla del registro (24 × 24); los enlaces del texto los exime WCAG 2.2], [Cumple parcialmente], [10-12-2026 (`docs/e4/mediciones/rnf-u-3/`). Sin pantallas con sesión],
+    [RNF-U-4], [SUS ≥ 75], [Cuestionario SUS], [—], [Sin medir], [@validacion],
+    [RNF-C-1], [Chrome y Safari (2 últimas), Firefox Android], [Playwright en tres motores y teléfonos reales], [PoC: compresión y mapa en Android y iPhone. Sistema: solo Chromium (007)], [Parcial], [PoC; recorrido de la 007],
+    [RNF-C-2], [API REST con GeoJSON], [OpenAPI 3.0 validado contra RFC 7946], [Contratos OpenAPI por especificación; respuesta GeoJSON probada], [Parcial], [Sin validación formal contra RFC 7946],
+    [RNF-M-1], [Cobertura ≥ 75 %], [Pytest y Vitest con cobertura], [API: 96 % (299 pruebas). PWA: módulos `.ts` con pruebas, 90 a 100 %; 11 sin pruebas], [Cumple en la API; parcial en la PWA], [Local, commit `691aa32` (@tab-cobertura)],
+    [RNF-M-2], [0 errores de lint], [Flake8 y ESLint en el CI], [0 errores], [Cumple], [CI del 09-12-2026, commit `7798140`],
+    [RNF-M-3], [Una línea JSON por solicitud, sin datos sensibles], [Pruebas sobre la salida del registro], [Sin correo, token, descripción ni coordenadas en los logs], [Cumple en lo probado], [`app/registro.py`; sin validar contra un esquema],
+    [RNF-P-1], [Entorno local en ≤ 15 min], [Arranque en una máquina limpia siguiendo el README], [No se probó en una máquina limpia], [Sin medir], [Volumen vacío, 15-11-2026, sin tiempo],
+    [RNF-P-2], [Backend ≤ 512 MB de RAM], [`podman stats` cada 5 s en la prueba de carga, con la API limitada a 512 MB], [Máximo 86,5 MB (141 muestras), con 50 VU], [Cumple], [09-12-2026],
+    [RNF-P-3], [≤ 5 min desde el merge hasta producción], [Hora del merge del release frente al estado «Deployment has completed» de Vercel en el commit], [Release 1: 33 s (API) y 50 s (PWA). Release 2: relanzado a mano 12 h 37 min después; desde ahí, 21 s y 58 s], [Cumple en el release 1; no en el 2], [Commits `33d9bfa` y `a67df86`; 2 de 3 mediciones],
   )
 ] <tab-medicion-rnf>
 
-La PoC del 19, 22 y 26-10-2026, en teléfonos reales, respaldó las decisiones de diseño: la compresión con borrado de EXIF tardó como máximo 860 ms de p95 en el teléfono de gama más baja (umbral 2 s) y ninguna foto conservó GPS; 200 marcadores agrupados se movieron a 52 FPS o más (umbral 30); el arranque en frío dio 2,36 s de p95 (umbral 3 s), y el egress proyectado de Supabase, 0,64 GB/mes, 13 % de la cuota. Las desviaciones declaradas son 10 muestras de arranque en frío en vez de 20 y un egress proyectado, no medido con tráfico real.
+Dos mediciones de la PoC (19, 22 y 26-10-2026, en teléfonos reales) no corresponden a una fila de la tabla: la compresión con borrado de EXIF tardó como máximo 860 ms de p95 en el teléfono de gama más baja (umbral 2 s), y 200 marcadores agrupados se movieron a 52 FPS o más (umbral 30). El egress proyectado de Supabase está en @tab-cuotas. La PoC declaró dos desviaciones: 10 muestras de arranque en frío en vez de 20 y un egress proyectado, no medido con tráfico real.
 
 Lighthouse 13.7.0 en modo móvil sobre la portada publicada dio accesibilidad 1,00 y rendimiento entre 0,78 y 0,90 en dos corridas del 09-12-2026. La complejidad de la consulta espacial (CI-1) se midió con y sin índice; sus resultados están en @tab-gist.
 
@@ -130,9 +130,9 @@ No hay resultados que analizar. Lo que queda sin respaldo por no haber validado:
   fuentes: [@tab-rf, @tab-rnf, @tab-componentes; nombres de las pruebas en `apps/*/tests` y `*.test.ts`.],
 )
 
-La matriz cruza cada requisito con su prueba o medición, el componente que lo implementa (@tab-componentes) y su estado al 09-12-2026: «En producción» incluye lo publicado con el primer release (PR \#35) y con el segundo (PR \#45), ambos del 09-12-2026. Los casos TC-n son los del plan de verificación del SRS; los valores de cada RNF están en @tab-medicion-rnf.
+La matriz cruza cada requisito con su prueba o medición, el componente que lo implementa (@tab-componentes) y su estado al 09-12-2026, en dos tablas: los RF en @tab-trazabilidad y los RNF en @tab-trazabilidad-rnf, cuyo estado es el veredicto de @tab-medicion-rnf. «En producción» incluye lo publicado con el primer release (PR \#35) y con el segundo (PR \#45), ambos del 09-12-2026. Los casos TC-n son los del plan de verificación del SRS.
 
-#tabla([Matriz de trazabilidad])[
+#tabla([Matriz de trazabilidad de los requisitos funcionales])[
   #data-table(
     columns: (12%, 30%, 25%, 18%, 15%),
     header: ([Requisito], [Prueba o medición], [Componente], [Resultado], [Estado]),
@@ -145,40 +145,47 @@ La matriz cruza cada requisito con su prueba o medición, el componente que lo i
     [RF-7], [TC-11: `test_consultas.py`; `ficha/*.test.ts`; recorrido], [PWA `ficha/`; API `consultas.py`], [CI en verde; 9 de 10 escenarios del recorrido], [En producción],
     [RF-8], [TC-06: `test_confirmaciones.py`; `ficha/confirmaciones.test.ts`], [PWA `ficha/`; API `confirmaciones.py`], [CI en verde], [En producción (PR \#45)],
     [RF-9], [TC-07: `test_reportes.py`; `ficha/reportes.test.ts`], [PWA `ficha/`, `moderacion/`; API `reportes.py`], [CI en verde, con reportes concurrentes], [En producción; sin recorrido manual],
-    [RF-10], [TC-05: `test_purga.py`; exclusión de vencidas en `test_consultas.py`], [API `purga.py`; workflow `purga-respaldo.yml`], [CI en verde; una ejecución manual en producción], [En producción, sin ejecuciones programadas],
+    [RF-10], [TC-05: `test_purga.py`; exclusión de vencidas en `test_consultas.py`], [API `purga.py`; workflow `purga-respaldo.yml`], [CI en verde; una ejecución manual y ejecuciones programadas irregulares en producción], [En producción; 25 h sin garantía],
     [RF-11], [TC-08: `test_limite.py`], [API `control_cuenta.py`, `ofertas.py`], [20 concurrentes → 3 aceptadas y 17 con 429], [En producción],
     [RF-12], [TC-12: `mapa/filtros.test.ts`], [PWA `mapa/filtros.ts`], [CI en verde], [En producción (PR \#45)],
     [RF-13], [TC-10: `test_advertencias.py`; `publicar/aviso.test.ts`], [API `control_cuenta.py`, `identidad.py`], [CI en verde, con advertencias concurrentes], [En producción; sin recorrido manual],
     [RF-14], [TC-09: `test_auth.py`, `test_identidad.py`, `test_seguridad.py`; `sesion/*.test.ts`], [PWA `sesion/`; API `auth.py`, `seguridad.py`], [CI en verde; 401 sin sesión en producción], [En producción],
     [RF-15], [`test_moderacion.py`; `moderacion/*.test.ts`], [PWA `moderacion/`; API `moderacion.py`], [CI en verde], [En producción],
-    [RNF-R-1], [TC-13 (k6)], [API, BD], [Cumple en local: p95 148 ms con 10 VU], [Verificado en local; producción pendiente],
-    [RNF-R-2], [PoC, prueba 1; 413 en `test_ofertas.py`], [PWA `src/captura/`; API], [Cumple (PoC)], [Verificado (PoC)],
-    [RNF-R-3], [`pg_database_size()`], [BD], [Sin medir], [Pendiente],
-    [RNF-R-4], [TC-13; PoC, prueba 3], [API, BD], [Cumple (PoC); sistema no concluyente (n = 1)], [Verificado (PoC)],
-    [RNF-D-1], [TC-15 (UptimeRobot)], [API `/health`], [Sin medir], [Pendiente],
-    [RNF-D-2], [TC-15 (restauración): paso «Respaldo y restauración» del CI], [`db/respaldo/respaldar.sh`, `restaurar.sh`; `.github/workflows/purga-respaldo.yml`], [Copia y restauración correctas en el CI; RPO y RTO sin medir en producción], [Parcial],
-    [RNF-S-1], [TC-09; `test_auth.py`], [API, BD], [Cumple], [Verificado],
-    [RNF-S-2], [TC-08: `test_limite.py`], [API `app/control_cuenta.py`, `app/routers/ofertas.py`], [Cumple en el CI; desplegado el 09-12-2026], [Verificado (CI)],
-    [RNF-S-3], [TC-16 (`openssl s_client` y cabeceras; SSL Labs no se corrió)], [Vercel, Supabase, R2], [TLS 1.1 rechazado; TLS 1.2 y 1.3 aceptados; HSTS], [Verificado en tránsito],
-    [RNF-S-4], [TC-01; PoC; registro de despliegue de la 006], [PWA `src/captura/`], [Cumple], [Verificado],
-    [RNF-S-5], [TC-16 (Semgrep, ZAP)], [API], [Semgrep: 0 en el código; 2 altos en los Dockerfile. ZAP sin correr], [No cumple; corrección pendiente],
-    [RNF-S-6], [—], [—], [—], [No construido],
-    [RNF-U-1], [TC-14 (Lighthouse)], [PWA], [Accesibilidad 1,00 solo en la portada], [Parcial],
-    [RNF-U-2], [TC-19 (validación de uso)], [PWA], [No ejecutada], [Pendiente],
-    [RNF-U-3], [TC-14], [PWA], [Sin medir], [Pendiente],
-    [RNF-U-4], [TC-19 (SUS)], [PWA], [No ejecutada], [Pendiente],
-    [RNF-C-1], [TC-17 (Playwright)], [PWA], [Parcial: PoC en teléfonos; sistema solo en Chromium], [Parcial],
-    [RNF-C-2], [TC-17 (OpenAPI, GeoJSON)], [API], [Parcial: contratos y respuesta GeoJSON probada], [Parcial],
-    [RNF-M-1], [TC-18 (cobertura)], [API, PWA], [API 96 % (299 pruebas); PWA: módulos `.ts` con pruebas entre 90 y 100 %, 11 sin pruebas], [Verificado en la API; parcial en la PWA],
-    [RNF-M-2], [TC-18 (lint en el CI)], [API, PWA], [0 errores], [Verificado],
-    [RNF-M-3], [TC-18; pruebas de logs], [API `app/registro.py`], [Cumple en lo probado], [Verificado],
-    [RNF-P-1], [TC-18 (máquina limpia)], [`docker-compose.yml`], [Sin medir], [Pendiente],
-    [RNF-P-2], [TC-18 (`podman stats`)], [API], [Máximo 86,5 MB con 50 VU], [Verificado en local],
-    [RNF-P-3], [TC-18 (duración del despliegue)], [CI, Vercel], [Sin medir], [Pendiente],
   )
 ] <tab-trazabilidad>
 
-Al 09-12-2026 los 12 RF Must están construidos en `main` y sus pruebas pasan en el CI (corrida 48233026954); su estado de despliegue está en @tab-alcance. De los 24 RNF, según los veredictos de @tab-medicion-rnf: ocho cumplen en el sistema, aunque algunos solo en local o en el CI (RNF-R-1, RNF-S-1, RNF-S-2, RNF-S-3, RNF-S-4, RNF-M-2, RNF-M-3 y RNF-P-2); dos se apoyan en la PoC (RNF-R-2, que además tiene el control de 500 KB en el servidor, y RNF-R-4); cinco son parciales (RNF-D-2, RNF-U-1, RNF-C-1, RNF-C-2 y RNF-M-1, este último por la PWA); uno no cumple (RNF-S-5, por dos hallazgos altos en los Dockerfile); uno no está construido (RNF-S-6) y siete están sin medir.
+#tabla([Matriz de trazabilidad de los requisitos no funcionales (valores en @tab-medicion-rnf)])[
+  #data-table(
+    columns: (12%, 36%, 30%, 22%),
+    header: ([Requisito], [Prueba o medición], [Componente], [Estado]),
+    [RNF-R-1], [TC-13 (k6)], [API, BD], [Cumple en local; producción sin medir],
+    [RNF-R-2], [PoC, prueba 1; 413 en `test_ofertas.py`], [PWA `src/captura/`; API], [Cumple (PoC)],
+    [RNF-R-3], [`pg_database_size()`], [BD], [Sin medir],
+    [RNF-R-4], [TC-13; PoC, prueba 3], [API, BD], [Cumple (PoC); sistema no concluyente],
+    [RNF-D-1], [TC-15 (UptimeRobot)], [API `/health`], [Sin medir],
+    [RNF-D-2], [TC-15 (restauración): paso «Respaldo y restauración» del CI], [`db/respaldo/respaldar.sh`, `restaurar.sh`; `.github/workflows/purga-respaldo.yml`], [Parcial],
+    [RNF-S-1], [TC-09; `test_auth.py`], [API, BD], [Cumple],
+    [RNF-S-2], [TC-08: `test_limite.py`], [API `app/control_cuenta.py`, `app/routers/ofertas.py`], [Cumple (CI)],
+    [RNF-S-3], [TC-16 (`openssl s_client` y cabeceras)], [Vercel, Supabase, R2], [Cumple en tránsito],
+    [RNF-S-4], [TC-01; PoC; registro de despliegue de la 006], [PWA `src/captura/`], [Cumple],
+    [RNF-S-5], [TC-16 (Semgrep; ZAP sin correr)], [API], [No cumple],
+    [RNF-S-6], [—], [—], [No construido],
+    [RNF-U-1], [TC-14 (Lighthouse)], [PWA], [Parcial],
+    [RNF-U-2], [TC-19 (validación de uso)], [PWA], [Sin medir],
+    [RNF-U-3], [TC-14], [PWA], [Parcial],
+    [RNF-U-4], [TC-19 (SUS)], [PWA], [Sin medir],
+    [RNF-C-1], [TC-17 (Playwright)], [PWA], [Parcial],
+    [RNF-C-2], [TC-17 (OpenAPI, GeoJSON)], [API], [Parcial],
+    [RNF-M-1], [TC-18 (cobertura)], [API, PWA], [Cumple en la API; parcial en la PWA],
+    [RNF-M-2], [TC-18 (lint en el CI)], [API, PWA], [Cumple],
+    [RNF-M-3], [TC-18; pruebas de logs], [API `app/registro.py`], [Cumple en lo probado],
+    [RNF-P-1], [TC-18 (máquina limpia)], [`docker-compose.yml`], [Sin medir],
+    [RNF-P-2], [TC-18 (`podman stats`)], [API], [Cumple en local],
+    [RNF-P-3], [TC-18 (duración del despliegue)], [CI, Vercel], [Cumple en el release 1; no en el 2],
+  )
+] <tab-trazabilidad-rnf>
+
+Al 09-12-2026 los 12 RF Must están construidos en `main` y sus pruebas pasan en el CI; su estado de despliegue está en @tab-alcance. De los 24 RNF, según los veredictos de @tab-medicion-rnf: ocho cumplen en el sistema, aunque algunos solo en local o en el CI (RNF-R-1, RNF-S-1, RNF-S-2, RNF-S-3, RNF-S-4, RNF-M-2, RNF-M-3 y RNF-P-2); dos se apoyan en la PoC (RNF-R-2, que además tiene el control de 500 KB en el servidor, y RNF-R-4); cinco son parciales (RNF-D-2, RNF-U-1, RNF-C-1, RNF-C-2 y RNF-M-1, este último por la PWA); uno no cumple (RNF-S-5, por dos hallazgos altos en los Dockerfile); uno no está construido (RNF-S-6) y siete están sin medir.
 
 == Defectos conocidos y limitaciones <limitaciones>
 
@@ -192,9 +199,9 @@ El repositorio no tiene issues abiertos. Lo que falta hacer para resolverlos est
 
 *Incumplimientos de restricciones del proyecto* (estado en @tab-alcance)
 
-+ *La purga no tiene ejecuciones programadas* en producción, así que el límite de 25 h no está garantizado (D-18).
-+ *No hay respaldo de la base en producción* (RNF-D-2, R-14): falta el bucket privado de R2 (D-1).
-+ *La política de privacidad y los términos no tienen texto*, aunque el registro exige aceptarlos y la Ley 21.719 rige desde el 01-12-2026 (D-3; @etica).
++ *Las ejecuciones programadas de la purga son irregulares* en producción, así que el límite de 25 h no está garantizado (D-18).
++ *El respaldo depende de la misma programación y no se ha restaurado una copia real* (RNF-D-2, R-14): la pérdida máxima de 60 min no está garantizada y el RTO sigue sin medir (D-2).
++ *La política de privacidad no está publicada y los términos no tienen texto*, aunque el registro exige aceptarlos y la Ley 21.719 rige desde el 01-12-2026 (D-3; @etica).
 
 *Defectos abiertos del código*
 
@@ -209,12 +216,13 @@ El repositorio no tiene issues abiertos. Lo que falta hacer para resolverlos est
 *Defectos encontrados y corregidos durante la verificación*
 
 - *Interbloqueo entre reportes concurrentes* (PR \#26). En la revisión del pull request, el CI falló en 2 de 4 corridas con `DeadlockDetected`: dos reportes simultáneos de ofertas del mismo autor se bloqueaban mutuamente sobre la fila de su cuenta. Se corrigió con un solo `UPDATE` de la oferta y un bloqueo de la cuenta que no choca con la revisión de la clave foránea; una prueba de regresión con 5 reportes en paralelo y 3 corridas seguidas en verde lo verificaron. Lo detectaron las pruebas de concurrencia contra una base real.
+- *El respaldo fallaba al aplicar la retención con la CLI real de AWS*. La primera ejecución contra R2 (10-12-2026) subió la copia, pero terminó con error (código 252) al borrar las copias antiguas: `--endpoint-url` es una opción global y `--only-show-errors` no se acepta después del subcomando de `aws s3api`. El CI no podía detectarlo: sin bucket de respaldos, el script deja la copia en disco y no llama a la CLI. Se corrigió en el commit `499011c` y la ejecución siguiente terminó en verde (registro de validación de la 009).
 - *La PWA publicada no era instalable*: el manifiesto no tenía íconos y `/sw.js` devolvía el HTML de la aplicación. El PR \#30 lo corrigió y ya está publicado; en producción el manifiesto ya trae íconos y el service worker responde como JavaScript.
 
 *Límites de la verificación*
 
 - Ninguna funcionalidad del sistema final se probó en teléfonos reales con registro; las únicas mediciones en teléfonos son las de la PoC.
-- La carga con k6, la memoria y CI-1 se midieron solo en local; en producción faltan la carga, la disponibilidad, el tiempo de despliegue y el RTO (D-7).
+- La carga con k6, la memoria y CI-1 se midieron solo en local; en producción faltan la carga, la disponibilidad, una tercera medición del tiempo de despliegue y el RTO (D-7).
 - La validación con usuarios no se ejecutó (@validacion).
 
-Juicio de ingeniería: en `main` están construidos los 12 RF Must, con 299 pruebas de la API que corren contra una base PostGIS real y 262 de la PWA (medición local del 09-12-2026, commit `691aa32`), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Desde el primer release (09-12-2026) los 12 están en producción. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra programada, el respaldo en producción y el texto de la política de privacidad y los términos. Sin la validación con usuarios, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.
+Juicio de ingeniería: en `main` están construidos los 12 RF Must, con 299 pruebas de la API que corren contra una base PostGIS real y 262 de la PWA (medición local del 09-12-2026, commit `691aa32`), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Desde el primer release (09-12-2026) los 12 están en producción. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra con regularidad, una restauración de prueba del respaldo y la política de privacidad y los términos completos y publicados. Sin la validación con usuarios, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.

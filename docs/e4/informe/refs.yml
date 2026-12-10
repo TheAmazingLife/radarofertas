@@ -46,6 +46,33 @@ ine-epf-2023:
     value: https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2023/10/26/hogares-en-chile-gastan-más-de-1-4-millones-de-pesos-en-promedio-al-mes-el-21-2-de-ese-monto-es-para-alimentación
     date: 2026-10-08
 
+sies-matricula-2024:
+  type: web
+  title: Informe de Matrícula 2024 en Educación Superior en Chile (planilla de datos)
+  publisher: Servicio de Información de Educación Superior (SIES), Ministerio de Educación
+  date: 2024-07
+  url:
+    value: https://www.mifuturo.cl/wp-content/uploads/2024/07/Informe_Matricula_Educacion_Superior_2024_SIES.xlsx
+    date: 2026-12-10
+
+mifuturo-carrera:
+  type: web
+  title: "Buscador de estadísticas por carrera: Ingeniería Civil en Computación e Informática, ingresos brutos mensuales (pesos de septiembre de 2026)"
+  publisher: Mifuturo.cl, Servicio de Información de Educación Superior (SIES), Ministerio de Educación
+  date: 2026
+  url:
+    value: https://www.mifuturo.cl/buscador-de-estadisticas-por-carrera/
+    date: 2026-12-10
+
+ley-21561:
+  type: web
+  title: "Ley N° 21.561: modifica el Código del Trabajo con el objeto de reducir el límite máximo de la jornada laboral (reducción a 42 horas desde el 26-04-2026)"
+  publisher: Dirección del Trabajo
+  date: 2023-04-26
+  url:
+    value: https://www.dt.gob.cl/legislacion/1611/w3-article-125559.html
+    date: 2026-12-10
+
 # REF-3 (EV-2)
 sernac-2021:
   type: web

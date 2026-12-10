@@ -24,7 +24,7 @@ La corrección de E1 observó que dos de los tres componentes del SRS describía
 + *Los canales que existen llegan tarde o con ruido.* Los catálogos de los comercios llegan con días de latencia y no reflejan el stock del local; los grupos de mensajería mezclan las rebajas con publicidad y spam (componente 2 del SRS).
 + *La información que circula queda obsoleta sin que nadie lo note.* Un mensaje sobre una rebaja sigue visible días después de que la rebaja terminó, y quien lo sigue hace un traslado inútil (reformula el componente 3 del SRS).
 
-#pend(body: [Por confirmar (equipo): validar esta redacción de los componentes, que el PRD §16.1 deja «por confirmar con el equipo».])
+El equipo validó esta redacción el 10-12-2026, con lo que se cierra el punto que el PRD §16.1 dejaba «por confirmar con el equipo».
 
 === A quién afecta y consecuencias de no abordarlo
 
@@ -71,7 +71,7 @@ La magnitud que tiene fuente es la del contexto: la alimentación es la quinta p
 
 - Que las rebajas de góndola no publicadas sean frecuentes en Concepción (EV-3, EV-4). La única cifra sobre dispersión de precios es de la Región Metropolitana (EV-2).
 - Un ahorro de unos \$9.200 mensuales por hogar: \$307.947 de gasto en alimentos (EV-1) × 10 % comprado con rebaja × 30 % de descuento. Ambos porcentajes son supuestos del equipo; es un orden de magnitud, no un resultado.
-- El tamaño del piloto: unas 25.000 personas, 2 % de adopción, 100 usuarios al día y 50 publicaciones diarias. La cadena completa, con cada supuesto marcado, está en @tab-dimensionamiento. La corrección de E1 pidió respaldar estos valores; la validación de uso que los habría contrastado no se ejecutó, así que siguen como supuestos. Fuente de la población: #pend(body: [Por confirmar (equipo): anuario de matrícula UdeC o INE, o declararla supuesto])
+- El tamaño del piloto: unas 25.000 personas, 2 % de adopción, 100 usuarios al día y 50 publicaciones diarias. La cadena completa, con cada supuesto marcado, está en @tab-dimensionamiento. La corrección de E1 pidió respaldar estos valores; la validación de uso que los habría contrastado no se ejecutó, así que siguen como supuestos. Las 25.000 personas son la población alcanzable del piloto, no el total de jóvenes del Gran Concepción.
 
 Aun con valores holgados, el volumen es bajo: lo que limita al sistema son las cuotas de los niveles gratuitos, no la capacidad de cómputo.
 
