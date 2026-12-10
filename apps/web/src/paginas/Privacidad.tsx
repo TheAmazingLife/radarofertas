@@ -4,9 +4,11 @@ import PaginaLegal from './PaginaLegal'
 // Página enlazable desde el registro (PRD §11). La Ley 21.719 rige desde el
 // 01-12-2026. Cada afirmación sale de una fuente del repositorio:
 //   - Datos y finalidad: AGENTS.md, PRD §8 y §11, SRS §5.3.
-//   - Retención: PRD §8.4 y §13.5; ADR-007. Purga, historial de 90 días y
-//     respaldo dependen de la especificación 009; reportes y suspensión, de
-//     la 008. Por eso se redactan como compromisos.
+//   - Retención: PRD §8.4 y §13.5; ADR-007. Reportes y suspensión (008) y la
+//     purga (009) están en producción desde el release #35; el respaldo (009),
+//     desde el 10-12-2026; la baja de cuenta (011) y las confirmaciones (010),
+//     desde el release #45. Como aún no se observan ejecuciones programadas
+//     de la purga, sus plazos se redactan como compromisos.
 //   - Encargados y regiones: PRD §11; db/migrations/README.md (sa-east-1);
 //     apps/api/vercel.json (gru1).
 //   - Cookies: verificado en apps/web y apps/api (no hay cookies ni analítica;
@@ -28,7 +30,7 @@ function PorConfirmar({ children }: { children: ReactNode }) {
 export default function Privacidad() {
   return (
     <PaginaLegal titulo="Política de privacidad">
-      <p className="text-body-sm text-on-surface-variant">Versión del 9 de diciembre de 2026.</p>
+      <p className="text-body-sm text-on-surface-variant">Versión del 10 de diciembre de 2026.</p>
 
       <div className={BLOQUE}>
         <p>
@@ -100,9 +102,13 @@ export default function Privacidad() {
             publicaciones cada 10 minutos y las advertencias.
           </li>
           <li>
-            <strong>Tus reportes.</strong> Si reportas una oferta, guardaremos qué cuenta la
+            <strong>Tus reportes.</strong> Si reportas una oferta, guardamos qué cuenta la
             reportó, el motivo y la fecha, para que cada cuenta reporte una sola vez y para ocultar
             las ofertas que acumulen reportes.
+          </li>
+          <li>
+            <strong>Tus confirmaciones.</strong> Si marcas que una oferta «Sigue disponible»,
+            guardamos qué cuenta la confirmó y cuándo, para que cada cuenta confirme una sola vez.
           </li>
           <li>
             <strong>Registros técnicos.</strong> Por cada solicitud, nuestra API anota un
@@ -125,7 +131,7 @@ export default function Privacidad() {
         <p>
           La base es tu consentimiento. Al crear la cuenta marcas la casilla con que aceptas los
           términos y esta política; sin esa aceptación la cuenta no se crea. Puedes retirar tu
-          consentimiento cuando quieras pidiendo que eliminemos tu cuenta (ver «Tus derechos»).
+          consentimiento cuando quieras eliminando tu cuenta (ver «Tus derechos»).
         </p>
         <p>
           Para ver el mapa y las ofertas no necesitas cuenta. La ubicación se usa solo si das el
@@ -149,17 +155,17 @@ export default function Privacidad() {
           </li>
           <li>
             <strong>Suspensiones:</strong> si tres de tus ofertas son ocultadas por reportes en 24
-            horas, suspenderemos tu capacidad de publicar por 7 días, y la suspensión se levantará
+            horas, suspendemos tu capacidad de publicar por 7 días, y la suspensión se levanta
             sola. Los reportes de oferta «agotada» no cuentan para esto.
           </li>
           <li>
-            <strong>Cuenta:</strong> mientras siga activa o hasta que pidas eliminarla. Cuenta
+            <strong>Cuenta:</strong> mientras siga activa o hasta que la elimines. Cuenta
             inactiva:{' '}
             <PorConfirmar>plazo de inactividad tras el cual se elimina una cuenta</PorConfirmar>
           </li>
           <li>
-            <strong>Copias de seguridad:</strong> nos comprometemos a hacer una copia cada hora y a
-            conservar cada una por 7 días. Solo incluirán las cuentas (correo y contraseña
+            <strong>Copias de seguridad:</strong> hacemos una copia cada hora y conservamos cada
+            una por 7 días. Solo incluyen las cuentas (correo y contraseña
             transformada), el historial y las categorías; nunca ofertas, fotos ni reportes. Por
             eso, si eliminas tu cuenta, tu correo puede seguir hasta 7 días en esas copias, hasta
             que se borren.
@@ -245,7 +251,10 @@ export default function Privacidad() {
             <strong>Rectificación:</strong> corregir un dato que esté mal, como tu correo.
           </li>
           <li>
-            <strong>Supresión:</strong> eliminar tu cuenta y sus datos. Cualquier persona, tenga o
+            <strong>Supresión:</strong> eliminar tu cuenta y sus datos. Puedes hacerlo sin escribirnos,
+            en la pantalla de tu cuenta, con el botón «Eliminar mi cuenta» y tu contraseña: se
+            borran de inmediato tu correo, tu contraseña, tus ofertas con sus fotos, tus reportes,
+            tus confirmaciones y tu historial. Cualquier persona, tenga o
             no cuenta, puede pedir además que retiremos de inmediato una foto en que aparezca.
           </li>
           <li>
