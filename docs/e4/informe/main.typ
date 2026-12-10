@@ -14,13 +14,13 @@
 #gap(after: 10pt)
 
 #fields(
-  widths: (28%, 72%),
+  widths: 2,
   [Proyecto], [RadarOfertas: Plataforma Comunitaria de Promociones Presenciales],
   [Equipo], [Daniel Soto, Cristóbal Figueroa, Alan Ibacache, Alonso Bustos, Martín Figueroa, Joaquín San Martín Vargas],
   [Entregable], [E4 · Informe final del proyecto (entrega el 10-12-2026, junto con la defensa E5 y el código final)],
   [Versión del documento], [0.2 (borrador completo con pendientes marcados, 09-12-2026)],
   [Fecha], [Diciembre de 2026],
-  [Audiencia y uso previsto], [Comisión evaluadora y un ingeniero que no participó en el proyecto: debe poder reconstruir la fundamentación del diseño y asumir la operación y la mantención del sistema (enunciado §6, E4)],
+  [Audiencia y uso previsto], [Comisión evaluadora y un ingeniero que no participó en el proyecto: debe poder reconstruir la fundamentación del diseño y asumir la operación y la mantención del sistema],
   [Documentos base], [SRS v1.0.0 (E1), informe de revisión de diseño (E2), revisión crítica (E3), PRD y ADR del repositorio],
 )
 
@@ -69,6 +69,6 @@
 )
 
 // `full: true` lista también las fuentes aún no citadas; pasar a `false` cuando el texto esté escrito.
-#bibliography("refs.yml", title: none, style: "ieee", full: true)
+#bibliography("refs.yml", title: none, style: "ieee")
 
 #include "capitulos/anexos.typ"
