@@ -114,9 +114,9 @@ Integrar a `main` **no** publica nada. Producción se publica desde la rama `pro
 2. Antes de integrarlo, se aplican en Supabase las migraciones pendientes, en orden (`db/migrations/README.md`). Toda migración debe ser compatible hacia atrás.
 3. La vuelta atrás es *Instant Rollback* de Vercel, que devuelve el código pero no la base.
 
-Vercel solo despliega la rama `production` (`git.deploymentEnabled` en el `vercel.json` de cada app, desde el 09-12-2026). Las demás ramas y los pull requests no generan vistas previas, porque Vercel Hobby limita los despliegues por día y ese día se agotó el cupo. Para revisar una rama antes del release, se prueba en local.
+Vercel solo despliega la rama `production` (`git.deploymentEnabled` en el `vercel.json` de cada app, desde el 09-12-2026). Las demás ramas y los pull requests no generan vistas previas, porque Vercel Hobby limita los despliegues por día y ese día se agotó el cupo. Para revisar una rama antes del release, se prueba en local. Si el despliegue de un release queda limitado ("Deployment rate limited"), se relanza desde el panel de Vercel o con su API (`create_deployment` sobre la rama `production`), sin abrir otro pull request; así se hizo con el segundo release.
 
-ADR-009 está en estado "Propuesta". El primer release (PR #35) se integró el 09-12-2026 con la 007, la 008, la 009 y la PWA instalable (`specs/006-despliegue-ci/quickstart.md`, registro; `db/migrations/README.md`); lo integrado a `main` después (las 010 a 012) espera el siguiente.
+ADR-009 está en estado "Propuesta". El primer release (PR #35) se integró el 09-12-2026 con la 007, la 008, la 009 y la PWA instalable (`specs/006-despliegue-ci/quickstart.md`, registro; `db/migrations/README.md`); el segundo (PR #45, merge `a67df86`) llevó las 010 a 012 y el rediseño de ADR-010, sin migraciones, y quedó publicado el mismo día, a las 20:52 UTC, tras relanzar el despliegue a mano (mismo registro).
 
 | Aplicación | Dirección | Proyecto de Vercel |
 |---|---|---|
@@ -143,4 +143,4 @@ Usa la invocación del agente con que estés trabajando. Para actualizar Spec Ki
 
 ### Por definir
 
-- Cargar los secretos de purga y respaldo y crear el bucket privado de respaldos en R2 (`specs/009-purga-respaldo/quickstart.md` §1).
+- Confirmar el `CRON_SECRET` de Vercel y validar una copia real del respaldo: `pg_restore --list`, RTO cronometrado, minutos por ejecución y 168 copias a los 7 días (`specs/009-purga-respaldo/quickstart.md` §4.3 a §4.6). El bucket, el token y los cinco secretos de GitHub quedaron cargados el 10-12-2026.

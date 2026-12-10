@@ -87,7 +87,7 @@ Decisiones de la especificación 009, tomadas el 09-12-2026 por la sesión que l
 
 La sesión coordinadora decide cómo llevarlo al PRD; esta rama no edita `docs/prd/PRD.md`.
 
-- C-15: la purga y el respaldo quedan construidos (falta configurar secretos y medir en producción).
+- C-15: la purga y el respaldo quedan construidos. El respaldo corre en producción desde el 10-12-2026 (bucket privado de R2, copia y retención en verde; `quickstart.md` §6); falta validar una copia real y medir el RTO.
 - §9.2: la tabla dice "GitHub Actions cada hora"; ahora es cada 30 min para la purga y cada hora para el respaldo.
 - ADR-007: la pregunta abierta (¿la copia lleva el esquema?) queda respondida por D9.
 - Variables nuevas: `PURGA_TOKEN` y `CRON_SECRET` en Vercel; secretos del workflow en GitHub (quickstart).

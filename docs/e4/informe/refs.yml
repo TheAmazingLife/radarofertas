@@ -168,3 +168,58 @@ sauro-lewis-2016:
   edition: 2
   date: 2016
   publisher: Morgan Kaufmann
+
+# Fuentes agregadas en E4 (09-12-2026)
+nielsen-1993:
+  type: web
+  title: "Response Times: The 3 Important Limits"
+  author: Nielsen, Jakob
+  publisher: Nielsen Norman Group
+  date: 1993
+  url:
+    value: https://www.nngroup.com/articles/response-times-3-important-limits/
+    date: 2026-12-09
+
+google-mobile-speed-2016:
+  type: web
+  title: "The need for mobile speed: How mobile latency impacts publisher revenue"
+  publisher: Google
+  date: 2016-09
+  url:
+    value: https://blog.google/products/admanager/the-need-for-mobile-speed/
+    date: 2026-12-09
+
+google-coverage-2020:
+  type: web
+  title: Code Coverage Best Practices
+  author: ["Arguelles, Carlos", "Ivanković, Marko", "Bender, Adam"]
+  publisher: Google Testing Blog
+  date: 2020-08-07
+  url:
+    value: https://testing.googleblog.com/2020/08/code-coverage-best-practices.html
+    date: 2026-12-09
+
+carto-basemap-terms:
+  type: web
+  title: CARTO Basemaps Terms and Conditions
+  publisher: CARTO
+  date: 2026-09-29
+  url:
+    value: https://carto.com/legal/basemap-terms/
+    date: 2026-12-09
+
+tiendeo:
+  type: web
+  title: "Tiendeo: Ofertas y catálogos de las tiendas de tu ciudad"
+  publisher: Tiendeo
+  url:
+    value: https://www.tiendeo.cl/
+    date: 2026-12-09
+
+knasta:
+  type: web
+  title: "Compara precios y encuentra ofertas reales en Chile"
+  publisher: Knasta
+  url:
+    value: https://knasta.cl/
+    date: 2026-12-09

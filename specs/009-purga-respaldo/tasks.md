@@ -97,8 +97,8 @@ API en `apps/api/app/`; pruebas en `apps/api/tests/test_purga.py`; scripts en `d
 - [x] T022 Suite completa de la API (`pytest --cov=app`) y Flake8 en verde en local; CI en verde en el pull request — en el CI, tras rebasar sobre `main` con la `0004`: 235 pasan y ninguna se omite. En local solo Flake8 y las pruebas sin base (sin PostGIS, ver T001)
 - [x] T023 Registro de lo validado en `specs/009-purga-respaldo/quickstart.md` §6, con fecha y fuente; lo no medido queda **por confirmar**
 - [x] T024 Lista para la sesión coordinadora: cambios en `docs/prd/PRD.md` (C-15, §9.2, §14.4), ADR-007 (pregunta abierta respondida), variables nuevas y secretos a cargar — en el mensaje final y en la nota de la carpeta compartida
-- [ ] T025 Configurar en Vercel `PURGA_TOKEN` y `CRON_SECRET` y en GitHub los secretos de quickstart §1 (**dueño de las cuentas**)
-- [ ] T026 Validación en producción, quickstart §4.1 a §4.6: respaldo real, `pg_restore --list` de una copia real, RTO cronometrado, minutos facturables por ejecución, 168 copias (**después de integrar**)
+- [ ] T025 Configurar en Vercel `PURGA_TOKEN` y `CRON_SECRET` y en GitHub los secretos de quickstart §1 (**dueño de las cuentas**) — **Avance 10-12-2026**: el bucket de respaldos y los cinco secretos de GitHub están cargados y la copia sube; el `CRON_SECRET` de Vercel sigue **por confirmar**
+- [ ] T026 Validación en producción, quickstart §4.1 a §4.6: respaldo real, `pg_restore --list` de una copia real, RTO cronometrado, minutos facturables por ejecución, 168 copias (**después de integrar**) — **Avance 10-12-2026**: 4.1 y 4.2 en verde (copia de 3.416 bytes, 25 s, retención con 2 copias); faltan 4.3 a 4.6
 
 ---
 
