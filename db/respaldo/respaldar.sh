@@ -56,24 +56,28 @@ fi
 export AWS_REQUEST_CHECKSUM_CALCULATION=when_required
 export AWS_RESPONSE_CHECKSUM_VALIDATION=when_required
 export AWS_DEFAULT_REGION=auto
-r2=(--endpoint-url "$R2_RESPALDO_ENDPOINT" --only-show-errors)
+# --endpoint-url es una opción global de la CLI: va antes del subcomando. Con
+# `s3api` después del subcomando no se acepta, y `--only-show-errors` tampoco
+# (AWS CLI v2 responde "Unknown options"). Lo encontró el primer respaldo real
+# contra R2 (10-12-2026): la subida pasaba y la retención fallaba.
+r2=(--endpoint-url "$R2_RESPALDO_ENDPOINT")
 
-aws s3 cp "$archivo" "s3://$R2_RESPALDO_BUCKET/$PREFIJO/$nombre" "${r2[@]}"
+aws "${r2[@]}" s3 cp "$archivo" "s3://$R2_RESPALDO_BUCKET/$PREFIJO/$nombre" --only-show-errors
 echo "Subida: $PREFIJO/$nombre"
 
 # Retención: el nombre lleva la hora UTC, así que el orden alfabético es el
 # temporal. Se borran las copias anteriores al corte (research D10).
 corte="radarofertas-$(date -u -d "$RETENCION_DIAS days ago" +%Y%m%dT%H%MZ 2>/dev/null \
   || date -u -v-"$RETENCION_DIAS"d +%Y%m%dT%H%MZ).dump"
-claves=$(aws s3api list-objects-v2 --bucket "$R2_RESPALDO_BUCKET" --prefix "$PREFIJO/" \
-  --query 'Contents[].Key' --output text "${r2[@]}")
+claves=$(aws "${r2[@]}" s3api list-objects-v2 --bucket "$R2_RESPALDO_BUCKET" --prefix "$PREFIJO/" \
+  --query 'Contents[].Key' --output text)
 borradas=0
 total=0
 for clave in $claves; do
   [[ "$clave" == "None" ]] && continue
   total=$((total + 1))
   if [[ "${clave#"$PREFIJO"/}" < "$corte" ]]; then
-    aws s3 rm "s3://$R2_RESPALDO_BUCKET/$clave" "${r2[@]}"
+    aws "${r2[@]}" s3 rm "s3://$R2_RESPALDO_BUCKET/$clave" --only-show-errors
     borradas=$((borradas + 1))
   fi
 done
