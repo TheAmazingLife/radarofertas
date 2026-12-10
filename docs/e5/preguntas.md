@@ -106,7 +106,7 @@ La foto se vuelve a codificar en el navegador, lo que descarta los metadatos, y 
 *Fuente: PRD §13.3 (002, D4; 003, D6); docs/poc/resultados.md; `specs/006-despliegue-ci/quickstart.md` (rama 006-despliegue-produccion).*
 
 **23. ¿Cumplen la Ley 21.719?** · Primero: D. Soto
-En minimización sí: correo y hash, sin posición persistida, EXIF borrado. Lo que falta, y lo declaramos: la política de privacidad no tiene texto, no está definida la portabilidad (P-27) ni el plazo para cuentas inactivas (P-43), falta confirmar el DPA de Supabase en São Paulo (P-8) y el respaldo, que guarda correos y hashes por 7 días, todavía no corre en producción. La purga sí: corre desde el release del 09-12-2026 y la primera ejecución borró 7 ofertas vencidas y sus 7 fotos.
+En minimización sí: correo y hash, sin posición persistida, EXIF borrado. Lo que falta, y lo declaramos: la política de privacidad no tiene texto, no está definida la portabilidad (P-27) ni el plazo para cuentas inactivas (P-43), falta confirmar el DPA de Supabase en São Paulo (P-8) y el respaldo, que guarda correos y hashes por 7 días, corre desde el 10-12-2026 con su bucket privado. La purga sí: corre desde el release del 09-12-2026 y la primera ejecución borró 7 ofertas vencidas y sus 7 fotos.
 *Fuente: PRD §11, §14.4 y §16.1.*
 
 **24. ¿Quién puede ver las fotos de ofertas pendientes o rechazadas?** · Primero: A. Ibacache
@@ -168,7 +168,7 @@ Si el egress de Supabase pasa de 5 GB/mes, la base pasa de 500 MB o se necesitan
 *Fuente: PRD §10.1 y nota del §15.*
 
 **37. ¿Qué evita que Supabase pause el proyecto?** · Primero: M. Figueroa
-El job de la 009 (purga cada 30 min y respaldo horario a R2) mantiene actividad (R-13). La purga corre en producción desde el release del 09-12-2026; su primera ejecución programada está **por confirmar**, y hasta observarla la pausa tras 7 días de baja actividad sigue como riesgo abierto. El respaldo no corre: falta su bucket en R2.
+El job de la 009 (purga cada 30 min y respaldo horario a R2) mantiene actividad (R-13). La purga corre en producción desde el release del 09-12-2026; su primera ejecución programada está **por confirmar**, y hasta observarla la pausa tras 7 días de baja actividad sigue como riesgo abierto. El respaldo corre desde el 10-12-2026: bucket privado de R2 y retención de 7 días (009 quickstart §6).
 *Fuente: PRD §10.1 (R-13); `specs/009-purga-respaldo/spec.md`.*
 
 **38. ¿La purga cada 30 min cabe en los minutos gratis de GitHub Actions?** · Primero: M. Figueroa
@@ -176,7 +176,7 @@ Justo. Son unos 1.440 a 1.488 min al mes de los 2.000 del plan Free, y deja unos
 *Fuente: `specs/009-purga-respaldo/research.md`, D6 y D7.*
 
 **39. ¿Quién mantiene el sistema después del semestre?** · Primero: M. Figueroa
-**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: el respaldo en producción (falta el bucket de R2), la política de privacidad y recorrer con sesión, en producción, lo que trajo el segundo release (las 010 a 012 y el rediseño).
+**Por confirmar**: el equipo debe nombrar un responsable antes de la defensa. El SRS supone un mantenedor con unas 2 horas a la semana. El backlog está priorizado por riesgo: la política de privacidad, validar una copia real del respaldo y recorrer con sesión, en producción, lo que trajo el segundo release (las 010 a 012 y el rediseño).
 *Fuente: SRS §2.3; PRD §2.1; `specs/README.md`.*
 
 ## Alcance y proceso

@@ -143,4 +143,4 @@ Usa la invocación del agente con que estés trabajando. Para actualizar Spec Ki
 
 ### Por definir
 
-- Cargar los secretos de purga y respaldo y crear el bucket privado de respaldos en R2 (`specs/009-purga-respaldo/quickstart.md` §1).
+- Confirmar el `CRON_SECRET` de Vercel y validar una copia real del respaldo: `pg_restore --list`, RTO cronometrado, minutos por ejecución y 168 copias a los 7 días (`specs/009-purga-respaldo/quickstart.md` §4.3 a §4.6). El bucket, el token y los cinco secretos de GitHub quedaron cargados el 10-12-2026.
