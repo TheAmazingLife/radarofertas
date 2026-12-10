@@ -12,7 +12,8 @@ import PaginaLegal from './PaginaLegal'
 //   - Encargados y regiones: PRD §11; db/migrations/README.md (sa-east-1);
 //     apps/api/vercel.json (gru1).
 //   - Cookies: verificado en apps/web y apps/api (no hay cookies ni analítica;
-//     la sesión vive en localStorage, sesion/almacen.ts).
+//     la sesión vive en localStorage, sesion/almacen.ts; la marca del aviso
+//     inicial, en localStorage o sessionStorage, mapa/primeraVisita.ts).
 // Lo que no está en el repositorio queda marcado con <PorConfirmar>.
 
 const SUBTITULO = 'text-headline-sm'
@@ -236,7 +237,9 @@ export default function Privacidad() {
         <p>
           RadarOfertas no usa cookies, ni de seguimiento ni de ningún otro tipo, y no usa
           herramientas de analítica ni de publicidad. Para mantener tu sesión abierta, tu navegador
-          guarda una clave de sesión en su almacenamiento local; al cerrar sesión se borra.
+          guarda una clave de sesión en su almacenamiento local; al cerrar sesión se borra. También
+          guarda si cerraste el aviso de bienvenida del mapa, para no volver a mostrártelo; esa
+          marca no contiene datos tuyos.
         </p>
       </div>
 
