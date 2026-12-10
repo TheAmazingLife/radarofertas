@@ -7,18 +7,12 @@
 )
 #show: figuras
 
-#callout[
-  *Estructura base para el equipo (borrar al entregar).* Cada capítulo vive en su propio archivo en `capitulos/`, así que dos personas pueden editar a la vez sin chocar. Cada sección empieza con una guía gris: qué criterio de la rúbrica R4 cubre, qué exige el enunciado (§6, E4) y de dónde sacar el contenido. Antes de entregar: `mostrar-guias = false` en `e4.typ`, borrar este recuadro y revisar que no quede ningún #pend(). Compilar con `typst compile --font-path font main.typ`.
-]
-
-#gap(after: 10pt)
-
 #fields(
   widths: 2,
   [Proyecto], [RadarOfertas: Plataforma Comunitaria de Promociones Presenciales],
   [Equipo], [Daniel Soto, Cristóbal Figueroa, Alan Ibacache, Alonso Bustos, Martín Figueroa, Joaquín San Martín Vargas],
   [Entregable], [E4 · Informe final del proyecto (entrega el 10-12-2026, junto con la defensa E5 y el código final)],
-  [Versión del documento], [0.2 (borrador completo con pendientes marcados, 09-12-2026)],
+  [Versión del documento], [0.3 (borrador con pendientes marcados, 10-12-2026)],
   [Fecha], [Diciembre de 2026],
   [Audiencia y uso previsto], [Comisión evaluadora y un ingeniero que no participó en el proyecto: debe poder reconstruir la fundamentación del diseño y asumir la operación y la mantención del sistema],
   [Documentos base], [SRS v1.0.0 (E1), informe de revisión de diseño (E2), revisión crítica (E3), PRD y ADR del repositorio],
@@ -29,19 +23,19 @@
 #heading(level: 2, numbering: none, outlined: false)[Índice de secciones]
 
 #data-table(
-  columns: (8%, 50%, 26%, 16%),
-  header: ([§], [Capítulo], [Criterio R4], [Estado]),
-  [—], [#link(<resumen>)[Resumen ejecutivo]], [C12 · 3 %], [],
-  secnum(<introduccion>), [Introducción], [C1, C12], [],
-  secnum(<problema>), [El problema y su contexto], [C1 · 10 %], [],
-  secnum(<diseno>), [Requisitos, restricciones y diseño], [C2 · 8 %, C3 · 12 %, C4 · 10 %, C6], [],
-  secnum(<construccion>), [Ciencias aplicadas y construcción], [C5 · 10 %, C6 · 10 %], [],
-  secnum(<vyv>), [Verificación y validación], [C7 · 12 %], [],
-  secnum(<economia>), [Análisis económico e implicancias], [C8 · 8 %, C9 · 6 %], [],
-  secnum(<operacion>), [Operación, mantención y continuidad], [C10 · 6 %], [],
-  secnum(<conclusiones>), [Conclusiones y aprendizaje], [C11 · 5 %], [],
-  [—], [#link(<referencias>)[Referencias]], [C12], [],
-  [—], [#link(<anexos>)[Anexos A a I]], [C4, C7, C10, C12], [],
+  columns: (8%, 58%, 34%),
+  header: ([§], [Capítulo], [Criterio R4]),
+  [—], [#link(<resumen>)[Resumen ejecutivo]], [C12 · 3 %],
+  secnum(<introduccion>), [Introducción], [C1, C12],
+  secnum(<problema>), [El problema y su contexto], [C1 · 10 %],
+  secnum(<diseno>), [Requisitos, restricciones y diseño], [C2 · 8 %, C3 · 12 %, C4 · 10 %, C6],
+  secnum(<construccion>), [Ciencias aplicadas y construcción], [C5 · 10 %, C6 · 10 %],
+  secnum(<vyv>), [Verificación y validación], [C7 · 12 %],
+  secnum(<economia>), [Análisis económico e implicancias], [C8 · 8 %, C9 · 6 %],
+  secnum(<operacion>), [Operación, mantención y continuidad], [C10 · 6 %],
+  secnum(<conclusiones>), [Conclusiones y aprendizaje], [C11 · 5 %],
+  [—], [#link(<referencias>)[Referencias]], [C12],
+  [—], [#link(<anexos>)[Anexos A a I]], [C4, C7, C10, C12],
 )
 
 #gap(after: 6pt)

@@ -14,7 +14,7 @@
     columns: (9%, 61%, 30%),
     header: ([Anexo], [Contenido], [Origen de la exigencia]),
     [#link(<anexo-abet>)[A]], [Tabla de correspondencia con la definición ABET], [Rúbrica R4-C12],
-    [#link(<anexo-adr>)[B]], [Bitácora de decisiones de diseño (ADR-001 a ADR-008)], [Enunciado §6, E4; R4-C4],
+    [#link(<anexo-adr>)[B]], [Bitácora de decisiones de diseño (ADR-001 a ADR-010)], [Enunciado §6, E4; R4-C4],
     [#link(<anexo-registros>)[C]], [Evolución de los registros de restricciones y riesgos (E1 → E4)], [Enunciado §6, E4],
     [#link(<anexo-validacion>)[D]], [Instrumentos y datos de la validación con usuarios, y consentimiento informado], [Enunciado §6, E4; §8.3],
     [#link(<anexo-instalacion>)[E]], [Manual de instalación], [Enunciado §6, E4; R4-C6, C10],
@@ -44,7 +44,7 @@ La tabla relaciona cada elemento de la definición de diseño de ingeniería de 
     header: ([Elemento ABET], [Texto de referencia @abet-2025], [Sección], [Evidencia concreta]),
     [Satisfacer necesidades y especificaciones], [«a process of devising a system, component, or process to meet desired needs and specifications within constraints»], [@problema-evidencia, @rf-finales, @rnf-finales], [Requisitos finales en @tab-rf y @tab-rnf; veredicto por objetivo en @tab-cumplimiento (12 de 12 RF Must en producción, @tab-alcance)],
     [Dentro de restricciones], [«within constraints»; ejemplos: _cost, schedule, legal considerations, usability, maintainability_…], [@restricciones], [Registro final en @tab-restricciones; su evolución desde E1 en @tab-evol-restricciones (Anexo C)],
-    [Proceso iterativo y de toma de decisiones], [«an iterative, creative, decision-making process»], [@iteraciones, @matriz], [Iteraciones con disparador, alternativas, decisión y efecto verificado en @tab-iteraciones; bitácora ADR-001 a ADR-008 en @tab-adr (Anexo B)],
+    [Proceso iterativo y de toma de decisiones], [«an iterative, creative, decision-making process»], [@iteraciones, @matriz], [Iteraciones con disparador, alternativas, decisión y efecto verificado en @tab-iteraciones; bitácora ADR-001 a ADR-010 en @tab-adr (Anexo B)],
     [Aplicación de ciencias básicas, matemática y ciencias de la ingeniería], [«the basic sciences, mathematics, and engineering sciences are applied to convert resources into solutions»], [@ciencia-1, @ciencia-2], [CI-1, Haversine contra `ST_Distance`: error máximo 0,20 % con meta ≤ 0,5 %; CI-2, Argon2id y JWT: 15 de 15 pruebas],
     [Identificar oportunidades], [Actividad del proceso de diseño], [@problema-evidencia, @estado-arte], [Caso del problema con fuentes y mapa de partes interesadas (@partes-interesadas); EV-3 y EV-4 siguen como hipótesis],
     [Desarrollar requisitos], [Actividad del proceso de diseño], [@rf-finales, @rnf-finales, @evolucion], [@tab-rf, @tab-rnf y @tab-evolucion, con cada cambio C-1 a C-19 respecto de E1 y su causa],
@@ -80,12 +80,12 @@ La tabla relaciona cada elemento de la definición de diseño de ingeniería de 
     [ADR-006], [12-11-2026], [Las respuestas con ofertas no usan caché de borde], [Aceptada],
     [ADR-007], [15-11-2026], [El respaldo `pg_dump` incluye solo lo que persiste], [Aceptada],
     [ADR-008], [16-11-2026], [Tailwind CSS para los estilos de la PWA], [Aceptada (02-12-2026); no cuenta como iteración],
-    [ADR-009], [18-11-2026], [Producción se publica desde la rama `production` con releases manuales], [Propuesta; aplicada en el primer release (PR \#35)],
-    [ADR-010], [09-12-2026], [Identidad visual nueva y rediseño del flujo de la PWA], [Propuesta; integrada en `main` (PR \#42)],
+    [ADR-009], [18-11-2026], [Producción se publica desde la rama `production` con releases manuales], [Aceptada el 10-12-2026; aplicada en los releases PR \#35 y \#45],
+    [ADR-010], [09-12-2026], [Identidad visual nueva y rediseño del flujo de la PWA], [Propuesta; integrada en `main` (PR \#42) y en producción desde el segundo release (PR \#45)],
   )
 ] <tab-adr>
 
-A continuación va una síntesis de cada ADR con sus cinco elementos: disparador, alternativas, decisión, consecuencias y efecto verificado; los tres que fueron iteraciones del diseño se desarrollan en @tab-iteraciones. ADR-009 y ADR-010 están en propuesta y se describen en @despliegue y @tab-alcance. El texto completo, con las fuentes consultadas y la lista de documentos afectados, está en `docs/adr/` del repositorio. Los ADR no se editan después de aceptados: cuando una decisión posterior reemplaza una parte, se escribe un ADR nuevo y el anterior lo indica en su estado.
+A continuación va una síntesis de cada ADR con sus cinco elementos: disparador, alternativas, decisión, consecuencias y efecto verificado; los tres que fueron iteraciones del diseño se desarrollan en @tab-iteraciones. ADR-009, aceptado el 10-12-2026, y ADR-010, en propuesta, se describen en @despliegue y @tab-alcance. El texto completo, con las fuentes consultadas y la lista de documentos afectados, está en `docs/adr/` del repositorio. Los ADR no se editan después de aceptados: cuando una decisión posterior reemplaza una parte, se escribe un ADR nuevo y el anterior lo indica en su estado.
 
 *ADR-001 · Supabase reemplaza a Neon (18-10-2026; decide A. Bustos, líder técnico).* Desarrollado como iteración I-1 en @tab-iteraciones.
 
@@ -111,18 +111,18 @@ A continuación va una síntesis de cada ADR con sus cinco elementos: disparador
   fuentes: [SRS §2.6 y §12; PRD §10, §12 y §15 (C-4, C-10).],
 )
 
-Las dos tablas reconstruyen cómo cambiaron los registros entre el SRS v1.0.0 de E1, la revisión de diseño de E2 y el estado al cierre. La columna de E4 describe lo que hay en `main`; la versión vigente de cada registro está en @tab-restricciones y @tab-riesgos.
+Las dos tablas reconstruyen cómo cambiaron los registros entre el SRS v1.0.0 de E1, la revisión de diseño de E2 y el estado al cierre. La columna de E4 solo resume: la versión vigente de cada registro, con su detalle, está en @tab-restricciones, @tab-riesgos y @tab-alcance.
 
 #tabla([Evolución del registro de restricciones de diseño (E1 → E4)])[
   #data-table(
-    columns: (14%, 26%, 26%, 34%),
+    columns: (14%, 29%, 31%, 26%),
     header: ([Restricción], [E1], [E2 y E3], [Al cierre (E4)]),
-    [Costo], [«Exactamente US\$ 0» mensuales; excluía alternativas], [Costo minimizado con objetivo US\$ 0 y puntuado en la matriz al 25 % (ADR-002; C-4). Se cambia Neon por Supabase sin salir del nivel gratuito (ADR-001; C-1)], [Se opera en los niveles gratuitos de Vercel, Supabase, R2 y GitHub. La purga ocupa casi toda la cuota gratuita de GitHub Actions (@costo-operacion). Facturación en US\$ 0 verificada en los paneles: #pend(body: [Por confirmar (medición)])],
-    [Calendario], [Todos los RF Must desplegados y validados antes de E3 (semana 14); 10 h/semana por integrante], [E2 agrega RF-15 sin asignarlo a un sprint. Al 12-11-2026 no hay código; se adopta la línea de corte de E3], [8 de 12 RF Must al 07-12-2026; 12 de 12 en producción el 09-12-2026, un día antes de la entrega. Validación no ejecutada (C-15, C-17)],
-    [Legal], [Leyes 19.628 y 21.719; solo correo y credencial cifrada; bcrypt o Argon2], [La aprobación previa responde a los datos de terceros en las fotos (T-3; C-8). Se elige Argon2id], [Solo correo y hash Argon2id. La política de privacidad sigue sin texto definitivo en `main` (borrador sin integrar en el PR \#25), con la ley vigente desde el 01-12-2026],
+    [Costo], [«Exactamente US\$ 0» mensuales; excluía alternativas], [Costo minimizado con objetivo US\$ 0 y puntuado en la matriz al 25 % (ADR-002; C-4). Se cambia Neon por Supabase sin salir del nivel gratuito (ADR-001; C-1)], [Facturación en US\$ 0, sin tarjeta asociada, verificada el 10-12-2026 (@tab-presupuesto-item)],
+    [Calendario], [Todos los RF Must desplegados y validados antes de E3 (semana 14); 10 h/semana por integrante], [E2 agrega RF-15 sin asignarlo a un sprint. Al 12-11-2026 no hay código; se adopta la línea de corte de E3], [12 de 12 RF Must en producción el 09-12-2026, un día antes de la entrega; validación no ejecutada (C-17)],
+    [Legal], [Leyes 19.628 y 21.719; solo correo y credencial cifrada; bcrypt o Argon2], [La aprobación previa responde a los datos de terceros en las fotos (T-3; C-8). Se elige Argon2id], [Solo correo y hash Argon2id; política y términos sin publicar (@tab-alcance)],
     [Interoperabilidad], [Ruta delegada a apps de navegación por URI (`geo:`, Google Maps, Waze)], [Sin cambio], [«Ir al local» construido (RF-7) y recorrido en un navegador; sin probar en Android ni iPhone],
     [Usabilidad], [Publicar con una mano en menos de 30 s; controles ≥ 48 × 48 px], [Sin cambio; tarea 1 de la validación de uso], [Sin medir: la validación de uso no se ejecutó],
-    [Sustentabilidad], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h; fotos en WebP], [Foto ≤ 500 KB, WebP o JPEG (ADR-005; C-7). El respaldo solo guarda lo que persiste, para no burlar la purga (ADR-007; C-2). La purga queda fuera de E3 (C-15)], [Purga construida y probada en el CI; en producción, sin ejecuciones programadas (@tab-alcance)],
+    [Sustentabilidad], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h; fotos en WebP], [Foto ≤ 500 KB, WebP o JPEG (ADR-005; C-7). El respaldo solo guarda lo que persiste, para no burlar la purga (ADR-007; C-2). La purga queda fuera de E3 (C-15)], [Purga en producción; las 25 h no están garantizadas (@tab-alcance)],
     [Constructibilidad], [Tecnología crítica dominada o aprendible en ≤ 2 semanas; inventario por completar antes de E2], [Inventario sin completar], [Inventario sin completar. Se agregó Tailwind CSS (ADR-008); ver @tab-aprendizaje],
   )
 ] <tab-evol-restricciones>
@@ -131,26 +131,26 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
 
 #tabla([Evolución del registro de riesgos (E1 → E4)])[
   #data-table(
-    columns: (21%, 10%, 21%, 48%),
+    columns: (34%, 13%, 17%, 36%),
     header: ([Riesgo], [E1 (P · I)], [E2 (exposición)], [Al cierre (E4)]),
-    [R-1 · Denegación de GPS], [M · A (6)], [4], [Mitigación construida: pin manual sobre el mapa (RF-2). Tasa de denegación sin medir],
-    [R-2 · Ofertas falsas o spam], [M · A (6)], [4], [La aprobación previa filtra antes de publicar (RF-15). Ocultamiento por reportes y límite por cuenta construidos y probados en `main` (PR \#26) y en producción],
-    [R-3 · Validación sin voluntarios], [B · M (2)], [6], [*Materializado*: la validación con usuarios no se ejecutó],
-    [R-4 · Fotos con rostros o patentes], [M · A (6)], [3], [Mitigación construida: aviso al capturar y criterio de rechazo en la cola de moderación (`PasoFoto.tsx`, `Cola.tsx`)],
-    [R-5 · Sobrecarga académica], [M · M (4)], [4], [El calendario se atrasó; la causa no está documentada. #pend(body: [Por confirmar (equipo)])],
-    [R-6 · Bloqueo de teselas OSM], [B · M (2)], [No reevaluado], [Mitigación construida: cambio a CARTO tras tres errores de teselas (`CapaBase.tsx`). Condiciones de uso de CARTO por confirmar],
-    [R-7 · Cámara en Safari iOS], [M · M (4)], [No reevaluado], [Si la cámara falla, el sistema del teléfono ofrece la galería (`PasoFoto.tsx`). Sin prueba en iPhone registrada],
-    [R-8 · Cuota de almacenamiento], [B · M (2)], [No reevaluado], [Foto ≤ 500 KB construida. La purga de fotos está en producción desde el release \#35, pero sin ejecuciones programadas (@tab-alcance)],
-    [R-9 · El registro espanta usuarios], [M · M (4)], [Mitigado], [Mapa, lista y ficha sin cuenta (ADR-003). El límite por IP no está construido],
-    [R-10 · Cambio de condiciones de un proveedor], [B · A (3)], [No reevaluado], [Entorno completo en `docker compose` (RNF-P-1). Migración en menos de 1 día sin probar],
-    [R-11 · Incumplimiento de la Ley 21.719], [M · M (4)], [4], [Argon2id y solo correo y hash. Sin política de privacidad definitiva al 01-12-2026 (PR \#25 sin integrar). La purga y la retención de 90 días están en producción desde el release \#35, pero sin ejecuciones programadas (@tab-alcance)],
+    [R-1 · Denegación de GPS], [M · A (6)], [4], [Mitigado: pin manual construido],
+    [R-2 · Ofertas falsas o spam], [M · A (6)], [4], [Abierto; sus mitigaciones están en producción],
+    [R-3 · Validación sin voluntarios], [B · M (2)], [6], [*Materializado*],
+    [R-4 · Fotos con rostros o patentes], [M · A (6)], [3], [Mitigado en el diseño],
+    [R-5 · Sobrecarga académica], [M · M (4)], [4], [*Materializado*],
+    [R-6 · Bloqueo de teselas OSM], [B · M (2)], [No reevaluado], [Mitigado; CARTO sin clave (D-19)],
+    [R-7 · Cámara en Safari iOS], [M · M (4)], [No reevaluado], [Mitigado en el diseño; sin prueba en iPhone],
+    [R-8 · Cuota de almacenamiento], [B · M (2)], [No reevaluado], [Abierto],
+    [R-9 · El registro espanta usuarios], [M · M (4)], [Mitigado], [Mitigado; límite por IP sin construir],
+    [R-10 · Cambio de condiciones de un proveedor], [B · A (3)], [No reevaluado], [Mitigado en parte],
+    [R-11 · Incumplimiento de la Ley 21.719], [M · M (4)], [4], [Abierto y agravado],
     [R-12 · Neon excede 100 CU-h], [M · A (6)], [Cerrado], [Cerrado por ADR-001],
-    [R-13 · Supabase restringe o pausa el proyecto], [—], [3 (nuevo)], [Egress medido en la PoC al 13 % (ADR-001). La actividad depende de que la purga corra programada (D-18)],
-    [R-14 · Pérdida de datos sin respaldos], [—], [2 (nuevo)], [`pg_dump` horario en `main`, probado en el CI con restauración en una base nueva (PR \#28). Sin ejecutar contra Supabase y RTO sin medir],
-    [R-15 · Demora en la aprobación], [—], [9 (nuevo)], [Sin calendario de turnos; la mediana de espera no se midió],
-    [N-1 · Se agota la cuota de GitHub Actions], [—], [— (nuevo en E4)], [Declarado por la especificación 009; cálculo en @costo-operacion],
-    [N-2 · Un `schedule` atrasado deja una oferta más de 25 h], [—], [— (nuevo en E4)], [Declarado por la especificación 009: si GitHub atrasa el cron más de unos 30 min seguidos, el cron diario de Vercel acota el peor caso a unas 48 h],
-    [Pooler de Supabase en producción], [—], [— (nuevo en E3)], [*Materializado*: el pooler en modo transacción no admite sentencias preparadas; se desactivaron en la conexión (commit `f977ae4`)],
+    [R-13 · Supabase restringe o pausa el proyecto], [—], [3 (nuevo)], [Abierto, sin activación],
+    [R-14 · Pérdida de datos sin respaldos], [—], [2 (nuevo)], [Mitigado en parte],
+    [R-15 · Demora en la aprobación], [—], [9 (nuevo)], [Abierto],
+    [N-1 · Se agota la cuota de GitHub Actions], [—], [— (nuevo en E4)], [Abierto],
+    [N-2 · Un `schedule` atrasado deja una oferta más de 25 h], [—], [— (nuevo en E4)], [*Activado*],
+    [Pooler de Supabase en producción], [—], [— (nuevo en E3)], [*Materializado* y corregido: el pooler en modo transacción no admite sentencias preparadas; se desactivaron en la conexión (commit `f977ae4`)],
   )
 ] <tab-evol-riesgos>
 
@@ -171,13 +171,12 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
     [Levantamiento: observación], [Pauta de observación no participante en 15 locales del centro de Concepción (5 farmacias, 5 supermercados _express_, 5 minimarkets), con cuatro variables], [Resultados no incorporados a los documentos. #pend(body: [Por confirmar (equipo): si se aplicó])],
     [Levantamiento: encuesta], [Siete preguntas cerradas, n esperado 40 o más, a estudiantes y transeúntes del Barrio Universitario y Plaza Perú], [Resultados no incorporados. #pend(body: [Por confirmar (equipo): si se aplicó])],
     [Validación del concepto (semana 10)], [Guion de 20 min con 5 personas sin vínculo con el equipo: preguntas abiertas, recorrido del prototipo y ordenamiento de 8 tarjetas], [Sin registro (ADR-003, efecto verificado)],
-    [Validación de uso (semana 13)], [Tarea 1: registrarse o ingresar y publicar; tarea 2: encontrar la oferta más cercana de «Farmacias» y abrir la ruta. Métricas: éxito sin ayuda, tiempo de la tarea 1, punto de bloqueo y SUS. Éxito: ≥ 80 % sin ayuda, mediana de la tarea 1 ≤ 30 s y SUS ≥ 75], [No ejecutada. Sin datos],
+    [Validación de uso (semana 13)], [Dos tareas cronometradas con 3 a 5 personas; tareas, métricas y criterios de éxito en @validacion], [No ejecutada. Sin datos],
     [Cuestionario SUS], [Diez afirmaciones con escala de 1 a 5, en traducción del equipo del cuestionario de Brooke @brooke-sus; puntaje de 0 a 100], [No aplicado. Sin datos],
     [Consentimiento informado], [Texto del SRS: sesión de unos 20 min, sin registrar el nombre en los resultados ni grabar rostro o voz, participación voluntaria y retiro con eliminación de las respuestas], [Sin firmas: no hubo participantes],
   )
 ] <tab-instrumentos-validacion>
 
-Dos ajustes quedaron sin resolver en el diseño de la validación y se deben resolver antes de aplicarla: si la tarea 1 de 30 s incluye el registro o solo la publicación, y que la tarea 2 pide filtrar por categoría, que es RF-6, un Should que llegó a producción con el segundo release (PR \#45, 09-12-2026), así que la tarea 2 se puede aplicar como está diseñada.
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo E · Manual de instalación] <anexo-instalacion>
@@ -223,7 +222,7 @@ npm run dev
 docker compose exec db psql -U radar radarofertas -c "update usuario set rol = 'moderador' where email = '<correo>'"
 ```
 
-Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `apps/api`, y con `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` en `apps/web`. Sin la base arriba, las pruebas de integración de la API se omiten en local. Tiempo de instalación en una máquina limpia: #pend(body: [Por confirmar (medición)]) (meta de 15 min).
+Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `apps/api`, y con `npm run lint`, `npm run typecheck`, `npm test` y `npm run build` en `apps/web`. Sin la base arriba, las pruebas de integración de la API se omiten en local. El tiempo de instalación en una máquina limpia no se midió (meta de 15 min; RNF-P-1).
 
 *Datos de demostración (solo local).* `db/seeds/demo.sql` (PR \#31) crea 3 cuentas ficticias de `example.com` (explorador, publicador y moderador, este con el rol ya asignado) y 23 ofertas sintéticas, 20 aprobadas y 3 pendientes, en Concepción centro, el Barrio Universitario, Talcahuano centro y Las Higueras, con fechas relativas al momento de la carga. Se puede recargar, y aborta sin escribir nada si detecta los roles de Supabase. Las fotos de `db/seeds/fotos/` se copian aparte al directorio de fotos de la API. Los comandos y la contraseña de prueba están en `db/seeds/README.md`. Nunca se carga en Supabase ni en el CI. Se verificó el 09-12-2026 con PostgreSQL 18.7 y PostGIS 3.7.0 sin Docker; los comandos `docker compose` de ese README no se han ejecutado.
 
@@ -260,7 +259,7 @@ Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `
 
 *E.6 Verificación del despliegue.* Seguir `specs/006-despliegue-ci/quickstart.md`: `/health` responde 200; la PWA carga por HTTPS; una oferta publicada guarda su foto en R2 y nace `pendiente`; la API rechaza orígenes que no están en `CORS_ORIGINS`. El registro del 17-11-2026 deja constancia de esas comprobaciones sobre las direcciones `radarofertas-web.vercel.app` y `radarofertas-api.vercel.app`. Para la purga y el respaldo se sigue `specs/009-purga-respaldo/quickstart.md` §4: correr el workflow a mano con respaldo, revisar que aparezca la copia en el bucket, listarla con `pg_restore --list`, restaurarla en una base nueva cronometrando el tiempo y, a las 24 h y a los 7 días, revisar el historial y contar las copias. Ninguno de esos pasos se ha hecho. La PWA instalable (PR \#30) se comprueba con `curl -I` sobre `/sw.js` y `/manifest.webmanifest` en producción, y en un teléfono: tampoco se ha hecho.
 
-*E.7 Limitaciones conocidas.* Con el repositorio privado, Vercel Hobby solo despliega los commits del dueño de la cuenta. La protección de `main` no está configurada (`AGENTS.md`). El estado de la purga y del respaldo en producción está en @tab-alcance. GitHub envía el correo de falla a quien modificó por última vez el `cron`. La `0004` está aplicada en Supabase desde el 09-12-2026 (`db/migrations/README.md`). La prueba del manual por alguien que no haya instalado el sistema: #pend(body: [Por confirmar (equipo)]).
+*E.7 Limitaciones conocidas.* Con el repositorio privado, Vercel Hobby solo despliega los commits del dueño de la cuenta. La protección de `main` no está configurada (`AGENTS.md`). El estado de la purga y del respaldo en producción está en @tab-alcance. GitHub envía el correo de falla a quien modificó por última vez el `cron`. La `0004` está aplicada en Supabase desde el 09-12-2026 (`db/migrations/README.md`). El manual no se probó con alguien que no haya instalado el sistema.
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo F · Manual de usuario] <anexo-usuario>
@@ -282,7 +281,7 @@ El manual describe el sistema construido en `main`, por perfil. Los nombres de b
 + _Datos_: categoría y una descripción o precio de hasta 140 caracteres. «Publicar», en el tercer paso, envía la oferta, que queda «en revisión» hasta que un moderador la apruebe. Cada oferta dura 24 h desde su publicación.
 Se pueden publicar hasta 3 ofertas en 10 minutos; la cuarta recibe el aviso «Llegaste al límite de 3 publicaciones en 10 minutos. Podrás publicar de nuevo en …», con los minutos que faltan (RF-11).
 
-*F.4 Reportar una oferta.* En la ficha, «Reportar esta oferta» pregunta «¿Qué pasa con esta oferta?» con cuatro motivos: «Agotada», «Precio falso», «Spam» y «Contenido inapropiado». «Enviar reporte» lo registra y muestra «Gracias. Tu reporte quedó registrado.». Sin sesión, la ficha pide ingresar. No se puede reportar una oferta propia ni reportar dos veces la misma. Con tres reportes de cuentas distintas la oferta se oculta, y un reporte por contenido inapropiado la oculta de inmediato hasta que un moderador decida (RF-9; RB-5). Con la sesión abierta, «Sigue disponible» en la ficha suma una confirmación y muestra cuántas personas dicen que sigue disponible; cada cuenta confirma una vez y no puede confirmar su propia oferta. La ficha sigue advirtiendo que la disponibilidad no está garantizada (RF-8). Está en `main` desde el 09-12-2026, pero no en la versión publicada.
+*F.4 Reportar una oferta.* En la ficha, «Reportar esta oferta» pregunta «¿Qué pasa con esta oferta?» con cuatro motivos: «Agotada», «Precio falso», «Spam» y «Contenido inapropiado». «Enviar reporte» lo registra y muestra «Gracias. Tu reporte quedó registrado.». Sin sesión, la ficha pide ingresar. No se puede reportar una oferta propia ni reportar dos veces la misma. Con tres reportes de cuentas distintas la oferta se oculta, y un reporte por contenido inapropiado la oculta de inmediato hasta que un moderador decida (RF-9; RB-5). Con la sesión abierta, «Sigue disponible» en la ficha suma una confirmación y muestra cuántas personas dicen que sigue disponible; cada cuenta confirma una vez y no puede confirmar su propia oferta. La ficha sigue advirtiendo que la disponibilidad no está garantizada (RF-8).
 
 *F.5 Advertencias y suspensión.* Cada oferta propia ocultada por tres reportes suma una advertencia, salvo que todos digan «Agotada» (RB-7). Con dos advertencias en las últimas 24 h, «Publicar» avisa: «Tienes 2 advertencias en las últimas 24 horas porque la comunidad reportó ofertas tuyas. Con una más, no podrás publicar durante 7 días.». La tercera suspende la cuenta 7 días, y la suspensión se levanta sola. Mientras dura, «Publicar» muestra «Tu cuenta no puede publicar ofertas hasta el …», con la fecha de término. Una cuenta suspendida puede seguir explorando y reportando (RF-13).
 
@@ -329,7 +328,7 @@ FastAPI genera el contrato OpenAPI completo a partir del código y lo publica en
   fuentes: [SRS, Anexo C (bitácora hasta E1); actas posteriores.],
 )
 
-La bitácora de E1 tiene tres reuniones con quién las condujo. Después de E1 los acuerdos quedaron registrados en el PRD, los ADR, el plan de desarrollo y las especificaciones, pero no como actas de reunión. La tabla reúne los acuerdos con fecha que esos documentos registran. Las actas posteriores a E1, quién condujo cada reunión y si cada integrante condujo al menos dos: #pend(body: [Por confirmar (equipo)]).
+La bitácora de E1 tiene tres reuniones con quién las condujo. Después de E1 los acuerdos quedaron registrados en el PRD, los ADR, el plan de desarrollo y las especificaciones, pero no como actas de reunión. La tabla reúne los acuerdos con fecha que esos documentos registran. Después de E1 no se registraron actas, así que no se puede acreditar quién condujo cada reunión.
 
 #tabla([Bitácora semanal del equipo])[
   #data-table(
@@ -346,17 +345,17 @@ La bitácora de E1 tiene tres reuniones con quién las condujo. Después de E1 l
     [12-11-2026], [Datos de prueba en `db/seeds/`], [A. Ibacache], [Lo antes posible], [Hecho el 09-12-2026 solo para la base local (PR \#31); sin usar en mediciones ni con usuarios],
     [12-11-2026], [Plan de pruebas y medición de los RNF críticos], [A. Ibacache], [E3], [Medidos el 09-12-2026, después de E3: cobertura, CI-1, carga con k6, memoria y Semgrep en local; TLS y HSTS en producción (registro de mediciones del 09-12-2026). Sin medir: disponibilidad, despliegue, RTO real y máquina limpia],
     [12-11-2026], [Validación con usuarios: protocolo y SUS], [A. Ibacache, con D. Soto], [Antes de E3 o con fecha], [No ejecutada],
-    [12-11-2026], [Turnos de moderación, mitigación de R-15], [D. Soto], [E3], [Pendiente],
-    [12-11-2026], [Texto de los términos y de la política de privacidad], [Por asignar], [01-12-2026], [Pendiente],
+    [12-11-2026], [Turnos de moderación, mitigación de R-15], [D. Soto], [E3], [Pendiente. Desde el 10-12-2026 a cargo de C. Figueroa, sin calendario],
+    [12-11-2026], [Texto de los términos y de la política de privacidad], [Por asignar], [01-12-2026], [Con atraso: la política en `main` el 10-12-2026 (PR \#25), con marcadores por completar y sin publicar; los términos, pendientes],
     [15-11-2026], [ADR-006 y ADR-007; límite de consultas por IP, ubicación de los documentos de E2 y alcance del respaldo], [A. Bustos], [—], [Hecho],
     [15-11-2026], [El repositorio queda privado], [Equipo], [—], [Hecho],
     [17-11-2026], [Proyectos de Vercel y despliegue], [J. San Martín], [14-11-2026], [Hecho con 3 días de atraso],
-    [19-11-2026], [Compromisos de E3: RF-7, RF-9, RF-10, RF-11 y RF-13 y cobertura ≥ 75 % hasta el 30-11; mediciones desde el 01-12; política de privacidad antes del 01-12], [Equipo], [30-11-2026], [Con atraso: RF-7 en `main` el 09-12-2026; RF-9, RF-10, RF-11 y RF-13 en `main` el 09-12-2026 y desplegados ese día (PR \#26, \#28 y \#35). Cobertura de la API de 96 % en el CI (corrida 48233026954). Mediciones parciales el 09-12-2026. Política de privacidad sin integrar (PR \#25)],
+    [19-11-2026], [Compromisos de E3: RF-7, RF-9, RF-10, RF-11 y RF-13 y cobertura ≥ 75 % hasta el 30-11; mediciones desde el 01-12; política de privacidad antes del 01-12], [Equipo], [30-11-2026], [Con atraso: RF-7 en `main` el 09-12-2026; RF-9, RF-10, RF-11 y RF-13 en `main` el 09-12-2026 y desplegados ese día (PR \#26, \#28 y \#35). Cobertura de la API de 96 % en el CI. Mediciones parciales el 09-12-2026. Política de privacidad en `main` el 10-12-2026 (PR \#25), sin publicar],
     [02-12-2026], [ADR-008 aceptada; no cuenta como iteración (ADR-008)], [Equipo], [—], [Hecho],
     [07-12-2026], [Ventana de RF-11 y decisiones sobre la purga de pendientes y rechazadas, el estado `oculta`, la ventana de advertencias, la duración de la suspensión, la retención de eventos, el retorno a quien publica y los reportes por contenido inapropiado; especificaciones de backlog 007 a 010], [D. Soto], [—], [Hecho],
     [09-12-2026], [Integrar las especificaciones 008 y 009, la PWA instalable y los datos de demostración (PR \#26 a \#31), y publicar el primer release `main → production` (PR \#35, ADR-009)], [Integró la cuenta de J. San Martín, dueño de la cuenta de Vercel], [E4], [Hecho; pendientes en @tab-alcance],
     [09-12-2026], [Integrar las especificaciones 010 a 012 y el rediseño de la PWA (PR \#38 a \#42, ADR-010)], [Integró la cuenta de J. San Martín], [E4], [Desplegado con el segundo release (PR \#45)],
-    [09-12-2026], [Segundo release `main → production` (PR \#45, merge `a67df86`), con los PR \#37 a \#44 y sin migraciones. Vercel limitó los despliegues automáticos por su cupo diario; se relanzaron a mano con su API], [Merge: cuenta `TheAmazingLife`. Relanzamiento y prueba de humo: agente, a pedido del equipo], [—], [Hecho; la API respondía con el código nuevo a las 20:52:20 UTC. Falta el recorrido con sesión],
+    [09-12-2026], [Segundo release `main → production` (PR \#45), con los PR \#37 a \#44 y sin migraciones; relanzado a mano por el cupo diario de Vercel (@despliegue)], [Merge: cuenta `TheAmazingLife`, de J. San Martín. Relanzamiento y prueba de humo: agente, a pedido del equipo], [—], [Hecho. Falta el recorrido con sesión],
   )
 ] <tab-bitacora>
 
@@ -368,21 +367,23 @@ La bitácora de E1 tiene tres reuniones con quién las condujo. Después de E1 l
   fuentes: [Formato de la declaración del informe E2.],
 )
 
-El uso de IA generativa está permitido y es de declaración obligatoria (enunciado §9.1). La tabla declara el uso que consta en el repositorio: la configuración de los asistentes (`.claude/skills/`, `.opencode/commands/` y `.specify/`), los commits que declaran co-autoría de un modelo y los registros que nombran a un agente. El equipo responde íntegramente por el contenido entregado, incluido el generado con estas herramientas. Lo que hizo cada integrante con IA fuera de lo registrado: #pend(body: [Por confirmar (equipo): cada integrante agrega sus filas]).
+El uso de IA generativa está permitido y es de declaración obligatoria (enunciado §9.1). La tabla declara el uso que consta en el repositorio: la configuración de los asistentes (`.claude/skills/`, `.opencode/commands/` y `.specify/`), los commits que declaran co-autoría de un modelo y los registros que nombran a un agente. Las cuentas de git corresponden a los integrantes así: `TheAmazingLife` y «Joaquin San Martin Vargas», J. San Martín; `diss17`, «Daniel» y «Daniel Soto», D. Soto; `Ado-do` y «adodo», A. Bustos; `Krozzito`, C. Figueroa; `martinfigue30`, M. Figueroa; `alanyur`, A. Ibacache. El equipo responde íntegramente por el contenido entregado, incluido el generado con estas herramientas. Fuera de lo que muestra la tabla, ningún integrante declaró otro uso de IA generativa.
 
 #tabla([Declaración de uso de IA generativa])[
   #data-table(
     columns: (20%, 28%, 52%),
     header: ([Herramienta], [Componente o sección], [Propósito y control humano]),
     [Claude (Anthropic), mediante Claude Code], [SRS de E1: resumen ejecutivo, detalle de RF, justificación de RNF, protección de datos, alternativas, anexos B, D y H, y diagrama C4], [Revisión contra la rúbrica y el enunciado, búsqueda de fuentes públicas y propuesta de redacción; el equipo verificaría las fuentes contra el original. Declarado en el SRS, Anexo E],
-    [Claude (Anthropic), mediante Claude Code (modelos Claude Fable 5.2 y Claude Opus 5.5)], [Código de la API y de la PWA, pruebas, CI, especificaciones de Spec Kit, PRD, ADR y documentación del repositorio], [Generación y refactorización de código, generación de pruebas y redacción de documentación. 73 commits del historial, entre el 12-11-2026 y el 02-12-2026, declaran co-autoría de Claude: 47 de la cuenta de git «Daniel» y 26 de la cuenta «Ado-do» (`git log --all`, línea `Co-Authored-By`). Los cambios se integraron por pull request con la CI. Qué integrante corresponde a cada cuenta y qué revisó cada uno: #pend(body: [Por confirmar (equipo)])],
-    [Spec Kit con las integraciones de Claude Code y OpenCode], [Especificaciones 001 a 010: `spec.md`, `plan.md`, `research.md`, `tasks.md` y `quickstart.md`], [Spec Kit (`.specify/`) es un conjunto de plantillas y comandos que un asistente de IA ejecuta para especificar, planificar, generar tareas e implementar (`AGENTS.md`, «Spec Kit»). Con qué modelo se usó OpenCode y qué especificaciones se generaron con cada integración: #pend(body: [Por confirmar (equipo)])],
+    [Claude (Anthropic), mediante Claude Code (modelos Claude Fable 5.2 y Claude Opus 5.5)], [Código de la API y de la PWA, pruebas, CI, especificaciones de Spec Kit, PRD, ADR y documentación del repositorio], [Generación y refactorización de código, generación de pruebas y redacción de documentación. 83 commits del historial, entre el 12-11-2026 y el 10-12-2026, declaran co-autoría de Claude: 47 de D. Soto, 32 de A. Bustos y 4 de J. San Martín (`git log --all`, línea `Co-Authored-By`). J. San Martín usó Claude Code en local y en la web, y la mayoría de sus commits no declara co-autoría. Los cambios se integraron por pull request con la CI, pero solo 2 de los 46 pull requests (\#18 y \#20) tienen una revisión registrada en GitHub; los demás los integró su autor o otro integrante sin revisión formal. J. San Martín revisó sus propios pull requests],
+    [Spec Kit con las integraciones de Claude Code y OpenCode], [Especificaciones 001 a 010: `spec.md`, `plan.md`, `research.md`, `tasks.md` y `quickstart.md`], [Spec Kit (`.specify/`) es un conjunto de plantillas y comandos que un asistente de IA ejecuta para especificar, planificar, generar tareas e implementar (`AGENTS.md`, «Spec Kit»). OpenCode lo integró D. Soto el 15-11-2026 (commit `809ef01`) y lo usó principalmente cuando no tenía acceso a Claude Code; el resto de las especificaciones se trabajó con Claude Code],
     [Claude Code, como agente a pedido del equipo], [Verificación del despliegue del 17-11-2026], [Consultas de lectura y `curl` contra la API publicada, revisión de la foto publicada, de CORS y de secretos en el historial. El registro identifica al agente como autor de esas filas],
-    [Claude (Anthropic), mediante un _artifact_ de tipo Slides de claude.ai], [Presentación de E3 (`docs/e3/`)], [Edición de la fuente de las 12 láminas (`docs/e3/README.md`). Alcance del uso y revisión: #pend(body: [Por confirmar (equipo)])],
-    [Sin declarar en los commits], [Especificaciones 008 y 009, PWA instalable y datos de demostración (PR \#26, \#28, \#30 y \#31, integrados el 09-12-2026)], [Ninguno de los 34 commits de esos cambios (`121323b` a `9ebffae`, todos de la cuenta de git `TheAmazingLife`) declara co-autoría de un modelo. La rama del PR \#26 se llama `claude/008-reportes-control-cuenta-659356`, con el prefijo de las ramas que crea Claude Code, y las especificaciones se generaron con el flujo de Spec Kit. Si se implementaron con asistencia de IA, con qué herramienta y quién revisó el código: #pend(body: [Por confirmar (equipo)])],
-    [Herramienta de generación de imágenes con IA], [Siete fotos de los datos de demostración (`db/seeds/fotos/`, PR \#31)], [Imágenes generadas con IA, una por categoría, sin personas, marcas ni texto, y sin metadatos EXIF; no son fotos de locales reales (`db/seeds/README.md`). Se usan solo en la base local. Qué herramienta se usó: #pend(body: [Por confirmar (equipo)])],
+    [Claude (Anthropic), mediante un _artifact_ de tipo Slides de claude.ai], [Presentación de E3 (`docs/e3/`)], [J. San Martín generó la base de las 12 láminas con IA y la consolidó con iteraciones y cambios manuales (`docs/e3/README.md`)],
+    [Claude (Anthropic), mediante Claude Code en local y en la web], [Especificaciones 008 a 012, PWA instalable, datos de demostración y rediseño (PR \#26 a \#48, de J. San Martín)], [Generación del código, las pruebas y la documentación con el flujo de Spec Kit. Los commits de estos cambios casi no declaran co-autoría; las ramas `claude/…` de los PR \#26, \#27 y \#29 son las que crea Claude Code en la web. J. San Martín revisó sus propios pull requests, con la CI como control automático],
+    [Herramienta de generación de imágenes con IA], [Siete fotos de los datos de demostración (`db/seeds/fotos/`, PR \#31)], [Imágenes generadas con IA, una por categoría, sin personas, marcas ni texto, y sin metadatos EXIF; no son fotos de locales reales (`db/seeds/README.md`). Se usan solo en la base local. Generadas con Gemini (Google)],
     [Google Stitch], [Mockups de cuatro vistas de la PWA (`docs/mockups/`)], [Generar el aspecto de las vistas de mapa, lista, ficha y publicar; del resultado se tomó solo el aspecto, no las funciones (ADR-008)],
-    [Claude (Anthropic), mediante Claude Code], [Estructura base del informe (02-12-2026)], [Ordenar los capítulos según el enunciado §6 y la rúbrica R4; redactar las guías de cada sección (criterio, exigencia y documentos fuente); armar las tablas vacías, la tabla de correspondencia ABET (con citas textuales obtenidas de abet.org) y el índice de ADR (fechas y estados copiados de `docs/adr/`); pasar REF-1 a REF-11 del SRS a `refs.yml`. No generó datos ni resultados. Aprobación de la estructura: #pend(body: [Por confirmar]). El pull request \#20 que la incorporó a `main` lo integró la cuenta de J. San Martín (commit `25835fd`)],
-    [Claude (Anthropic), mediante Claude Code], [Redacción del informe E4 (09-12-2026), incluidos este capítulo de conclusiones y los anexos], [Redactar cada sección a partir de los documentos del repositorio (PRD, ADR, especificaciones, E2 y E3), citando la fuente de cada dato y marcando como «Por confirmar» lo que no tiene evidencia. No generó mediciones, resultados de validación ni reflexiones del equipo. Revisión humana de todo el texto antes de la entrega: #pend(body: [Por confirmar (equipo)])],
+    [Claude (Anthropic), mediante Claude Code], [Estructura base del informe (02-12-2026)], [Ordenar los capítulos según el enunciado §6 y la rúbrica R4; redactar las guías de cada sección (criterio, exigencia y documentos fuente); armar las tablas vacías, la tabla de correspondencia ABET (con citas textuales obtenidas de abet.org) y el índice de ADR (fechas y estados copiados de `docs/adr/`); pasar REF-1 a REF-11 del SRS a `refs.yml`. No generó datos ni resultados. La estructura la aprobó J. San Martín, que revisó e integró el pull request \#20 (commit `25835fd`)],
+    [Claude (Anthropic), mediante Claude Code], [Redacción del informe E4 (09-12-2026), incluidos el capítulo de conclusiones y los anexos], [Redactar cada sección a partir de los documentos del repositorio (PRD, ADR, especificaciones, E2 y E3), citando la fuente de cada dato y marcando como «Por confirmar» lo que no tiene evidencia. No generó mediciones, resultados de validación ni reflexiones del equipo. A. Bustos revisa el texto completo antes de la entrega],
+    [Claude (Anthropic), mediante Claude Code con búsqueda y lectura web], [Cierre del informe E4 (10-12-2026)], [Investigar fuentes públicas y cruzarlas entre sí (población alcanzable del piloto con la matrícula del SIES; valor hora con mifuturo.cl y la Ley 21.561), y llevar al informe las respuestas del equipo. Las cifras de mifuturo.cl las consultó A. Bustos directamente en el sitio],
+    [Gemini 4 Neon (Google), mediante Antigravity CLI], [Informe E4 (09-12-2026)], [Revisión adversarial del texto, usada por A. Bustos solo como revisor: busca objeciones que luego se contrastan con el repositorio (commit `67e2cce`)],
   )
 ] <tab-ia>
