@@ -89,7 +89,7 @@ Los objetivos específicos son los cinco del SRS, actualizados con los cambios d
   fuentes: [PRD §4 (alcance del MVP), §14.2 (línea de corte de E3) y §15, C-15 (purga y respaldo). Estado real en `main` al cierre.],
 )
 
-El producto mínimo comprometido en E1 eran los RF Must desplegados y validados en la semana 13, antes de E3: con la aprobación previa que agregó E2 (RF-15), 12 RF Must, más la purga cada 30 min y el respaldo horario de la base. Ese compromiso no se cumplió a tiempo. Cinco días antes de E3 no había código y el equipo adoptó una línea de corte: el flujo principal para E3 y el resto después. Los últimos RF Must llegaron a `main` el 09-12-2026 y ese mismo día se publicaron con el primer release (PR \#35).
+El producto mínimo comprometido en E1 eran los RF Must desplegados y validados en la semana 13, antes de E3: con la aprobación previa que agregó E2 (RF-15), 12 RF Must, más la purga cada 30 min y el respaldo horario de la base. Ese compromiso no se cumplió a tiempo. Cinco días antes de E3 no había código y el equipo adoptó una línea de corte: el flujo principal para E3 y el resto después. Los últimos RF Must llegaron a `main` el 09-12-2026 y ese mismo día se publicaron con el primer release (PR \#35). Un segundo release, también el 09-12-2026 (PR \#45), publicó los _Should_, la baja de cuenta, «Mis publicaciones» y el rediseño de la aplicación.
 
 Esta sección es la referencia única del estado del sistema al cierre (09-12-2026); los demás capítulos remiten a ella. «Probado en el CI» significa que las pruebas automáticas pasan en la integración continua (CI) de GitHub Actions, que corre en cada pull request.
 
@@ -110,8 +110,8 @@ Esta sección es la referencia única del estado del sistema al cierre (09-12-20
       [En producción la purga; el respaldo no],
       [La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. *No hay ejecuciones programadas*: al 09-12-2026 a las 18:42 UTC no se registraba ninguna. *El respaldo no corre*: faltan su bucket privado en R2 y sus secretos, así que producción no tiene copia de la base],
     [RF-8 «Sigue disponible», RF-6 filtros, RF-12 búsqueda (Should), baja de cuenta (011), «Mis publicaciones» (012) y rediseño de la PWA (ADR-010)],
-      [En `main`, sin desplegar],
-      [Probados en el CI; esperan el segundo release (ADR-009). Recorrido de RF-8 en un navegador: #pend(body: [Por confirmar (equipo)])],
+      [En producción desde el 09-12-2026, segundo release (PR \#45)],
+      [Probados en el CI. En producción solo hay una prueba de humo sin sesión: las rutas responden 401 o 404 y las pantallas cargan; falta el recorrido con sesión en un navegador y en teléfonos. Recorrido de RF-8 en un navegador: #pend(body: [Por confirmar (equipo)])],
     [Infraestructura: CI, entornos y despliegue (006)],
       [En operación],
       [El CI corre en cada pull request; falta hacerlo obligatorio antes de integrar (protección de `main`)],

@@ -10,10 +10,12 @@ const GOTA =
 // Punto central de la gota, que no gira con ella.
 const PUNTO = 'absolute left-[20px] top-[20px] block size-2 rounded-full'
 
-function pin(color: string): L.DivIcon {
+// La gota y su punto se escalan juntos desde el ancla (la punta, 24 × 44):
+// escalar solo la gota, que está girada, la corría y dejaba el punto afuera.
+function pin(color: string, escala = ''): L.DivIcon {
   return L.divIcon({
     className: '',
-    html: `<span class="${GOTA} ${color}"></span><span class="${PUNTO} bg-white"></span>`,
+    html: `<span class="absolute inset-0 block origin-[24px_44px] ${escala}"><span class="${GOTA} ${color}"></span><span class="${PUNTO} bg-white"></span></span>`,
     iconSize: [48, 48],
     iconAnchor: [24, 44],
   })
@@ -23,7 +25,7 @@ function pin(color: string): L.DivIcon {
 export const PIN_OFERTA = pin('bg-oferta border-white')
 
 /** La oferta cuya tarjeta está abierta. */
-export const PIN_ELEGIDO = pin('bg-primary border-primary-container scale-125 origin-bottom')
+export const PIN_ELEGIDO = pin('bg-primary border-primary-container', 'scale-125')
 
 /** Grupo de ofertas cercanas entre sí, con su cantidad (RF-4). */
 export function iconoGrupo(cantidad: number): L.DivIcon {

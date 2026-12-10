@@ -177,7 +177,7 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
   )
 ] <tab-instrumentos-validacion>
 
-Dos ajustes quedaron sin resolver en el diseño de la validación y se deben resolver antes de aplicarla: si la tarea 1 de 30 s incluye el registro o solo la publicación, y que la tarea 2 pide filtrar por categoría, que es RF-6, un Should que llegó a `main` con el rediseño de ADR-010 el 09-12-2026 (PR \#42), pero no a producción. Si la validación se hace en producción antes del segundo release, la tarea 2 se hace recorriendo el mapa o la lista y abriendo la ficha.
+Dos ajustes quedaron sin resolver en el diseño de la validación y se deben resolver antes de aplicarla: si la tarea 1 de 30 s incluye el registro o solo la publicación, y que la tarea 2 pide filtrar por categoría, que es RF-6, un Should que llegó a producción con el segundo release (PR \#45, 09-12-2026), así que la tarea 2 se puede aplicar como está diseñada.
 
 // ---------------------------------------------------------------------
 #heading(level: 2, numbering: none)[Anexo E · Manual de instalación] <anexo-instalacion>
@@ -270,7 +270,7 @@ Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `
   fuentes: [PRD §2.2 (perfiles), §5 (RF); `docs/mockups/` solo como referencia: las capturas deben ser del sistema real.],
 )
 
-El manual describe el sistema construido en `main`, por perfil. Los nombres de botones y pantallas son los de la PWA. Todo lo descrito está en producción salvo «Sigue disponible», la baja de cuenta y «Mis publicaciones», que esperan el segundo release (@tab-alcance).
+El manual describe el sistema construido en `main`, por perfil. Los nombres de botones y pantallas son los de la PWA. Todo lo descrito está en producción: «Sigue disponible», la baja de cuenta y «Mis publicaciones» llegaron con el segundo release (PR \#45, 09-12-2026), pero no se han recorrido con una sesión abierta (@tab-alcance).
 
 *F.1 Explorar sin cuenta.* Al abrir la PWA se ve el mapa con las ofertas aprobadas y vigentes cerca de la posición del teléfono, agrupadas cuando están juntas (RF-4). Si el navegador pide permiso de ubicación y se niega, el mapa se puede recorrer a mano. La pestaña «Lista» muestra las mismas ofertas ordenadas de la más cercana a la más lejana, con su distancia (RF-5). El radio de búsqueda es de 5 km. Al tocar un pin o una fila de la lista se abre la ficha de la oferta, con su foto, su descripción, cuándo se publicó y cuánto le queda; «Ir al local» abre la aplicación de navegación del teléfono con el destino (RF-7). La posición de quien consulta no se guarda. Las ofertas nuevas aparecen al volver a la aplicación o con «Recargar» (ADR-006).
 
@@ -296,7 +296,7 @@ Se pueden publicar hasta 3 ofertas en 10 minutos; la cuarta recibe el aviso «Ll
   fuentes: [FastAPI genera el contrato en `/openapi.json`; rutas en `apps/api/app/routers/`.],
 )
 
-FastAPI genera el contrato OpenAPI completo a partir del código y lo publica en `/openapi.json`, con documentación navegable en `/docs`; cada especificación guarda además el contrato de sus rutas en `specs/*/contracts/`. La @tab-anexo-api resume las 22 operaciones de `main` (commit `691aa32`), contadas en el contrato que genera la aplicación. Producción expone solo las del primer release: las de la 010 a la 012 esperan el segundo.
+FastAPI genera el contrato OpenAPI completo a partir del código y lo publica en `/openapi.json`, con documentación navegable en `/docs`; cada especificación guarda además el contrato de sus rutas en `specs/*/contracts/`. La @tab-anexo-api resume las 22 operaciones de `main` (commit `691aa32`), contadas en el contrato que genera la aplicación. Desde el segundo release (PR \#45, 09-12-2026), producción expone también las de la 010 a la 012.
 
 #tabla([Rutas de la API en `main`])[
   #data-table(
@@ -355,7 +355,8 @@ La bitácora de E1 tiene tres reuniones con quién las condujo. Después de E1 l
     [02-12-2026], [ADR-008 aceptada; no cuenta como iteración (ADR-008)], [Equipo], [—], [Hecho],
     [07-12-2026], [Ventana de RF-11 y decisiones sobre la purga de pendientes y rechazadas, el estado `oculta`, la ventana de advertencias, la duración de la suspensión, la retención de eventos, el retorno a quien publica y los reportes por contenido inapropiado; especificaciones de backlog 007 a 010], [D. Soto], [—], [Hecho],
     [09-12-2026], [Integrar las especificaciones 008 y 009, la PWA instalable y los datos de demostración (PR \#26 a \#31), y publicar el primer release `main → production` (PR \#35, ADR-009)], [Integró la cuenta de J. San Martín, dueño de la cuenta de Vercel], [E4], [Hecho; pendientes en @tab-alcance],
-    [09-12-2026], [Integrar las especificaciones 010 a 012 y el rediseño de la PWA (PR \#38 a \#42, ADR-010)], [Integró la cuenta de J. San Martín], [E4], [En `main`; sin desplegar],
+    [09-12-2026], [Integrar las especificaciones 010 a 012 y el rediseño de la PWA (PR \#38 a \#42, ADR-010)], [Integró la cuenta de J. San Martín], [E4], [Desplegado con el segundo release (PR \#45)],
+    [09-12-2026], [Segundo release `main → production` (PR \#45, merge `a67df86`), con los PR \#37 a \#44 y sin migraciones. Vercel limitó los despliegues automáticos por su cupo diario; se relanzaron a mano con su API], [Merge: cuenta `TheAmazingLife`. Relanzamiento y prueba de humo: agente, a pedido del equipo], [—], [Hecho; la API respondía con el código nuevo a las 20:52:20 UTC. Falta el recorrido con sesión],
   )
 ] <tab-bitacora>
 
