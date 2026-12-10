@@ -4,6 +4,7 @@ import { MapContainer, useMap, useMapEvents, ZoomControl } from 'react-leaflet'
 import { Link } from 'react-router-dom'
 import { CENTRO_PREDEFINIDO, ZOOM_INICIAL, type Coordenadas } from '../lib/config'
 import Agrupador from '../mapa/Agrupador'
+import AvisoInicial from '../mapa/AvisoInicial'
 import BarraFiltros from '../mapa/BarraFiltros'
 import CapaBase from '../mapa/CapaBase'
 import ChipUbicacion from '../mapa/ChipUbicacion'
@@ -226,6 +227,8 @@ export default function Mapa() {
           </div>
         ) : null}
       </div>
+
+      <AvisoInicial />
     </div>
   )
 }
