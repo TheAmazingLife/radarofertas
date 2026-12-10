@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: RadarOfertas · baja voluntaria de cuenta (especificación 011)
+  version: 0.1.0
+  description: |
+    PRD §8.4 y §11 (SRS §5.3). Decisiones en ../research.md. Los `detail` de
+    error son texto listo para mostrar (003 D11). La sesión la exige
+    `cuenta_actual` (001), que acepta cuentas suspendidas.
+paths:
+  /auth/cuenta:
+    delete:
+      summary: Eliminar la cuenta propia y todo lo asociado
+      description: |
+        Borra las fotos de las ofertas de la cuenta y luego la cuenta, que
+        arrastra sus ofertas, reportes, confirmaciones y eventos. Si una foto
+        no se puede borrar, la baja sigue y la purga la recoge como huérfana
+        (research D3).
+      security: [{ bearer: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [password]
+              properties:
+                password: { type: string, maxLength: 128, description: Contraseña actual de la cuenta }
+      responses:
+        "204": { description: Cuenta eliminada. Sin cuerpo }
+        "401":
+          description: |
+            Dos casos, distinguibles por `detail`:
+            - "Inicia sesión para continuar." sin sesión, token no válido o cuenta ya eliminada.
+            - "La contraseña no es correcta." contraseña errada: no se borra nada y el token sigue
+              sirviendo. El cliente no debe tratarlo como sesión perdida (research D2).
+        "422": { description: Falta la contraseña o supera 128 caracteres }
+        "503": { description: "No podemos eliminar tu cuenta en este momento. Inténtalo más tarde. (almacén de fotos sin configurar, o error de la base de datos; se puede reintentar)" }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }

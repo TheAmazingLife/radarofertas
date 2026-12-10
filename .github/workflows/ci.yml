@@ -45,6 +45,33 @@ jobs:
           done
       - run: flake8
       - run: pytest --cov=app --cov-report=term-missing
+      # Especificación 009: la copia lleva solo usuario, evento_emisor y
+      # categoria (ADR-007) y se restaura en una base limpia desde las
+      # migraciones. pg_dump y pg_restore 17 en contenedor: el runner trae el 16.
+      - name: Respaldo y restauración
+        working-directory: .
+        env:
+          PG_DUMP: docker run --rm -i --network host postgres:17-alpine pg_dump
+          PG_RESTORE: docker run --rm -i --network host postgres:17-alpine pg_restore
+          RESPALDO_DIR: ${{ runner.temp }}/respaldos
+        run: |
+          set -euo pipefail
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+            truncate usuario cascade;
+            insert into usuario (email, password_hash) values ('ci@example.com', 'x');
+            insert into evento_emisor (user_id, tipo) select id, 'publicacion' from usuario;
+            insert into oferta (descripcion, ubicacion, imagen_key, categoria_id, user_id, expires_at)
+              select 'No va en la copia', ST_SetSRID(ST_MakePoint(-73.05, -36.83), 4326)::geography,
+                     'clave.jpg', 1, id, now() + interval '1 hour' from usuario;
+          SQL
+          bash db/respaldo/respaldar.sh
+          psql "$DATABASE_URL" -q -c "create database restaurada"
+          DATABASE_URL=postgresql://radar:radar@localhost:5432/restaurada \
+            bash db/respaldo/restaurar.sh "$RESPALDO_DIR"/radarofertas-*.dump | tee restaurada.txt
+          grep -qx 'usuario|1' restaurada.txt
+          grep -qx 'evento_emisor|1' restaurada.txt
+          grep -qx 'categoria|7' restaurada.txt
+          grep -qx 'oferta|0' restaurada.txt
 
   web:
     name: PWA (ESLint, tipos, Vitest y build)

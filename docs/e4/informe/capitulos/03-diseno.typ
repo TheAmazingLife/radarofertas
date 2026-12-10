@@ -1,4 +1,6 @@
 #import "../e4.typ": *
+#import "@preview/fletcher:0.5.8" as fletcher: diagram, node, edge
+
 
 = Requisitos, restricciones y diseño <diseno>
 
@@ -10,15 +12,69 @@
   fuentes: [PRD §5 y §5.1 (flujos alternos), §4.2 (Must). *Observación abierta de E1* (PRD §16.1, R1-C3): RF-13 y RF-14 son Must y no tienen detalle; falta también el de RF-15 (aprobación). El estado de cada RF se cruza con @trazabilidad.],
 )
 
+La especificación final tiene 15 requisitos funcionales: 12 _Must_ (los 11 del SRS de E1 más RF-15, que agregó E2) y 3 _Should_. La @tab-rf los enuncia con el criterio de aceptación vigente y la especificación (001 a 012) que los implementa. Su estado de despliegue está en @tab-alcance y su cruce con las pruebas, en @trazabilidad.
+
 #tabla([Requisitos funcionales finales])[
   #data-table(
-    columns: (10%, 48%, 12%, 30%),
-    header: ([ID], [Requisito], [MoSCoW], [Criterio de aceptación]),
-    [RF-1], [], [], [],
-    [RF-2], [], [], [],
-    [...], [], [], [],
+    columns: (7%, 21%, 8%, 54%, 10%),
+    header: ([ID], [Requisito], [MoSCoW], [Criterio de aceptación], [Spec]),
+    [RF-1], [Captura y compresión de la foto en el cliente], [M], [Dada una foto de 4,5 MB, al cargarla se procesa en el cliente: lado mayor ≤ 1280 px, WebP en Android o JPEG en iPhone, ≤ 500 KB y sin etiquetas EXIF de GPS], [002],
+    [RF-2], [Geolocalización y ajuste manual del pin], [M], [Con GPS activo, en ≤ 5 s el pin queda en la posición del dispositivo y se muestra el radio de precisión; si es peor que 50 m se avisa para ajustar el pin], [002],
+    [RF-3], [Publicación estructurada], [M], [Con foto y pin válidos y sesión activa, la API responde 201 y la oferta queda `pendiente`; una vez aprobada aparece en el mapa de otro cliente en ≤ 5 s, contados desde la recarga. `expires_at` = `created_at` + 24 h], [003],
+    [RF-4], [Mapa con agrupación de marcadores, sin cuenta], [M], [Con 8 ofertas aprobadas a < 50 m entre sí, en zoom 14 se ve un clúster con el número 8; al tocarlo se ven los 8 pines. Solo se muestran ofertas `aprobada`], [005],
+    [RF-5], [Lista ordenada por cercanía, sin cuenta], [M], [Con ofertas a 300 m, 1,2 km y 4,8 km, la lista aparece en ese orden y la distancia difiere ≤ 0,5 % de la geodésica de referencia], [005],
+    [RF-6], [Filtros por categoría y radio], [S], [Con radio de 1 km se excluyen todas las ofertas más lejanas. Radios de 1, 3, 5 y 10 km; también por categoría], [ADR-010],
+    [RF-7], [Ficha de detalle y ruta al local], [M], [Oferta publicada hace 3 h: la ficha muestra «hace 3 h» y «quedan 21 h»; «Ir al local» abre la aplicación de navegación con las coordenadas], [007],
+    [RF-8], [Confirmación «Sigue disponible»], [S], [El contador sube en 1; un segundo voto de la misma cuenta se rechaza], [010],
+    [RF-9], [Reporte y ocultamiento], [M], [Con 2 reportes, un tercer usuario distinto reporta y la oferta deja de aparecer en cualquier consulta (estado `oculta`). Motivos: agotada, precio falso, spam, contenido inapropiado], [008],
+    [RF-10], [Caducidad automática (24 h) y purga], [M], [Una oferta con 24 h y 1 s no aparece en ninguna respuesta; 1 h después su foto y sus registros ya no existen. Pendientes y rechazadas se purgan igual], [009],
+    [RF-11], [Límite de publicaciones por cuenta], [M], [Con 3 publicaciones en los últimos 10 min, la cuarta recibe HTTP 429 con el tiempo restante; pasada la ventana desde la primera, se acepta. Cuenta suspendida: HTTP 403], [001, 008],
+    [RF-12], [Búsqueda por texto], [S], [Buscando «leche» solo se listan las ofertas con «leche» en la descripción, ordenadas por distancia; combinable con RF-6], [ADR-010],
+    [RF-13], [Advertencias y suspensión], [M], [Con 2 ofertas propias ocultadas por reportes en las últimas 24 h, al ocultarse una tercera se suspende la capacidad de publicar por 7 días. Los reportes «agotada» no suman advertencia (RB-7). Detalle en la @tab-rf-detalle], [008],
+    [RF-14], [Registro e inicio de sesión], [M], [Con correo y contraseña válidos se crea la cuenta y se abre una sesión autenticada. Detalle en la @tab-rf-detalle], [001],
+    [RF-15], [Aprobación previa por un moderador], [M], [La oferta nace `pendiente`; el moderador ve la cola por antigüedad y aprueba o rechaza; se registra quién y cuándo. El mapa y la lista solo devuelven `aprobada`. Detalle en la @tab-rf-detalle], [004],
+    [—], [Mapa sin conexión, modo oscuro, búsqueda por dirección, distinción de ofertas muy confirmadas, dominio propio], [C], [Sin criterio de aceptación: quedan fuera del alcance y solo entraban con holgura entre las semanas 14 y 16], [—],
   )
 ] <tab-rf>
+
+Quedan fuera del proyecto (_Won't_): bloqueo por huella de dispositivo, pagos, reserva de stock, notificaciones por proximidad, apps nativas en tiendas, panel para comerciantes, comparación de precios de comercio electrónico, histórico indefinido de precios y federación de identidad.
+
+*Flujos alternos.* Los RF _Must_ incluyen los flujos alternos del SRS (por ejemplo, permiso de ubicación denegado, coordenadas fuera del área de servicio, reintento sin duplicar u oferta vencida con la ficha abierta); cada especificación los prueba. El borrador sin conexión, un flujo alterno de RF-3, quedó fuera.
+
+*Reglas de negocio.* Los RF se apoyan en diez reglas de negocio, que el informe cita como RB-n (@tab-rb).
+
+#tabla([Reglas de negocio vigentes])[
+  #data-table(
+    columns: (12%, 68%, 20%),
+    header: ([ID], [Regla], [Requisitos]),
+    [RB-1], [Toda oferta vive exactamente 24 h; luego deja de mostrarse y se purga. El plazo corre desde la creación], [RF-3, RF-10],
+    [RB-2], [3 reportes independientes por agotada, falsa o spam ocultan la oferta de inmediato], [RF-9],
+    [RB-3], [No se registra ninguna oferta sin coordenadas validadas dentro del área urbana], [RF-2, RF-3],
+    [RB-4], [Toda oferta lleva foto; no hay publicaciones solo de texto], [RF-1, RF-3],
+    [RB-5], [Un reporte por contenido ofensivo, violento o ilegal oculta la oferta de inmediato. La suspensión de quien la publicó no es automática: un moderador la revisa antes de aplicarla], [RF-9, RF-13],
+    [RB-6], [Máximo 3 ofertas por cuenta en una ventana deslizante de 10 min], [RF-11],
+    [RB-7], [Cada oferta propia ocultada por reportes suma una advertencia, salvo los reportes «agotada», que ocultan la oferta pero no advierten a quien publicó. Con 2 advertencias se notifica; con la tercera se suspende la capacidad de publicar. La ventana es deslizante de 24 h y la suspensión dura 7 días], [RF-13],
+    [RB-8], [Las consultas iniciales usan 5 km; el usuario puede elegir 1, 3, 5 o 10 km], [RF-4, RF-5, RF-6],
+    [RB-9 (provisional)], [La oferta nace `pendiente`; solo un usuario con rol `moderador` la aprueba o rechaza; el mapa y la lista solo muestran `aprobada`], [RF-15],
+    [RB-10 (provisional)], [No se publican medicamentos con receta; solo farmacia de mostrador e higiene. Cómo se aplica (categorías o moderador) está por confirmar], [RF-3, RF-15],
+  )
+] <tab-rb>
+
+*Detalle de RF-13, RF-14 y RF-15.* La corrección de E1 observó que RF-13 y RF-14 eran _Must_ sin bloque de detalle; RF-15 nació en E2. La @tab-rf-detalle lo completa con las decisiones del PRD (§7, §13.3 y §13.5).
+
+#tabla([Detalle de los requisitos RF-14, RF-15 y RF-13])[
+  #data-table(
+    columns: (13%, 29%, 29%, 29%),
+    size: 8pt,
+    header: ([Elemento], [RF-14 · Registro e inicio de sesión], [RF-15 · Aprobación previa], [RF-13 · Advertencias y suspensión]),
+    [Actores], [Quien publica, confirma, reporta o modera. El explorador no necesita cuenta (ADR-003)], [Moderador: cuenta con rol `moderador`, asignado en la base de datos; en el piloto, integrantes del equipo por turnos], [Sistema; la cuenta que publicó (afectada); moderador cuando el reporte es por contenido inapropiado],
+    [Precondición], [Correo no registrado, sin distinguir mayúsculas], [Sesión con rol `moderador` y estado `activo`; ofertas `pendiente` no vencidas], [Una oferta propia pasa a `oculta` por reportes (RF-9)],
+    [Flujo principal], [1\. Ingresa correo y contraseña (≥ 8 caracteres) y acepta los términos y la política de privacidad. 2. La API guarda solo correo, hash Argon2id, rol `usuario`, estado `activo` y fecha. 3. Queda con sesión abierta (JWT de 7 días). Inicio y cierre de sesión con el mismo correo y contraseña], [1\. Abre la cola: pendientes vigentes, de la más antigua a la más nueva, con foto, descripción, categoría, ubicación y antigüedad, sin datos de quien publicó. 2. Revisa con los criterios de rechazo: rostros o patentes (R-4), spam (R-2), medicamentos con receta (RB-10). 3. Aprueba o rechaza (`POST …/aprobar` o `…/rechazar`); se registran `revisado_por` y `revisado_at`], [1\. Si algún reporte de la oferta ocultada no es «agotada», suma una advertencia en `evento_emisor`. 2. Con 2 advertencias en una ventana deslizante de 24 h, aviso en la aplicación. 3. Con la tercera, la cuenta no puede publicar durante 7 días. 4. Al cumplirse el plazo, la suspensión se levanta sola],
+    [Alternos y excepciones], [Correo ya registrado: no se crea otra cuenta y se sugiere iniciar sesión. Sin aceptar términos, o correo o contraseña inválidos: no se crea e indica el campo. Credenciales incorrectas: mensaje genérico, sin revelar si el correo existe. Token vencido o adulterado: rechazo. Cuenta suspendida con sesión vigente: 403 al publicar, porque el estado se lee en cada solicitud], [Cola vacía: mensaje que lo indica. Dos moderadores a la vez: gana el primero y el segundo recibe 409. Oferta ya revisada o vencida: no se revisa. Sin rol `moderador`: rechazo y sin acceso visible a la cola. El rechazo no registra motivo, no se informa y no suma advertencia], [Ocultada solo por reportes «agotada»: sin advertencia (RB-7). Reporte por contenido inapropiado: oculta de inmediato, pero la suspensión espera la revisión de un moderador (RB-5 modificada). Reportes simultáneos: contador atómico. Cuenta suspendida que intenta publicar: HTTP 403],
+    [Postcondición], [La cuenta tiene solo cinco datos (RNF-S-1)], [Solo las ofertas `aprobada` aparecen en mapa, lista y ficha (RB-9)], [Eventos de advertencia y suspensión en `evento_emisor`, retenidos 90 días],
+    [Criterios verificables], [100 % de las cuentas con solo los cinco datos y sin contraseña en claro; 100 % de publicaciones de cuentas suspendidas rechazadas; 100 % de tokens vencidos o adulterados rechazados (001)], [100 % de las ofertas del mapa aprobadas por un moderador; 100 % de revisiones sin rol rechazadas; 100 % de revisiones con quién y cuándo (004)], [Tres ofertas ocultadas por reportes que no son «agotada» → suspensión y 403; ocultadas solo por «agotada» → 0 advertencias; levantamiento a los 7 días sin intervención (008)],
+  )
+] <tab-rf-detalle>
 
 == Requisitos no funcionales finales <rnf-finales>
 
@@ -28,12 +84,37 @@
   fuentes: [PRD §6.1 a §6.7. *Observación abierta de E1* (PRD §16.1, R1-C4; P-42): justificar los umbrales con referencia o con el calendario de demostraciones.],
 )
 
+La @tab-rnf reúne los 24 RNF finales. La justificación de cada valor viene del SRS de E1 (§4.1 a §4.7), salvo los que cambiaron después, que citan el ADR o la decisión que los cambió. La corrección de E1 pidió justificar los umbrales con una referencia o con el calendario de demostraciones. Donde la justificación del SRS explica para qué sirve el requisito pero no de dónde sale el número, el valor queda marcado como pendiente de referencia. El método de verificación y el valor obtenido están en @medicion-rnf.
+
 #tabla([Requisitos no funcionales finales])[
   #data-table(
-    columns: (11%, 37%, 22%, 30%),
+    columns: (10%, 33%, 20%, 37%),
+    size: 8pt,
     header: ([ID], [Requisito y métrica], [Valor objetivo], [Justificación del valor]),
-    [RNF-R-1], [], [], [],
-    [...], [], [], [],
+    [RNF-R-1], [Latencia p95 de la consulta del mapa (radio 5 km, servidor activo)], [≤ 400 ms con 10 usuarios concurrentes], [10 usuarios es la concurrencia de diseño por la ley de Little. 400 ms deja margen para que, con la latencia de 4G, la vista se actualice en ≤ 1 s, umbral de respuesta percibida como inmediata. El umbral de 1 s es el límite en que el flujo de pensamiento del usuario no se interrumpe @nielsen-1993],
+    [RNF-R-2], [Tamaño de la foto transferida], [≤ 500 KB], [Acota el tiempo de subida (≈ 0,4 s en 4G con 10 Mbps de subida supuestos) y los datos de quien mira (0,7 % de 30,8 GB/mes). Ninguna cuota lo impone: R2 no cobra el tráfico de salida (_egress_) y las fotos no pasan por Supabase. Safari en iPhone no genera WebP (ADR-005)],
+    [RNF-R-3], [Tamaño de la base de datos (`pg_database_size()`)], [≤ 100 MB], [20 % del límite de 500 MB de Supabase Free (ADR-001, consecuencia 5); en el pico hay < 1 MB, y el margen absorbe índices y crecimiento. En E1 era el 10 % de 1 GB de Neon],
+    [RNF-R-4], [Primera respuesta tras 30 min sin tráfico], [≤ 3 s], [Una espera mayor haría abandonar a quien consulta en la calle. Con Supabase la BD no escala a cero: el arranque en frío es solo el de Vercel (ADR-001). Según la medición de Google sobre sitios móviles, es probable que se abandone el 53 % de las visitas que tardan más de 3 s en cargar @google-mobile-speed-2016],
+    [RNF-D-1], [Disponibilidad mensual entre 08:00 y 22:00], [≥ 99 % (~4,2 h de caída al mes)], [La franja es la apertura del comercio. 99 % es alcanzable con niveles gratuitos sin SLA; 99,5 % exigiría un plan pagado, contra la restricción de costo],
+    [RNF-D-2], [Pérdida máxima de datos (RPO) y tiempo de recuperación (RTO)], [RPO ≤ 60 min · RTO ≤ 30 min], [Las ofertas viven 24 h y no se respaldan (ADR-007): perder estados intermedios tiene bajo impacto. El RPO coincide con el `pg_dump` horario a R2 (ADR-001), construido en la 009. El RTO de 30 min no tiene una fuente externa: es un supuesto de diseño del SRS. Equivale a cerca del 2 % de la vida de una oferta (30 de 1.440 min)],
+    [RNF-S-1], [Datos de la cuenta y sesión], [Solo correo y hash (Argon2id); sin datos sensibles; tokens firmados], [Minimización y seguridad de la Ley 21.719 @ley-21719. Argon2id por recomendación vigente de OWASP y sin el límite de 72 bytes de bcrypt],
+    [RNF-S-2], [Publicaciones por cuenta, ventana deslizante], [Máx. 3 en 10 min; HTTP 429], [Evita saturar el mapa con publicaciones falsas o automatizadas. La ventana única de 10 min se fijó el 07-12-2026. El valor 3 no tiene una fuente externa: es un supuesto de diseño. Con unas 50 publicaciones diarias en todo el piloto, tres de una misma cuenta en 10 min ya superan el uso esperado de una persona],
+    [RNF-S-3], [Cifrado en tránsito y en reposo], [TLS ≥ 1.2 y HSTS en el 100 % del tráfico; AES-256 del proveedor], [Se usa desde Wi-Fi públicas, donde el tráfico en claro puede interceptarse],
+    [RNF-S-4], [Etiquetas EXIF de GPS en las fotos publicadas], [0 %], [Una foto tomada en la casa o el trabajo revelaría la ubicación personal de quien publica],
+    [RNF-S-5], [Consultas parametrizadas, validación por esquema, hallazgos de análisis estático], [100 % · 100 % · 0 de severidad alta], [Descripción y precio son el único texto libre que llega a la BD y se muestra a otros (riesgo de XSS e inyección SQL)],
+    [RNF-S-6 (provisional)], [Consultas anónimas por IP], [Máx. 60 por min; HTTP 429 con `Retry-After`], [Muy superior al uso humano del piloto (~1 consulta cada 34 s) y suficiente para frenar el _scraping_ (ADR-003). Se construye después de E3],
+    [RNF-U-1], [Accesibilidad de las 4 vistas principales], [WCAG 2.1 AA (contraste 4,5:1)], [Estándar del catálogo del curso (enunciado §5.2) @wcag-21; el contraste 4,5:1 además permite leer bajo luz solar y a personas con baja visión],
+    [RNF-U-2], [Publicación sin ayuda y su duración], [≥ 80 % sin asistencia; mediana ≤ 30 s], [80 % es el criterio del catálogo del curso (enunciado §5.2). 30 s es el tiempo que se supone que el contribuyente acepta detenerse frente a la góndola; es hipótesis por contrastar en la validación],
+    [RNF-U-3], [Tamaño de los controles e idioma], [≥ 48 × 48 px CSS; español de Chile], [48 px es la recomendación de Material Design para una mano en movimiento y supera los 44 px del catálogo del curso],
+    [RNF-U-4], [Satisfacción de uso (SUS)], [Promedio ≥ 75], [68 es el promedio de referencia de SUS @sauro-lewis-2016; 75 exige un margen que compense la falta de tutorial],
+    [RNF-C-1], [Navegadores soportados], [Chrome Android y Safari iOS: 2 últimas versiones mayores; Firefox Android: la última], [Son los navegadores por omisión de los perfiles y se actualizan solos; dos versiones cubren a quien no ha actualizado],
+    [RNF-C-2], [Interfaz de la API], [REST con GeoJSON (RFC 7946), descrita en OpenAPI 3.0], [Desacopla el mapa del cliente de la implementación del backend],
+    [RNF-M-1], [Cobertura de pruebas en lógica de negocio y cálculos], [≥ 75 %], [Da estabilidad a la expiración, las distancias y la moderación. 75 % es el nivel que Google califica de «encomiable», entre el «aceptable» de 60 % y el «ejemplar» de 90 % @google-coverage-2020],
+    [RNF-M-2], [Errores de lint en la CI], [0], [Seis personas editan el mismo código; el estilo uniforme abarata la revisión y el traspaso],
+    [RNF-M-3], [Solicitudes registradas en JSON (id, ruta, código, latencia)], [100 %; 0 datos sensibles], [Es la fuente para medir RNF-R-1 en producción],
+    [RNF-P-1], [Entorno local con Docker Compose, sin cuentas en la nube], [Levantable en ≤ 15 min], [Permite que un integrante o un mantenedor posterior levante el sistema, y es la base de la migración de contingencia (R-10). Los 15 min no tienen una fuente externa: son un supuesto de diseño del SRS],
+    [RNF-P-2], [Memoria del backend por proceso], [≤ 512 MB], [Mantiene abierta la salida a la instancia gratuita de Render, de 512 MB (R-10) @render-free],
+    [RNF-P-3], [Tiempo desde la integración hasta producción], [≤ 5 min], [Permite corregir defectos durante las sesiones de evaluación y demostración. ADR-009, en propuesta, lo cuenta desde el merge a `production` (C-19)],
   )
 ] <tab-rnf>
 
@@ -45,14 +126,36 @@
   fuentes: [PRD §15 (C-1 a C-15, con disparador y efecto verificado) y la nota de cifras al pie de esa tabla. Agregar los cambios posteriores al 18-11-2026.],
 )
 
+La @tab-evolucion resume cada cambio respecto del SRS v1.0.0 de E1, con su causa; los que además tienen ADR están en el #link(<anexo-adr>)[Anexo B], y los que cuentan como iteración de diseño, en @iteraciones.
+
 #tabla([Cambios de la especificación respecto del SRS de E1])[
   #data-table(
-    columns: (7%, 14%, 20%, 20%, 24%, 15%),
-    header: ([\#], [Cambio], [E1 decía], [Versión final], [Causa (evidencia)], [Fuente]),
-    [C-1], [], [], [], [], [],
-    [...], [], [], [], [], [],
+    columns: (6%, 13%, 20%, 24%, 24%, 13%),
+    size: 7.5pt,
+    header: ([\#], [Cambio], [E1 decía], [Versión final], [Causa (evidencia)], [Origen]),
+    [C-1], [Base de datos], [Neon PostgreSQL Free (1 GB)], [Supabase PostgreSQL + PostGIS, región São Paulo], [Estimación de \~111 horas de cómputo (CU-h) al mes frente a 100 gratuitas: la BD nunca escala a cero (R-12). Efecto: PoC, egress 0,64 GB/mes y arranque en frío p95 2,36 s], [ADR-001],
+    [C-2], [Respaldos], [Restauración instantánea de 6 h de Neon], [`pg_dump` horario a R2 privado, solo `usuario`, `evento_emisor` y `categoria`], [Consecuencia de C-1 (Supabase Free no respalda). Un respaldo completo de 7 días incumplía la purga ≤ 25 h], [ADR-001; ADR-007],
+    [C-3], [Pausa del proveedor], [—], [Supabase pausa tras 7 días de baja actividad; el job horario mantiene actividad (R-13)], [Consecuencia de C-1], [E2],
+    [C-4], [Restricción de costo], [«Exactamente US\$ 0»; excluía alternativas], [El costo se puntúa (25 %, equivalente mensual a 12 meses)], [Excluir por costo dejaba fuera a ALT-2 sin compararla], [ADR-002],
+    [C-5], [Mapa sin cuenta], [Explorador «registrado / lector»], [Mapa, lista y ficha sin cuenta; cuenta para publicar, confirmar y reportar], [R-9 (fricción del registro) contradecía la tabla de perfiles del SRS], [ADR-003],
+    [C-6], [ALT-4], [Monolito en VPS de US\$ 6–12/mes], [Evaluada en Oracle Always Free; plan B (4,15)], [Compararla con un VPS pagado no era justo], [ADR-004],
+    [C-7], [Foto], [WebP < 250 KB; máx. 1280 × 720], [≤ 500 KB; WebP en Android, JPEG en iPhone; lado mayor ≤ 1280 px], [Safari no genera WebP: JPEG de 611 KB en un iPhone 13 Pro. Efecto: PoC, 298 KB tras ajustar la calidad], [ADR-005],
+    [C-8], [Aprobación previa], [La oferta queda activa al publicarse], [Nace `pendiente`; un moderador la aprueba; el mapa solo muestra `aprobada` (RF-15)], [Datos de terceros en fotos (rostros, patentes) y spam; restricción legal (T-3)], [E2],
+    [C-9], [RB-7], [Toda oferta ocultada suma advertencia], [Los reportes «agotada» ocultan pero no advierten], [Agotarse es mala suerte de horario, no spam], [E2],
+    [C-10], [Registro de riesgos], [R-1 a R-12], [R-12 cerrado; nuevos R-13, R-14 y R-15; R-3 sube a 6; R-2 baja a 4; R-4 a 3; R-1 a 4], [C-1, C-8 y la PoC], [E2],
+    [C-11], [Moderador], [«Moderador Comunitario Pasivo» que confirma y reporta], [Además aprueba o rechaza; es un usuario con rol], [Consecuencia de C-8], [E2],
+    [C-12], [Modelo de datos], [Tabla relacional; `Reporte` y `Confirmacion` con `id` propio], [MER de Chen; `rol`; `estado` de la oferta; relación `aprueba`; PK compuesta en votos; `EVENTO_EMISOR` débil], [C-8 y revisión de E2], [E2],
+    [C-13], [Población], [Estudiantes y transeúntes del centro y del campus, \~25.000], [Jóvenes de 17 a 30 años del Gran Concepción, \~25.000], [Sin disparador documentado; la edad mínima sigue sin definir], [E2],
+    [C-14], [Caché de borde], [Caché de 30–60 s en la consulta geográfica], [Las respuestas con ofertas no usan caché; el mapa se recarga al volver y con un botón], [Rompía los ≤ 5 s de RF-3 y el ocultamiento inmediato de RF-9; el egress ya estaba medido sin caché], [ADR-006],
+    [C-15], [Purga y respaldo fuera de E3], [RF-10 Must en el MVP de la semana 13; respaldo en el sprint 1], [Purga y `pg_dump` comprometidos para después de E3; las consultas excluyen lo vencido, pero nada borra.], [Sin código al 12-11-2026 y 5 días para E3], [Construcción],
+    [C-16], [Ventana de RF-11], [«Últimos 5 min» en RF-11 y «10 min» en RB-6 y RNF-S-2], [Ventana deslizante única de 10 min], [Contradicción interna; la 003 y TC-08 ya usaban 10 min], [Construcción],
+    [C-17], [Alcance final del MVP], [12 RF Must desplegados y validados antes de E3], [8 RF Must construidos; RF-9, 10, 11 y 13 y RNF-D-2 como backlog (008 y 009). Al cierre, los 12 están en producción (@tab-alcance)], [Línea de corte de E3 y tiempo posterior insuficiente (C-15)], [Construcción],
+    [C-18], [Control comunitario y retención], [Sin estado de oferta ocultada, ventana ni duración de suspensión, ni retención de eventos; RB-5 suspendía con dos reportes], [Estado `oculta`; ventana de 24 h; suspensión de 7 días; `evento_emisor` 90 días; pendientes y rechazadas purgadas a las 24 h; purga cada 30 min; suspensión por contenido inapropiado decidida por un moderador; aviso en la app], [Preguntas abiertas que bloqueaban la 008 y la 009; la Ley 21.719 exige retención acotada], [Construcción],
+    [C-19], [Publicación a producción], [— (RNF-P-3: ≤ 5 min desde el merge a `main`)], [Producción se publica desde la rama `production` con releases manuales; RNF-P-3 se cuenta desde ese merge], [Vercel Hobby bloqueó el despliegue del pull request \#18 (17-11-2026) porque su autor no era el dueño de la cuenta], [ADR-009 (propuesta); primer release, PR \#35],
   )
 ] <tab-evolucion>
+
+Además, la contingencia de \~US\$ 12/mes (Neon Launch) del SRS quedó obsoleta: el escenario pagado pasa a ser Supabase Pro, a US\$ 25/mes. El SRS no se actualizó a una versión 1.1: este capítulo y el PRD son la especificación vigente.
 
 == Registro final de restricciones <restricciones>
 
@@ -62,18 +165,27 @@
   fuentes: [PRD §10 y §10.1 (letra chica de los niveles gratuitos); SRS §2.6; ADR-002 (_cost_ se minimiza). La evolución E1 → E4 del registro va en el Anexo C.],
 )
 
+El proyecto declara ocho restricciones (@tab-restricciones): las tres obligatorias del enunciado (§5.1) y cinco del catálogo (§5.2). La evolución del registro desde E1 está en el #link(<anexo-registros>)[Anexo C]; el cambio de fondo es C-4: el costo dejó de ser un filtro y pasó a puntuarse en la matriz (ADR-002).
+
 #tabla([Registro final de restricciones])[
   #data-table(
     columns: (15%, 27%, 12%, 22%, 24%),
+    size: 8pt,
     header: ([Restricción (catálogo ABET)], [Enunciado en este proyecto], [Origen], [Métrica de verificación], [Alternativa descartada por su causa]),
-    [_Cost_], [], [], [], [],
-    [_Schedule_], [], [], [], [],
-    [_Legal considerations_], [], [], [], [],
-    [], [], [], [], [],
-    [], [], [], [], [],
-    [], [], [], [], [],
+    [_Cost_ (costo)], [Objetivo US\$ 0/mes en el total a 12 meses, solo con niveles gratuitos (Vercel Hobby, Supabase Free, Cloudflare R2, GitHub Actions). Todo costo mayor debe mejorar otro criterio y quedar en un ADR], [Enunciado §5.1; ADR-002], [Facturación de US\$ 0 en los paneles de Vercel, Supabase y Cloudflare; uso de cada cuota (egress de Supabase: 13 % medido en la PoC)], [Google Maps Platform (exige tarjeta); bases de datos pagadas (AWS RDS); Neon Launch, \~US\$ 12/mes (ADR-001); Vercel Pro para el equipo (ADR-009)],
+    [_Schedule_ (calendario)], [MVP con los RF _Must_ desplegado antes de E3; 10 h/semana por integrante; E4 y E5 el 10-12-2026], [Enunciado §5.1], [Hitos con desvío ≤ 3 días hábiles], [Dos clientes nativos (Swift y Kotlin); app en tiendas (ALT-2), por los plazos de revisión],
+    [_Legal considerations_ (consideraciones legales)], [Leyes 19.628 y 21.719 @ley-19628 @ley-21719: de la cuenta solo correo y hash; posición del explorador sin persistir; EXIF borrado en el cliente; purga ≤ 25 h; licencias compatibles; condiciones de los proveedores (Vercel Hobby no comercial)], [Enunciado §5.1], [Revisión del esquema (la tabla `usuario` tiene solo correo, hash, rol, estado y fecha; migración `0001`); inventario de licencias (@licencias)], [Perfiles extensos y datos demográficos; integración con plataformas publicitarias; bot de Telegram que exige el número de teléfono (ALT-3)],
+    [_Usability_ y ergonomía], [Publicar con una mano en < 30 s, en la vía pública y con luz solar], [Catálogo §5.2], [Mediana ≤ 30 s y ≥ 80 % sin ayuda (RNF-U-2); controles ≥ 48 × 48 px (RNF-U-3)], [Formulario extenso de inventario],
+    [_Interoperability_ (interoperabilidad)], [La ruta al local se delega a las apps de navegación por URI; el mapa base viene de OpenStreetMap con CARTO como alternativa], [Catálogo §5.2], [Esquemas `geo:`, Google Maps y Waze funcionan en iOS y Android], [Motor de ruteo propio (OSRM)],
+    [_Sustainability_ (sustentabilidad)], [Purga sin intervención humana; operación posterior por un mantenedor voluntario con \~2 h/semana (supuesto)], [Catálogo §5.2], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h], [Histórico indefinido de fotos en alta resolución],
+    [_Constructability_ (constructibilidad)], [Toda tecnología crítica dominada por un integrante o aprendible en ≤ 2 semanas], [SRS], [Inventario de competencias (React, Leaflet, FastAPI, PostGIS): #pend(body: [Por confirmar (inventario, P-26)])], [Motor propio de agrupación y teselas vectoriales],
+    [_Engineering standards_ (estándares técnicos)], [WCAG 2.1 AA en las vistas (RNF-U-1) @wcag-21; contratos de la API en OpenAPI 3.0.3; GeoJSON RFC 7946 y WGS 84 (EPSG:4326) para coordenadas; fechas `date-time` de OpenAPI (RFC 3339, perfil de ISO 8601); arquitectura en notación C4; modelo conceptual en notación de Chen], [Catálogo §5.2], [Lighthouse y lector de pantalla (RNF-U-1); validación de los contratos OpenAPI; revisión de los diagramas de @arquitectura], [No se registró una alternativa descartada: #pend(body: [Por confirmar (equipo)])],
   )
 ] <tab-restricciones>
+
+Los niveles gratuitos imponen condiciones que el diseño atiende de forma explícita: Supabase Free pausa el proyecto tras 7 días de baja actividad y no respalda la base (de ahí el job horario y el `pg_dump` de C-2); Vercel Hobby limita el cron a uno diario y es solo para uso no comercial (de ahí la purga en GitHub Actions, con el cron diario de Vercel solo como red de seguridad); R2 incluye 10 GB y egress sin costo (de ahí que las fotos no vayan a Supabase).
+
+Estado al cierre: la facturación en US\$ 0 #pend(body: [Por confirmar (equipo: paneles de Vercel, Supabase y Cloudflare)]); el calendario se desvió (C-17), y en lo legal falta la política de privacidad (@tab-alcance).
 
 == Espacio de soluciones <alternativas>
 
@@ -83,7 +195,22 @@
   fuentes: [Informe E2, capítulo «Espacio de soluciones» (ALT-1 a ALT-4); ADR-004 (ALT-3 y ALT-4 con hosting gratuito; ALT-4 queda como plan B).],
 )
 
-#pend()
+En E2 se compararon cuatro alternativas (@tab-alternativas). Difieren en el modelo de operación (cliente pesado frente a servidor que renderiza), en el canal (web, tienda de aplicaciones, mensajería) y en construir frente a integrar: ALT-3 es la opción de integrar plataformas existentes y construir solo la capa faltante, la caducidad y la moderación, que pide el enunciado (§4.2.1).
+
+#tabla([Espacio de soluciones evaluado en E2])[
+  #data-table(
+    columns: (13%, 21.75%, 21.75%, 21.75%, 21.75%),
+    size: 8pt,
+    header: ([Dimensión], [ALT-1 · PWA con API propia], [ALT-2 · App móvil con _backend_ como servicio (BaaS)], [ALT-3 · Telegram + uMap], [ALT-4 · Monolito web]),
+    [Tipo], [Construir], [Construir], [Integrar], [Construir],
+    [Arquitectura y tecnología], [React + Leaflet en el cliente; FastAPI serverless en Vercel; PostGIS en Supabase; fotos en R2], [Flutter o React Native con Supabase como backend completo (Postgres, Auth, Storage)], [Bot de Telegram (python-telegram-bot por webhook en Vercel), estado en Supabase y mapa en uMap; caducidad con cron de GitHub Actions], [Django + HTMX y PostGIS en una VM de Oracle Cloud Always Free (Ampere A1, región Santiago)],
+    [Modelo de operación], [Sin instalación; despliegue continuo gratuito; el cliente dibuja y agrupa el mapa], [Distribución por Google Play; el usuario instala la app], [El usuario ya usa Telegram; uMap es un mapa de terceros], [El servidor renderiza las vistas; VM administrada por el equipo],
+    [Costo (equivalente mensual a 12 meses)], [US\$ 0; egress medido: 13 % de la cuota], [US\$ 25 único de Google Play (≈ US\$ 2,1/mes)], [US\$ 0], [US\$ 0 en Oracle; plan B: VPS de US\$ 6–12/mes],
+    [Incertidumbre principal], [Respaldo propio de la BD; mapa y arranque en frío ya medidos en la PoC], [Plazos de revisión de la tienda frente al calendario], [Exige número de teléfono; uMap no tiene API oficial de escritura; `deleteMessage` solo borra mensajes de < 48 h], [Oracle recupera VM con bajo uso (p95 < 20 % en 7 días); pide tarjeta; administrar el servidor],
+  )
+] <tab-alternativas>
+
+Las alternativas no son de relleno. ALT-4 se reevaluó en su mejor versión gratuita porque compararla con un VPS pagado era una comparación sesgada, y con eso pasó a ser la rival más cercana (ADR-004). ALT-3 se costeó con su diseño tal como lo definía el SRS; una versión reescrita sobre Cloudflare Workers habría sido otra alternativa y no cambiaba la ganadora (ADR-004, opción D). La investigación de proveedores de ADR-004 descartó además otros niveles gratuitos para ALT-4: AWS (6 meses como máximo), Google e2-micro (solo regiones de EE. UU.), Azure for Students (vence a los 12 meses) y Fly.io y Render (sin nivel gratuito útil).
 
 == Matriz de decisión y análisis de sensibilidad <matriz>
 
@@ -93,7 +220,61 @@
   fuentes: [Informe E2, «Evaluación y decisión» (criterios y pesos, matriz, sensibilidad, descarte); ADR-002 (reponderación y escala de costo); `docs/poc/resultados.md`, «Efecto en la matriz de decisión». Indicar si la decisión cambió después de E2.],
 )
 
-#pend()
+*Criterios y pesos.* Cada criterio sale de una restricción o de un grupo de RNF (@tab-pesos). Los pesos se fijaron por argumento y no por AHP (proceso analítico jerárquico): el líder técnico prefirió no hacer las 15 comparaciones por pares (ADR-002). Costo y fricción pesan más porque son las dos prioridades declaradas del equipo: operar sin presupuesto después del semestre y llegar sin barreras a usuarios con teléfonos de gama baja y pocos datos.
+
+#tabla([Criterios de la matriz, origen y justificación del peso])[
+  #data-table(
+    columns: (22%, 25%, 8%, 45%),
+    header: ([Criterio], [Derivado de], [Peso], [Justificación del peso (ADR-002)]),
+    [Costo de operación (12 meses)], [Restricción _cost_], [25 %], [Prioridad declarada; no hay presupuesto para operar después del semestre],
+    [Fricción y accesibilidad de entrada], [RNF-U-2, RNF-U-4, RNF-R-2; _usability_], [25 %], [Prioridad declarada; es la propuesta de valor: publicar en ≤ 30 s sin instalar nada],
+    [Factibilidad en el calendario], [_Schedule_ y _constructability_], [15 %], [Obligatoria, pero ninguna alternativa es imposible en el plazo],
+    [Minimización de datos personales], [Ley 21.719; RNF-S-1], [15 %], [Legal; las alternativas que cumplen lo hacen por igual],
+    [Rendimiento del mapa y la consulta], [RNF-R-1, RNF-R-4, RF-4], [10 %], [Con 10² ofertas casi cualquier alternativa cumple; lo acota la PoC],
+    [Moderación y caducidad], [RF-9, RF-10, RF-11], [10 %], [Discrimina poco],
+  )
+] <tab-pesos>
+
+La escala de costo se fijó antes de puntuar, en equivalente mensual del total a 12 meses: 5 = US\$ 0 con uso ≤ 50 % de cada cuota gratuita; 4 = US\$ 0 con > 50 % de alguna cuota o con riesgo material de perder el recurso; 3 = hasta US\$ 3; 2 = hasta US\$ 10; 1 = más de US\$ 10 al mes (ADR-002; ADR-004). Los demás criterios van de 1 a 5.
+
+#tabla([Matriz de decisión ponderada])[
+  #data-table(
+    columns: (34%, 10%, 14%, 14%, 14%, 14%),
+    header: ([Criterio], [Peso], [ALT-1], [ALT-2], [ALT-3], [ALT-4]),
+    [Costo de operación], [25 %], [5 †], [3], [4], [4],
+    [Factibilidad (calendario)], [15 %], [3], [2], [4], [4],
+    [Fricción y accesibilidad], [25 %], [4], [2], [2], [4],
+    [Minimización de datos], [15 %], [5], [4], [1], [5],
+    [Rendimiento del mapa], [10 %], [4 †], [4], [2], [3],
+    [Moderación y caducidad], [10 %], [5], [4], [3], [5],
+    [*Puntaje ponderado*], [100 %], [*4,35*], [2,95], [2,75], [4,15],
+  )
+] <tab-matriz>
+
+Los puntajes con † los confirmó la prueba de concepto de octubre de 2026: el costo 5 de ALT-1, con un egress de la BD de 0,64 GB/mes (13 % de los 5 GB gratuitos); y el rendimiento 4, con un peor segundo de 52 FPS con 200 marcadores agrupados y una primera respuesta en frío de p95 2,36 s.
+
+*Cómo llegó la matriz a su forma final.* La matriz cambió tres veces antes de E2, y cada cambio está en un ADR (@tab-matriz-evolucion). ADR-001 subió el costo de ALT-1 de 4 a 5 al cambiar Neon por Supabase. ADR-002 reponderó los criterios (de 20/20/20/15/15/10 a 25/25/15/15/10/10) y fijó la escala de costo. ADR-004 evaluó ALT-3 y ALT-4 con su hosting gratuito verificado: ALT-4 subió de 3,65 a 4,15 y la decisión dejó de ser holgada.
+
+#tabla([Totales de la matriz tras cada decisión de E2])[
+  #data-table(
+    columns: (28%, 18%, 18%, 18%, 18%),
+    header: ([Versión], [ALT-1], [ALT-2], [ALT-3], [ALT-4]),
+    [ADR-002 (pesos nuevos; ALT-4 con VPS pagado)], [4,35], [2,95], [3,15], [3,65],
+    [ADR-004 (ALT-4 en Oracle; ALT-3 con riesgos de plataforma); final de E2], [4,35], [2,95], [2,75], [4,15],
+  )
+] <tab-matriz-evolucion>
+
+*Sensibilidad.* Cada peso se movió ±10 puntos porcentuales (12 casos): ALT-1 gana en los 12, con un margen mínimo de 0,06 frente a ALT-4, que se da con el calendario a +10 (ADR-004). Rendimiento, minimización de datos, fricción y moderación no cambian la ganadora en todo el rango. ALT-4 solo ganaría si el calendario pesara 29,2 % o más, o si el costo pesara 6,3 % o menos. En cambio, mover en ±1 el puntaje de costo o de fricción de ALT-1 o de ALT-4 sí cambia la ganadora; por eso esos puntajes se respaldaron con la PoC. La ventaja de ALT-1 sobre ALT-4 viene casi entera del costo: si el costo no las distinguiera, ALT-4 ganaría por 0,05 (ADR-002, consecuencias). La decisión depende de que el bajo costo siga siendo prioridad, y así se declaró ante la comisión.
+
+La decisión tenía una condición explícita de reapertura (ADR-004, precisada por ADR-006): si el egress de la BD, medido sin caché de borde, supera 2,5 GB/mes, el costo de ALT-1 baja a 4, ALT-4 pasa a ganar (4,15 frente a 4,10) y se reabre la decisión en un ADR nuevo. La PoC midió 0,64 GB/mes y la condición no se cumplió. El egress real durante el uso en producción: #pend(body: [Por confirmar (medición)]).
+
+*Por qué se descartó cada alternativa*:
+
+- *ALT-4, monolito (4,15).* Pierde por costo y operación: es gratuita solo en Oracle, donde la VM puede ser recuperada por bajo uso, y obliga al equipo a administrar un servidor. El rendimiento del mapa es un argumento secundario (pesa 10 %). Queda como plan B.
+- *ALT-2, app móvil (2,95).* Exige instalar una app desde la tienda (fricción) y cuesta US\$ 25; la revisión de la tienda pone en riesgo el calendario.
+- *ALT-3, Telegram (2,75).* Obliga a entregar el número de teléfono a un tercero, contra la minimización de la Ley 21.719; exige Telegram, y uMap no tiene API de escritura, lo que quita el control de la interfaz.
+
+*¿Cambió la decisión después de E2?* No. Se construyó ALT-1 (React + Leaflet en `apps/web`, FastAPI en `apps/api`, Supabase y R2). Las decisiones posteriores (ADR-006 a ADR-008, y ADR-009 en propuesta) declaran que no cambian la alternativa elegida ni los puntajes, y la condición de reapertura no se disparó.
 
 == Iteraciones del diseño <iteraciones>
 
@@ -103,15 +284,22 @@
   fuentes: [ADR-001 a ADR-008 (Anexo B); PRD §15 (columnas «Disparador» y «Efecto verificado»); E3, lámina «Iteraciones». Elegir las que tengan efecto verificado medido: por ejemplo C-1 y C-7 tienen medición de la PoC; C-5 y C-8 aún no.],
 )
 
+Se presentan las tres iteraciones cuyo efecto se volvió a medir después del cambio (@tab-iteraciones). Las dos primeras se presentaron en E3; la tercera es la que convirtió a ALT-4 en rival real. En las tres el efecto se acreditó con la PoC del 19, 22 y 26-10-2026.
+
 #tabla([Iteraciones del diseño])[
   #data-table(
     columns: (6%, 19%, 19%, 19%, 25%, 12%),
+    size: 8pt,
     header: ([\#], [Desencadenante (evidencia)], [Alternativas del momento], [Decisión y criterio], [Efecto verificado (medición o prueba)], [ADR]),
-    [I-1], [], [], [], [], [],
-    [I-2], [], [], [], [], [],
-    [I-3], [], [], [], [], [],
+    [I-1], [El dimensionamiento estimaba \~111 CU-h/mes en Neon Free frente a 100 gratuitas: con una consulta cada \~34 s la BD nunca escala a cero y el servicio se cae a fin de mes (R-12). Es una estimación que ya superaba la cuota, no un riesgo materializado], [A. Neon Free con mitigaciones (purgar solo en horario comercial, caché, operar días hábiles). B. Neon Launch, \~US\$ 12/mes. C. Supabase Free solo como PostgreSQL. D. Postgres en VPS, US\$ 6–12/mes], [C. Supabase Free en São Paulo, solo como motor de BD; autenticación, moderación y límite de tasa siguen en la API propia. Criterio: elimina R-12 sin costo; A deja el riesgo, B y D cuestan sin mejorar otro criterio], [PoC: egress de la BD 0,64 GB/mes (13 % de 5 GB; cumple ≤ 2,5). Arranque en frío p95 2,36 s, p50 1,83 s, n = 10 (cumple ≤ 3 s); la BD aporta ≈ 0,45 s, no tuvo que despertar.], [ADR-001; C-1, C-2, C-3],
+    [I-2], [PoC, prueba 1 (19-10-2026): Safari no genera WebP y entrega JPEG de 354 KB (iPhone 13) y 611 KB (iPhone 13 Pro), sobre el límite de 250 KB de RNF-R-2. Una medición que no alcanzó el objetivo], [A′. Mantener 250 KB con otra justificación. B. Subir a 500 KB. C. 250 KB y una miniatura para el mapa. D. Bajar a 150 KB], [B. ≤ 500 KB, WebP donde el navegador lo genere y JPEG en iOS, lado mayor ≤ 1280 px y ajuste automático de calidad. Criterio: datos de red 4G/5G y de cuotas; R2 no cobra egress; C duplica objetos y D arriesga que no se lea el precio], [PoC (26-10-2026) con la página ajustada: iPhone 13 Pro, 298 KB, p95 168 ms, n = 30, sin GPS. Android: 29–80 KB en WebP. Peor caso del tiempo de compresión: 860 ms (Motorola G20). Pendiente: una foto > 500 KB que active el ajuste], [ADR-005; C-7],
+    [I-3], [Investigación con fuentes oficiales de los proveedores (19-10-2026): ALT-4 se había costeado con un VPS pagado sin revisar VM gratuitas, y ALT-3 declaraba cómputo gratuito y una API de uMap sin verificar. Evidencia nueva sobre supuestos de la matriz], [A. ALT-4 en su mejor versión (Oracle Always Free, costo 4). B. Mantener el VPS y mostrar Oracle solo en la sensibilidad. C. ALT-3 con su diseño del SRS (costo 4, calendario 4). D. ALT-3 reescrita en Cloudflare Workers], [A y C. Criterio: no comparar contra una versión innecesariamente cara de la rival. ALT-1 sigue elegida (4,35 frente a 4,15), con una condición medible de reapertura: egress > 2,5 GB/mes], [PoC, prueba 4: egress 0,64 GB/mes, bajo el umbral de reapertura. La decisión no se reabrió: ALT-1 mantiene costo 5 y total 4,35; ALT-4 queda como plan B], [ADR-004; C-6],
   )
 ] <tab-iteraciones>
+
+*Intercambio de cada iteración.* En I-1 se aceptó perder los respaldos administrados y quedar con una BD de 500 MB en vez de 1 GB, con un `pg_dump` propio como condición (ADR-001, consecuencias negativas 1 y 5). En I-2 se duplica el peso máximo de la foto y quien tenga mala señal dentro del local tarda más en subirla; no está medido (ADR-005). En I-3 la decisión dejó de ser robusta: el margen mínimo bajó de 0,39 a 0,06 y un punto de costo o fricción cambia la ganadora (ADR-004).
+
+*Otros cambios de diseño que no se cuentan como iteración verificada.* ADR-002 (el costo se puntúa) nació de una revisión interna, sin medición. La aprobación previa (C-8), explorar sin cuenta (ADR-003), las consultas sin caché de borde (ADR-006) y el respaldo parcial (ADR-007) tienen su efecto verificado pendiente en el propio ADR: la validación con usuarios no se ha ejecutado, la visibilidad en ≤ 5 s no se ha medido, y la restauración solo se probó en el CI sobre una base casi vacía, sin cronometrar el RTO real. ADR-008 (Tailwind) no cuenta como iteración por decisión del equipo del 02-12-2026: su disparador fue la llegada de los mockups. ADR-009 está en propuesta y declara «por confirmar» si cuenta como iteración.
 
 == Intercambios asumidos <intercambios>
 
@@ -121,15 +309,22 @@
   fuentes: [PRD §12.1 (trade-offs declarados, E2 lámina 11); informe E2, «Trade-offs»; ADR-006 (sin caché de borde) y ADR-007 (respaldo parcial).],
 )
 
+Los tres primeros intercambios se declararon en E2; T-4 y T-5 salieron del desarrollo (ADR-007 y ADR-006). Cada uno deja un riesgo que está en el registro (@riesgos).
+
 #tabla([Intercambios asumidos])[
   #data-table(
-    columns: (6%, 28%, 28%, 22%, 16%),
-    header: ([\#], [Se sacrificó (X)], [Para obtener (Y)], [En razón de (Z)], [Fuente]),
-    [T-1], [], [], [], [],
-    [T-2], [], [], [], [],
-    [T-3], [], [], [], [],
+    columns: (5%, 22%, 22%, 16%, 23%, 12%),
+    size: 8pt,
+    header: ([\#], [Se sacrificó (X)], [Para obtener (Y)], [En razón de (Z)], [Costo real y riesgo que deja], [Fuente]),
+    [T-1], [La app nativa: notificaciones _push_ y presencia en tiendas], [Una sola base de código y cero instalación], [_Schedule_: MVP en la semana 13 con 10 h/semana por persona], [Sin avisos de ofertas cercanas; la cámara depende del navegador (R-7, selector de galería como respaldo)], [E2],
+    [T-2], [Respaldos administrados y SLA; primera respuesta de hasta 3 s], [Operación a US\$ 0 en niveles gratuitos], [_Cost_], [Arranque en frío p95 2,36 s (PoC). La pausa de Supabase (R-13) y la pérdida de datos (R-14) quedan a cargo de la purga y del respaldo propios, que al cierre no corren como se diseñó (@tab-alcance). La purga consume casi toda la cuota gratuita de GitHub Actions (@costo-operacion)], [E2; ADR-001],
+    [T-3], [Inmediatez: la oferta aparece al aprobarse, no al publicarse], [Que no lleguen al mapa spam ni fotos con rostros o patentes], [_Legal considerations_: datos de terceros (Leyes 19.628 y 21.719)], [Demora en la aprobación (R-15, exposición 9); el calendario de turnos de moderación sigue pendiente], [E2; C-8],
+    [T-4], [Restaurar las ofertas, votos y reportes desde un respaldo], [Que ninguna copia conserve ofertas más de 25 h], [_Legal considerations_: minimización y retención acotada], [Tras una restauración el mapa queda vacío hasta que se publique de nuevo; solo se recuperan cuentas, eventos y categorías], [ADR-007; C-2],
+    [T-5], [La caché de borde que protegía la cuota de egress y frenaba lecturas masivas], [Que una oferta aprobada se vea en ≤ 5 s desde la recarga y que una ocultada deje de verse de inmediato], [_Cost_: el margen de egress medido sin caché (13 %) permite renunciar a ella sin salir de US\$ 0], [R-13 pierde una mitigación; sin el límite por IP (RNF-S-6, no construido), las lecturas anónimas no tienen protección contra el abuso], [ADR-006; C-14],
   )
 ] <tab-intercambios>
+
+Si la restricción cambia, cambia el intercambio: con más plazo, notificaciones _push_ web antes que app nativa (T-1); con US\$ 25/mes (Supabase Pro), respaldos diarios administrados y sin pausa (T-2); con presupuesto para detección automática de rostros y patentes, el moderador revisaría solo lo dudoso (T-3; es una opción evaluable, no un plan).
 
 == Arquitectura final <arquitectura>
 
@@ -139,22 +334,177 @@
   fuentes: [PRD §8 (modelo de datos), §9.2 (C4 nivel 2), §9.3 (secuencia), §9.4 (arquitectura frente a los RNF críticos); informe E2, «Arquitectura seleccionada»; `db/migrations/` (esquema real). `docs/arquitectura/` está vacía: dejar ahí la fuente de cada diagrama. Contrastar con el código al cierre.],
 )
 
+La arquitectura final es la de ALT-1 presentada en E2, contrastada con el código de `main`. Los diagramas de E2 se hicieron en Structurizr DSL y PlantUML, pero esas fuentes no están en el repositorio; los de esta sección se redibujaron en Typst desde el PRD, la guía de E2 y el código. Lo que todavía no existe en `main` va con borde punteado.
+
 === Contexto (C4 nivel 1)
 
-#placeholder[Diagrama C4 nivel 1. Reemplazar por `#figure(image("ruta.svg"), caption: [...]) <fig-c4-1>`.]
+// Diagramas: interlineado propio, porque la plantilla usa leading 0.
+#let dg(..args) = { set par(leading: 0.45em); diagram(..args) }
+#let caja(titulo, tipo, texto) = align(center, text(size: 7.5pt)[*#titulo* \ #text(size: 6.5pt, fill: c-muted)[\[#tipo\]] \ #text(size: 6.5pt)[#texto]])
+#let persona = (fill: c-head, stroke: 0.6pt + c-accent, corner-radius: 6pt, width: 30mm)
+#let sistema = (fill: c-accent, stroke: 0.6pt + c-accent, corner-radius: 3pt)
+#let externo = (fill: c-zebra, stroke: 0.6pt + c-border, corner-radius: 3pt, width: 32mm)
+#let rel(t) = text(size: 6.5pt, t)
+
+#figure(
+  dg(
+    spacing: (8mm, 16mm),
+    node((0, 0), caja([Contribuyente], [Persona], [Fotografía y publica rebajas]), name: <p-con>, ..persona),
+    node((1, 0), caja([Explorador], [Persona, sin cuenta], [Busca ofertas cercanas y va al local]), name: <p-exp>, ..persona),
+    node((2, 0), caja([Validador], [Persona], [Confirma o reporta ofertas]), name: <p-val>, ..persona),
+    node((3, 0), caja([Moderador], [Persona, rol `moderador`], [Aprueba o rechaza ofertas]), name: <p-mod>, ..persona),
+    node((1.5, 1), align(center, text(size: 8pt, fill: white)[*RadarOfertas* \ #text(size: 6.5pt)[\[Sistema de software\]] \ #text(size: 6.5pt)[PWA, API y base de datos: publicar, aprobar, ver, reportar y purgar ofertas de 24 h]]), name: <sis>, width: 70mm, ..sistema),
+    node((0, 2), caja([Servidor de teselas], [Sistema externo], [OpenStreetMap; CARTO como alternativa]), name: <e-tes>, ..externo),
+    node((1, 2), caja([Cloudflare R2], [Sistema externo], [Fotos de las ofertas y respaldos]), name: <e-r2>, ..externo),
+    node((2, 2), caja([Apps de navegación], [Sistema externo], [Google Maps, Waze, Apple Maps]), name: <e-nav>, ..externo),
+    node((3, 2), caja([Locatario], [Persona afectada], [No usa el sistema; recibe compradores]), name: <p-loc>, fill: white, stroke: (paint: c-border, thickness: 0.6pt, dash: "dashed"), corner-radius: 6pt, width: 30mm),
+    edge(<p-con>, <sis>, "-|>", rel[Publica \[HTTPS\]], label-side: center),
+    edge(<p-exp>, <sis>, "-|>", rel[Consulta mapa y lista], label-side: center),
+    edge(<p-val>, <sis>, "-|>", rel[Confirma y reporta], label-side: center),
+    edge(<p-mod>, <sis>, "-|>", rel[Revisa la cola], label-side: center),
+    edge(<sis>, <e-tes>, "-|>", rel[Mapa base \[HTTPS, PNG\]], label-side: center, label-pos: 0.6),
+    edge(<sis>, <e-r2>, "-|>", rel[Fotos \[S3 API\]], label-side: center, label-pos: 0.6),
+    edge(<sis>, <e-nav>, "-|>", rel[Ruta \[URI\]], label-side: center, label-pos: 0.6),
+    edge(<e-nav>, <p-loc>, "--|>"),
+  ),
+  caption: [Diagrama de contexto (C4 nivel 1). Fuente: elaboración propia a partir de E2 y del PRD. El validador es un usuario con cuenta; confirmar (RF-8) y reportar (RF-9) no estaban construidos al 07-12-2026; ambos están en `main` desde el 09-12-2026.],
+) <fig-c4-1>
 
 === Contenedores (C4 nivel 2)
 
-#placeholder[Diagrama C4 nivel 2.]
+#figure(
+  dg(
+    spacing: (8mm, 11mm),
+    node((1, 0), caja([Personas], [Contribuyente, explorador, validador, moderador], [Desde el navegador del teléfono]), name: <c-per>, ..persona, width: 52mm),
+    node((1, 1), caja([PWA móvil], [Contenedor: React + Leaflet, TypeScript, Tailwind], [Mapa y lista; captura, borrado de EXIF y compresión de la foto; cola del moderador]), name: <c-pwa>, fill: c-head, stroke: 0.6pt + c-accent, width: 48mm),
+    node((1, 2), caja([API REST], [Contenedor: FastAPI serverless en Vercel, sin estado], [Sesión JWT, publicación, aprobación, consultas geoespaciales; endpoint de purga con token]), name: <c-api>, fill: c-head, stroke: 0.6pt + c-accent, width: 48mm),
+    node((0, 3), caja([Base de datos], [Contenedor: PostgreSQL + PostGIS en Supabase (São Paulo)], [`geography` con GiST; solo correo y hash; RLS sin políticas]), name: <c-bd>, fill: c-head, stroke: 0.6pt + c-accent, width: 44mm),
+    node((1, 4), caja([Purga y respaldo], [Contenedor: GitHub Actions], [Purga cada 30 min; `pg_dump` horario a R2 privado]), name: <c-pur>, fill: white, stroke: (paint: c-accent, thickness: 0.6pt, dash: "dashed"), width: 44mm),
+    node(enclose: (<c-pwa>, <c-api>, <c-bd>, <c-pur>), stroke: (paint: c-border, thickness: 0.6pt, dash: "dashed"), inset: 8pt, corner-radius: 4pt, align(top + left, text(size: 7pt, fill: c-muted)[*RadarOfertas* \[Sistema de software\]])),
+    node((-1.1, 1), caja([Servidor de teselas], [Sistema externo], [OSM, CARTO]), name: <c-tes>, ..externo, width: 26mm),
+    node((2.9, 1), caja([Apps de navegación], [Sistema externo], [Google Maps, Waze]), name: <c-nav>, ..externo, width: 26mm),
+    node((2.9, 3), caja([Cloudflare R2], [Sistema externo], [Fotos (bucket público, clave aleatoria) y respaldos (bucket privado)]), name: <c-r2>, ..externo, width: 30mm),
+    edge(<c-per>, <c-pwa>, "-|>", rel[Usa \[HTTPS\]], label-side: center),
+    edge(<c-pwa>, <c-api>, "-|>", rel[JSON + JWT \[HTTPS\]], label-side: center),
+    edge(<c-api>, <c-bd>, "-|>", rel[Lee y escribe \[SQL/TLS, pooler\]], label-side: center),
+    edge(<c-api>, <c-r2>, "-|>", rel[Sube y borra fotos \[S3 API\]], label-side: center),
+    edge(<c-pwa>, <c-tes>, "-|>", rel[Teselas \[HTTPS, PNG\]], label-side: center),
+    edge(<c-pwa>, <c-nav>, "-|>", rel[Abre la ruta \[URI\]], label-side: center),
+    edge(<c-pwa>, <c-r2>, "-|>", rel[Lee fotos \[HTTPS\]], label-side: center, bend: 25deg),
+    edge(<c-pur>, <c-api>, "--|>", rel[Invoca la purga \[HTTPS + token\]], label-side: center, bend: -40deg),
+    edge(<c-pur>, <c-bd>, "--|>", rel[`pg_dump` \[SQL/TLS\]], label-side: center),
+    edge(<c-pur>, <c-r2>, "--|>", rel[Sube el respaldo \[S3 API\]], label-side: center),
+  ),
+  caption: [Diagrama de contenedores (C4 nivel 2). Fuente: elaboración propia a partir de E2, del PRD y del código. Borde y flechas punteadas: contenedor de la especificación 009, integrado en `main` el 09-12-2026; en producción corre la purga, no el respaldo.],
+) <fig-c4-2>
+
+El diagrama difiere de E2 en cuatro puntos, todos registrados. (1) La lectura de fotos desde R2 no estaba en ningún diagrama de E2: la PWA las lee por una dirección pública con una clave aleatoria de 128 bits. (2) La foto llega a la API en la misma solicitud `POST /ofertas` y es la API la que la sube a R2. (3) La API usa el pooler de Supabase y la API de datos de Supabase quedó cerrada con seguridad por filas (RLS) sin políticas (migración `0002`; ADR-001, consecuencia 6). (4) La purga corre cada 30 min y no cada hora (C-18). El contenedor de purga y respaldo es un workflow de GitHub Actions que corre a los :17 (purga y respaldo) y a los :47 (solo purga), con un cron diario de Vercel como red de seguridad.
+
+La API expone 22 operaciones sobre 20 rutas, resumidas en el Anexo G (@tab-anexo-api); su contrato OpenAPI se genera desde el código. La posición de quien consulta viaja en el cuerpo de `POST /ofertas/cercanas` y nunca en la URL, para que no quede en los registros.
 
 === Modelo de datos
 
-#placeholder[Modelo entidad-relación (MER de Chen, PRD §15, C-12), igual al esquema de `db/migrations/`.]
+El modelo conceptual es el MER de E2 en notación de Chen (C-12). La @fig-mer lo redibuja con los atributos dentro de cada entidad para que quepa en una página; las relaciones son rombos, la línea doble marca participación total y el doble borde, la entidad débil y su relación identificadora.
+
+#let ent(nombre, atributos) = align(center, stack(dir: ttb, spacing: 4pt, text(size: 7.5pt, weight: "bold", nombre), line(length: 100%, stroke: 0.4pt + c-border), text(size: 6.5pt, atributos)))
+#let rombo(t) = text(size: 7pt, t)
+#let card(t) = text(size: 7pt, fill: c-accent, weight: "bold", t)
+
+#figure(
+  dg(
+    spacing: (9mm, 7mm),
+    node-stroke: 0.6pt + c-accent,
+    node((0, 2), ent([USUARIO], [`id` · `email` (único) \ `password_hash` · `rol` \ `estado` · `created_at`]), name: <u>, fill: c-head, width: 30mm),
+    node((4, 2), ent([OFERTA], [`id` · `descripcion` · `precio_ref` \ `ubicacion` geography(Point, 4326) \ `imagen_key` · `estado` · `created_at` \ `expires_at`]), name: <o>, fill: c-head, width: 40mm),
+    node((7, 2), ent([CATEGORIA], [`id` · `nombre` \ `icono_slug` · `orden_ui`]), name: <c>, fill: c-head, width: 26mm),
+    node((0, 5), ent([EVENTO_EMISOR], [`created_at` (clave parcial) \ `tipo`]), name: <ev>, fill: c-head, width: 30mm, extrude: (0, 2.5)),
+    node((2, 0), rombo[publica], name: <r-pub>, shape: fletcher.shapes.diamond, fill: white),
+    node((2, 1.35), rombo[aprueba \ #text(size: 6pt)[`revisado_at`]], name: <r-apr>, shape: fletcher.shapes.diamond, fill: white),
+    node((2, 2.85), rombo[reporta \ #text(size: 6pt)[`motivo`, `created_at`]], name: <r-rep>, shape: fletcher.shapes.diamond, fill: white),
+    node((2, 4.2), rombo[confirma \ #text(size: 6pt)[`created_at`]], name: <r-con>, shape: fletcher.shapes.diamond, fill: white),
+    node((5.6, 2), rombo[clasifica], name: <r-cla>, shape: fletcher.shapes.diamond, fill: white),
+    node((0, 3.6), rombo[registra], name: <r-reg>, shape: fletcher.shapes.diamond, fill: white, extrude: (0, 2.5)),
+    edge(<u>, <r-pub>, "-", card[1], label-pos: 0.2),
+    edge(<r-pub>, <o>, "=", card[N], label-pos: 0.8),
+    edge(<u>, <r-apr>, "-", card[1], label-pos: 0.2),
+    edge(<r-apr>, <o>, "-", card[N], label-pos: 0.8),
+    edge(<u>, <r-rep>, "-", card[N], label-pos: 0.2),
+    edge(<r-rep>, <o>, "-", card[M], label-pos: 0.8),
+    edge(<u>, <r-con>, "-", card[N], label-pos: 0.2),
+    edge(<r-con>, <o>, "-", card[M], label-pos: 0.8),
+    edge(<c>, <r-cla>, "-", card[1], label-pos: 0.3),
+    edge(<r-cla>, <o>, "=", card[N], label-pos: 0.7),
+    edge(<u>, <r-reg>, "-", card[1], label-pos: 0.3),
+    edge(<r-reg>, <ev>, "=", card[N], label-pos: 0.7),
+  ),
+  caption: [Modelo entidad-relación (Chen, atributos dentro de la entidad). Fuente: elaboración propia a partir del MER de E2 y de la migración `0001`. Persisten USUARIO y EVENTO_EMISOR (90 días); OFERTA y sus votos se purgan a las 24 h; CATEGORIA es un catálogo fijo de 7 filas.],
+) <fig-mer>
+
+El esquema de `db/migrations/` implementa este modelo en seis tablas: `usuario`, `categoria`, `oferta`, `reporte`, `confirmacion` y `evento_emisor`. Las relaciones N:M `reporta` y `confirma` son tablas con PK compuesta (`user_id`, `oferta_id`), que garantiza un voto por cuenta (RB-2, RF-8); `aprueba` queda como `revisado_por` y `revisado_at` en `oferta`; `evento_emisor` tiene PK (`user_id`, `created_at`). La migración `0001` crea el índice GiST sobre `oferta.ubicacion` y un B-tree sobre `expires_at`; la `0002` activa la seguridad por filas en las seis tablas, y la `0003` carga las 7 categorías provisionales. La `0004` (008) amplía el _check_ de `oferta.estado` con `oculta` (C-18) y agrega a `oferta` `n_reportes`, `revision_pendiente` e `inapropiado_desestimado`, sin tablas nuevas (PR \#26). Queda una diferencia con el modelo final: un comentario de la `0001` todavía da por abierta la decisión de desde cuándo corre la vigencia (`expires_at`), aunque se cerró el 12-11-2026.
 
 === Flujo principal
 
-#placeholder[Diagrama de secuencia: publicar, aprobar y ver en el mapa.]
+La @fig-secuencia muestra el flujo principal: publicar, aprobar y ver en el mapa. Actualiza la secuencia de E2 con las rutas implementadas, que reemplazaron a `GET /ofertas?estado=pendiente` y a los `PATCH` del diagrama original.
+
+#let msg(de, a, y, t, ..args) = edge((de, y), (a, y), "-|>", text(size: 6.5pt, t), label-side: if de < a { left } else { right }, label-sep: 1pt, ..args)
+#let ret(de, a, y, t) = edge((de, y), (a, y), "--|>", text(size: 6.5pt, t), label-side: if de < a { left } else { right }, label-sep: 1pt)
+#let nota(x, y, t) = node((x, y), text(size: 6.5pt, t), fill: c-warn-bg, stroke: 0.4pt + c-warn, inset: 3pt)
+
+#figure(
+  dg(
+    spacing: (12mm, 4.6mm),
+    // Participantes
+    ..(
+      ([Contribuyente], 0), ([Moderador], 1), ([Explorador], 2),
+      ([PWA], 3.2), ([API REST], 4.8), ([BD (PostGIS)], 6.2), ([R2], 7.2),
+    ).map(((t, x)) => node((x, 0), text(size: 7pt, weight: "bold", t), fill: c-head, stroke: 0.6pt + c-accent, inset: 4pt, shape: rect)),
+    ..(0, 1, 2, 3.2, 4.8, 6.2, 7.2).map(x => edge((x, 0), (x, 24), stroke: (paint: c-border, thickness: 0.5pt, dash: "dashed"))),
+    // Publicar
+    msg(0, 3.2, 1, [Foto, texto, categoría y pin]),
+    nota(3.2, 2, [Borra EXIF; comprime a ≤ 500 KB]),
+    msg(3.2, 4.8, 3, [`POST /ofertas` (multipart, JWT)]),
+    msg(4.8, 6.2, 4, [Estado de la cuenta]),
+    ret(4.8, 3.2, 5, [403 si está suspendida · 429 (008)]),
+    msg(4.8, 7.2, 6, [`PutObject` (foto, clave aleatoria)]),
+    msg(4.8, 6.2, 7, [`INSERT` oferta `pendiente` + `evento_emisor`]),
+    ret(4.8, 3.2, 8, [201 `pendiente`]),
+    ret(3.2, 0, 9, [«Tu oferta está en revisión»]),
+    // Aprobar
+    msg(1, 3.2, 11, [Abre la cola]),
+    msg(3.2, 4.8, 12, [`GET /moderacion/cola`]),
+    msg(4.8, 6.2, 13, [Pendientes vigentes por `created_at`]),
+    ret(4.8, 3.2, 14, [Cola por antigüedad]),
+    msg(1, 3.2, 15, [Aprueba]),
+    msg(3.2, 4.8, 16, [`POST …/{id}/aprobar`]),
+    msg(4.8, 6.2, 17, [`aprobada`, `revisado_por`, `revisado_at`]),
+    // Ver en el mapa
+    msg(2, 3.2, 19, [Abre o recarga el mapa]),
+    msg(3.2, 4.8, 20, [`POST /ofertas/cercanas` \{lat, lon, radio\}]),
+    msg(4.8, 6.2, 21, [`ST_DWithin`: aprobadas y vigentes]),
+    ret(4.8, 3.2, 22, [GeoJSON (≤ 5 s desde la recarga)]),
+    msg(3.2, 7.2, 23, [GET foto por dirección pública], bend: 0deg),
+  ),
+  caption: [Diagrama de secuencia UML del flujo principal. Fuente: elaboración propia a partir de E2 y del código de la API. La respuesta 429 corresponde a RF-11, de la especificación 008.],
+) <fig-secuencia>
 
 === Relación entre la arquitectura y los RNF críticos
 
-#pend()
+La @tab-arq-rnf explica cómo cada decisión de arquitectura atiende un RNF crítico Los valores medidos están en @tab-medicion-rnf.
+
+#tabla([Arquitectura frente a los RNF críticos])[
+  #data-table(
+    columns: (24%, 50%, 13%, 13%),
+    size: 8pt,
+    header: ([RNF], [Decisión de arquitectura y por qué la atiende], [Contenedor], [Prueba]),
+    [RNF-R-1: p95 ≤ 400 ms con 10 usuarios], [Consulta con `ST_DWithin` sobre `geography` con índice GiST, O(log n + k) frente a O(n) (CI-1); API sin estado que escala por función], [API, BD], [TC-13 (k6)],
+    [RNF-R-4: ≤ 3 s en frío], [Supabase no escala a cero: el único arranque en frío es la función de Vercel, en `gru1` junto a la BD en São Paulo (ADR-001)], [BD, API], [TC-13],
+    [RNF-S-4: 0 % de EXIF con GPS], [Borrado y compresión en el navegador antes de subir; el servidor nunca recibe la foto original], [PWA], [TC-01],
+    [RNF-S-1: solo correo y hash], [Tabla `usuario` con seis columnas, el identificador y cinco datos; hash Argon2id; la API de datos de Supabase cerrada con RLS], [BD, API], [Revisión del esquema],
+    [RNF-S-2: máx. 3 en 10 min], [Ventana deslizante sobre `evento_emisor`, que ya registra cada publicación; HTTP 429], [API], [TC-08],
+    [RF-10 y RNF-R-3: purga ≤ 25 h; BD ≤ 100 MB], [Filtro por `expires_at` en toda consulta pública; purga cada 30 min desde GitHub Actions; cron diario de Vercel como respaldo], [Purga, BD], [TC-05, TC-18],
+    [RNF-D-2: RPO ≤ 60 min], [`pg_dump` horario a un bucket privado de R2, solo de lo que persiste (ADR-007)], [Purga], [Restauración cronometrada],
+    [RF-3: visible ≤ 5 s desde la recarga], [El mapa solo devuelve `aprobada`; sin caché de borde en las respuestas con ofertas (ADR-006)], [API, BD], [Por definir],
+  )
+] <tab-arq-rnf>
+
+La arquitectura es consistente con el modelo de datos: `expires_at` y la purga viven en el contenedor de purga; la ubicación `geography` en PostGIS; el `estado` de la oferta implementa la aprobación previa; y la PK compuesta de `reporte` y `confirmacion` hace que la base garantice un voto por cuenta.

@@ -12,7 +12,7 @@
 // ---------- Guías de redacción ----------
 
 // Poner en `false` antes de entregar: oculta todas las guías (#guia) de una vez.
-#let mostrar-guias = true
+#let mostrar-guias = false
 
 // Guía de una sección: qué criterio de la rúbrica R4 cubre, qué exige el
 // enunciado (§6, E4) y de dónde sale el contenido.
@@ -64,8 +64,18 @@
 //   #show: figuras
 #let figuras(body) = {
   show figure.where(kind: table): set figure.caption(position: top)
+  // Las tablas largas se parten entre páginas (por omisión una figura no se parte
+  // y la tabla se sale del margen).
+  show figure.where(kind: table): set block(breakable: true)
   show figure.caption: it => align(left, block(below: 4pt, text(size: 9pt, fill: c-accent, weight: "bold", it)))
   show figure: it => block(above: 6pt, below: 10pt, width: 100%, it)
   set math.equation(numbering: "(1)", supplement: [Ecuación])
+  // Los nombres largos de código (pruebas, rutas) se pueden partir tras «_» o «/»
+  // para que no se corten en las celdas angostas.
+  show raw.where(block: false): it => {
+    show "_": "_" + sym.zws
+    show "/": "/" + sym.zws
+    it
+  }
   body
 }

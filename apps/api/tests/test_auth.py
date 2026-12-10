@@ -148,6 +148,8 @@ def test_yo_devuelve_la_cuenta_de_la_sesion(client, crear_cuenta):
         "email": cuenta["email"],
         "rol": "moderador",
         "estado": "activo",
+        "advertencias": 0,
+        "suspendida_hasta": None,
     }
 
 

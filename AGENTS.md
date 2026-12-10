@@ -23,8 +23,10 @@ Flujo principal: un usuario con cuenta fotografía una rebaja, ubica el local en
 | `docs/poc/` | Prueba de concepto y sus resultados |
 | `apps/web/` | PWA en React + Leaflet, con estilos en Tailwind CSS (ADR-008) |
 | `apps/api/` | API en FastAPI (serverless en Vercel) |
-| `db/migrations/`, `db/seeds/` | Esquema de PostgreSQL + PostGIS (Supabase) y datos sintéticos |
-| `.github/workflows/` | CI, purga cada 30 min (RF-10) y `pg_dump` horario a R2 |
+| `db/migrations/` | Esquema de PostgreSQL + PostGIS (Supabase). Se aplica en Supabase al hacer el release (ADR-009) |
+| `db/seeds/` | Datos sintéticos para la base local y la demostración. Nunca se cargan en Supabase ni en el CI |
+| `db/respaldo/` | `respaldar.sh` y `restaurar.sh`: copia de solo datos de `usuario`, `evento_emisor` y `categoria` (ADR-007) y su restauración desde las migraciones |
+| `.github/workflows/` | `ci.yml` (integración continua) y `purga-respaldo.yml` (purga cada 30 min, RF-10, y `pg_dump` horario a R2) |
 
 Antes de implementar un requisito, léelo en el PRD. Si el PRD lo marca como "Por confirmar" o lo lista en las preguntas abiertas, pregunta antes de decidir por tu cuenta.
 
@@ -76,6 +78,8 @@ Los tres últimos comandos se corren con el Python del entorno virtual.
 
 `JWT_SECRET` es la clave con que se firman las sesiones: 32 caracteres o más, distinta en cada entorno y nunca en el repositorio. Sin ella la API no emite ni valida sesiones.
 
+`PURGA_TOKEN` y `CRON_SECRET` protegen `/purga`: el workflow de purga llama con el primero y el cron diario de Vercel con el segundo. Sin ninguno de los dos, `/purga` responde 503; con un token que no coincide, 401.
+
 Las pruebas de integración necesitan la base de datos (`docker compose up db`). Si no responde, en local se omiten y Pytest lo informa como "skipped"; en CI fallan.
 
 ### PWA (`apps/web`)
@@ -96,9 +100,35 @@ La PWA se escribe en TypeScript (`.ts` y `.tsx`), con `strict` activado.
 
 `.github/workflows/ci.yml` corre Flake8 y Pytest para la API, y ESLint, la verificación de tipos, Vitest y el build para la PWA, en cada push a `main` y en cada pull request.
 
-La API se prueba contra un PostGIS temporal con las migraciones aplicadas.
+La API se prueba contra un PostGIS temporal con las migraciones aplicadas. Después, el paso "Respaldo y restauración" hace una copia con `db/respaldo/respaldar.sh`, la restaura en una base nueva con `restaurar.sh` y comprueba que traiga solo `usuario`, `evento_emisor` y `categoria`, sin ofertas.
 
-La protección de `main` (exigir los dos trabajos antes de integrar) y el despliegue automático todavía no están configurados. El registro de lo que se ha validado está en `specs/006-despliegue-ci/quickstart.md`.
+`.github/workflows/purga-respaldo.yml` corre a las :17 (purga y respaldo) y a las :47 (solo purga) de cada hora, y se puede lanzar a mano. GitHub ejecuta los `schedule` solo desde `main`, y el workflow falla si faltan sus secretos (`specs/009-purga-respaldo/quickstart.md` §1). GitHub avisa por correo cuando falla.
+
+La protección de `main` (exigir los dos trabajos antes de integrar) todavía no está configurada. El registro de lo que se ha validado está en `specs/006-despliegue-ci/quickstart.md`.
+
+### Producción
+
+Integrar a `main` **no** publica nada. Producción se publica desde la rama `production` (ADR-009):
+
+1. Un release es un pull request `main → production` que integra el dueño de la cuenta de Vercel con *Create a merge commit*. Vercel Hobby solo despliega los commits de su dueño en un repositorio privado.
+2. Antes de integrarlo, se aplican en Supabase las migraciones pendientes, en orden (`db/migrations/README.md`). Toda migración debe ser compatible hacia atrás.
+3. La vuelta atrás es *Instant Rollback* de Vercel, que devuelve el código pero no la base.
+
+Vercel solo despliega la rama `production` (`git.deploymentEnabled` en el `vercel.json` de cada app, desde el 09-12-2026). Las demás ramas y los pull requests no generan vistas previas, porque Vercel Hobby limita los despliegues por día y ese día se agotó el cupo. Para revisar una rama antes del release, se prueba en local. Si el despliegue de un release queda limitado ("Deployment rate limited"), se relanza desde el panel de Vercel o con su API (`create_deployment` sobre la rama `production`), sin abrir otro pull request; así se hizo con el segundo release.
+
+ADR-009 está en estado "Propuesta". El primer release (PR #35) se integró el 09-12-2026 con la 007, la 008, la 009 y la PWA instalable (`specs/006-despliegue-ci/quickstart.md`, registro; `db/migrations/README.md`); el segundo (PR #45, merge `a67df86`) llevó las 010 a 012 y el rediseño de ADR-010, sin migraciones, y quedó publicado el mismo día, a las 20:52 UTC, tras relanzar el despliegue a mano (mismo registro).
+
+| Aplicación | Dirección | Proyecto de Vercel |
+|---|---|---|
+| PWA | <https://radarofertas-web.vercel.app> | `radarofertas-web`, directorio raíz `apps/web` |
+| API | <https://radarofertas-api.vercel.app> (`/health` para comprobar que está arriba) | `radarofertas-api`, directorio raíz `apps/api` |
+
+Las variables se cargan en el panel de cada proyecto de Vercel (*Settings → Environment Variables*), nunca en un archivo del repositorio:
+
+- **API**: `DATABASE_URL` (pooler de Supabase, puerto 6543), `JWT_SECRET`, `CORS_ORIGINS` (la dirección de la PWA), `FOTOS_BACKEND=r2`, `FOTOS_URL_BASE` (la dirección pública del bucket), `R2_ENDPOINT_URL`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `PURGA_TOKEN` y `CRON_SECRET`. Son secretas `DATABASE_URL`, `JWT_SECRET`, las dos claves de R2 y los dos tokens de la purga, que todavía no están cargados. El proyecto necesita además el acceso a las variables de sistema de Vercel, para que exista `VERCEL`.
+- **PWA**: `VITE_API_URL` (la dirección de la API). Vite la incrusta al compilar: cambiarla exige volver a desplegar.
+
+El detalle de cada variable (valor en local, en CI y en producción, y de dónde sale) está en `specs/006-despliegue-ci/contracts/entornos.md`.
 
 ### Spec Kit
 
@@ -113,5 +143,4 @@ Usa la invocación del agente con que estés trabajando. Para actualizar Spec Ki
 
 ### Por definir
 
-- Despliegue en Vercel (API y PWA), proyecto de Supabase y bucket de R2.
-- Workflows de purga cada 30 min y de `pg_dump`.
+- Confirmar el `CRON_SECRET` de Vercel y validar una copia real del respaldo: `pg_restore --list`, RTO cronometrado, minutos por ejecución y 168 copias a los 7 días (`specs/009-purga-respaldo/quickstart.md` §4.3 a §4.6). El bucket, el token y los cinco secretos de GitHub quedaron cargados el 10-12-2026.

@@ -1,0 +1,54 @@
+openapi: 3.1.0
+info:
+  title: RadarOfertas · confirmación "Sigue disponible" (especificación 010, RF-8)
+  version: 0.1.0
+  description: |
+    Historia 2 de la 010. Decisiones en ../research.md. Los `detail` de error
+    son texto listo para mostrar (003 D11). Ninguna respuesta identifica a
+    quien confirmó (constitución II).
+paths:
+  /ofertas/{oferta_id}/confirmaciones:
+    parameters:
+      - { name: oferta_id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Contador de confirmaciones de una oferta aprobada y vigente
+      description: |
+        No pide cuenta (ADR-003). Si llega un token válido, `confirmada` dice si
+        esa cuenta ya confirmó; sin token, o con uno que no sirve, es `null`
+        (research D2). Respuesta sin caché (`Cache-Control: no-store`, ADR-006).
+      security: [{}, { bearer: [] }]
+      responses:
+        "200":
+          description: Contador
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Confirmaciones" }
+        "404": { description: "Esta oferta ya no está disponible. (id inválido, no existe, no aprobada o vencida)" }
+        "503": { description: No se pudo consultar; se puede reintentar }
+    post:
+      summary: Confirmar que una oferta sigue disponible (RF-8)
+      description: Sin cuerpo. Basta una sesión válida, aunque la cuenta esté suspendida (research D4).
+      security: [{ bearer: [] }]
+      responses:
+        "201":
+          description: Confirmación registrada; `confirmada` es siempre `true`
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Confirmaciones" }
+        "401": { description: "Inicia sesión para continuar." }
+        "403": { description: "No puedes confirmar tu propia oferta." }
+        "404": { description: "Esta oferta ya no está disponible. (id inválido, no existe, no aprobada o vencida)" }
+        "409": { description: "Ya confirmaste esta oferta. (el contador no cambia)" }
+        "503": { description: No se pudo guardar; se puede reintentar }
+components:
+  securitySchemes:
+    bearer: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Confirmaciones:
+      type: object
+      required: [n_confirmaciones, confirmada]
+      properties:
+        n_confirmaciones: { type: integer, minimum: 0, description: "count(*) de confirmacion para la oferta" }
+        confirmada:
+          type: [boolean, "null"]
+          description: Si la cuenta de la sesión ya confirmó; null sin sesión

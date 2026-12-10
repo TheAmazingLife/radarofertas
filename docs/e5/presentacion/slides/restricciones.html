@@ -1,0 +1,16 @@
+<section id="restricciones">
+<div class="head">
+<p class="eyebrow">Fundamentación del diseño · requisitos y restricciones</p>
+<h2>Cuatro restricciones gobernaron el diseño</h2>
+</div>
+<table style="font-size:30px">
+<tr class="hd"><th style="width:22%">Restricción</th><th style="width:40%">Qué exige</th><th style="width:38%">Cómo se refleja en el diseño</th></tr>
+<tr><td>Costo</td><td>US$ 0 al mes en niveles gratuitos</td><td>Vercel Hobby, Supabase Free, R2; fotos fuera de la base</td></tr>
+<tr><td>Legal · Ley 21.719</td><td>Minimizar datos; rige desde el 01-12-2026</td><td>Cuenta con correo y hash Argon2id; EXIF borrado en el teléfono</td></tr>
+<tr><td>Usabilidad</td><td>Publicar con una mano en ≤ 30 s</td><td>PWA sin instalación; ubicación pedida sin toque extra</td></tr>
+<tr><td>Calendario</td><td>MVP en la semana 13, 10 h/semana por persona</td><td>Una sola base de código; línea de corte del 12-11</td></tr>
+</table>
+<div class="band"><p><b>RNF críticos:</b> foto ≤ 500 KB · 0 % GPS · mapa p95 ≤ 400 ms · primera respuesta ≤ 3 s · purga ≤ 25 h</p></div>
+<div class="footer"><p>Fuente: PRD §6 y §10 · SRS §2.6 · ADR-002 · AGENTS.md</p><p class="pg"></p></div>
+<aside>A. Bustos · 0:30. Estas cuatro restricciones vienen del SRS §2.6 y explican casi todas las decisiones que siguen. Desde ADR-002 el costo se puntúa en la matriz en vez de excluir alternativas. Los RNF críticos de la banda se verán con sus valores medidos en la lámina de calidad.</aside>
+</section>

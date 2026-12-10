@@ -69,7 +69,7 @@ Si falla el borrado de una foto o el respaldo, el sistema reintenta en la siguie
 - La purga se ejecuta dos veces seguidas: debe ser idempotente y no fallar por filas ya borradas.
 - Una oferta vence y se publica de nuevo con el mismo `id`: no aplica; los `id` no se reutilizan.
 - R2 no responde: la oferta ya es invisible por el filtro de `expires_at`; el borrado queda para la siguiente ejecución.
-- La base no responde: el job falla y se reintenta; no debe borrar archivos si no pudo borrar las filas, ni al revés.
+- La base no responde: el job falla y se reintenta. Si la base no responde al empezar, no se borra nada. La foto se borra antes que la fila (research D3): si la base falla entre una cosa y la otra, la fila queda vencida e invisible y la siguiente ejecución la borra. Si falla la foto, la fila no se borra y sirve de cola de reintento. Nunca queda una foto sin una fila que la recuerde.
 - El repositorio es privado y la cuota de minutos de Actions es limitada (P-21): una ejecución cada 30 min son 1.440 al mes y debe caber en la cuota; el respaldo corre una vez por hora.
 - Un respaldo de 7 días no debe conservar ofertas: si se respaldara `oferta`, la copia rompería el límite de 25 h (ADR-007).
 

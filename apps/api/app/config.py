@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     r2_bucket: str = ""
     r2_access_key_id: str = ""
     r2_secret_access_key: str = ""
+    # Purga (especificación 009). Token con que el workflow de GitHub Actions
+    # llama a /purga, y el que Vercel envía en su cron diario. Sin valor por
+    # defecto: si faltan los dos, /purga responde 503.
+    purga_token: str = ""
+    cron_secret: str = ""
 
     @property
     def cors_origins_list(self) -> list[str]:

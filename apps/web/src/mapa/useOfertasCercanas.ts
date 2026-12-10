@@ -67,8 +67,13 @@ export function useOfertasCercanas(radioKm: number = RADIO_POR_DEFECTO_KM): Ofer
     if (centroActual.current) consultar(centroActual.current)
   }, [consultar])
 
+  // La versión vigente de `consultar`, para los efectos que no deben volver a
+  // correr cuando cambia el radio.
+  const consultarVigente = useRef(consultar)
+  consultarVigente.current = consultar
+
   // Al abrir: la posición del dispositivo o, sin ella, el centro predefinido
-  // (RF-4, RF-5 FA-1).
+  // (RF-4, RF-5 FA-1). Se pide una sola vez por pantalla.
   useEffect(() => {
     let vigente = true
     pedirPosicion()
@@ -79,12 +84,21 @@ export function useOfertasCercanas(radioKm: number = RADIO_POR_DEFECTO_KM): Ofer
         const punto = posicion ?? CENTRO_PREDEFINIDO
         setOrigen(punto)
         setEsCentroPorDefecto(posicion === null)
-        consultar(punto)
+        consultarVigente.current(punto)
       })
     return () => {
       vigente = false
     }
-  }, [consultar])
+  }, [])
+
+  // Al cambiar el radio (RF-6) se consulta de nuevo la misma zona, sin volver
+  // a pedir la posición. Antes de la primera consulta no hay zona que repetir.
+  const radioAnterior = useRef(radioKm)
+  useEffect(() => {
+    if (radioAnterior.current === radioKm) return
+    radioAnterior.current = radioKm
+    recargar()
+  }, [radioKm, recargar])
 
   // Al volver a la aplicación se consulta de nuevo (P-36, ADR-006).
   useEffect(() => {

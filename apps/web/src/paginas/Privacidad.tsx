@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { ENLACE, PAGINA, TITULO } from '../ui/estilos'
+import PaginaLegal from './PaginaLegal'
 
 // Página enlazable desde el registro (PRD §11). La Ley 21.719 rige desde el
 // 01-12-2026. Cada afirmación sale de una fuente del repositorio:
@@ -28,8 +27,7 @@ function PorConfirmar({ children }: { children: ReactNode }) {
 
 export default function Privacidad() {
   return (
-    <section className={PAGINA}>
-      <h2 className={TITULO}>Política de privacidad</h2>
+    <PaginaLegal titulo="Política de privacidad">
       <p className="text-body-sm text-on-surface-variant">Versión del 9 de diciembre de 2026.</p>
 
       <div className={BLOQUE}>
@@ -281,12 +279,6 @@ export default function Privacidad() {
           <PorConfirmar>correo de contacto del proyecto</PorConfirmar>
         </p>
       </div>
-
-      <p>
-        <Link className={ENLACE} to="/registro">
-          Volver al registro
-        </Link>
-      </p>
-    </section>
+    </PaginaLegal>
   )
 }

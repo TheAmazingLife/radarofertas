@@ -3,6 +3,10 @@
 Contrato en specs/001-cuentas-sesion/contracts/auth.openapi.yaml.
 De una cuenta solo se guardan el correo y el hash de la contraseña (RNF-S-1).
 Cerrar sesión no tiene endpoint: el cliente descarta el token.
+
+La cuenta propia trae además el aviso de P-33 (especificación 008, research
+D9): el estado efectivo, las advertencias de las últimas 24 h y hasta cuándo
+rige una suspensión.
 """
 
 from datetime import datetime
@@ -13,6 +17,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from app import control_cuenta
 from app.db import conexion
 from app.identidad import Cuenta, cuenta_actual
 from app.seguridad import (
@@ -55,6 +60,8 @@ class CuentaPropia(BaseModel):
     email: str
     rol: Literal["usuario", "moderador"]
     estado: Literal["activo", "suspendido"]
+    advertencias: int = 0
+    suspendida_hasta: datetime | None = None
 
 
 class SesionAbierta(BaseModel):
@@ -63,15 +70,19 @@ class SesionAbierta(BaseModel):
     cuenta: CuentaPropia
 
 
-def _abrir_sesion(fila: dict) -> SesionAbierta:
-    token, expira_en = emitir_token(fila["id"])
-    return SesionAbierta(
-        token=token,
-        expira_en=expira_en,
-        cuenta=CuentaPropia(
-            id=fila["id"], email=fila["email"], rol=fila["rol"], estado=fila["estado"]
-        ),
+def _cuenta_propia(conn, fila: dict) -> CuentaPropia:
+    """La fila de `usuario` más el aviso de la cuenta (P-33)."""
+    return CuentaPropia(
+        id=fila["id"],
+        email=fila["email"],
+        rol=fila["rol"],
+        **{"estado": fila["estado"], **control_cuenta.aviso(conn, fila["id"])},
     )
+
+
+def _abrir_sesion(cuenta: CuentaPropia) -> SesionAbierta:
+    token, expira_en = emitir_token(cuenta.id)
+    return SesionAbierta(token=token, expira_en=expira_en, cuenta=cuenta)
 
 
 @router.post(
@@ -86,12 +97,13 @@ def registrar(datos: SolicitudRegistro) -> SesionAbierta:
                 "returning id, email, rol, estado",
                 (datos.email.lower(), password_hash),
             ).fetchone()
+            cuenta = _cuenta_propia(conn, fila)
     except psycopg.errors.UniqueViolation:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="Ya existe una cuenta con ese correo. Inicia sesión.",
         ) from None
-    return _abrir_sesion(fila)
+    return _abrir_sesion(cuenta)
 
 
 @router.post("/sesion", response_model=SesionAbierta)
@@ -119,7 +131,8 @@ def iniciar_sesion(datos: SolicitudSesion) -> SesionAbierta:
                 "update usuario set password_hash = %s where id = %s",
                 (hash_password(datos.password), fila["id"]),
             )
-    return _abrir_sesion(fila)
+        cuenta = _cuenta_propia(conn, fila)
+    return _abrir_sesion(cuenta)
 
 
 @router.get("/yo", response_model=CuentaPropia)
@@ -128,9 +141,9 @@ def cuenta_propia(cuenta: Cuenta = Depends(cuenta_actual)) -> CuentaPropia:
         fila = conn.execute(
             "select id, email, rol, estado from usuario where id = %s", (cuenta.id,)
         ).fetchone()
-    if fila is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Inicia sesión para continuar.",
-        )
-    return CuentaPropia(**fila)
+        if fila is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Inicia sesión para continuar.",
+            )
+        return _cuenta_propia(conn, fila)

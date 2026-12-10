@@ -4,13 +4,13 @@
 
 **Created**: 2026-12-07
 
-**Status**: Backlog — no planificada
+**Status**: Implementada e integrada a `main` (PR #26, 09-12-2026). Pendiente: recorrido en navegador (T018) y aplicar la migración `0004` en Supabase en el próximo release (ADR-009)
 
 **Input**: User description: "Reporte y ocultamiento (RF-9), límite de publicaciones por cuenta (RF-11) y advertencias con suspensión (RF-13) del PRD. Un usuario con cuenta reporta ofertas; las ofertas con tres reportes independientes dejan de mostrarse; cada cuenta tiene un tope de publicaciones y puede ser suspendida por acumular advertencias."
 
 **Fuentes**: PRD §4.2 (RF-9, RF-11 y RF-13 Must), §5 (los tres requisitos), §5.1, §6.3 (RNF-S-2), §7 (RB-2, RB-5, RB-6, RB-7), §8 (modelo `reporte`, `confirmacion`, `evento_emisor`), §13.4 (ventana de RF-11) y §13.5 (P-3, P-4, P-12, P-13, P-14, P-33, P-34, P-39); ADR-003 (la cuenta se pide para escribir). Esta especificación cita los requisitos del PRD y no los reemplaza.
 
-**Contexto**: se escribe el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Must que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §14.2; informe de E4). No tiene `plan.md` ni `tasks.md`: se generan con `/speckit-plan` y `/speckit-tasks` cuando el equipo priorice el piloto. Las preguntas que tenía se cerraron en el PRD §13.5; lo que queda abierto es decisión de plan.
+**Contexto**: se escribe el 07-12-2026, al cierre del proyecto, para dejar documentado el alcance Must que no alcanzó a construirse antes de la entrega final del 10-12-2026 (PRD §14.2; informe de E4). El 09-12-2026 el equipo decidió construirla antes de la entrega: se planificó ([plan.md](plan.md), [research.md](research.md), [tasks.md](tasks.md)) y se implementó en el PR #26. Las preguntas que tenía se cerraron en el PRD §13.5; las decisiones de plan están en research.md.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -96,6 +96,7 @@ Cada oferta propia ocultada por reportes suma una advertencia, salvo los reporte
 - **FR-015**: Ni los reportes ni los eventos DEBEN exponer la identidad de quien reportó en las consultas públicas (constitución II).
 - **FR-016**: Los contadores de reportes DEBEN actualizarse de forma atómica para no perder reportes concurrentes (PRD §5.1).
 - **FR-017**: Quien publica DEBE recibir el aviso en la aplicación, sin vista "Mis ofertas" ni motivo de rechazo; un rechazo del moderador NO DEBE sumar advertencia (PRD §13.5, P-33).
+  - *Nota del 09-12-2026*: P-33 se reabrió en lo de la vista propia. La especificación [012](../012-mis-publicaciones/spec.md) agrega "Mis publicaciones" (`GET /cuenta/ofertas`, PR #40; la pantalla es del rediseño de ADR-010, sin integrar). Lo demás de esta FR sigue vigente: no hay motivo de rechazo y el rechazo no suma advertencia (PRD §13.5, C-22).
 
 ### Key Entities
 
@@ -122,5 +123,5 @@ Cada oferta propia ocultada por reportes suma una advertencia, salvo los reporte
 - La 003 dejó explícitamente fuera RF-11 y RF-13, y la 005 dejó fuera el ocultamiento; esta especificación es el destino natural de esos recortes (PRD §14.2).
 - Las preguntas que tenía esta especificación quedaron cerradas en el PRD §13.5: estado `oculta` (P-4), ventana de 24 h (P-12), suspensión de 7 días (P-13), retención de 90 días (P-14), aviso en la app y rechazo sin advertencia (P-33) y revisión del moderador antes de suspender por contenido inapropiado (P-34).
 - La ventana de RF-11 quedó resuelta en el PRD §13.4: 10 min deslizantes.
-- **Por confirmar** en el plan, no en el PRD: la migración que amplía el check de `estado` para `oculta`, si la suspensión se guarda como estado con fecha de término o como evento con duración, y cómo se presenta el aviso en la interfaz.
+- Lo que quedaba para el plan se decidió en [research.md](research.md): la migración `0004` amplía el check de `estado` con `oculta` (D1); la suspensión se guarda como evento con duración de 7 días (D7); el aviso se muestra en Publicar a partir de `/auth/yo` (D9).
 - El límite de 60 consultas por minuto por IP (RNF-S-6) es otra medida, ya adoptada en ADR-003, y no forma parte de esta especificación.

@@ -1,0 +1,124 @@
+# Purga cada 30 min (RF-10, P-39) y respaldo horario (RNF-D-2, ADR-007).
+# Especificación 009: specs/009-purga-respaldo (research D1, D6 a D10;
+# quickstart §1 lista los secretos).
+#
+# - :17 de cada hora: purga + respaldo. :47: solo purga. Lejos de :00, donde
+#   GitHub concentra la carga y atrasa los cron (ADR-001).
+# - Un solo job: GitHub redondea cada job al minuto siguiente, y dos jobs por
+#   hora gastarían más que la cuota Free del repositorio privado (D6).
+# - Si algo falla, el job falla y GitHub avisa por correo (D8).
+# - Los `schedule` solo corren desde la rama por defecto (main).
+
+name: Purga y respaldo
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+    - cron: '47 * * * *'
+  workflow_dispatch:
+    inputs:
+      respaldo:
+        description: Hacer también el respaldo
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: purga-respaldo
+  cancel-in-progress: false
+
+jobs:
+  purga-respaldo:
+    name: Purga y respaldo
+    runs-on: ubuntu-latest
+    # Si la API se cuelga, el job no debe gastar más de 3 minutos de la cuota.
+    timeout-minutes: 3
+    env:
+      RESPALDAR: ${{ github.event.schedule == '17 * * * *' || inputs.respaldo == true }}
+    steps:
+      - name: Purga
+        env:
+          PURGA_URL: ${{ secrets.PURGA_URL }}
+          PURGA_TOKEN: ${{ secrets.PURGA_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$PURGA_URL" ] || [ -z "$PURGA_TOKEN" ]; then
+            echo "::error::Faltan los secretos PURGA_URL o PURGA_TOKEN"
+            exit 1
+          fi
+          # Cada llamada procesa un lote; se repite mientras queden vencidas
+          # por el tope del lote (research D4). La respuesta solo trae conteos.
+          for intento in 1 2 3 4 5; do
+            codigo=$(curl -sS -o respuesta.json -w '%{http_code}' \
+              --max-time 45 --retry 1 --retry-all-errors \
+              -X POST -H "Authorization: Bearer $PURGA_TOKEN" "$PURGA_URL" || true)
+            echo "Llamada $intento: HTTP $codigo $(cat respuesta.json 2>/dev/null || true)"
+            if [ "$codigo" != "200" ]; then
+              echo "::error::La purga respondió HTTP $codigo"
+              exit 1
+            fi
+            if [ "$(jq -r .alerta respuesta.json)" = "true" ]; then
+              echo "::error::Hay ofertas vencidas hace más de 40 min que no se pudieron borrar (RF-10 EX-1)"
+              exit 1
+            fi
+            if [ "$(jq -r .huerfanas_error respuesta.json)" = "true" ]; then
+              echo "::warning::No se pudo barrer las fotos huérfanas (¿el token de R2 puede listar el bucket?)"
+            fi
+            fallidas=$(jq -r .fotos_fallidas respuesta.json)
+            if [ "$fallidas" != "0" ]; then
+              echo "::warning::$fallidas fotos no se pudieron borrar; se reintenta en la próxima ejecución"
+              break
+            fi
+            if [ "$(jq -r .quedan respuesta.json)" = "0" ]; then
+              break
+            fi
+          done
+          quedan=$(jq -r .quedan respuesta.json)
+          if [ "$quedan" != "0" ] && [ "$fallidas" = "0" ]; then
+            echo "::warning::Quedan $quedan ofertas vencidas tras 5 lotes; siguen en la próxima ejecución"
+          fi
+          exit 0
+
+      - name: Descargar los scripts de respaldo
+        if: always() && env.RESPALDAR == 'true'
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: db/respaldo
+          sparse-checkout-cone-mode: false
+
+      - name: Respaldo (pg_dump 17 a R2)
+        if: always() && env.RESPALDAR == 'true'
+        env:
+          DATABASE_URL: ${{ secrets.RESPALDO_DATABASE_URL }}
+          R2_RESPALDO_ENDPOINT: ${{ secrets.R2_RESPALDO_ENDPOINT }}
+          R2_RESPALDO_BUCKET: ${{ secrets.R2_RESPALDO_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_RESPALDO_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_RESPALDO_SECRET_ACCESS_KEY }}
+          # Supabase usa PostgreSQL 17 y el runner no trae pg_dump 17 (D9).
+          PG_DUMP: docker run --rm -i -e PGCONNECT_TIMEOUT=20 postgres:17-alpine pg_dump
+          PG_RESTORE: docker run --rm -i postgres:17-alpine pg_restore
+        run: |
+          set -euo pipefail
+          # Mientras no exista el bucket de respaldos (ningún secreto cargado),
+          # el respaldo se salta con un aviso para no marcar como fallida la
+          # purga cada hora. Si hay algunos secretos y faltan otros, es un
+          # error de configuración y el paso falla.
+          faltan=""
+          [ -n "$DATABASE_URL" ] || faltan="$faltan RESPALDO_DATABASE_URL"
+          [ -n "$R2_RESPALDO_ENDPOINT" ] || faltan="$faltan R2_RESPALDO_ENDPOINT"
+          [ -n "$R2_RESPALDO_BUCKET" ] || faltan="$faltan R2_RESPALDO_BUCKET"
+          [ -n "$AWS_ACCESS_KEY_ID" ] || faltan="$faltan R2_RESPALDO_ACCESS_KEY_ID"
+          [ -n "$AWS_SECRET_ACCESS_KEY" ] || faltan="$faltan R2_RESPALDO_SECRET_ACCESS_KEY"
+          n_faltan=$(echo "$faltan" | wc -w)
+          if [ "$n_faltan" -eq 5 ]; then
+            echo "::warning::Respaldo omitido: los secretos del respaldo no están cargados (RNF-D-2 sin cumplir hasta cargarlos)"
+            exit 0
+          fi
+          if [ "$n_faltan" -gt 0 ]; then
+            echo "::error::Faltan secretos del respaldo:$faltan"
+            exit 1
+          fi
+          docker pull -q postgres:17-alpine > /dev/null
+          bash db/respaldo/respaldar.sh
