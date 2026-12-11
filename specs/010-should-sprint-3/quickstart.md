@@ -27,4 +27,4 @@ cd apps/web && npm test && npm run lint && npm run typecheck && npm run build
 4. Con la cuenta que publicó, tocar el botón: "No puedes confirmar tu propia oferta.".
 5. La advertencia "La disponibilidad no está garantizada." sigue visible en la tarjeta (FR-010).
 
-Estado de la validación manual: **por confirmar** (no se ha recorrido en un navegador; sin Docker en el equipo de desarrollo).
+Estado de la validación manual: **recorrido en local el 10-12-2026**, con Chromium headless y Playwright contra la base de `demo.sql`: los 5 pasos cumplen (`docs/e4/mediciones/recorridos-008-010/resultado.md`). Los textos del botón cambiaron: «Ingresa para confirmar» sin sesión y «Sí, la vi disponible» con sesión. En producción y en teléfonos: por confirmar (D-15).

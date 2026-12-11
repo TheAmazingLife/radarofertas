@@ -58,7 +58,7 @@ Una tarea se marca `[X]` solo con evidencia (prueba en verde local o en el CI, o
 ## Phase 6: Polish
 
 - [X] T017 Flake8 y Pytest (API), ESLint, typecheck, Vitest y build (PWA) en verde, local y en el CI
-- [ ] T018 Recorrido manual de [quickstart.md](quickstart.md) en un navegador. **Por confirmar**: no se ha recorrido (sin Docker en el equipo y sin la 0004 aplicada en Supabase)
+- [x] T018 Recorrido manual de [quickstart.md](quickstart.md) en un navegador. Hecho en local el 10-12-2026 (`docs/e4/mediciones/recorridos-008-010/resultado.md`); en producción, por confirmar (D-4)
 
 ## Dependencies
 

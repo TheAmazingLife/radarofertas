@@ -18,7 +18,7 @@ La estrategia parte del plan de verificación del SRS (casos TC-01 a TC-19) y de
 
 + *Unitarias.* En la API, lo que no necesita base: Argon2id y JWT (CI-2), tipo de foto y almacenamiento. En la PWA, los módulos de lógica: compresión, detector de GPS en EXIF (TC-01), validación, Haversine contra PostGIS (CI-1) y formatos.
 + *Integración.* Las pruebas de la API que tocan datos corren contra un PostGIS real con las migraciones aplicadas, incluidas pruebas de concurrencia (20 publicaciones simultáneas de TC-08, reportes y advertencias simultáneos) y una de respaldo y restauración.
-+ *Recorridos manuales.* Cada especificación define recorridos manuales con su resultado esperado; tienen registro los de la 006 (despliegue), la 007 (ficha) y la 009 (purga y respaldo).
++ *Recorridos manuales.* Cada especificación define recorridos manuales con su resultado esperado; tienen registro los de la 006 (despliegue), la 007 (ficha) y la 009 (purga y respaldo), y en local los de la 008 y la 010, hechos el 10-12-2026 por un agente de IA (Claude Code), a pedido de A. Bustos, con un navegador automatizado (Chromium con Playwright) que emula un teléfono, contra una base con datos sintéticos (`docs/e4/mediciones/recorridos-008-010/`). El agente escribió el script, lo ejecutó y registró si cada paso cumple.
 + *Mediciones.* Las de la PoC sostienen las decisiones de diseño; las del sistema final están en @medicion-rnf.
 + *Validación con usuarios.* Diseñada, no ejecutada; en su lugar, un cuestionario breve de percepción con 10 personas (@validacion).
 
@@ -159,12 +159,12 @@ La matriz cruza cada requisito con su prueba o medición, el componente que lo i
     [RF-5], [TC-04 y CI-1: `haversine.test.ts` contra PostGIS; `test_consultas.py`], [PWA `mapa/`; API `consultas.py`], [Error máx. 0,20 % (meta 0,5 %)], [En producción],
     [RF-6], [TC-04: `mapa/filtros.test.ts`], [PWA `mapa/filtros.ts`], [CI en verde; el _hook_ sin prueba], [En producción (PR \#45)],
     [RF-7], [TC-11: `test_consultas.py`; `ficha/*.test.ts`; recorrido], [PWA `ficha/`; API `consultas.py`], [CI en verde; 9 de 10 escenarios del recorrido], [En producción],
-    [RF-8], [TC-06: `test_confirmaciones.py`; `ficha/confirmaciones.test.ts`], [PWA `ficha/`; API `confirmaciones.py`], [CI en verde], [En producción (PR \#45)],
-    [RF-9], [TC-07: `test_reportes.py`; `ficha/reportes.test.ts`], [PWA `ficha/`, `moderacion/`; API `reportes.py`], [CI en verde, con reportes concurrentes], [En producción; sin recorrido manual],
+    [RF-8], [TC-06: `test_confirmaciones.py`; `ficha/confirmaciones.test.ts`], [PWA `ficha/`; API `confirmaciones.py`], [CI en verde; recorrido en local, 5 de 5 pasos], [En producción (PR \#45)],
+    [RF-9], [TC-07: `test_reportes.py`; `ficha/reportes.test.ts`], [PWA `ficha/`, `moderacion/`; API `reportes.py`], [CI en verde, con reportes concurrentes; recorrido en local], [En producción; recorrido solo en local],
     [RF-10], [TC-05: `test_purga.py`; exclusión de vencidas en `test_consultas.py`], [API `purga.py`; workflow `purga-respaldo.yml`], [CI en verde; una ejecución manual y ejecuciones programadas irregulares en producción], [En producción; 25 h sin garantía],
-    [RF-11], [TC-08: `test_limite.py`], [API `control_cuenta.py`, `ofertas.py`], [20 concurrentes → 3 aceptadas y 17 con 429], [En producción],
+    [RF-11], [TC-08: `test_limite.py`], [API `control_cuenta.py`, `ofertas.py`], [20 concurrentes → 3 aceptadas y 17 con 429; recorrido en local], [En producción; recorrido solo en local],
     [RF-12], [TC-12: `mapa/filtros.test.ts`], [PWA `mapa/filtros.ts`], [CI en verde], [En producción (PR \#45)],
-    [RF-13], [TC-10: `test_advertencias.py`; `publicar/aviso.test.ts`], [API `control_cuenta.py`, `identidad.py`], [CI en verde, con advertencias concurrentes], [En producción; sin recorrido manual],
+    [RF-13], [TC-10: `test_advertencias.py`; `publicar/aviso.test.ts`], [API `control_cuenta.py`, `identidad.py`], [CI en verde, con advertencias concurrentes; recorrido en local], [En producción; recorrido solo en local],
     [RF-14], [TC-09: `test_auth.py`, `test_identidad.py`, `test_seguridad.py`; `sesion/*.test.ts`], [PWA `sesion/`; API `auth.py`, `seguridad.py`], [CI en verde; 401 sin sesión en producción], [En producción],
     [RF-15], [`test_moderacion.py`; `moderacion/*.test.ts`], [PWA `moderacion/`; API `moderacion.py`], [CI en verde], [En producción],
   )

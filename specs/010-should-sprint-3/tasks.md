@@ -37,7 +37,7 @@ Sin tareas: la tabla, la sesión (`identidad.cuenta_actual`) y la ficha ya exist
 
 - [X] T006 Flake8 y Pytest (API), ESLint, typecheck, Vitest y build (PWA) en verde, local y en el CI
 - [X] T007 Actualizar `specs/README.md` (estado de la 010) y la evidencia de este archivo
-- [ ] T008 Recorrido manual de [quickstart.md](quickstart.md) en un navegador. **Por confirmar**: no se ha recorrido (sin Docker en el equipo de desarrollo)
+- [x] T008 Recorrido manual de [quickstart.md](quickstart.md) en un navegador. Hecho en local el 10-12-2026 (`docs/e4/mediciones/recorridos-008-010/resultado.md`); en producción, por confirmar (D-15)
 
 ## Dependencies
 
