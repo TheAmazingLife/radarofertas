@@ -128,7 +128,7 @@ Además, tres condiciones del piloto no se cumplen al cierre:
 
 - *Purga y respaldo.* La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. Desde que el workflow llegó a `main` (09-12-2026, PR \#28) hasta el cierre hubo 4 de las 64 ejecuciones programadas esperadas, con huecos de casi 14 h y de casi 13 h (historial de GitHub Actions del workflow «Purga y respaldo»), así que el límite de 25 h no está garantizado. El respaldo corre desde el 10-12-2026: la copia sube al bucket privado de R2 y la retención de 7 días funciona, pero depende de la misma programación (una copia programada hasta el cierre, además de dos manuales), así que su pérdida máxima de 60 min tampoco está garantizada. Falta comprobar una copia real y medir el tiempo de restauración (D-18 y D-2 en @tab-deuda).
 - *Política de privacidad y términos.* La política tiene texto en `main` desde el 10-12-2026 (PR \#25), pero no está en producción, donde la página sigue mostrando «Texto por redactar», y conserva nueve marcadores «Por confirmar», entre ellos el responsable, el correo de contacto y la edad mínima. Los términos no tienen texto. La Ley 21.719 rige desde el 01-12-2026. El equipo planea completar la política, redactar los términos y publicarlos con un release antes de E5 (D-3).
-- *Validación con usuarios.* No se ejecutó (@validacion).
+- *Validación con usuarios.* La validación de uso diseñada no se ejecutó; en su lugar, se aplicó un cuestionario breve de percepción a 10 personas (@validacion).
 
 El cambio de alcance (C-15 y C-17) se justifica en @evolucion.
 

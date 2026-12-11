@@ -71,7 +71,7 @@ La prioridad sigue un criterio fijo. *Alta*: incumple una restricción no negoci
     [D-3], [Completar la política de privacidad (en `main` desde el PR \#25, con nueve marcadores por confirmar), redactar los términos y publicar ambos con un release], [Alta], [16], [La Ley 21.719 rige desde el 01-12-2026 y el registro exige aceptarlos],
     [D-4], [Recorrer en un navegador reportes, límite y suspensión], [Alta], [4], [Son RF Must y su funcionamiento en producción no se ha observado],
     [D-5], [Proteger `main` con los dos trabajos del CI], [Media], [2], [Hoy se puede integrar con el CI en rojo. ADR-009, que se usó en los dos releases (PR \#35 y \#45), quedó aceptado el 10-12-2026],
-    [D-6], [Validación con 3 a 5 usuarios], [Media], [24], [Sin ella no hay evidencia de RNF-U-2 ni RNF-U-4],
+    [D-6], [Validación de uso con 3 a 5 usuarios: tareas cronometradas y SUS], [Media], [24], [Sin ella no hay evidencia de RNF-U-2 ni RNF-U-4; el cuestionario breve del 09 y 10-12-2026 no la reemplaza],
     [D-7], [Mediciones pendientes: carga en producción, una tercera medición del despliegue (RNF-P-3), máquina limpia (RNF-P-1), OWASP ZAP (RNF-S-5)], [Media], [16], [Una carga sobre producción gasta cuota de egress de Supabase y debe acordarse antes],
     [D-8], [Probar la PWA instalable en Android e iPhone], [Media], [4], [La instalación solo se verificó en Chrome de escritorio],
     [D-9], [Monitor externo de `/health` (UptimeRobot)], [Media], [2], [RNF-D-1 no se puede verificar sin él],

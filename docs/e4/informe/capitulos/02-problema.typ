@@ -100,7 +100,7 @@ La @tab-partes es el mapa de las partes interesadas. Los cuatro perfiles de usua
   )
 ] <tab-partes>
 
-Usuarios para validar: el SRS previó un panel de 5 transeúntes y estudiantes del centro de Concepción que compran presencialmente cada semana, por muestreo de conveniencia. Ese panel no se convocó: la validación con usuarios no se ejecutó (@validacion).
+Usuarios para validar: el SRS previó un panel de 5 transeúntes y estudiantes del centro de Concepción que compran presencialmente cada semana, por muestreo de conveniencia. Ese panel no se convocó: la validación de uso diseñada no se ejecutó, y solo se aplicó un cuestionario breve a 10 personas reclutadas por redes sociales (@validacion).
 
 == Estado del arte y soluciones existentes <estado-arte>
 

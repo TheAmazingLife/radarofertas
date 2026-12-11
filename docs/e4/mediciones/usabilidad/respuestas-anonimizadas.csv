@@ -1,0 +1,15 @@
+participante,fecha,p1,p2,p3,p4,p5,comentario
+P1,2026-12-09,5,3,5,1,5,
+P2,2026-12-09,5,1,5,1,5,
+P3,2026-12-10,3,4,2,1,3,"La iniciativa es buena, y la interfaz es agradable. Pero quedan pulir detalles:
+- La búsqueda es muy lenta. +5segs para que cargue la lista.
+- Considerar en algún momento otro mapa
+- Al crear un aviso se puede considerar la opcion de escribir la ubicación
+- Al cancelar un aviso y al entrar de nuevo aparece el borrador de lo anterior, se espera que al cancelar se empiece desde 0, para no borrar todo a mano."
+P4,2026-12-10,5,5,5,1,5,
+P5,2026-12-10,5,2,4,1,5,
+P6,2026-12-10,5,2,5,1,5,
+P7,2026-12-10,5,4,4,1,4,
+P8,2026-12-10,5,2,5,1,4,
+P9,2026-12-10,5,1,5,1,5,
+P10,2026-12-10,5,1,5,1,5,"Muy buena iniciativa chicos, mi única recomendación u opinión es que los precios deberían salir en la publicación al tocarla."
