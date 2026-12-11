@@ -4,7 +4,7 @@
 
 #guia(criterio: [C11 · 5 % (KPI 7.1, 7.2). En desarrollo si las conclusiones son triviales («aprendimos a trabajar en equipo») o si son un resumen del informe sin evaluación.])
 
-El proyecto entrega una PWA desplegada en la que el flujo principal funciona de extremo a extremo: una persona con cuenta fotografía una rebaja, ubica el local y publica; un moderador la aprueba y la oferta aparece en el mapa y en la lista por cercanía de cualquier visitante, con o sin cuenta. Los 12 RF Must están en producción desde el 09-12-2026, un día antes de la entrega (@tab-alcance).
+El proyecto entrega una PWA desplegada en la que el flujo principal (publicar, aprobar y ver en el mapa) funciona de extremo a extremo; los 12 RF Must están en producción desde el 09-12-2026, un día antes de la entrega (@tab-alcance).
 
 == Cumplimiento de los objetivos <cumplimiento>
 
@@ -14,7 +14,7 @@ El proyecto entrega una PWA desplegada en la que el flujo principal funciona de 
   fuentes: [@objetivos; @tab-medicion-rnf; @validacion; @tab-trazabilidad.],
 )
 
-La @tab-cumplimiento evalúa el objetivo general y los cinco objetivos específicos de @objetivos. Se usan cuatro veredictos: _cumplido_ (construido y con evidencia registrada), _cumplido sin verificar_ (construido, pero la medición o la validación que lo demuestra no se hizo), _parcial_ (una parte del objetivo no está construida) y _no cumplido_.
+La @tab-cumplimiento evalúa los objetivos de @objetivos con cuatro veredictos: _cumplido_ (con evidencia registrada), _cumplido sin verificar_ (falta la medición o validación que lo demuestra), _parcial_ y _no cumplido_.
 
 #tabla([Cumplimiento de los objetivos])[
   #data-table(
@@ -41,15 +41,13 @@ El balance es que el diseño se sostuvo: ninguna decisión de arquitectura de E2
 
 === Lo que funcionó
 
-*Las decisiones que se apoyaron en una medición resistieron.* Las dos iteraciones que se presentaron en E3 nacieron de un dato y se volvieron a medir después del cambio: Neon a Supabase (ADR-001), por una cuota de cómputo que se habría agotado, y el límite de la foto (ADR-005), porque Safari no genera WebP; ambas con su efecto medido en la PoC (@tab-iteraciones). Ninguna de las dos se revirtió durante la construcción.
+*Las decisiones que se apoyaron en una medición resistieron.* Neon a Supabase (ADR-001) y el límite de la foto (ADR-005) nacieron de un dato, se volvieron a medir en la PoC (@tab-iteraciones) y ninguna se revirtió durante la construcción.
 
-*La bitácora de ADR permitió cambiar decisiones sin perder su historia.* Cuando la auditoría del PRD del 12-11-2026 encontró que dos mitigaciones contradecían requisitos (la caché de borde frente a los 5 s de RF-3; el respaldo completo frente a la purga en 25 h), se registraron como ADR nuevos (ADR-006 y ADR-007) que reemplazan una parte de los anteriores sin editarlos (Anexo B). Las contradicciones se detectaron en el papel y no en producción.
+*La bitácora de ADR permitió cambiar decisiones sin perder su historia.* La auditoría del PRD del 12-11-2026 encontró dos mitigaciones que contradecían requisitos (la caché de borde frente a los 5 s de RF-3; el respaldo completo frente a la purga en 25 h), y se corrigieron con ADR nuevos (ADR-006 y ADR-007) en el papel, no en producción (Anexo B).
 
 *El PRD como fuente única y las especificaciones con contratos permitieron trabajar en paralelo.* Entre el 12 y el 16-11-2026 las seis especificaciones de la línea de corte llegaron a `main`, cada una con dueño, archivos propios y contrato con las demás (§4 y §5). La CI con lint, tipos, pruebas y build corrió desde el primer pull request de código.
 
 *La regla de no marcar como hecho lo que no tiene evidencia se respetó.* Las tareas de validación y medición sin ejecutar siguen abiertas en cada `tasks.md`, y este informe declara lo que falta en vez de presentarlo como resultado.
-
-*La revisión independiente de los pull requests encontró lo que las pruebas no mostraban.* En el PR \#26, la revisión encontró un interbloqueo real entre reportes concurrentes de ofertas del mismo autor, que hacía fallar el CI en 2 de 4 corridas; se corrigió con un solo `UPDATE … RETURNING` y una prueba de regresión con 5 ofertas en paralelo. En el PR \#28, notó que la alerta de la purga a 60 min llegaba cuando una oferta ya tenía 25 h, y el umbral bajó a 40 min. En ambos casos el defecto se corrigió antes de integrar.
 
 === Lo que no funcionó
 
@@ -57,15 +55,15 @@ El balance es que el diseño se sostuvo: ninguna decisión de arquitectura de E2
 
 *Un cambio de diseño entró sin entrar al plan.* La aprobación previa (RF-15) se acordó después de E1 y no se asignó a ningún sprint. Se construyó, pero su mitigación operativa, los turnos de moderación (R-15, el riesgo de mayor exposición del registro, 9), tuvo responsable recién al cierre (C. Figueroa) y sigue sin calendario.
 
-*Todo lo que dependía del despliegue quedó en espera, y el despliegue se atrasó.* La validación con usuarios, las pruebas en teléfonos reales y las mediciones de RNF se planificaron contra la dirección pública. El despliegue estaba previsto para el 14-11-2026 y se hizo el 17-11-2026; las mediciones se movieron a «desde el 01-12» y la validación diseñada no se hizo: solo hubo un cuestionario breve la víspera y el día de la entrega. Varias de esas pruebas podían correr contra el entorno local de `docker compose`, que existía desde el 15-11-2026.
+*Todo lo que dependía del despliegue quedó en espera, y el despliegue se atrasó* (del 14 al 17-11-2026). La validación, las pruebas en teléfonos y las mediciones se planificaron contra la dirección pública; las mediciones se movieron a «desde el 01-12» y la validación diseñada no se hizo, aunque varias de esas pruebas podían correr en el entorno local, disponible desde el 15-11-2026.
 
-*Se priorizó por visibilidad y no por restricción.* El 07-12-2026 se implementó RF-7 (ficha y ruta) antes que la purga, aunque el propio orden por riesgo del backlog ponía primero la 009, porque «la purga incumple hoy el límite de 25 h». La purga y los otros tres RF Must llegaron a `main` el 09-12-2026, un día antes de la entrega (PR \#26 y \#28), y se publicaron ese mismo día con el primer release (PR \#35), sin el respaldo, que empezó a correr al día siguiente, cuando se cargaron su bucket y sus secretos. El resultado es una restricción no negociable incumplida en producción desde el despliegue del 17-11-2026 hasta el 09-12-2026, cuando la primera purga borró 7 ofertas vencidas y sus 7 fotos.
+*Se priorizó por visibilidad y no por restricción.* El 07-12-2026 se implementó RF-7 (ficha y ruta) antes que la purga, aunque el orden por riesgo del backlog ponía primero la 009 porque «la purga incumple hoy el límite de 25 h». La purga y los otros tres RF Must llegaron a `main` y a producción el 09-12-2026 (PR \#26, \#28 y \#35), y el respaldo, al día siguiente. Resultado: una restricción no negociable incumplida en producción desde el 17-11 hasta el 09-12-2026, cuando la primera purga borró 7 ofertas vencidas y sus fotos.
 
-*Los riesgos se registraron bien, pero algunos se materializaron sin que su disparador se vigilara.* R-3 (validación sin voluntarios) tenía como disparador «menos de 3 voluntarios en la semana 12»; la validación diseñada no llegó a convocarse, y el cuestionario breve se aplicó recién el 09 y el 10-12-2026. Los datos de prueba, que destrababan la 003, la 004 y la 005, no existieron hasta el 09-12-2026 (PR \#31): las ofertas de la demostración de E3 se crearon a mano.
+*Algunos riesgos se materializaron sin que su disparador se vigilara.* R-3 (validación sin voluntarios) se activaba con «menos de 3 voluntarios en la semana 12», y la validación no llegó a convocarse. Los datos de prueba, que destrababan la 003 a la 005, no existieron hasta el 09-12-2026 (PR \#31).
 
-*Las iteraciones posteriores a la PoC tuvieron disparadores débiles.* ADR-002, ADR-003, ADR-006 y ADR-007 nacieron de revisiones internas o de inconsistencias entre documentos, no de una medición, una prueba fallida o la retroalimentación de un usuario, que son los disparadores que nombra el enunciado §4.2.2; los propios ADR lo declaran. Sin validación con usuarios, ninguna decisión del producto se contrastó con su población objetivo.
+*Varios cambios posteriores a la PoC tuvieron disparadores débiles.* ADR-002, ADR-003, ADR-006 y ADR-007 (Anexo B) nacieron de revisiones internas o de inconsistencias entre documentos, no de una medición, una prueba fallida o un usuario, que son los disparadores del enunciado §4.2.2, y sin validación ninguna decisión del producto se contrastó con su población objetivo.
 
-*El trabajo se concentró en pocas personas y en pocos días.* De los 50 pull requests integrados al cierre, 16 se integraron entre el 13 y el 18-11-2026, en torno a E3 (D. Soto 8, A. Bustos 4, y C. Figueroa, A. Ibacache, M. Figueroa y J. San Martín uno cada uno); entre el 19-11 y el 07-12 no se integró ninguno, y desde el 08-12 hasta el cierre se integraron 34, 25 de ellos de J. San Martín (fechas UTC del historial de GitHub). Las causas fueron la carga académica de fin de semestre, dos integrantes con trabajo de jornada completa y que los asistentes de IA permitían a una sola persona avanzar una especificación completa sin coordinarse con otras. El costo fue la revisión: solo 2 de los 50 pull requests tienen una revisión registrada, y el conocimiento del código quedó en pocas personas.
+*El trabajo se concentró en pocas personas y en pocos días.* De los 50 pull requests integrados al cierre, 16 se integraron entre el 13 y el 18-11-2026, en torno a E3; entre el 19-11 y el 07-12 no se integró ninguno, y desde el 08-12 hasta el cierre se integraron 34, la mayoría de una sola persona (historial de GitHub). Las causas fueron la carga académica, dos integrantes con trabajo de jornada completa y que los asistentes de IA permitían a una persona avanzar una especificación completa sola. El costo fue la revisión: solo 2 de los 50 pull requests tienen una revisión registrada, y el conocimiento del código quedó en pocas personas.
 
 == Conocimiento y tecnología adquiridos <aprendizaje>
 
@@ -101,12 +99,12 @@ La @tab-aprendizaje recoge lo que el repositorio documenta sobre cómo se adquir
 
 Cada cambio responde a una causa observada en @proceso.
 
-+ *Desplegar un esqueleto vacío la semana siguiente a E2.* Una API con `/health`, la PWA en blanco y la CI, publicadas en Vercel antes de escribir un RF. Causa: el despliegue llegó el 17-11-2026 y todo lo que dependía de él (validación, teléfonos reales, mediciones) se atrasó detrás.
-+ *Planificar todo cambio de diseño en la misma reunión en que se acepta.* Si RF-15 hubiera entrado a un sprint con responsable al aprobarse en E2, sus turnos de moderación habrían tenido dueño desde E2. Causa: RF-15 no figuró en ningún sprint y el calendario de turnos sigue pendiente al cierre.
-+ *Ordenar el backlog por las restricciones no negociables antes que por lo que se ve en una demostración.* La purga (009) antes que la ficha (007). Causa: RF-7 se construyó el 07-12-2026 mientras el límite de 25 h seguía incumplido, y la purga llegó a `main` y a producción el 09-12-2026, un día antes de la entrega (PR \#28 y \#35).
-+ *Hacer la validación con usuarios contra el entorno local o un prototipo, sin esperar la dirección pública.* Con el protocolo del SRS ya escrito, bastaban 3 a 5 personas y un computador con `docker compose`. Causa: R-3 se materializó; el único dato de uso es un cuestionario de percepción aplicado la víspera y el día de la entrega, sin tareas ni tiempos.
-+ *Cargar los datos de prueba antes de la primera especificación que los necesita.* Causa: `db/seeds/` quedó vacío hasta el 09-12-2026 (PR \#31) y la demostración de E3 se armó con ofertas cargadas a mano.
-+ *Medir los RNF en la CI y en local desde la primera integración*, no «en producción con los RF completos». La cobertura y la latencia local se pueden medir sin despliegue. Causa: las mediciones comprometidas «desde el 01-12» no estaban hechas al 07-12-2026.
++ *Desplegar un esqueleto vacío la semana siguiente a E2* (API con `/health`, PWA en blanco y CI). Causa: el despliegue llegó el 17-11-2026 y arrastró la validación y las mediciones.
++ *Planificar todo cambio de diseño en la misma reunión en que se acepta.* Causa: RF-15 no figuró en ningún sprint y el calendario de turnos de moderación sigue pendiente.
++ *Ordenar el backlog por las restricciones no negociables antes que por lo que se ve en una demostración.* Causa: la ficha (007) se construyó antes que la purga (009), que llegó un día antes de la entrega.
++ *Validar con usuarios contra el entorno local o un prototipo*, sin esperar la dirección pública: bastaban 3 a 5 personas y el protocolo del SRS. Causa: el único dato de uso es un cuestionario de percepción aplicado la víspera y el día de la entrega, sin tareas ni tiempos.
++ *Cargar los datos de prueba antes de la primera especificación que los necesita.* Causa: `db/seeds/` quedó vacío hasta el 09-12-2026 y la demostración de E3 se armó a mano.
++ *Medir los RNF en la CI y en local desde la primera integración*, no «en producción con los RF completos». Causa: las mediciones comprometidas «desde el 01-12» no estaban hechas al 07-12-2026.
 + *Asignar un responsable y una fecha a cada obligación legal.* Causa: el texto de los términos y de la política de privacidad figuraba «Por asignar» y la Ley 21.719 entró en vigencia sin él; la política llegó a producción nueve días después, el 10-12-2026, todavía con nueve datos sin completar.
 + *Integrar los registros de validación junto con el código que validan.* Causa: el registro del despliegue del 17-11-2026 estuvo en una rama sin fusionar hasta el 09-12-2026 (pull request \#18), y se corrigió el mismo día.
 

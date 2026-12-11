@@ -2,7 +2,7 @@
 
 = Operación, mantención y continuidad <operacion>
 
-Este capítulo es para quien reciba el sistema: qué hay que hacer para mantenerlo en marcha, qué deuda deja el proyecto, dónde está la documentación para instalarlo y usarlo, y qué pasa después del semestre. Parte del estado al cierre (@tab-alcance); las primeras tareas de quien lo opere son las de prioridad alta de @tab-deuda.
+Este capítulo es para quien reciba el sistema. Parte del estado al cierre (@tab-alcance), y sus primeras tareas son las de prioridad alta de @tab-deuda.
 
 == Plan de operación <plan-operacion>
 
@@ -12,7 +12,7 @@ Este capítulo es para quien reciba el sistema: qué hay que hacer para mantener
   fuentes: [ADR-007 (respaldo de lo que persiste: `pg_dump` horario a R2); ADR-001 (riesgo residual: GitHub desactiva los workflows programados tras 60 días sin actividad en un repositorio público); PRD §15, C-3 (Supabase pausa el proyecto tras 7 días de baja actividad); PRD §13.3 (turnos de moderación); `.github/workflows/`.],
 )
 
-La operación está pensada para que casi todo corra solo: la purga y el respaldo desde GitHub Actions (`.github/workflows/purga-respaldo.yml`), la API sin estado en Vercel y la base sin administración en Supabase. Lo que necesita personas es la moderación, la revisión de cuotas y la respuesta a incidentes. Los responsables de la tabla son los del piloto, definidos por el equipo el 10-12-2026; los posteriores dependen de la transferencia (@continuidad).
+Casi todo corre solo: la purga y el respaldo en GitHub Actions, la API sin estado en Vercel y la base en Supabase. Necesitan personas la moderación, la revisión de cuotas y los incidentes. Los responsables son los del piloto, definidos por el equipo el 10-12-2026; los posteriores dependen de la transferencia (@continuidad).
 
 #tabla([Tareas de operación])[
   #data-table(
@@ -31,23 +31,23 @@ La operación está pensada para que casi todo corra solo: la purga y el respald
 
 === Manejo de incidentes
 
-El procedimiento general es: detectar, contener, restaurar el servicio, corregir en el repositorio por un pull request y anotar lo ocurrido con su fecha en el `quickstart` de la especificación afectada, como se hizo con el registro del despliegue. Los incidentes previstos y su respuesta:
+El procedimiento general es detectar, contener, restaurar el servicio, corregir por un pull request y anotar lo ocurrido con su fecha en el `quickstart` de la especificación afectada.
 
 #tabla([Incidentes previstos y respuesta])[
   #data-table(
     columns: (19%, 19%, 50%, 12%),
     header: ([Incidente], [Cómo se detecta], [Respuesta], [Spec o ADR]),
-    [Despliegue defectuoso], [`/health` o la PWA dejan de responder tras integrar], [Promover el despliegue anterior en Vercel (PWA y API son independientes), verificar `/health` y revertir en `main` con un pull request. Sin staging, los cambios riesgosos se prueban antes en local], [006],
-    [Supabase pausa el proyecto], [Correo de aviso de Supabase; la API responde error al consultar], [Reactivar el proyecto desde el panel de Supabase (la restauración es manual). Prevención: el workflow de purga genera actividad en la base cada 30 min, si corre con regularidad (C-3; D-18)], [ADR-001],
-    [Cuota gratuita excedida], [Panel del proveedor o aviso por correo], [En Vercel Hobby la función se pausa hasta 30 días; en Supabase hay un período de gracia y luego restricción. Reducir el uso o pasar a Supabase Pro (US\$ 25/mes) o migrar con el contenedor de `docker-compose.yml` (R-10)], [ADR-001],
-    [Pérdida o corrupción de la base], [Errores de la API o datos inconsistentes], [Crear una base limpia, restaurar la copia más reciente con `db/respaldo/restaurar.sh` (aplica las migraciones y carga los datos), apuntar `DATABASE_URL` a la base nueva y redesplegar. Las ofertas no se recuperan: no se respaldan, para cumplir la purga de 25 h (ADR-007)], [ADR-007; 009],
-    [La purga no borra una foto], [Aviso en el registro del job; correo de GitHub si persiste], [La oferta ya es invisible por el filtro de `expires_at`. La foto se borra antes que la fila: si R2 falla, la fila queda y la ejecución siguiente reintenta. Si la oferta sigue en la base 40 min después de vencer, el workflow falla y llega el correo], [RF-10; 009],
-    [Falla el workflow de purga y respaldo], [Correo de GitHub a quien modificó por última vez el `cron`], [Revisar el registro del job: si es un secreto o un token, volver a cargarlo en GitHub o en Vercel; si es la API, tratarlo como un despliegue defectuoso. Correr el workflow a mano con `workflow_dispatch` para comprobar. El cron diario de Vercel sigue purgando mientras tanto], [009],
-    [Se agota la cuota de minutos de GitHub Actions], [Panel de facturación de GitHub; los workflows dejan de correr], [La purga, el respaldo y el CI se detienen hasta el mes siguiente; el cron diario de Vercel acota la vida de una oferta a unas 48 h. Pasar la purga a Vercel Schedules exige decisión del equipo y ADR (N-1 en @tab-riesgos)], [009],
-    [Contenido indebido publicado (rostros, patentes, contenido ilegal)], [Revisión del moderador o reporte de una persona], [Si está pendiente, el moderador la rechaza. Si ya está aprobada, un reporte por «Contenido inapropiado» la oculta de inmediato; el moderador decide entre «Suspender a quien publicó» (7 días) y «Restaurar»], [008],
+    [Despliegue defectuoso], [`/health` o la PWA dejan de responder tras integrar], [Promover el despliegue anterior en Vercel, verificar `/health` y revertir en `main` por pull request; sin staging, lo riesgoso se prueba antes en local], [006],
+    [Supabase pausa el proyecto], [Correo de aviso de Supabase; la API responde error al consultar], [Reactivarlo desde el panel. Prevención: la purga genera actividad cada 30 min, si corre con regularidad (C-3; D-18)], [ADR-001],
+    [Cuota gratuita excedida], [Panel del proveedor o aviso por correo], [Vercel pausa la función hasta 30 días; Supabase da un período de gracia y luego restringe. Reducir el uso, pasar a Supabase Pro (US\$ 25/mes) o migrar con `docker-compose.yml` (R-10)], [ADR-001],
+    [Pérdida o corrupción de la base], [Errores de la API o datos inconsistentes], [Restaurar la última copia en una base limpia con `db/respaldo/restaurar.sh`, apuntar `DATABASE_URL` a ella y redesplegar. Las ofertas no se recuperan (ADR-007)], [ADR-007; 009],
+    [La purga no borra una foto], [Aviso en el registro del job; correo de GitHub si persiste], [La oferta ya es invisible. La foto se borra antes que la fila, así que la ejecución siguiente reintenta; a los 40 min de vencida, el workflow falla y llega el correo], [RF-10; 009],
+    [Falla el workflow de purga y respaldo], [Correo de GitHub a quien modificó por última vez el `cron`], [Revisar el registro: si es un secreto, recargarlo; si es la API, tratarlo como despliegue defectuoso. Comprobar con `workflow_dispatch`; el cron diario de Vercel sigue purgando], [009],
+    [Se agota la cuota de minutos de GitHub Actions], [Panel de facturación de GitHub; los workflows dejan de correr], [Purga, respaldo y CI se detienen hasta el mes siguiente; el cron de Vercel acota la vida de una oferta a unas 48 h. Mover la purga exige un ADR (N-1)], [009],
+    [Contenido indebido publicado (rostros, patentes, contenido ilegal)], [Revisión del moderador o reporte de una persona], [Pendiente: se rechaza. Aprobada: un reporte por «Contenido inapropiado» la oculta y el moderador suspende o restaura], [008],
     [Bloqueo de las teselas de OpenStreetMap], [Tres errores seguidos de teselas en la PWA], [La PWA cambia sola a CARTO, con la atribución de OSM y de CARTO (`proveedorTeselas.ts`)], [R-6; 005],
-    [Filtración de `JWT_SECRET` o de las claves de R2], [Revisión del repositorio o aviso de un proveedor], [Generar una clave nueva y cargarla en Vercel; volver a desplegar la API. Cambiar `JWT_SECRET` invalida todas las sesiones abiertas, porque los tokens se firman con ella. Revocar el token de R2 y crear otro limitado al bucket. El procedimiento para notificar a los afectados según la Ley 21.719 no está definido], [006; @ciencia-2],
-    [GitHub desactiva los workflows programados], [Aviso de GitHub; la purga y el respaldo dejan de correr], [Ocurre en un repositorio público tras 60 días sin actividad; hoy es privado. Reactivar los workflows desde la pestaña Actions], [ADR-001],
+    [Filtración de `JWT_SECRET` o de las claves de R2], [Revisión del repositorio o aviso de un proveedor], [Generar claves nuevas, cargarlas en Vercel y redesplegar (cambiar `JWT_SECRET` cierra todas las sesiones); revocar el token de R2. El aviso a los afectados según la Ley 21.719 no está definido], [006; @ciencia-2],
+    [GitHub desactiva los workflows programados], [Aviso de GitHub; la purga y el respaldo dejan de correr], [Ocurre en repositorios públicos tras 60 días sin actividad; reactivarlos en la pestaña Actions], [ADR-001],
   )
 ] <tab-incidentes>
 
@@ -59,7 +59,7 @@ El procedimiento general es: detectar, contener, restaurar el servicio, corregir
   fuentes: [PRD §4.3 (fuera del MVP), §13.2 (preguntas abiertas); @limitaciones; issues abiertos; AGENTS.md, «Por definir» (protección de `main`, despliegue automático).],
 )
 
-La prioridad sigue un criterio fijo. *Alta*: incumple una restricción no negociable de la constitución o una ley vigente. *Media*: impide verificar el sistema u operarlo con seguridad. *Baja*: mejora sin riesgo inmediato. La tabla está ordenada por prioridad. El esfuerzo es una estimación gruesa del equipo en horas-persona (escala de 1, 2, 4, 8, 16 o 24 h), no una medición: suma unas 166 h, sin contar las esperas de calendario (ejecuciones programadas, días de copias). Si D-4, D-8 y D-15 se hacen en una misma sesión con teléfonos, el total baja unas 6 h. D-10 subiría a unas 16 h si el equipo decide reemplazar React Leaflet por su licencia (@tab-licencias), y D-6 depende de D-3 y D-18, porque el sistema no debe abrirse a personas reales antes.
+*Alta*: incumple una restricción de la constitución o una ley vigente. *Media*: impide verificar u operar el sistema con seguridad. *Baja*: mejora sin riesgo inmediato. El esfuerzo es una estimación gruesa del equipo en horas-persona (escala de 1, 2, 4, 8, 16 o 24 h), no una medición: suma unas 166 h, sin las esperas de calendario; bajaría unas 6 h si D-4, D-8 y D-15 se hacen en una sola sesión con teléfonos, y D-10 subiría a unas 16 h si se reemplaza React Leaflet (@tab-licencias). D-6 depende de D-3 y D-18.
 
 #tabla([Deuda técnica y mejoras priorizadas])[
   #data-table(
@@ -97,7 +97,7 @@ La prioridad sigue un criterio fijo. *Alta*: incumple una restricción no negoci
   fuentes: [`README.md`; AGENTS.md, «Comandos»; `specs/006-despliegue-ci/quickstart.md`.],
 )
 
-Quien reciba el sistema encuentra en el repositorio lo necesario para entenderlo, instalarlo y cambiarlo. El acceso al repositorio requiere invitación, porque es privado.
+El repositorio, privado y con acceso por invitación, contiene lo necesario para entender, instalar y cambiar el sistema.
 
 #tabla([Documentos del repositorio: traspaso y respaldo de los datos del informe])[
   #data-table(
@@ -120,11 +120,7 @@ Quien reciba el sistema encuentra en el repositorio lo necesario para entenderlo
   )
 ] <tab-traspaso>
 
-Los manuales están en los anexos: el de instalación (#link(<anexo-instalacion>)[Anexo E]) cubre el entorno local, las pruebas, la asignación del rol de moderador y el despliegue en producción con sus variables; el de usuario (#link(<anexo-usuario>)[Anexo F]) recorre cada perfil con los nombres reales de los botones y pantallas. Ninguno se probó con una persona ajena al proyecto.
-
-=== Licencias <licencias-dependencias>
-
-Las condiciones de licenciamiento del código, de las dependencias, de los datos del mapa y de los servicios están en @tab-licencias, con la obligación que impone cada una y cómo se cumple. Quien reciba el sistema debe resolver antes de distribuirlo dos puntos abiertos: los avisos de terceros en el build de la PWA y la compatibilidad de la licencia de react-leaflet (D-10), y la clave de CARTO con la atribución visible (D-19). El archivo `LICENSE` (MIT) del proyecto ya está en el repositorio.
+Los manuales de instalación (#link(<anexo-instalacion>)[Anexo E]) y de usuario (#link(<anexo-usuario>)[Anexo F]) están en los anexos; ninguno se probó con una persona ajena al proyecto. Las licencias, con lo que falta resolver antes de distribuir (D-10, D-19), están en @tab-licencias.
 
 == Plan de continuidad <continuidad>
 
@@ -134,19 +130,19 @@ Las condiciones de licenciamiento del código, de las dependencias, de los datos
   fuentes: [@costo-operacion; SRS §7.3 y §7.4 (sustentabilidad); restricción _sustainability_ en @tab-restricciones.],
 )
 
-*Recursos supuestos.* El escenario supone infraestructura en niveles gratuitos y, después del semestre, un mantenedor voluntario con unas 2 h por semana. El diseño está hecho para ese supuesto: la purga y el respaldo no requieren intervención (restricción de sustentabilidad, @tab-restricciones), la API no tiene estado y el entorno local se levanta sin cuentas en la nube (RNF-P-1). Con 2 h semanales alcanza para revisar cuotas y ejecuciones de los workflows (@tab-operacion); no alcanza para moderar en turnos. La moderación necesita personas disponibles en el horario del piloto, y el PRD la deja en manos del equipo.
+*Recursos supuestos.* Niveles gratuitos y, después del semestre, un mantenedor voluntario con unas 2 h por semana. Alcanzan para revisar cuotas y workflows (@tab-operacion), porque la purga y el respaldo no requieren intervención y la API no tiene estado, pero no para moderar en turnos: la moderación necesita personas en el horario del piloto.
 
 *Responsable después del semestre.* El equipo decidió el 10-12-2026 transferir el sistema como proyecto de código abierto comunitario, como proponía el SRS. Al cierre no hay todavía una persona u organización que lo reciba ni que modere. La transferencia exige resolver antes D-10 (licencia) y la privacidad del repositorio, que hoy es privado.
 
 *Cuentas y accesos.* El traspaso no es solo de código: las cuentas de los proveedores están a nombre de integrantes. La de Vercel es de J. San Martín (`specs/README.md`); el bucket de R2 lo creó D. Soto; las migraciones de producción las aplica M. Figueroa (`db/migrations/README.md`). La cuenta de Supabase y el repositorio de GitHub (`TheAmazingLife`) son de J. San Martín. Al traspasar, se invita a quien recibe como miembro o dueño en cada servicio, se generan claves nuevas (`JWT_SECRET`, `PURGA_TOKEN`, `CRON_SECRET`, los tokens de R2 de fotos y de respaldos y la contraseña de la base) y se retiran los accesos de quien sale.
 
-*Costo y qué pasa si se superan los niveles gratuitos.* Mientras el uso quede bajo las cuotas, el costo de operación es US\$ 0 al mes (@costo-operacion). El dimensionamiento deja holgura en las dos cuotas críticas, el egress de Supabase y el almacenamiento de R2 (@tab-cuotas). Si una cuota se supera, las salidas en orden son:
+*Si se superan los niveles gratuitos* (@costo-operacion), las salidas en orden son:
 
 + Bajar el consumo sin cambiar de proveedor: reducir el radio de búsqueda o la resolución de las fotos, o mantener el servicio solo en horario comercial.
-+ Pasar a Supabase Pro, US\$ 25 al mes, que además trae respaldos diarios de 7 días y quita la pausa por inactividad. Vercel Hobby es solo para uso no comercial: si el proyecto se monetiza, necesita un plan pagado.
++ Pasar al escenario de pago (Supabase Pro), y a un plan pagado de Vercel si el proyecto se monetiza.
 + Buscar patrocinio de un municipio o de una agrupación de comerciantes, o publicar el código para que otra comunidad lo aloje.
-+ Migrar con el contenedor de `docker-compose.yml` a otro proveedor, sin cambiar el código de la API (R-10), o pasar a la alternativa de respaldo ALT-4, un monolito en Oracle Always Free.
++ Migrar con `docker-compose.yml` a otro proveedor (R-10) o pasar al plan B, ALT-4.
 
-*Riesgos de continuidad propios de los niveles gratuitos.* Supabase pausa el proyecto tras 7 días de baja actividad; lo evita el workflow de purga y respaldo, si corre con regularidad (ADR-001; C-3; D-18). Ese workflow ocupa la mitad de la cuota de GitHub Actions del plan Pro, que depende de la cuenta de J. San Martín (@costo-operacion): si la cuenta vuelve al plan Free o el CI crece mucho, la cuota se agota y se detienen purga, respaldo y CI hasta el mes siguiente. Si el repositorio se hace público, GitHub desactiva los workflows programados tras 60 días sin actividad y la purga dejaría de correr (ADR-001); el cron diario de Vercel la mantendría, pero con un peor caso de unas 48 h. El subdominio `r2.dev` no está pensado para un piloto (D-11). Y la Ley 21.719, vigente desde el 01-12-2026, exige publicar la política de privacidad antes de seguir operando con usuarios reales (D-3).
+*Riesgos de continuidad.* Además de los incidentes previstos (@tab-incidentes), la cuota de Actions depende del plan Pro de la cuenta de J. San Martín (@costo-operacion), y el subdominio `r2.dev` no está pensado para un piloto (D-11).
 
 *Cierre del servicio.* Si la transferencia no encuentra a nadie que asuma la operación, el servicio se da de baja y se borran la base, el bucket de fotos y el de respaldos, en vez de dejarlo sin mantención con cuentas y correos guardados. Es la salida coherente con la minimización de datos, y el equipo la aceptó el 10-12-2026.

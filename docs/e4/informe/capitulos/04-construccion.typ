@@ -8,7 +8,7 @@
   fuentes: [PRD §9.6 (CI-1, CI-2 y la ley de Little); SRS §2.7; informe E2, «Dimensionamiento» y «Aplicación de ciencias de la ingeniería»; E3, lámina «Ciencias».],
 )
 
-El SRS comprometió dos aplicaciones de ciencias de la ingeniería y E2 las mantuvo junto con el dimensionamiento por teoría de colas. Este capítulo desarrolla las dos primeras con el código que quedó en `main` y separa lo verificado de lo que falta medir. La tercera, la ley de Little, sostiene el dimensionamiento de @dimensionamiento.
+Este capítulo desarrolla las dos aplicaciones de ciencias de la ingeniería comprometidas en el SRS, con el código de `main`, y el dimensionamiento por la ley de Little.
 
 == Aplicación 1: distancia ortodrómica e índice espacial <ciencia-1>
 
@@ -19,13 +19,13 @@ El SRS comprometió dos aplicaciones de ciencias de la ingeniería y E2 las mant
 
 === Formulación
 
-El problema tiene dos partes. La lista (RF-5) debe ordenar las ofertas por cercanía y mostrar la distancia con un error relativo de 0,5 % o menos frente a la distancia geodésica (RF-5). El mapa y la lista deben recibir solo las ofertas aprobadas y vigentes dentro de un radio de 1, 3, 5 o 10 km (RB-8).
+El problema tiene dos partes. La lista (RF-5) debe ordenar las ofertas por cercanía y mostrar la distancia con un error relativo de 0,5 % o menos frente a la distancia geodésica. El mapa y la lista deben recibir solo las ofertas aprobadas y vigentes dentro de un radio de 1, 3, 5 o 10 km (RB-8).
 
 *Distancia en el cliente.* Para dos puntos de latitud $phi_1, phi_2$ y longitud $lambda_1, lambda_2$ (en radianes) sobre una esfera de radio $R$, la fórmula de Haversine @sinnott-haversine da la distancia del arco de círculo máximo:
 
 $ h = sin^2((Delta phi) / 2) + cos phi_1 cos phi_2 sin^2((Delta lambda) / 2), quad d = 2 R arcsin(min(1, sqrt(h))) $ <eq-haversine>
 
-con $R =$ 6 371 008,8 m, el radio medio de la Tierra que usa el código. El `min(1, …)` evita un `NaN` por redondeo cuando los puntos son casi antípodas. La fórmula se prefirió a la ley esférica de los cosenos porque, para distancias cortas, esta resta dos números casi iguales y pierde precisión; Haversine trabaja con el seno del semiángulo y se mantiene estable (@sinnott-haversine). En el piloto todas las distancias son de metros a pocos kilómetros, justo el caso en que esa diferencia importa.
+con $R =$ 6 371 008,8 m, el radio medio de la Tierra que usa el código; el `min(1, …)` evita un `NaN` por redondeo con puntos casi antípodas. Se prefirió a la ley esférica de los cosenos porque esta, en distancias cortas como las del piloto, resta dos números casi iguales y pierde precisión, mientras que Haversine trabaja con el seno del semiángulo y se mantiene estable (@sinnott-haversine).
 
 *Selección en el servidor.* La API resuelve el radio con PostGIS sobre el tipo `geography`:
 
@@ -73,7 +73,7 @@ La prueba `apps/web/src/mapa/haversine.test.ts` corre en Vitest en cada pull req
 
 La columna `ST_Distance` está en la prueba. Las columnas Haversine y error se obtienen aplicando @eq-haversine a esos mismos puntos; coinciden con el error máximo de 0,20 % que el equipo informó en E3. Las tres quedan bajo la tolerancia de 0,5 %, con los dos signos que anticipa el supuesto de la esfera.
 
-La segunda mitad de CI-1, el tiempo de la consulta con 10², 10³ y 10⁴ ofertas con y sin el índice GiST, se midió el 09-12-2026 en la base local, con la consulta de la API importada sin cambios y ofertas sintéticas generadas por un script, no con los datos de demostración del PR \#31, que tienen 23. El resultado está en @tab-gist: con 10² ofertas el índice no cambia el tiempo (p95 de 0,19 ms con y sin él); con 10⁴, el recorrido secuencial sube a un p95 de 18,14 ms y el índice lo deja en 2,72 ms. El plan confirma el modelo O(log n + k) frente a O(n): sin índice, PostgreSQL recorre todas las filas y el tiempo crece con n; con índice, crece con k, las filas dentro del radio. Para el volumen del piloto (150 ofertas en el pico) el índice no es necesario; se mantiene para que la consulta escale si el volumen crece, sin cambiar el código.
+La segunda mitad de CI-1, el tiempo de la consulta con 10², 10³ y 10⁴ ofertas con y sin el índice GiST, se midió el 09-12-2026 en la base local, con la consulta de la API sin cambios y ofertas sintéticas generadas por un script (@tab-gist). Con 10² ofertas el índice no cambia el tiempo (p95 de 0,19 ms); con 10⁴, el recorrido secuencial sube a 18,14 ms de p95 y el índice lo deja en 2,72 ms. Confirma el modelo: sin índice el tiempo crece con n; con índice, con k. Con el volumen del piloto (150 ofertas en el pico) el índice no es necesario; se mantiene para escalar sin cambiar el código.
 
 #tabla([Consulta de ofertas cercanas con y sin índice GiST (CI-1)])[
   #data-table(
@@ -92,7 +92,7 @@ Son tiempos de la base local (PostgreSQL 17.5 con PostGIS 3.5), 200 repeticiones
 - *RF-5 se cumple en la parte verificable*: la lista ordena por Haversine y la distancia mostrada difiere 0,20 % o menos de la geodésica en los tres casos de referencia. El formato redondea a metros bajo 1 km y a un decimal desde ahí, una resolución más gruesa que el error del modelo.
 - *El servidor no depende de Haversine*: el filtro del radio y la exclusión de ofertas no aprobadas o vencidas ocurren en la base, con la geodésica. Un error del cliente no puede mostrar ofertas que no correspondan.
 - *El refresco del mapa reutiliza la fórmula*: al mover el mapa, la PWA consulta de nuevo solo si el centro sale del círculo ya cargado, medido con Haversine. Eso evita consultas innecesarias y cuida el egress, la cuota crítica (@dimensionamiento).
-- *Escalabilidad verificada*: con 10⁴ ofertas, cien veces el volumen del piloto, la consulta con índice tarda 2,7 ms de p95 (@tab-gist), muy por debajo de los 400 ms de RNF-R-1.
+- *Escalabilidad verificada*: con 10⁴ ofertas, cien veces el volumen del piloto, la consulta queda muy por debajo de los 400 ms de RNF-R-1 (@tab-gist).
 
 == Aplicación 2: criptografía aplicada y control de tasa <ciencia-2>
 
@@ -105,7 +105,7 @@ Son tiempos de la base local (PostgreSQL 17.5 con PostGIS 3.5), 200 repeticiones
 
 CI-2 reúne tres esquemas. Cada uno responde a una amenaza distinta (@tab-ci2-amenazas).
 
-*Derivación de claves con Argon2id.* La cuenta guarda solo el correo y $H = "Argon2id"(p, s; m, t, ell)$, donde $p$ es la contraseña, $s$ una sal aleatoria propia de cada hash, $m$ la memoria, $t$ el número de pasadas y $ell$ el paralelismo. El SRS admitía bcrypt o Argon2 (RNF-S-1); la especificación 001 eligió Argon2id porque es la primera recomendación vigente de OWASP para contraseñas y no tiene el límite de 72 bytes de bcrypt. El código usa `argon2-cffi` con sus parámetros por defecto. En la versión instalada en el entorno de desarrollo (25.1.0) esos parámetros son $m = 65 space 536$ KiB, $t = 3$, $ell = 4$, sal de 16 bytes y hash de 32 bytes, y quedan escritos dentro del propio hash (`$argon2id$v=19$m=65536,t=3,p=4$…`). `requirements.txt` admite un rango de versiones (`argon2-cffi>=23.1,<26`), así que el valor exacto en producción depende de la versión que instale Vercel. Si los parámetros cambian, `check_needs_rehash` permite rehacer el hash al iniciar sesión.
+*Derivación de claves con Argon2id.* La cuenta guarda solo el correo y $H = "Argon2id"(p, s; m, t, ell)$, donde $p$ es la contraseña, $s$ una sal aleatoria propia de cada hash, $m$ la memoria, $t$ el número de pasadas y $ell$ el paralelismo. La especificación 001 eligió Argon2id (el SRS admitía bcrypt) por ser la primera recomendación vigente de OWASP y no tener el límite de 72 bytes de bcrypt. El código usa los parámetros por defecto de `argon2-cffi`; en la versión de desarrollo (25.1.0) son $m = 65 space 536$ KiB, $t = 3$, $ell = 4$, sal de 16 bytes y hash de 32 bytes, escritos en el propio hash. Como `requirements.txt` admite un rango (`>=23.1,<26`), el valor en producción depende de la versión que instale Vercel; si cambian, `check_needs_rehash` rehace el hash al iniciar sesión.
 
 *Firma de la sesión con JWT (HS256).* El token es $T = B(h) . B(c) . "HMAC-SHA256"(K, B(h) . B(c))$, con $B$ la codificación base64url, $h$ la cabecera, $c$ las afirmaciones y $K$ la variable `JWT_SECRET` (32 caracteres o más; AGENTS.md). Las afirmaciones son solo `sub` (identificador de la cuenta), `iat` y `exp`, a 7 días. El verificador fija el algoritmo (`algorithms=["HS256"]`) y exige las tres afirmaciones.
 
@@ -135,17 +135,14 @@ y si no, se rechaza con HTTP 429 y un tiempo de espera $min{e in E_u : e > t - W
 
 === Procedimiento y resultados
 
-*Hash y tokens.* `apps/api/tests/test_seguridad.py` tiene 15 pruebas unitarias que no usan la base. Verifican que el hash empieza con `$argon2id$` y no contiene la contraseña; que dos hashes de la misma contraseña son distintos (sal); que la contraseña correcta verifica y otra no; que un hash mal formado no verifica; que el hash de relleno no verifica contraseñas reales; que el token lleva solo `sub`, `iat` y `exp` y vence a los 7 días; y que se rechazan los tokens vencidos, adulterados en un carácter, firmados con otra clave, sin vencimiento, con un `sub` que no es UUID o que no son un token. El equipo informó en E3 las 15 aprobadas. `apps/api/tests/test_auth.py` repite la verificación contra la API y PostGIS: `/auth/yo` responde 401 con un token adulterado o vencido, la cuenta guarda solo correo y hash, y los logs no contienen correo, contraseña ni token. Ambas corren en el CI en cada pull request.
+*Hash y tokens.* Las 15 pruebas unitarias de `apps/api/tests/test_seguridad.py` (aprobadas en E3) verifican que el hash es Argon2id, no contiene la contraseña y cambia con la sal; que solo verifica la contraseña correcta; que el token lleva solo `sub`, `iat` y `exp` y vence a los 7 días, y que se rechazan los tokens vencidos, adulterados, firmados con otra clave, sin vencimiento o mal formados. `test_auth.py` repite la verificación contra la API y PostGIS: 401 con un token adulterado o vencido, solo correo y hash en la cuenta y logs sin correo, contraseña ni token. Ambas corren en el CI.
 
-*Ventana deslizante.* En E3 no estaba construida («la ventana deslizante llega con RF-11»). Se integró a `main` el 09-12-2026 con la especificación 008 (PR \#26): `apps/api/app/control_cuenta.py` cuenta los eventos `publicacion` de `evento_emisor` en los últimos 10 min, con el índice (`user_id`, `created_at`) de la tabla, y `apps/api/app/routers/ofertas.py` aplica el control. La espera es la de la @eq-ventana, redondeada hacia arriba a segundos; viaja en la cabecera `Retry-After` y en el mensaje «Podrás publicar de nuevo en N min». `apps/api/tests/test_limite.py` (11 casos en el commit `7798140`) verifica que la cuarta publicación recibe 429 con `Retry-After` sin guardar la foto, que los eventos de hace más de 10 min no cuentan, que un reintento con el mismo `id` no consume cupo y que una cuenta suspendida recibe 403. Incluye TC-08: 20 POST concurrentes de una cuenta dan 3 respuestas 201 y 17 con HTTP 429. Pasa contra PostGIS en el CI; en producción no se ha observado (D-4).
+*Ventana deslizante.* No estaba construida en E3; llegó a `main` el 09-12-2026 con la 008 (PR \#26). `control_cuenta.py` cuenta los eventos `publicacion` de los últimos 10 min con el índice (`user_id`, `created_at`), y la espera de la @eq-ventana, redondeada a segundos, viaja en `Retry-After`. `test_limite.py` (11 casos, commit `7798140`) verifica que la cuarta publicación recibe 429 sin guardar la foto, que los eventos de más de 10 min no cuentan, que un reintento con el mismo `id` no consume cupo y que una cuenta suspendida recibe 403. Incluye TC-08: 20 POST concurrentes de una cuenta dan 3 respuestas 201 y 17 con 429. Pasa contra PostGIS en el CI; en producción no se ha observado (D-4).
 
 === Efecto sobre el sistema
 
 - *Minimización de datos (Ley 21.719, RNF-S-1)*: la tabla `usuario` guarda correo y hash, nada más; la prueba `test_registro_guarda_solo_correo_y_hash` lo verifica en cada cambio.
-- *Suspensión inmediata*: como la API lee la cuenta en cada solicitud protegida, un cambio de estado o de rol rige sin esperar a que venza el token. Es la condición que necesita RF-13 para que una cuenta suspendida reciba 403 aunque su sesión siga abierta.
-- *Moderación protegida*: las rutas de `/moderacion` exigen el rol `moderador` leído de la base.
-- *Suspensión que se levanta sola*: la suspensión de RF-13 es un evento `suspension` en `evento_emisor`, y `identidad.cuenta_actual` calcula en cada solicitud si hay uno de los últimos 7 días. Una cuenta suspendida con su JWT vigente recibe 403 al publicar, y la suspensión termina sin tarea programada ni columna nueva en `usuario`.
-- *Límite que queda*: la ventana no frena a quien abre varias cuentas (@tab-ci2-amenazas).
+- *Suspensión inmediata y que se levanta sola*: la API lee la cuenta en cada solicitud, así que un cambio de estado o de rol rige sin esperar a que venza el token, y las rutas de `/moderacion` exigen el rol leído de la base. La suspensión de RF-13 es un evento en `evento_emisor`: con uno de los últimos 7 días, la cuenta recibe 403 al publicar aunque su sesión siga abierta, y la suspensión termina sin tarea programada ni columna nueva.
 
 == Dimensionamiento de la carga <dimensionamiento>
 
@@ -176,11 +173,11 @@ El dimensionamiento es una cadena de supuestos que termina en las cuotas de los 
   )
 ] <tab-dimensionamiento>
 
-*Consecuencias para el diseño.* Con unas 5 consultas por minuto en la hora punta, el rendimiento de la API no es el problema; lo que limita son las cuotas gratuitas. Por cómputo se dejó Neon (≈ 111 CU-h estimadas frente a 100 gratuitas; ADR-001) y en Supabase la cuota crítica es el egress, medido en 13 %. Por eso las fotos van a R2 y no a la base (constitución I), y el mapa se refresca a pedido y no por sondeo (ADR-006). La concurrencia de diseño (10 usuarios) y la de estrés (50) son las cargas de la prueba k6 de RNF-R-1.
+*Consecuencias para el diseño.* Con unas 5 consultas por minuto en la hora punta, lo que limita no es el rendimiento sino las cuotas gratuitas: por cómputo se dejó Neon (I-1) y en Supabase la cuota crítica es el egress, medido en 13 %. Por eso las fotos van a R2 y no a la base (constitución I), y el mapa se refresca a pedido y no por sondeo (ADR-006). La concurrencia de diseño (10 usuarios) y la de estrés (50) son las cargas de la prueba k6 de RNF-R-1.
 
 *Efecto de la aprobación previa sobre $W_o$.* Las 24 h corren desde la creación y no desde la aprobación. El tiempo que una oferta pasa visible es entonces $24 "h" - W_"espera"$, donde $W_"espera"$ es la espera en la cola de moderación. Las ofertas visibles son menos que las 50 que da Little para las ofertas en la base, y la diferencia crece con la demora de los moderadores (R-15). La base, en cambio, sí guarda las 50 (más las pendientes y rechazadas) hasta la purga.
 
-*Validez.* Todas las cifras de la cadena salvo la población y el egress son hipótesis. La corrección de E1 observó que la población, la adopción del 2 %, la razón DAU/MAU y la tasa de publicación no tienen fuente; la población quedó respaldada, y para el resto la observación sigue abierta: la validación con usuarios que podía contrastarlas no se ejecutó. Si un supuesto cambia, se recalcula la cadena desde ese punto. La holgura es amplia: incluso con diez veces las publicaciones, las fotos vivas en el pico serían 750 MB, bajo los 10 GB de R2.
+*Validez.* Salvo la población y el egress, las cifras de la cadena son hipótesis; la observación de E1 sobre la adopción, la razón DAU/MAU y la tasa de publicación sigue abierta, porque la validación que podía contrastarlas no se ejecutó. La holgura es amplia: con diez veces las publicaciones, las fotos vivas en el pico serían 750 MB, bajo los 10 GB de R2.
 
 == Estructura de la implementación <implementacion>
 
@@ -234,7 +231,7 @@ El repositorio separa la PWA (`apps/web`), la API (`apps/api`), el esquema (`db/
 
 === Módulos por especificación
 
-Cada funcionalidad se construyó con Spec Kit: especificación, plan con sus decisiones, tareas e implementación, una carpeta por funcionalidad en `specs/`. Son doce especificaciones, que el informe nombra por su número: 001 cuentas y sesión (RF-14), 002 foto y ubicación (RF-1, RF-2), 003 publicación (RF-3), 004 aprobación (RF-15), 005 mapa y lista (RF-4, RF-5), 006 despliegue y CI, 007 ficha y ruta (RF-7), 008 reportes, límite y advertencias (RF-9, RF-11, RF-13), 009 purga y respaldo (RF-10, RNF-D-2), 010 confirmaciones (RF-8), 011 baja de cuenta y 012 «Mis publicaciones». RF-6 y RF-12 llegaron con el rediseño de la PWA (ADR-010). El estado de cada una está en @tab-alcance.
+Cada funcionalidad se construyó con Spec Kit (especificación, plan, tareas e implementación), en una carpeta de `specs/`. Son doce, nombradas por su número: 001 cuentas y sesión (RF-14), 002 foto y ubicación (RF-1, RF-2), 003 publicación (RF-3), 004 aprobación (RF-15), 005 mapa y lista (RF-4, RF-5), 006 despliegue y CI, 007 ficha y ruta (RF-7), 008 reportes, límite y advertencias (RF-9, RF-11, RF-13), 009 purga y respaldo (RF-10, RNF-D-2), 010 confirmaciones (RF-8), 011 baja de cuenta y 012 «Mis publicaciones». RF-6 y RF-12 llegaron con el rediseño de la PWA (ADR-010). El estado de cada una está en @tab-alcance.
 
 === Decisiones de implementación
 
@@ -244,15 +241,11 @@ Cada especificación registra sus decisiones de implementación. Estas son las q
   #data-table(
     columns: (30%, 50%, 20%),
     header: ([Decisión], [Por qué], [Especificación]),
-    [Argon2id en vez de bcrypt], [Recomendación vigente de OWASP; sin el límite de 72 bytes], [001],
     [Token en la cabecera `Authorization`, no en cookie], [PWA y API en subdominios distintos de `vercel.app`; Safari iOS bloquea cookies de terceros], [001],
-    [La cuenta se lee de la base en cada solicitud], [Un JWT no se revoca al suspender la cuenta], [001],
     [Formato de foto según capacidad del navegador], [WebP si el navegador lo genera, JPEG si no; no depende del `User-Agent`], [002],
     [Dos backends de fotos, `local` y `r2`], [Desarrollo y CI sin nube; en Vercel sin `r2` la API responde 503 en vez de guardar en disco temporal], [003],
     [`id` de la oferta generado en el cliente], [Reintentar no duplica la oferta], [003],
     [La posición viaja en el cuerpo de `POST /ofertas/cercanas`], [No queda en la URL ni en los registros de Vercel (Ley 21.719)], [005],
-    [Sin caché de borde en respuestas con ofertas], [Respetar los ≤ 5 s de RF-3 y el ocultamiento inmediato de RF-9], [ADR-006],
-    [Suspensión como evento en `evento_emisor`, no como columna], [Se levanta sola a los 7 días sin tarea programada ni dato nuevo en `usuario`], [008],
     [La purga es un endpoint de la API invocado con `curl`], [La API ya tiene la base y el bucket; GitHub no guarda las claves de fotos y cada ejecución cabe en un minuto facturable], [009],
     [Criterio de purga por `expires_at` o por `created_at` + 24 h, sin mirar el estado], [El límite duro corre desde la creación y cubre `pendiente`, `rechazada` y `oculta`], [009],
     [Respaldo de solo datos de tres tablas; el esquema sale de las migraciones], [Minimización (ADR-007): las ofertas y las fotos no se respaldan], [009],
@@ -279,15 +272,15 @@ El sistema tiene tres entornos con la misma base de código. No hay entorno de p
   )
 ] <tab-entornos>
 
-*Local.* `docker compose up --build` levanta los tres servicios y aplica las migraciones al crear el volumen; `docker compose down -v` lo reinicia. Es también la salida de contingencia de R-10: el mismo contenedor de la API sirve para migrar de proveedor. El 15-11-2026 se probó desde un volumen vacío. Para las mediciones del 09-12-2026 (@medicion-rnf) se usaron por separado, con Podman, la imagen de PostGIS y la de la API que define ese archivo, sin correr `docker compose`; el arranque completo en una máquina limpia (meta de 15 min, RNF-P-1) no se midió.
+*Local.* `docker compose up --build` levanta los tres servicios y aplica las migraciones; el mismo contenedor de la API es la salida de contingencia de R-10. Se probó desde un volumen vacío el 15-11-2026; el arranque en una máquina limpia (meta de 15 min, RNF-P-1) no se midió.
 
 *Integración continua.* En cada pull request, el trabajo de la API aplica las migraciones sobre un PostGIS temporal y corre Flake8, Pytest y una prueba de respaldo y restauración; el de la PWA corre ESLint, la verificación de tipos, Vitest y el build (`.github/workflows/ci.yml`). Una prueba que falla a propósito marcó el trabajo como fallido. Falta hacer obligatorios los dos trabajos antes de integrar (protección de `main`).
 
-*Producción.* La PWA y la API son dos proyectos de Vercel; la API corre en `gru1` (São Paulo), junto a la base de Supabase en `sa-east-1`. Las variables secretas se cargan en el panel de Vercel, nunca en el repositorio (@tab-variables); las migraciones se aplican a mano en Supabase y se registran en `db/migrations/README.md`.
+*Producción.* Las variables secretas se cargan en el panel de Vercel, nunca en el repositorio (@tab-variables), y las migraciones se aplican a mano en Supabase y se registran en `db/migrations/README.md`.
 
 *Releases.* Integrar a `main` no publica nada: producción se publica desde la rama `production` con un pull request `main → production` que integra el dueño de la cuenta de Vercel, porque Vercel Hobby solo despliega sus commits en un repositorio privado (ADR-009, aceptado el 10-12-2026). Antes de integrarlo se aplican en Supabase las migraciones pendientes; la vuelta atrás es _Instant Rollback_ de Vercel, que no revierte la base. El primer release fue el PR \#35 (09-12-2026). La comprobación del despliegue paso a paso está en `specs/006-despliegue-ci/quickstart.md`; lo que falta probar (la vuelta atrás) está en la deuda técnica (@tab-deuda).
 
-*Segundo release (PR \#45, 09-12-2026).* Trajo los PR \#37 a \#44, sin migraciones. Vercel Hobby rechazó los despliegues automáticos por su cupo diario («Deployment rate limited») y producción siguió sirviendo la versión anterior sin caerse; se relanzaron a mano con la API de Vercel unas 12 h después, lo que en RNF-P-3 cuenta como incumplimiento (@tab-medicion-rnf). Una prueba de humo sin sesión confirmó las rutas nuevas (registro en `specs/006-despliegue-ci/quickstart.md`); falta el recorrido con sesión (@tab-alcance). La lección quedó en `AGENTS.md`: desde el PR \#44 Vercel despliega solo `production`, para no gastar el cupo en vistas previas, y un release limitado se relanza desde el panel o la API, sin otro pull request.
+*Segundo release (PR \#45, 09-12-2026).* Trajo los PR \#37 a \#44, sin migraciones. Vercel Hobby rechazó los despliegues por su cupo diario y producción siguió con la versión anterior; se relanzaron a mano unas 12 h después, lo que incumple RNF-P-3 (@tab-medicion-rnf). Una prueba de humo sin sesión confirmó las rutas nuevas; falta el recorrido con sesión. Desde el PR \#44 Vercel despliega solo `production`, para no gastar el cupo en vistas previas (`AGENTS.md`).
 
 *Tercer release (PR \#50, 10-12-2026).* Trajo la política de privacidad (PR \#25), el aviso de primera visita (PR \#49), la corrección del pin al elegir el local (PR \#48) y documentación (PR \#46 y \#47), sin migraciones. Esta vez Vercel desplegó solo: la API y la PWA quedaron publicadas 23 s y 28 s después del merge (@tab-medicion-rnf). Que la política está en producción se comprobó en el JavaScript publicado el 11-12-2026; el recorrido con sesión de este release y del anterior sigue pendiente (D-15).
 

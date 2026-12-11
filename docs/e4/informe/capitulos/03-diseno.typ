@@ -84,7 +84,7 @@ Quedan fuera del proyecto (_Won't_): bloqueo por huella de dispositivo, pagos, r
   fuentes: [PRD §6.1 a §6.7. *Observación abierta de E1* (PRD §16.1, R1-C4; P-42): justificar los umbrales con referencia o con el calendario de demostraciones.],
 )
 
-La @tab-rnf reúne los 24 RNF finales. La justificación de cada valor viene del SRS de E1 (§4.1 a §4.7), salvo los que cambiaron después, que citan el ADR o la decisión que los cambió. La corrección de E1 pidió justificar los umbrales con una referencia o con el calendario de demostraciones. Donde la justificación del SRS explica para qué sirve el requisito pero no de dónde sale el número, el valor queda marcado como pendiente de referencia. El método de verificación y el valor obtenido están en @medicion-rnf.
+La @tab-rnf reúne los 24 RNF finales. La justificación viene del SRS de E1 (§4.1 a §4.7) o del ADR que cambió el valor; como pidió la corrección de E1, cuando el número no tiene una fuente externa se declara como supuesto de diseño. La medición de cada uno está en @medicion-rnf.
 
 #tabla([Requisitos no funcionales finales])[
   #data-table(
@@ -102,7 +102,7 @@ La @tab-rnf reúne los 24 RNF finales. La justificación de cada valor viene del
     [RNF-S-3], [Cifrado en tránsito y en reposo], [TLS ≥ 1.2 y HSTS en el 100 % del tráfico; AES-256 del proveedor], [Se usa desde Wi-Fi públicas, donde el tráfico en claro puede interceptarse],
     [RNF-S-4], [Etiquetas EXIF de GPS en las fotos publicadas], [0 %], [Una foto tomada en la casa o el trabajo revelaría la ubicación personal de quien publica],
     [RNF-S-5], [Consultas parametrizadas, validación por esquema, hallazgos de análisis estático], [100 % · 100 % · 0 de severidad alta], [Descripción y precio son el único texto libre que llega a la BD y se muestra a otros (riesgo de XSS e inyección SQL)],
-    [RNF-S-6 (provisional)], [Consultas anónimas por IP], [Máx. 60 por min; HTTP 429 con `Retry-After`], [Muy superior al uso humano del piloto (~1 consulta cada 34 s) y suficiente para frenar el _scraping_ (ADR-003). Se construye después de E3],
+    [RNF-S-6 (provisional)], [Consultas anónimas por IP], [Máx. 60 por min; HTTP 429 con `Retry-After`], [Muy superior al uso humano del piloto (~1 consulta cada 34 s) y suficiente para frenar el _scraping_ (ADR-003). No construido al cierre],
     [RNF-U-1], [Accesibilidad de las 4 vistas principales], [WCAG 2.1 AA (contraste 4,5:1)], [Estándar del catálogo del curso (enunciado §5.2) @wcag-21; el contraste 4,5:1 además permite leer bajo luz solar y a personas con baja visión],
     [RNF-U-2], [Publicación sin ayuda y su duración], [≥ 80 % sin asistencia; mediana ≤ 30 s], [80 % es el criterio del catálogo del curso (enunciado §5.2). 30 s es el tiempo que se supone que el contribuyente acepta detenerse frente a la góndola; es hipótesis por contrastar en la validación],
     [RNF-U-3], [Tamaño de los controles e idioma], [≥ 48 × 48 px CSS; español de Chile], [48 px es la recomendación de Material Design para una mano en movimiento y supera los 44 px del catálogo del curso],
@@ -155,7 +155,7 @@ La @tab-evolucion resume cada cambio respecto del SRS v1.0.0 de E1, con su causa
   )
 ] <tab-evolucion>
 
-Además, la contingencia de \~US\$ 12/mes (Neon Launch) del SRS quedó obsoleta: el escenario pagado pasa a ser Supabase Pro, a US\$ 25/mes. El SRS no se actualizó a una versión 1.1: este capítulo y el PRD son la especificación vigente.
+El SRS no se actualizó a una versión 1.1: este capítulo y el PRD son la especificación vigente.
 
 == Registro final de restricciones <restricciones>
 
@@ -165,7 +165,7 @@ Además, la contingencia de \~US\$ 12/mes (Neon Launch) del SRS quedó obsoleta:
   fuentes: [PRD §10 y §10.1 (letra chica de los niveles gratuitos); SRS §2.6; ADR-002 (_cost_ se minimiza). La evolución E1 → E4 del registro va en el Anexo C.],
 )
 
-El proyecto declara ocho restricciones (@tab-restricciones): las tres obligatorias del enunciado (§5.1) y cinco del catálogo (§5.2). La evolución del registro desde E1 está en el #link(<anexo-registros>)[Anexo C]; el cambio de fondo es C-4: el costo dejó de ser un filtro y pasó a puntuarse en la matriz (ADR-002).
+El proyecto declara ocho restricciones (@tab-restricciones): las tres obligatorias del enunciado (§5.1) y cinco del catálogo (§5.2); su evolución desde E1 está en el #link(<anexo-registros>)[Anexo C].
 
 #tabla([Registro final de restricciones])[
   #data-table(
@@ -183,9 +183,7 @@ El proyecto declara ocho restricciones (@tab-restricciones): las tres obligatori
   )
 ] <tab-restricciones>
 
-Los niveles gratuitos imponen condiciones que el diseño atiende de forma explícita: Supabase Free pausa el proyecto tras 7 días de baja actividad y no respalda la base (de ahí el job horario y el `pg_dump` de C-2); Vercel Hobby limita el cron a uno diario y es solo para uso no comercial (de ahí la purga en GitHub Actions, con el cron diario de Vercel solo como red de seguridad); R2 incluye 10 GB y egress sin costo (de ahí que las fotos no vayan a Supabase).
-
-Estado al cierre: la facturación está en US\$ 0, sin tarjeta asociada, en los paneles de Vercel, Supabase y Cloudflare (10-12-2026); el calendario se desvió (C-17), y en lo legal falta la política de privacidad (@tab-alcance).
+Las condiciones de los niveles gratuitos explican varias decisiones: Supabase Free pausa el proyecto tras 7 días de baja actividad y no respalda la base (job horario y `pg_dump`, C-2); Vercel Hobby permite un solo cron diario (purga en GitHub Actions, con el de Vercel como red de seguridad); R2 no cobra egress (las fotos no van a Supabase).
 
 == Espacio de soluciones <alternativas>
 
@@ -210,7 +208,7 @@ En E2 se compararon cuatro alternativas (@tab-alternativas). Difieren en el mode
   )
 ] <tab-alternativas>
 
-Las alternativas no son de relleno. ALT-4 se reevaluó en su mejor versión gratuita porque compararla con un VPS pagado era una comparación sesgada, y con eso pasó a ser la rival más cercana (ADR-004). ALT-3 se costeó con su diseño tal como lo definía el SRS; una versión reescrita sobre Cloudflare Workers habría sido otra alternativa y no cambiaba la ganadora (ADR-004, opción D). La investigación de proveedores de ADR-004 descartó además otros niveles gratuitos para ALT-4: AWS (6 meses como máximo), Google e2-micro (solo regiones de EE. UU.), Azure for Students (vence a los 12 meses) y Fly.io y Render (sin nivel gratuito útil).
+Las alternativas no son de relleno: ALT-4 se reevaluó en su mejor versión gratuita y pasó a ser la rival más cercana, y ALT-3 se costeó con su diseño del SRS (ADR-004). Para ALT-4 se descartaron otros niveles gratuitos: AWS (6 meses como máximo), Google e2-micro (solo EE. UU.), Azure for Students (12 meses), Fly.io y Render (sin nivel útil).
 
 == Matriz de decisión y análisis de sensibilidad <matriz>
 
@@ -253,7 +251,7 @@ La escala de costo se fijó antes de puntuar, en equivalente mensual del total a
 
 Los puntajes con † los confirmó la prueba de concepto de octubre de 2026: el costo 5 de ALT-1, con un egress de la BD de 0,64 GB/mes (13 % de los 5 GB gratuitos); y el rendimiento 4, con un peor segundo de 52 FPS con 200 marcadores agrupados y una primera respuesta en frío de p95 2,36 s.
 
-*Cómo llegó la matriz a su forma final.* La matriz cambió tres veces antes de E2, y cada cambio está en un ADR (@tab-matriz-evolucion). ADR-001 subió el costo de ALT-1 de 4 a 5 al cambiar Neon por Supabase. ADR-002 reponderó los criterios (de 20/20/20/15/15/10 a 25/25/15/15/10/10) y fijó la escala de costo. ADR-004 evaluó ALT-3 y ALT-4 con su hosting gratuito verificado: ALT-4 subió de 3,65 a 4,15 y la decisión dejó de ser holgada.
+*Evolución.* La matriz cambió tres veces antes de E2 (@tab-matriz-evolucion): ADR-001 subió el costo de ALT-1 de 4 a 5; ADR-002 reponderó los criterios (de 20/20/20/15/15/10 a 25/25/15/15/10/10), y ADR-004 evaluó ALT-3 y ALT-4 con hosting gratuito verificado.
 
 #tabla([Totales de la matriz tras cada decisión de E2])[
   #data-table(
@@ -264,9 +262,9 @@ Los puntajes con † los confirmó la prueba de concepto de octubre de 2026: el 
   )
 ] <tab-matriz-evolucion>
 
-*Sensibilidad.* Cada peso se movió ±10 puntos porcentuales (12 casos): ALT-1 gana en los 12, con un margen mínimo de 0,06 frente a ALT-4, que se da con el calendario a +10 (ADR-004). Rendimiento, minimización de datos, fricción y moderación no cambian la ganadora en todo el rango. ALT-4 solo ganaría si el calendario pesara 29,2 % o más, o si el costo pesara 6,3 % o menos. En cambio, mover en ±1 el puntaje de costo o de fricción de ALT-1 o de ALT-4 sí cambia la ganadora; por eso esos puntajes se respaldaron con la PoC. La ventaja de ALT-1 sobre ALT-4 viene casi entera del costo: si el costo no las distinguiera, ALT-4 ganaría por 0,05 (ADR-002, consecuencias). La decisión depende de que el bajo costo siga siendo prioridad, y así se declaró ante la comisión.
+*Sensibilidad.* Cada peso se movió ±10 puntos porcentuales (12 casos): ALT-1 gana en los 12, con un margen mínimo de 0,06 frente a ALT-4 (calendario a +10; ADR-004). ALT-4 solo ganaría si el calendario pesara 29,2 % o más, o el costo 6,3 % o menos. En cambio, mover en ±1 el puntaje de costo o de fricción de ALT-1 o de ALT-4 sí cambia la ganadora; por eso el costo de ALT-1 se respaldó con la PoC, mientras que la fricción sigue siendo un juicio sin contraste con usuarios. La ventaja de ALT-1 viene casi entera del costo: si no las distinguiera, ALT-4 ganaría por 0,05 (ADR-002), así que la decisión depende de que el bajo costo siga siendo prioridad.
 
-La decisión tenía una condición explícita de reapertura (ADR-004, precisada por ADR-006): si el egress de la BD, medido sin caché de borde, supera 2,5 GB/mes, el costo de ALT-1 baja a 4, ALT-4 pasa a ganar (4,15 frente a 4,10) y se reabre la decisión en un ADR nuevo. La PoC midió 0,64 GB/mes y la condición no se cumplió. El egress real del ciclo de facturación del 13-11 al 13-12-2026, consultado el 10-12, fue de 0,005 GB de 5 GB (menos de 1 %), todo por el pooler compartido según el desglose diario (panel de uso de Supabase; `docs/e4/mediciones/egress-supabase/`). La carga fue la de las pruebas y los primeros usuarios, muy inferior a la supuesta para el piloto, así que no valida la proyección de 0,64 GB/mes: solo muestra que el uso observado queda lejos del umbral de 2,5 GB.
+*Condición de reapertura* (ADR-004 y ADR-006): si el egress de la BD sin caché de borde supera 2,5 GB/mes, el costo de ALT-1 baja a 4, ALT-4 gana (4,15 frente a 4,10) y se reabre la decisión. La PoC midió 0,64 GB/mes. El egress real del ciclo del 13-11 al 13-12-2026, consultado el 10-12, fue de 0,005 GB de 5 GB, todo por el pooler (panel de uso de Supabase; `docs/e4/mediciones/egress-supabase/`); con la carga de las pruebas y los primeros usuarios, no valida la proyección, pero queda lejos del umbral.
 
 *Por qué se descartó cada alternativa*:
 
@@ -274,7 +272,7 @@ La decisión tenía una condición explícita de reapertura (ADR-004, precisada 
 - *ALT-2, app móvil (2,95).* Exige instalar una app desde la tienda (fricción) y cuesta US\$ 25; la revisión de la tienda pone en riesgo el calendario.
 - *ALT-3, Telegram (2,75).* Obliga a entregar el número de teléfono a un tercero, contra la minimización de la Ley 21.719; exige Telegram, y uMap no tiene API de escritura, lo que quita el control de la interfaz.
 
-*¿Cambió la decisión después de E2?* No. Se construyó ALT-1 (React + Leaflet en `apps/web`, FastAPI en `apps/api`, Supabase y R2). Las decisiones posteriores (ADR-006 a ADR-009) declaran que no cambian la alternativa elegida ni los puntajes, y la condición de reapertura no se disparó.
+*¿Cambió la decisión después de E2?* No: se construyó ALT-1, ADR-006 a ADR-009 no cambian la alternativa ni los puntajes y la condición de reapertura no se disparó.
 
 == Iteraciones del diseño <iteraciones>
 
@@ -284,7 +282,7 @@ La decisión tenía una condición explícita de reapertura (ADR-004, precisada 
   fuentes: [ADR-001 a ADR-008 (Anexo B); PRD §15 (columnas «Disparador» y «Efecto verificado»); E3, lámina «Iteraciones». Elegir las que tengan efecto verificado medido: por ejemplo C-1 y C-7 tienen medición de la PoC; C-5 y C-8 aún no.],
 )
 
-Se presentan las tres iteraciones cuyo efecto se volvió a medir después del cambio (@tab-iteraciones). Las dos primeras se presentaron en E3; la tercera es la que convirtió a ALT-4 en rival real. En las tres el efecto se acreditó con la PoC del 19, 22 y 26-10-2026.
+La @tab-iteraciones presenta las tres iteraciones cuyo efecto se volvió a medir después del cambio, con la PoC del 19, 22 y 26-10-2026; las dos primeras se presentaron en E3.
 
 #tabla([Iteraciones del diseño])[
   #data-table(
@@ -299,7 +297,7 @@ Se presentan las tres iteraciones cuyo efecto se volvió a medir después del ca
 
 *Intercambio de cada iteración.* En I-1 se aceptó perder los respaldos administrados y quedar con una BD de 500 MB en vez de 1 GB, con un `pg_dump` propio como condición (ADR-001, consecuencias negativas 1 y 5). En I-2 se duplica el peso máximo de la foto y quien tenga mala señal dentro del local tarda más en subirla; no está medido (ADR-005). En I-3 la decisión dejó de ser robusta: el margen mínimo bajó de 0,39 a 0,06 y un punto de costo o fricción cambia la ganadora (ADR-004).
 
-*Otros cambios de diseño que no se cuentan como iteración verificada.* ADR-002 (el costo se puntúa) nació de una revisión interna, sin medición. La aprobación previa (C-8), explorar sin cuenta (ADR-003), las consultas sin caché de borde (ADR-006) y el respaldo parcial (ADR-007) tienen su efecto verificado pendiente en el propio ADR: la validación con usuarios no se ha ejecutado, la visibilidad en ≤ 5 s no se ha medido, y la restauración solo se probó en el CI sobre una base casi vacía, sin cronometrar el RTO real. ADR-008 (Tailwind) no cuenta como iteración por decisión del equipo del 02-12-2026: su disparador fue la llegada de los mockups. ADR-009, aceptado el 10-12-2026, deja «por confirmar» si cuenta como iteración.
+*Cambios que no cuentan como iteración verificada.* ADR-002 nació de una revisión interna, sin medición. C-8, ADR-003, ADR-006 y ADR-007 tienen su efecto pendiente: falta la validación con usuarios, la visibilidad en ≤ 5 s no se ha medido y la restauración solo se probó en el CI sobre una base casi vacía. ADR-008 (Tailwind) no cuenta por decisión del equipo (02-12-2026), y ADR-009 deja «por confirmar» si cuenta.
 
 == Intercambios asumidos <intercambios>
 
@@ -309,7 +307,7 @@ Se presentan las tres iteraciones cuyo efecto se volvió a medir después del ca
   fuentes: [PRD §12.1 (trade-offs declarados, E2 lámina 11); informe E2, «Trade-offs»; ADR-006 (sin caché de borde) y ADR-007 (respaldo parcial).],
 )
 
-Los tres primeros intercambios se declararon en E2; T-4 y T-5 salieron del desarrollo (ADR-007 y ADR-006). Cada uno deja un riesgo que está en el registro (@riesgos).
+T-1 a T-3 se declararon en E2 y T-4 y T-5 salieron del desarrollo; cada uno deja un riesgo registrado (@riesgos).
 
 #tabla([Intercambios asumidos])[
   #data-table(
@@ -334,7 +332,7 @@ Si la restricción cambia, cambia el intercambio: con más plazo, notificaciones
   fuentes: [PRD §8 (modelo de datos), §9.2 (C4 nivel 2), §9.3 (secuencia), §9.4 (arquitectura frente a los RNF críticos); informe E2, «Arquitectura seleccionada»; `db/migrations/` (esquema real). `docs/arquitectura/` está vacía: dejar ahí la fuente de cada diagrama. Contrastar con el código al cierre.],
 )
 
-La arquitectura final es la de ALT-1 presentada en E2, contrastada con el código de `main`. Los diagramas de E2 se hicieron en Structurizr DSL y PlantUML, pero esas fuentes no están en el repositorio; los de esta sección se redibujaron en Typst desde el PRD, la guía de E2 y el código. Lo que todavía no existe en `main` va con borde punteado.
+La arquitectura final es la de ALT-1 de E2, contrastada con el código de `main`. Las fuentes de los diagramas de E2 no están en el repositorio, así que se redibujaron desde el PRD, la guía de E2 y el código.
 
 === Contexto (C4 nivel 1)
 
@@ -367,7 +365,7 @@ La arquitectura final es la de ALT-1 presentada en E2, contrastada con el códig
     edge(<sis>, <e-nav>, "-|>", rel[Ruta \[URI\]], label-side: center, label-pos: 0.6),
     edge(<e-nav>, <p-loc>, "--|>"),
   ),
-  caption: [Diagrama de contexto (C4 nivel 1). Fuente: elaboración propia a partir de E2 y del PRD. El validador es un usuario con cuenta; confirmar (RF-8) y reportar (RF-9) no estaban construidos al 07-12-2026; ambos están en `main` desde el 09-12-2026.],
+  caption: [Diagrama de contexto (C4 nivel 1). Fuente: elaboración propia a partir de E2 y del PRD. El validador es un usuario con cuenta.],
 ) <fig-c4-1>
 
 === Contenedores (C4 nivel 2)
@@ -398,9 +396,9 @@ La arquitectura final es la de ALT-1 presentada en E2, contrastada con el códig
   caption: [Diagrama de contenedores (C4 nivel 2). Fuente: elaboración propia a partir de E2, del PRD y del código. Borde y flechas punteadas: contenedor de la especificación 009, integrado en `main` el 09-12-2026; su estado en producción está en @tab-alcance.],
 ) <fig-c4-2>
 
-El diagrama difiere de E2 en cuatro puntos, todos registrados. (1) La lectura de fotos desde R2 no estaba en ningún diagrama de E2: la PWA las lee por una dirección pública con una clave aleatoria de 128 bits. (2) La foto llega a la API en la misma solicitud `POST /ofertas` y es la API la que la sube a R2. (3) La API usa el pooler de Supabase y la API de datos de Supabase quedó cerrada con seguridad por filas (RLS) sin políticas (migración `0002`; ADR-001, consecuencia 6). (4) La purga corre cada 30 min y no cada hora (C-18). El contenedor de purga y respaldo es un workflow de GitHub Actions que corre a los :17 (purga y respaldo) y a los :47 (solo purga), con un cron diario de Vercel como red de seguridad.
+Respecto de E2: (1) la PWA lee las fotos de R2 por una dirección pública con clave aleatoria de 128 bits; (2) la foto llega a la API en el mismo `POST /ofertas` y la API la sube a R2; (3) la API usa el pooler y la API de datos de Supabase quedó cerrada con seguridad por filas (RLS) sin políticas (migración `0002`); (4) la purga corre cada 30 min (C-18), en un workflow de GitHub Actions a los :17 (con respaldo) y :47, con el cron diario de Vercel como red de seguridad.
 
-La API expone 22 operaciones sobre 20 rutas, resumidas en el Anexo G (@tab-anexo-api); su contrato OpenAPI se genera desde el código. La posición de quien consulta viaja en el cuerpo de `POST /ofertas/cercanas` y nunca en la URL, para que no quede en los registros.
+La API expone 22 operaciones sobre 20 rutas, resumidas en el Anexo G (@tab-anexo-api); su contrato OpenAPI se genera desde el código.
 
 === Modelo de datos
 
@@ -440,7 +438,7 @@ El modelo conceptual es el MER de E2 en notación de Chen (C-12). La @fig-mer lo
   caption: [Modelo entidad-relación (Chen, atributos dentro de la entidad). Fuente: elaboración propia a partir del MER de E2 y de la migración `0001`. Persisten USUARIO y EVENTO_EMISOR (90 días); OFERTA y sus votos se purgan a las 24 h; CATEGORIA es un catálogo fijo de 7 filas.],
 ) <fig-mer>
 
-El esquema de `db/migrations/` implementa este modelo en seis tablas: `usuario`, `categoria`, `oferta`, `reporte`, `confirmacion` y `evento_emisor`. Las relaciones N:M `reporta` y `confirma` son tablas con PK compuesta (`user_id`, `oferta_id`), que garantiza un voto por cuenta (RB-2, RF-8); `aprueba` queda como `revisado_por` y `revisado_at` en `oferta`; `evento_emisor` tiene PK (`user_id`, `created_at`). La migración `0001` crea el índice GiST sobre `oferta.ubicacion` y un B-tree sobre `expires_at`; la `0002` activa la seguridad por filas en las seis tablas, y la `0003` carga las 7 categorías provisionales. La `0004` (008) amplía el _check_ de `oferta.estado` con `oculta` (C-18) y agrega a `oferta` `n_reportes`, `revision_pendiente` e `inapropiado_desestimado`, sin tablas nuevas (PR \#26). Queda una diferencia con el modelo final: un comentario de la `0001` todavía da por abierta la decisión de desde cuándo corre la vigencia (`expires_at`), aunque se cerró el 12-11-2026.
+El esquema de `db/migrations/` lo implementa en seis tablas. `reporte` y `confirmacion` tienen PK compuesta (`user_id`, `oferta_id`), con lo que la base garantiza un voto por cuenta (RB-2, RF-8); `aprueba` queda como `revisado_por` y `revisado_at` en `oferta`. La `0001` crea el índice GiST sobre `oferta.ubicacion` y un B-tree sobre `expires_at`; la `0002` activa RLS en las seis tablas; la `0003` carga las 7 categorías, y la `0004` (008, PR \#26) agrega el estado `oculta` y los campos de reportes a `oferta`, sin tablas nuevas.
 
 === Flujo principal
 
@@ -507,4 +505,3 @@ La @tab-arq-rnf explica cómo cada decisión de arquitectura atiende un RNF crí
   )
 ] <tab-arq-rnf>
 
-La arquitectura es consistente con el modelo de datos: `expires_at` y la purga viven en el contenedor de purga; la ubicación `geography` en PostGIS; el `estado` de la oferta implementa la aprobación previa; y la PK compuesta de `reporte` y `confirmacion` hace que la base garantice un voto por cuenta.

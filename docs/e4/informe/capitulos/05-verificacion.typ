@@ -4,7 +4,7 @@
 
 #guia(exige: [Integridad académica (enunciado §9.2): la fabricación de datos de validación o de resultados de medición es falta, no un nivel bajo de desempeño. Todo valor de este capítulo sale de una ejecución con registro adjunto; si no existe, se deja la marca de pendiente y se declara en @limitaciones.])
 
-Este capítulo separa cuatro tipos de evidencia: las pruebas automatizadas del CI; las mediciones del sistema final del 09-12-2026; las de la prueba de concepto (PoC) de octubre de 2026, hechas sobre prototipos y teléfonos reales antes de construir; y los recorridos manuales que define cada especificación. Los resultados de la PoC y el registro de mediciones están en el repositorio (@tab-traspaso). Lo que no se midió se declara como tal.
+Este capítulo separa cuatro tipos de evidencia: las pruebas del CI, las mediciones del sistema final (09-12-2026), las de la PoC (octubre de 2026, en prototipos y teléfonos reales) y los recorridos manuales de cada especificación. Lo que no se midió se declara como tal.
 
 == Estrategia de pruebas <estrategia-pruebas>
 
@@ -18,13 +18,13 @@ La estrategia parte del plan de verificación del SRS (casos TC-01 a TC-19) y de
 
 + *Unitarias.* En la API, lo que no necesita base: Argon2id y JWT (CI-2), tipo de foto y almacenamiento. En la PWA, los módulos de lógica: compresión, detector de GPS en EXIF (TC-01), validación, Haversine contra PostGIS (CI-1) y formatos.
 + *Integración.* Las pruebas de la API que tocan datos corren contra un PostGIS real con las migraciones aplicadas, incluidas pruebas de concurrencia (20 publicaciones simultáneas de TC-08, reportes y advertencias simultáneos) y una de respaldo y restauración.
-+ *Recorridos manuales.* Cada especificación define recorridos manuales con su resultado esperado; tienen registro los de la 006 (despliegue), la 007 (ficha) y la 009 (purga y respaldo), y en local los de la 008 y la 010, hechos el 10-12-2026 por un agente de IA (Claude Code), a pedido de A. Bustos, con un navegador automatizado (Chromium con Playwright) que emula un teléfono, contra una base con datos sintéticos (`docs/e4/mediciones/recorridos-008-010/`). El agente escribió el script, lo ejecutó y registró si cada paso cumple.
++ *Recorridos manuales.* Cada especificación define los suyos; tienen registro los de la 006, la 007 y la 009, y los de la 008 y la 010 en local, hechos el 10-12-2026 por un agente de IA a pedido de A. Bustos, con un navegador automatizado que emula un teléfono y datos sintéticos (`docs/e4/mediciones/recorridos-008-010/`; Anexo I).
 + *Mediciones.* Las de la PoC sostienen las decisiones de diseño; las del sistema final están en @medicion-rnf.
 + *Validación con usuarios.* Diseñada, no ejecutada; en su lugar, un cuestionario breve de percepción con 10 personas (@validacion).
 
-En total hay 299 casos en la API, en 15 archivos (227 contra PostGIS), y 262 en la PWA, en 34 archivos; se listan con `pytest --collect-only` y `vitest list`. Eran 56 y 120 en E3.
+Las pruebas de la API están en 15 archivos (227 casos contra PostGIS) y las de la PWA en 34; en E3 eran 56 y 120 casos.
 
-Tres límites de la estrategia, declarados: no hay pruebas de componentes de interfaz ni de extremo a extremo en el CI, porque exigen un DOM de pruebas que no se agregó; la recodificación de la foto no corre en la prueba automática, porque Vitest no tiene canvas, y se prueba en su lugar el detector de GPS que revisa cada foto procesada; y la protección de `main`, que haría obligatorio el CI antes de integrar, no está configurada.
+Límites de la estrategia: no hay pruebas de componentes de interfaz ni de extremo a extremo en el CI; la recodificación de la foto no corre en la prueba automática (Vitest no tiene canvas), así que se prueba el detector de GPS que revisa cada foto procesada, y la protección de `main`, que haría obligatorio el CI, no está configurada.
 
 == Ejecución y cobertura <cobertura>
 
@@ -55,7 +55,7 @@ En E3 la cobertura era 67 % en la API, sin las pruebas de integración, y 65 % e
   fuentes: [PRD §6 (objetivos); `docs/poc/resultados.md` y `docs/poc/datos/` (mediciones de la PoC en teléfonos reales); E3, lámina «RNF». Distinguir mediciones de la PoC de mediciones del sistema final.],
 )
 
-La tabla distingue el origen de cada valor: «PoC» es una medición de octubre de 2026 sobre el prototipo de la prueba de concepto; «Sistema» es una verificación sobre el código o el despliegue actual. Un veredicto «Cumple (PoC)» dice que la arquitectura elegida puede cumplir, no que el sistema final se midió.
+«PoC» es una medición de octubre de 2026 sobre el prototipo; «Sistema», una verificación del código o del despliegue actual. «Cumple (PoC)» dice que la arquitectura puede cumplir, no que el sistema final se midió.
 
 #tabla([Medición de los requisitos no funcionales])[
   #data-table(
@@ -100,14 +100,14 @@ Lighthouse 13.7.0 en modo móvil sobre la portada publicada dio accesibilidad 1,
   fuentes: [E3, lámina «Validación» (diseño del estudio); PRD P-18; REF-9 (SUS) y REF-11 (promedio SUS 68, meta de RNF-U-4). *Observación abierta de E1* (PRD §16.1, R1-C1): resultados de la encuesta y de la observación del levantamiento.],
 )
 
-*Declaración:* ninguna de las dos instancias de validación diseñadas se ejecutó. En su lugar, el 09 y el 10-12-2026 se aplicó un cuestionario breve de percepción a 10 personas que usaron la aplicación publicada. Este apartado presenta el diseño, lo que se hizo y lo que esos datos pueden y no pueden mostrar.
+*Declaración:* ninguna de las dos instancias de validación diseñadas se ejecutó. En su lugar, el 09 y el 10-12-2026 se aplicó un cuestionario breve de percepción a 10 personas que usaron la aplicación publicada.
 
 === Diseño del estudio
 
 El diseño está en el SRS (Anexo B) y se presentó en E3. Tiene dos instancias:
 
-- *Validación del concepto y de los requisitos* (fase de diseño, planificada para la semana 10). Cinco personas de los perfiles Cazador de ofertas y Ahorrador pragmático, sin vínculo con el equipo. Entrevista semiestructurada de 20 min con recorrido del prototipo y ordenamiento de 8 tarjetas de funciones, para confirmar o refutar tres supuestos: que las rebajas de góndola no se encuentran en línea (EV-3), que 30 s es un tiempo aceptable para publicar y que la priorización MoSCoW es correcta. Registro con notas de dos observadores, sin grabación de rostro. La acompañaban la encuesta (EV-3, n esperado ≥ 40) y la observación de 15 locales del centro (EV-4).
-- *Validación de uso* (planificada para la semana 13). Entre 3 y 5 personas del perfil, fuera del equipo, por muestreo de conveniencia en el centro de Concepción y en el campus, con sus propios teléfonos. Tareas: (1) registrarse o iniciar sesión y publicar una oferta; (2) encontrar la oferta más cercana de la categoría «Farmacias» y abrir la ruta. Métricas: completitud sin ayuda (sí o no), tiempo de la tarea 1 con cronómetro, punto de bloqueo y errores de interpretación. Instrumento final: cuestionario SUS de diez afirmaciones @brooke-sus.
+- *Validación del concepto y de los requisitos* (semana 10). Entrevista semiestructurada de 20 min a cinco personas de los perfiles, sin vínculo con el equipo, con recorrido del prototipo y ordenamiento de 8 tarjetas de funciones, para contrastar que las rebajas de góndola no se encuentran en línea (EV-3), que 30 s es aceptable para publicar y la priorización MoSCoW. La acompañaban una encuesta (EV-3, n ≥ 40) y la observación de 15 locales (EV-4).
+- *Validación de uso* (semana 13). Entre 3 y 5 personas del perfil, fuera del equipo, con sus teléfonos. Tareas: (1) registrarse o iniciar sesión y publicar una oferta; (2) encontrar la oferta más cercana de «Farmacias» y abrir la ruta. Métricas: completitud sin ayuda, tiempo de la tarea 1, punto de bloqueo y errores; al final, el cuestionario SUS @brooke-sus.
 - *Criterios de éxito*: ≥ 80 % de completitud sin ayuda y mediana de la tarea 1 ≤ 30 s (RNF-U-2), y SUS promedio ≥ 75 (RNF-U-4), sobre el promedio de referencia de 68 @sauro-lewis-2016.
 - *Análisis previsto*: proporciones con intervalo de confianza de Wilson, mediana y rango de los tiempos, y SUS individual y promedio. Con n ≤ 5 los resultados se tratan como evidencia exploratoria, que orienta y no generaliza.
 - *Resguardos éticos*: consentimiento informado escrito antes de participar y sin grabación de rostro ni voz.
@@ -116,9 +116,9 @@ Hay una ambigüedad del diseño sin resolver: el SRS define la tarea 1 como «re
 
 === Ejecución
 
-No se ejecutó ninguna de las dos instancias diseñadas, ni la encuesta ni la observación de locales. Las causas registradas son de calendario: el desarrollo empezó una semana antes de E3, la validación se planificó contra el despliegue público y después de E3 el tiempo se fue en completar los RF Must (C-17). Podía haberse hecho contra el entorno local, que existía desde el 15-11-2026 (@proceso). El equipo decidió no ejecutarla antes de E5; queda como deuda (D-6 en @tab-deuda).
+No se ejecutó ninguna de las dos instancias, ni la encuesta ni la observación de locales, por calendario: el desarrollo empezó una semana antes de E3, la validación se planificó contra el despliegue público y después de E3 el tiempo se fue en los RF Must (C-17). Podía haberse hecho contra el entorno local, disponible desde el 15-11-2026 (@proceso). El equipo decidió no ejecutarla antes de E5 (D-6 en @tab-deuda).
 
-*Cuestionario breve de percepción.* Entre el 09-12-2026 a las 23:29 y el 10-12-2026 a las 19:02, C. Figueroa compartió la aplicación publicada por redes sociales y pidió responder un formulario en línea. Respondieron 10 personas, que dieron su consentimiento por chat privado antes de recibir el enlace y usaron la aplicación en sus teléfonos y probaron el flujo principal. El cuestionario se armó para la ocasión: cinco afirmaciones con escala de 1 (muy en desacuerdo) a 5 (muy de acuerdo), tres positivas y dos negativas, y un comentario opcional. Se aparta del diseño en tres puntos: el reclutamiento por redes sociales no asegura personas sin vínculo con el equipo; nadie observó el uso, así que no hay completitud sin ayuda, tiempos ni puntos de bloqueo; y sus cinco afirmaciones no son el SUS, así que no da un puntaje SUS. Las respuestas anonimizadas están en el Anexo D (@tab-respuestas-cuestionario).
+*Cuestionario breve de percepción.* Entre el 09-12-2026 a las 23:29 y el 10-12-2026 a las 19:02, C. Figueroa compartió la aplicación por redes sociales con un formulario en línea. Respondieron 10 personas, que dieron su consentimiento por chat privado antes de recibir el enlace y probaron el flujo principal en sus teléfonos. Tiene cinco afirmaciones con escala de 1 (muy en desacuerdo) a 5 (muy de acuerdo), tres positivas y dos negativas, y un comentario opcional. Se aparta del diseño en tres puntos: el reclutamiento no asegura personas sin vínculo con el equipo; nadie observó el uso, así que no hay completitud, tiempos ni bloqueos, y no es el SUS. Las respuestas anonimizadas están en el Anexo D (@tab-respuestas-cuestionario).
 
 === Resultados y análisis
 
@@ -146,7 +146,7 @@ Lo que sigue sin respaldo: RNF-U-2 y RNF-U-4 (no se sabe si una persona del perf
   fuentes: [@tab-rf, @tab-rnf, @tab-componentes; nombres de las pruebas en `apps/*/tests` y `*.test.ts`.],
 )
 
-La matriz cruza cada requisito con su prueba o medición, el componente que lo implementa (@tab-componentes) y su estado al 09-12-2026, en dos tablas: los RF en @tab-trazabilidad y los RNF en @tab-trazabilidad-rnf, cuyo estado es el veredicto de @tab-medicion-rnf. «En producción» incluye lo publicado con el primer release (PR \#35) y con el segundo (PR \#45), ambos del 09-12-2026, y con el tercero (PR \#50, 10-12-2026). Los casos TC-n son los del plan de verificación del SRS.
+La matriz cruza cada requisito con su prueba (casos TC-n del SRS), su componente (@tab-componentes) y su estado al cierre: los RF en @tab-trazabilidad y los RNF en @tab-trazabilidad-rnf. «En producción» incluye los tres releases (PR \#35, \#45 y \#50).
 
 #tabla([Matriz de trazabilidad de los requisitos funcionales])[
   #data-table(
@@ -201,7 +201,7 @@ La matriz cruza cada requisito con su prueba o medición, el componente que lo i
   )
 ] <tab-trazabilidad-rnf>
 
-Al 09-12-2026 los 12 RF Must están construidos en `main` y sus pruebas pasan en el CI; su estado de despliegue está en @tab-alcance. De los 24 RNF, según los veredictos de @tab-medicion-rnf: ocho cumplen en el sistema, aunque algunos solo en local o en el CI (RNF-R-1, RNF-S-1, RNF-S-2, RNF-S-3, RNF-S-4, RNF-M-2, RNF-M-3 y RNF-P-2); dos se apoyan en la PoC (RNF-R-2, que además tiene el control de 500 KB en el servidor, y RNF-R-4); cinco son parciales (RNF-D-2, RNF-U-1, RNF-C-1, RNF-C-2 y RNF-M-1, este último por la PWA); uno no cumple (RNF-S-5, por dos hallazgos altos en los Dockerfile); uno no está construido (RNF-S-6) y siete están sin medir.
+Al cierre (10-12-2026) los 12 RF Must están construidos en `main` y sus pruebas pasan en el CI; su estado de despliegue está en @tab-alcance. De los 24 RNF, según los veredictos de @tab-medicion-rnf: ocho cumplen en el sistema, aunque algunos solo en local o en el CI (RNF-R-1, RNF-S-1, RNF-S-2, RNF-S-3, RNF-S-4, RNF-M-2, RNF-M-3 y RNF-P-2); dos se apoyan en la PoC (RNF-R-2, que además tiene el control de 500 KB en el servidor, y RNF-R-4); siete son parciales (RNF-D-2, RNF-U-1, RNF-U-3, RNF-C-1, RNF-C-2, RNF-M-1, este último por la PWA, y RNF-P-3, que no cumplió en el segundo release); uno no cumple (RNF-S-5, por dos hallazgos altos en los Dockerfile); uno no está construido (RNF-S-6) y cinco están sin medir (RNF-R-3, RNF-D-1, RNF-U-2, RNF-U-4 y RNF-P-1).
 
 == Defectos conocidos y limitaciones <limitaciones>
 
@@ -231,14 +231,13 @@ El repositorio no tiene issues abiertos. Lo que falta hacer para resolverlos est
 
 *Defectos encontrados y corregidos durante la verificación*
 
-- *Interbloqueo entre reportes concurrentes* (PR \#26). En la revisión del pull request, el CI falló en 2 de 4 corridas con `DeadlockDetected`: dos reportes simultáneos de ofertas del mismo autor se bloqueaban mutuamente sobre la fila de su cuenta. Se corrigió con un solo `UPDATE` de la oferta y un bloqueo de la cuenta que no choca con la revisión de la clave foránea; una prueba de regresión con 5 reportes en paralelo y 3 corridas seguidas en verde lo verificaron. Lo detectaron las pruebas de concurrencia contra una base real.
-- *El respaldo fallaba al aplicar la retención con la CLI real de AWS*. La primera ejecución contra R2 (10-12-2026) subió la copia, pero terminó con error (código 252) al borrar las copias antiguas: `--endpoint-url` es una opción global y `--only-show-errors` no se acepta después del subcomando de `aws s3api`. El CI no podía detectarlo: sin bucket de respaldos, el script deja la copia en disco y no llama a la CLI. Se corrigió en el commit `499011c` y la ejecución siguiente terminó en verde (registro de validación de la 009).
-- *La PWA publicada no era instalable*: el manifiesto no tenía íconos y `/sw.js` devolvía el HTML de la aplicación. El PR \#30 lo corrigió y ya está publicado; en producción el manifiesto ya trae íconos y el service worker responde como JavaScript.
+- *Interbloqueo entre reportes concurrentes* (PR \#26). El CI falló en 2 de 4 corridas con `DeadlockDetected`: dos reportes simultáneos de ofertas del mismo autor se bloqueaban sobre la fila de su cuenta. Se corrigió con un solo `UPDATE` de la oferta y un bloqueo de la cuenta que no choca con la clave foránea, verificado con 5 reportes en paralelo y 3 corridas en verde.
+- *El respaldo fallaba al aplicar la retención*. La primera ejecución contra R2 (10-12-2026) subió la copia, pero falló (código 252) al borrar las antiguas por una opción mal ubicada en `aws s3api`; el CI no podía detectarlo porque no llama a la CLI. Se corrigió en `499011c` y la ejecución siguiente terminó en verde.
+- *La PWA publicada no era instalable*: el manifiesto no tenía íconos y `/sw.js` devolvía HTML. Lo corrigió el PR \#30, ya publicado.
 
 *Límites de la verificación*
 
 - Ninguna funcionalidad del sistema final se probó en teléfonos reales con registro: los 10 participantes del cuestionario breve la usaron en sus teléfonos, pero sin observación ni registro por funcionalidad. Las únicas mediciones en teléfonos son las de la PoC.
 - La carga con k6, la memoria y CI-1 se midieron solo en local; en producción faltan la carga, la disponibilidad y el RTO (D-7).
-- La validación de uso diseñada no se ejecutó; solo hay un cuestionario breve de percepción (@validacion).
 
-Juicio de ingeniería: en `main` están construidos los 12 RF Must, con 299 pruebas de la API que corren contra una base PostGIS real y 262 de la PWA (medición local del 09-12-2026, commit `691aa32`), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Desde el primer release (09-12-2026) los 12 están en producción. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra con regularidad, una restauración de prueba del respaldo y la política de privacidad y los términos completos y publicados. Sin la validación de uso diseñada, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.
+Juicio de ingeniería: los 12 RF Must están en producción desde el 09-12-2026, con sus pruebas en verde (@tab-cobertura), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra con regularidad, una restauración de prueba del respaldo y la política de privacidad y los términos completos y publicados. Sin la validación de uso diseñada, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.
