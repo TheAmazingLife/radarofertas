@@ -11,6 +11,18 @@
 
 El formulario original identifica a cada persona por su correo. Ese archivo no se guarda en el repositorio: la anonimización quitó el correo y la hora.
 
+## Uso registrado en producción
+
+El cuestionario no prueba que las personas usaran la aplicación. Para respaldarlo, A. Bustos contó en la base de producción, el 10-12-2026, la actividad durante el cuestionario, sin las cuentas del equipo. La consulta está en [`uso-produccion.sql`](uso-produccion.sql), con los correos del equipo reemplazados por un marcador. El resultado está en [`uso-produccion-2026-12-10.png`](uso-produccion-2026-12-10.png).
+
+| Dato (10-12-2026, 02:29 a 22:02 UTC) | Valor |
+|---|---|
+| Cuentas nuevas | 6 |
+| Ofertas publicadas | 5 |
+| Cuentas que publicaron | 5 |
+
+Las publicaciones salen de `evento_emisor`, que se guarda 90 días, y no de `oferta`, que se borra a las 25 h. La consulta devuelve solo totales. Estos datos no se pueden asociar a las respuestas del cuestionario: consultar el mapa no exige cuenta ni deja registro, y no se sabe cuáles de las 10 personas crearon cuenta o publicaron.
+
 ## Afirmaciones
 
 | # | Afirmación | Sentido |

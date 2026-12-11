@@ -157,6 +157,7 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
     [Validación de uso (semana 13)], [Dos tareas cronometradas con 3 a 5 personas; tareas, métricas y criterios de éxito en @validacion], [No ejecutada. Sin datos],
     [Cuestionario SUS], [Diez afirmaciones con escala de 1 a 5, en traducción del equipo del cuestionario de Brooke @brooke-sus; puntaje de 0 a 100], [No aplicado. Sin datos],
     [Cuestionario breve de percepción (09 y 10-12-2026)], [Cinco afirmaciones propias con escala de 1 a 5 y un comentario opcional, en un formulario en línea; lo aplicó C. Figueroa a quienes usaron la aplicación publicada], [Aplicado: 10 respuestas (@tab-respuestas-cuestionario)],
+    [Uso registrado en producción (10-12-2026)], [Conteo de cuentas creadas (`usuario`) y publicaciones (`evento_emisor`) durante el cuestionario, sin las cuentas del equipo; solo totales (`docs/e4/mediciones/usabilidad/uso-produccion.sql`)], [6 cuentas nuevas; 5 publicaciones desde 5 cuentas. No se asocian a las respuestas],
     [Consentimiento informado], [Texto del SRS: sesión de unos 20 min, sin registrar el nombre en los resultados ni grabar rostro o voz, participación voluntaria y retiro con eliminación de las respuestas], [Protocolo diseñado: sin firmas, no hubo participantes. Cuestionario breve: las 10 personas dieron su consentimiento por chat privado antes de recibir el enlace],
   )
 ] <tab-instrumentos-validacion>

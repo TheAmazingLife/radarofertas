@@ -120,6 +120,8 @@ No se ejecutó ninguna de las dos instancias, ni la encuesta ni la observación 
 
 *Cuestionario breve de percepción.* Entre el 09-12-2026 a las 23:29 y el 10-12-2026 a las 19:02, C. Figueroa compartió la aplicación por redes sociales con un formulario en línea. Respondieron 10 personas, que dieron su consentimiento por chat privado antes de recibir el enlace y probaron el flujo principal en sus teléfonos. Tiene cinco afirmaciones con escala de 1 (muy en desacuerdo) a 5 (muy de acuerdo), tres positivas y dos negativas, y un comentario opcional. Se aparta del diseño en tres puntos: el reclutamiento no asegura personas sin vínculo con el equipo; nadie observó el uso, así que no hay completitud, tiempos ni bloqueos, y no es el SUS. Las respuestas anonimizadas están en el Anexo D (@tab-respuestas-cuestionario).
 
+*Uso registrado en producción.* Para comprobar que el uso existió, se contó la actividad en la base de producción durante el cuestionario (10-12-2026, de 02:29 a 22:02 UTC), sin las cuentas del equipo. Se crearon 6 cuentas y se publicaron 5 ofertas desde 5 cuentas distintas. La consulta devuelve solo totales (`docs/e4/mediciones/usabilidad/`). Esto muestra que cuentas ajenas al equipo publicaron mientras el cuestionario estaba abierto, pero no permite asociarlas a las respuestas: consultar el mapa no exige cuenta ni deja registro, así que no se sabe cuántas de las 10 personas publicaron.
+
 === Resultados y análisis
 
 #tabla([Resultados del cuestionario breve de percepción (n = 10)])[
