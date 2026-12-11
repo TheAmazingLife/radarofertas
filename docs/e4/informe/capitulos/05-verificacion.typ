@@ -84,7 +84,7 @@ La tabla distingue el origen de cada valor: «PoC» es una medición de octubre 
     [RNF-M-3], [Una línea JSON por solicitud, sin datos sensibles], [Pruebas sobre la salida del registro], [Sin correo, token, descripción ni coordenadas en los logs], [Cumple en lo probado], [`app/registro.py`; sin validar contra un esquema],
     [RNF-P-1], [Entorno local en ≤ 15 min], [Arranque en una máquina limpia siguiendo el README], [No se probó en una máquina limpia], [Sin medir], [Volumen vacío, 15-11-2026, sin tiempo],
     [RNF-P-2], [Backend ≤ 512 MB de RAM], [`podman stats` cada 5 s en la prueba de carga, con la API limitada a 512 MB], [Máximo 86,5 MB (141 muestras), con 50 VU], [Cumple], [09-12-2026],
-    [RNF-P-3], [≤ 5 min desde el merge hasta producción], [Hora del merge del release frente al estado «Deployment has completed» de Vercel en el commit], [Release 1: 33 s (API) y 50 s (PWA). Release 2: relanzado a mano 12 h 37 min después; desde ahí, 21 s y 58 s], [Cumple en el release 1; no en el 2], [Commits `33d9bfa` y `a67df86`; 2 de 3 mediciones],
+    [RNF-P-3], [≤ 5 min desde el merge hasta producción], [Hora del merge del release frente al estado «Deployment has completed» de Vercel en el commit], [Release 1: 33 s (API) y 50 s (PWA). Release 2: relanzado a mano 12 h 37 min después; desde ahí, 21 s y 58 s. Release 3: 23 s (API) y 28 s (PWA)], [Cumple en los releases 1 y 3; no en el 2], [Commits `33d9bfa`, `a67df86` y `cb6c7b4`; 3 de 3 mediciones],
   )
 ] <tab-medicion-rnf>
 
@@ -146,7 +146,7 @@ Lo que sigue sin respaldo: RNF-U-2 y RNF-U-4 (no se sabe si una persona del perf
   fuentes: [@tab-rf, @tab-rnf, @tab-componentes; nombres de las pruebas en `apps/*/tests` y `*.test.ts`.],
 )
 
-La matriz cruza cada requisito con su prueba o medición, el componente que lo implementa (@tab-componentes) y su estado al 09-12-2026, en dos tablas: los RF en @tab-trazabilidad y los RNF en @tab-trazabilidad-rnf, cuyo estado es el veredicto de @tab-medicion-rnf. «En producción» incluye lo publicado con el primer release (PR \#35) y con el segundo (PR \#45), ambos del 09-12-2026. Los casos TC-n son los del plan de verificación del SRS.
+La matriz cruza cada requisito con su prueba o medición, el componente que lo implementa (@tab-componentes) y su estado al 09-12-2026, en dos tablas: los RF en @tab-trazabilidad y los RNF en @tab-trazabilidad-rnf, cuyo estado es el veredicto de @tab-medicion-rnf. «En producción» incluye lo publicado con el primer release (PR \#35) y con el segundo (PR \#45), ambos del 09-12-2026, y con el tercero (PR \#50, 10-12-2026). Los casos TC-n son los del plan de verificación del SRS.
 
 #tabla([Matriz de trazabilidad de los requisitos funcionales])[
   #data-table(
@@ -161,7 +161,7 @@ La matriz cruza cada requisito con su prueba o medición, el componente que lo i
     [RF-7], [TC-11: `test_consultas.py`; `ficha/*.test.ts`; recorrido], [PWA `ficha/`; API `consultas.py`], [CI en verde; 9 de 10 escenarios del recorrido], [En producción],
     [RF-8], [TC-06: `test_confirmaciones.py`; `ficha/confirmaciones.test.ts`], [PWA `ficha/`; API `confirmaciones.py`], [CI en verde; recorrido en local, 5 de 5 pasos], [En producción (PR \#45)],
     [RF-9], [TC-07: `test_reportes.py`; `ficha/reportes.test.ts`], [PWA `ficha/`, `moderacion/`; API `reportes.py`], [CI en verde, con reportes concurrentes; recorrido en local], [En producción; recorrido solo en local],
-    [RF-10], [TC-05: `test_purga.py`; exclusión de vencidas en `test_consultas.py`], [API `purga.py`; workflow `purga-respaldo.yml`], [CI en verde; una ejecución manual y ejecuciones programadas irregulares en producción], [En producción; 25 h sin garantía],
+    [RF-10], [TC-05: `test_purga.py`; exclusión de vencidas en `test_consultas.py`], [API `purga.py`; workflow `purga-respaldo.yml`], [CI en verde; cinco ejecuciones manuales y ejecuciones programadas irregulares en producción], [En producción; 25 h sin garantía],
     [RF-11], [TC-08: `test_limite.py`], [API `control_cuenta.py`, `ofertas.py`], [20 concurrentes → 3 aceptadas y 17 con 429; recorrido en local], [En producción; recorrido solo en local],
     [RF-12], [TC-12: `mapa/filtros.test.ts`], [PWA `mapa/filtros.ts`], [CI en verde], [En producción (PR \#45)],
     [RF-13], [TC-10: `test_advertencias.py`; `publicar/aviso.test.ts`], [API `control_cuenta.py`, `identidad.py`], [CI en verde, con advertencias concurrentes; recorrido en local], [En producción; recorrido solo en local],
@@ -197,7 +197,7 @@ La matriz cruza cada requisito con su prueba o medición, el componente que lo i
     [RNF-M-3], [TC-18; pruebas de logs], [API `app/registro.py`], [Cumple en lo probado],
     [RNF-P-1], [TC-18 (máquina limpia)], [`docker-compose.yml`], [Sin medir],
     [RNF-P-2], [TC-18 (`podman stats`)], [API], [Cumple en local],
-    [RNF-P-3], [TC-18 (duración del despliegue)], [CI, Vercel], [Cumple en el release 1; no en el 2],
+    [RNF-P-3], [TC-18 (duración del despliegue)], [CI, Vercel], [Cumple en los releases 1 y 3; no en el 2],
   )
 ] <tab-trazabilidad-rnf>
 
@@ -217,7 +217,7 @@ El repositorio no tiene issues abiertos. Lo que falta hacer para resolverlos est
 
 + *Las ejecuciones programadas de la purga son irregulares* en producción, así que el límite de 25 h no está garantizado (D-18).
 + *El respaldo depende de la misma programación y no se ha restaurado una copia real* (RNF-D-2, R-14): la pérdida máxima de 60 min no está garantizada y el RTO sigue sin medir (D-2).
-+ *La política de privacidad no está publicada y los términos no tienen texto*, aunque el registro exige aceptarlos y la Ley 21.719 rige desde el 01-12-2026 (D-3; @etica).
++ *La política de privacidad está publicada con nueve datos sin completar y los términos no tienen texto*, aunque el registro exige aceptarlos y la Ley 21.719 rige desde el 01-12-2026 (D-3; @etica).
 
 *Defectos abiertos del código*
 
@@ -238,7 +238,7 @@ El repositorio no tiene issues abiertos. Lo que falta hacer para resolverlos est
 *Límites de la verificación*
 
 - Ninguna funcionalidad del sistema final se probó en teléfonos reales con registro: los 10 participantes del cuestionario breve la usaron en sus teléfonos, pero sin observación ni registro por funcionalidad. Las únicas mediciones en teléfonos son las de la PoC.
-- La carga con k6, la memoria y CI-1 se midieron solo en local; en producción faltan la carga, la disponibilidad, una tercera medición del tiempo de despliegue y el RTO (D-7).
+- La carga con k6, la memoria y CI-1 se midieron solo en local; en producción faltan la carga, la disponibilidad y el RTO (D-7).
 - La validación de uso diseñada no se ejecutó; solo hay un cuestionario breve de percepción (@validacion).
 
 Juicio de ingeniería: en `main` están construidos los 12 RF Must, con 299 pruebas de la API que corren contra una base PostGIS real y 262 de la PWA (medición local del 09-12-2026, commit `691aa32`), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Desde el primer release (09-12-2026) los 12 están en producción. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra con regularidad, una restauración de prueba del respaldo y la política de privacidad y los términos completos y publicados. Sin la validación de uso diseñada, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.
