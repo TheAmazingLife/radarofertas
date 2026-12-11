@@ -14,7 +14,7 @@
 
 RadarOfertas es el proyecto semestral de la asignatura *Proyecto Informático* (Ingeniería Civil Informática, Universidad de Concepción), desarrollado por un equipo de seis estudiantes en 2026. Es una aplicación web progresiva (PWA): se abre desde el navegador del teléfono, sin instalarla desde una tienda, y en ella la comunidad publica y encuentra rebajas presenciales de corta duración en el Gran Concepción.
 
-El proyecto pasó por cuatro entregas antes de este informe: la especificación de requisitos (SRS, E1, octubre de 2026), la revisión preliminar de diseño (E2), con la prueba de concepto de octubre, y la revisión crítica de diseño (E3), expuesta con el software en ejecución. Este informe (E4) es el registro final: reúne el diseño, lo construido, lo verificado y lo que quedó pendiente, para que un ingeniero que no participó pueda continuar el sistema. La @tab-escenario resume el escenario de aplicación.
+Antes de este informe hubo tres entregas: la especificación de requisitos (SRS, E1, octubre de 2026), la revisión preliminar de diseño (E2), con la prueba de concepto, y la revisión crítica de diseño (E3), con el software en ejecución. Este informe (E4) reúne el diseño, lo construido, lo verificado y lo pendiente, para que un ingeniero que no participó pueda continuar el sistema. La @tab-escenario resume el escenario de aplicación.
 
 #tabla([Escenario de aplicación])[
   #data-table(
@@ -37,7 +37,6 @@ El proyecto pasó por cuatro entregas antes de este informe: la especificación 
   )
 ] <tab-escenario>
 
-Los volúmenes del piloto (usuarios activos, publicaciones diarias, ofertas activas y concurrencia) se derivan de una cadena de supuestos que se presenta en @problema-evidencia y se desarrolla en @dimensionamiento. Su consecuencia para el diseño es que la carga es baja y lo que limita son las cuotas de los niveles gratuitos.
 
 == Objetivos <objetivos>
 
@@ -53,7 +52,7 @@ Desplegar públicamente, antes de E3, un producto mínimo con todos los requisit
 
 === Objetivos específicos
 
-Los objetivos específicos son los cinco del SRS, actualizados con los cambios de E2. Cada uno tiene un criterio de verificación medible, que @cumplimiento evalúa uno por uno. La restricción de costo (US\$ 0 al mes en la facturación de Vercel, Supabase y Cloudflare) forma parte del objetivo general y se evalúa en @costo-operacion.
+Son los cinco del SRS, actualizados con los cambios de E2; @cumplimiento evalúa cada uno, y el costo, parte del objetivo general, se evalúa en @costo-operacion.
 
 #tabla([Objetivos específicos y su criterio de verificación])[
   #data-table(
@@ -89,9 +88,9 @@ Los objetivos específicos son los cinco del SRS, actualizados con los cambios d
   fuentes: [PRD §4 (alcance del MVP), §14.2 (línea de corte de E3) y §15, C-15 (purga y respaldo). Estado real en `main` al cierre.],
 )
 
-El producto mínimo comprometido en E1 eran los RF Must desplegados y validados en la semana 13, antes de E3: con la aprobación previa que agregó E2 (RF-15), 12 RF Must, más la purga cada 30 min y el respaldo horario de la base. Ese compromiso no se cumplió a tiempo. Cinco días antes de E3 no había código y el equipo adoptó una línea de corte: el flujo principal para E3 y el resto después. Los últimos RF Must llegaron a `main` el 09-12-2026 y ese mismo día se publicaron con el primer release (PR \#35). Un segundo release, también el 09-12-2026 (PR \#45), publicó los _Should_, la baja de cuenta, «Mis publicaciones» y el rediseño de la aplicación.
+El producto mínimo comprometido en E1 eran los RF Must desplegados y validados en la semana 13, antes de E3: con la aprobación previa que agregó E2 (RF-15), 12 RF Must, más la purga cada 30 min y el respaldo horario de la base. Ese compromiso no se cumplió a tiempo. Cinco días antes de E3 no había código y el equipo adoptó una línea de corte: el flujo principal para E3 y el resto después. Los últimos RF Must llegaron a `main` el 09-12-2026 y ese mismo día se publicaron con el primer release (PR \#35). Un segundo release, también el 09-12-2026 (PR \#45), publicó los _Should_, la baja de cuenta, «Mis publicaciones» y el rediseño de la aplicación. Un tercero, el 10-12-2026 (PR \#50), publicó la política de privacidad, el aviso de primera visita y una corrección del pin al elegir el local.
 
-Esta sección es la referencia única del estado del sistema al cierre (10-12-2026, 13:00 UTC); los demás capítulos remiten a ella. «Probado en el CI» significa que las pruebas automáticas pasan en la integración continua (CI) de GitHub Actions, que corre en cada pull request.
+Esta sección es la referencia única del estado del sistema al cierre (10-12-2026, 22:20 hora de Chile; 01:20 UTC del 11-12); los demás capítulos remiten a ella. Las fechas que cuentan pull requests y ejecuciones de GitHub usan el día en UTC, como los registros de GitHub. «Probado en el CI» significa que las pruebas automáticas pasan en la integración continua (CI) de GitHub Actions, que corre en cada pull request.
 
 #tabla([Alcance final frente al producto mínimo comprometido])[
   #data-table(
@@ -105,7 +104,7 @@ Esta sección es la referencia única del estado del sistema al cierre (10-12-20
       [Recorrido en un navegador; falta probarla en teléfonos],
     [RF-9 reportes, RF-11 límite por cuenta y RF-13 advertencias (008)],
       [En producción (09-12-2026)],
-      [Probados en el CI (20 publicaciones concurrentes: 3 aceptadas, 17 rechazadas) y recorridos en local con un navegador automatizado (10-12-2026): cumplen los 4 pasos. En producción, sin recorrer (D-4)],
+      [Probados en el CI y recorridos en local con un navegador automatizado (10-12-2026): cumplen los 4 pasos. En producción, sin recorrer (D-4)],
     [RF-10 purga cada 30 min y RNF-D-2 respaldo horario (009)],
       [Purga en producción (09-12-2026); respaldo (10-12-2026)],
       [Corren, pero *las ejecuciones programadas son irregulares* y el límite de 25 h no está garantizado (detalle abajo)],
@@ -126,8 +125,8 @@ Esta sección es la referencia única del estado del sistema al cierre (10-12-20
 
 Además, tres condiciones del piloto no se cumplen al cierre:
 
-- *Purga y respaldo.* La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. Desde que el workflow llegó a `main` (09-12-2026, PR \#28) hasta el cierre hubo 4 de las 64 ejecuciones programadas esperadas, con huecos de casi 14 h y de casi 13 h (historial de GitHub Actions del workflow «Purga y respaldo»), así que el límite de 25 h no está garantizado. El respaldo corre desde el 10-12-2026: la copia sube al bucket privado de R2 y la retención de 7 días funciona, pero depende de la misma programación (una copia programada hasta el cierre, además de dos manuales), así que su pérdida máxima de 60 min tampoco está garantizada. Falta comprobar una copia real y medir el tiempo de restauración (D-18 y D-2 en @tab-deuda).
-- *Política de privacidad y términos.* La política tiene texto en `main` desde el 10-12-2026 (PR \#25), pero no está en producción, donde la página sigue mostrando «Texto por redactar», y conserva nueve marcadores «Por confirmar», entre ellos el responsable, el correo de contacto y la edad mínima. Los términos no tienen texto. La Ley 21.719 rige desde el 01-12-2026. El equipo planea completar la política, redactar los términos y publicarlos con un release antes de E5 (D-3).
+- *Purga y respaldo.* La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. Desde que el workflow llegó a `main` (09-12-2026, PR \#28) hubo 4 de las 89 ejecuciones programadas esperadas, con huecos de casi 14 h y 13 h, y casi 17 h sin purga desde la última (08:35 UTC del 10-12) hasta el cierre (historial de GitHub Actions), así que el límite de 25 h no está garantizado. El respaldo corre desde el 10-12-2026 y su retención de 7 días funciona, pero depende de la misma programación (una copia programada y dos manuales), así que su pérdida máxima de 60 min tampoco está garantizada; falta comprobar una copia real y medir la restauración (D-18 y D-2 en @tab-deuda).
+- *Política de privacidad y términos.* La política llegó a `main` el 10-12-2026 (PR \#25) y a producción con el tercer release (PR \#50, el mismo día), pero muestra a quien la lee nueve marcadores «Por confirmar», entre ellos el responsable, el correo de contacto y la edad mínima (JavaScript publicado, revisado el 11-12-2026 a las 01:17 UTC). Los términos no tienen texto: su página sigue mostrando «Texto por redactar». La Ley 21.719 rige desde el 01-12-2026 (D-3).
 - *Validación con usuarios.* La validación de uso diseñada no se ejecutó; en su lugar, se aplicó un cuestionario breve de percepción a 10 personas (@validacion).
 
 El cambio de alcance (C-15 y C-17) se justifica en @evolucion.
@@ -140,9 +139,9 @@ El cambio de alcance (C-15 y C-17) se justifica en @evolucion.
   fuentes: [Enunciado §4.1. Las referencias de la tabla se actualizan solas; completar la columna de evidencia cuando la sección esté escrita.],
 )
 
-El informe sigue los capítulos del enunciado (§6, E4). @problema caracteriza el problema, sus partes interesadas, las soluciones existentes y los factores del entorno. @diseno presenta los requisitos finales y su evolución desde E1, las restricciones, las alternativas y la matriz de decisión, las iteraciones, los intercambios y la arquitectura. @construccion desarrolla las dos aplicaciones de ciencias de la ingeniería, el dimensionamiento y la implementación. @vyv reporta las pruebas, la medición de los RNF, la validación con usuarios y la trazabilidad. @economia trata el presupuesto, el costo de operación, los riesgos y la ética; @operacion, la operación y el traspaso; y @conclusiones evalúa los objetivos de la @tab-objetivos. Los anexos reúnen la correspondencia con ABET (Anexo A), las decisiones de arquitectura, los manuales y la bitácora. La @tab-artefactos indica dónde está cada uno de los siete artefactos de diseño que exige el enunciado (§4.1).
+El informe sigue los capítulos del enunciado (§6, E4), en el orden del índice de la primera página; la @tab-artefactos indica dónde está cada uno de los siete artefactos de diseño que exige el enunciado (§4.1).
 
-*Cómo leer las referencias.* El informe se lee sin abrir el repositorio: cada identificador que usa se define en el propio texto. Los requisitos RF y RNF están en @tab-rf y @tab-rnf, y las reglas de negocio (RB), en @tab-rb; los cambios respecto de E1 (C-1 a C-19), en @tab-evolucion; las alternativas (ALT), las iteraciones (I) y los intercambios (T), en @diseno; las dos aplicaciones de ciencias de la ingeniería, CI-1 (distancia e índice espacial) y CI-2 (criptografía y control de tasa), en @construccion, que no deben confundirse con el CI de integración continua; los riesgos (R), en @tab-riesgos; la deuda técnica (D), en @tab-deuda; las decisiones de arquitectura (ADR), en el Anexo B; las doce especificaciones con que se construyó el sistema (001 a 012), en @implementacion; y los casos de prueba del SRS (TC), con lo que verifica cada uno, en @tab-trazabilidad y @tab-trazabilidad-rnf. La _constitución_ del proyecto, que el texto cita como regla no negociable, son seis principios: costo US\$ 0, minimización de datos personales, fotos limpias desde el cliente, caducidad y purga en 25 h o menos, el PRD manda y no se inventan datos, y alcance acotado por el calendario. Las mediciones tienen dos orígenes, que cada tabla distingue: la prueba de concepto (PoC) de octubre de 2026, hecha con prototipos en teléfonos reales, y las mediciones del sistema final del 09-12-2026. Los documentos del repositorio que respaldan los datos (el documento de requisitos del producto o PRD, que reúne el SRS de E1 con los cambios posteriores; los ADR; las especificaciones y sus registros de validación; los resultados de la PoC y el registro de mediciones) se listan una sola vez, con su ubicación, en @tab-traspaso.
+*Cómo leer las referencias.* Cada identificador se define en el propio texto: RF, RNF y reglas de negocio (RB) en @tab-rf, @tab-rnf y @tab-rb; cambios respecto de E1 (C-n) en @tab-evolucion; alternativas (ALT), iteraciones (I) e intercambios (T) en @diseno; riesgos (R) en @tab-riesgos; deuda técnica (D) en @tab-deuda; decisiones de arquitectura (ADR) en el Anexo B; especificaciones 001 a 012 en @implementacion, y casos de prueba del SRS (TC) en @tab-trazabilidad y @tab-trazabilidad-rnf. CI-1 (distancia e índice espacial) y CI-2 (criptografía y control de tasa) son las aplicaciones de ciencias de @construccion, distintas del CI de integración continua. La _constitución_ del proyecto son seis principios no negociables: costo US\$ 0, minimización de datos, fotos limpias desde el cliente, purga en 25 h o menos, el PRD manda y no se inventan datos, y alcance acotado por el calendario. Las mediciones vienen de la prueba de concepto (PoC) de octubre de 2026 o del sistema final (09-12-2026), y cada tabla distingue el origen. El PRD (documento de requisitos del producto) reúne el SRS de E1 con los cambios posteriores; los documentos del repositorio que respaldan los datos se listan en @tab-traspaso.
 
 #tabla([Localización de los siete artefactos de diseño exigidos (enunciado §4.1)])[
   #data-table(

@@ -18,19 +18,17 @@ La causa es una asimetría de información: el comercio presencial gestiona los 
 
 === Componentes del problema
 
-La corrección de E1 observó que dos de los tres componentes del SRS describían la ausencia de la solución («no existe un repositorio georreferenciado», «falta un mecanismo de caducidad») y no el problema. Se reformulan como hechos del entorno, independientes de cualquier solución:
+La corrección de E1 observó que dos componentes del SRS describían la ausencia de la solución; se reformulan como hechos del entorno:
 
-+ *La información no llega a quien está cerca.* La rebaja existe en un lugar y durante unas horas, pero solo la conoce quien pasa frente a la góndola. Una persona a pocas cuadras, que la aprovecharía, no tiene cómo saberlo a tiempo (reformula el componente 1 del SRS).
-+ *Los canales que existen llegan tarde o con ruido.* Los catálogos de los comercios llegan con días de latencia y no reflejan el stock del local; los grupos de mensajería mezclan las rebajas con publicidad y spam (componente 2 del SRS).
-+ *La información que circula queda obsoleta sin que nadie lo note.* Un mensaje sobre una rebaja sigue visible días después de que la rebaja terminó, y quien lo sigue hace un traslado inútil (reformula el componente 3 del SRS).
++ *La información no llega a quien está cerca.* Solo conoce la rebaja quien pasa frente a la góndola; una persona a pocas cuadras no tiene cómo saberlo a tiempo.
++ *Los canales que existen llegan tarde o con ruido.* Los catálogos llegan con días de latencia y no reflejan el stock del local; los grupos de mensajería mezclan las rebajas con publicidad y spam.
++ *La información que circula queda obsoleta sin que nadie lo note.* Un mensaje sigue visible días después de que la rebaja terminó, y quien lo sigue hace un traslado inútil.
 
-El equipo validó esta redacción el 10-12-2026, con lo que se cierra el punto que el PRD §16.1 dejaba «por confirmar con el equipo».
+El equipo validó esta redacción el 10-12-2026 (PRD §16.1).
 
 === A quién afecta y consecuencias de no abordarlo
 
-Afecta a familias y estudiantes que destinan una fracción alta de su ingreso a alimentación e higiene: pagan el precio de lista o caminan a buscar rebajas que ya no están. La población del piloto se redefinió en E2 como jóvenes de 17 a 30 años del Gran Concepción (C-13). Las partes interesadas se detallan en @partes-interesadas.
-
-Si el problema no se aborda, se mantienen tres efectos: pérdida de poder adquisitivo en hogares de ingresos medios y bajos; desperdicio de perecibles que el local no alcanza a vender antes de su vencimiento; y tiempo y traslados perdidos en busca de rebajas que no se pueden verificar.
+Afecta a familias y estudiantes que destinan una fracción alta de su ingreso a alimentación e higiene; en el piloto, jóvenes de 17 a 30 años del Gran Concepción (C-13; @partes-interesadas). Si no se aborda, se mantienen la pérdida de poder adquisitivo de hogares de ingresos medios y bajos, el desperdicio de perecibles que el local no alcanza a vender y los traslados en busca de rebajas que no se pueden verificar.
 
 === Evidencia
 
@@ -69,9 +67,9 @@ Esta evidencia es indirecta, como observó la corrección de E1: muestra cuánto
 
 La magnitud que tiene fuente es la del contexto: la alimentación es la quinta parte del gasto de un hogar de capital regional (EV-1) y el acceso a internet móvil es masivo (EV-5), lo que hace viable una herramienta en el teléfono. La magnitud del problema en sí descansa en supuestos sin contrastar:
 
-- Que las rebajas de góndola no publicadas sean frecuentes en Concepción (EV-3, EV-4). La única cifra sobre dispersión de precios es de la Región Metropolitana (EV-2).
-- Un ahorro de unos \$9.200 mensuales por hogar: \$307.947 de gasto en alimentos (EV-1) × 10 % comprado con rebaja × 30 % de descuento. Ambos porcentajes son supuestos del equipo; es un orden de magnitud, no un resultado.
-- El tamaño del piloto: unas 25.000 personas, 2 % de adopción, 100 usuarios al día y 50 publicaciones diarias. La cadena completa, con cada supuesto marcado, está en @tab-dimensionamiento. La corrección de E1 pidió respaldar estos valores; la validación de uso que los habría contrastado no se ejecutó, así que siguen como supuestos. Las 25.000 personas son la población alcanzable del piloto, no el total de jóvenes del Gran Concepción.
+- Que las rebajas de góndola no publicadas sean frecuentes en Concepción (EV-3, EV-4).
+- Un ahorro de unos \$9.200 mensuales por hogar, calculado con dos porcentajes supuestos por el equipo; es un orden de magnitud, no un resultado (@costo-beneficio).
+- El tamaño del piloto: unas 25.000 personas alcanzables (no el total de jóvenes del Gran Concepción), 2 % de adopción, 100 usuarios al día y 50 publicaciones diarias (@tab-dimensionamiento). Salvo la población, siguen como supuestos: la validación que los habría contrastado no se ejecutó.
 
 Aun con valores holgados, el volumen es bajo: lo que limita al sistema son las cuotas de los niveles gratuitos, no la capacidad de cómputo.
 
@@ -83,7 +81,7 @@ Aun con valores holgados, el volumen es bajo: lo que limita al sistema son las c
   fuentes: [PRD §2.2 (perfiles); SRS §2.4; PRD §15, C-5 y C-11 (explorador sin cuenta, moderador con rol).],
 )
 
-La @tab-partes es el mapa de las partes interesadas. Los cuatro perfiles de usuario directo vienen del SRS, con los cambios de E2: el explorador ya no necesita cuenta (ADR-003, C-5) y el moderador pasó de confirmar y reportar a aprobar las ofertas antes de que se publiquen (C-8 y C-11). Desde entonces las dos funciones están separadas: cualquier usuario con cuenta podrá confirmar y reportar, y solo el rol `moderador` aprueba. Las demás partes no usan el sistema, pero el diseño las afecta o depende de ellas.
+La @tab-partes es el mapa de las partes interesadas. Los cuatro perfiles directos vienen del SRS, con los cambios de E2: el explorador ya no necesita cuenta (ADR-003, C-5) y solo el rol `moderador` aprueba, mientras cualquier cuenta confirma y reporta (C-8 y C-11).
 
 #tabla([Mapa de las partes interesadas])[
   #data-table(
@@ -100,7 +98,7 @@ La @tab-partes es el mapa de las partes interesadas. Los cuatro perfiles de usua
   )
 ] <tab-partes>
 
-Usuarios para validar: el SRS previó un panel de 5 transeúntes y estudiantes del centro de Concepción que compran presencialmente cada semana, por muestreo de conveniencia. Ese panel no se convocó: la validación de uso diseñada no se ejecutó, y solo se aplicó un cuestionario breve a 10 personas reclutadas por redes sociales (@validacion).
+El panel de 5 usuarios para validar que previó el SRS no se convocó; solo se aplicó un cuestionario breve a 10 personas reclutadas por redes sociales (@validacion).
 
 == Estado del arte y soluciones existentes <estado-arte>
 
@@ -124,7 +122,7 @@ Las soluciones existentes cubren partes del problema, pero ninguna reúne las tr
   )
 ] <tab-estado-arte>
 
-La revisión muestra un vacío entre los dos tipos de canal: los canales formales (catálogos y aplicaciones) tienen estructura pero no ven la góndola, y los informales (grupos de mensajería) ven la góndola pero no tienen estructura, ubicación ni vencimiento. RadarOfertas toma del canal informal el aporte de la comunidad y le agrega lo que falta: el pin del local, la moderación previa y la vigencia de 24 h. ALT-3 fue la forma de aprovechar una herramienta existente en vez de construir; las razones de su descarte se desarrollan en @alternativas y @matriz.
+Los canales formales tienen estructura pero no ven la góndola, y los informales ven la góndola pero no tienen estructura, ubicación ni vencimiento. RadarOfertas toma del canal informal el aporte de la comunidad y le agrega el pin del local, la moderación previa y la vigencia de 24 h. ALT-3 era la opción de integrar herramientas existentes; su descarte está en @matriz.
 
 == Factores del entorno y su efecto en el diseño <factores>
 
