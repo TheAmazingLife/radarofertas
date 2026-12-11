@@ -48,7 +48,7 @@ E3 informó el hosting en US\$ 0. La comprobación en los paneles de facturació
 #guia(
   criterio: [C8 · 8 %: «costo de operación proyectado».],
   exige: [Costo de operación proyectado (enunciado §6, E4), con los límites del nivel gratuito y el umbral en que habría que pagar.],
-  fuentes: [PRD §10.1 (letra chica de los niveles gratuitos) y la nota al pie de §15 (escenario de pago: Supabase Pro, US\$ 25/mes); ADR-001, ADR-004 (condición de egress); `docs/poc/datos/egress.csv`; E3, lámina «Costos».],
+  fuentes: [PRD §10.1 (letra chica de los niveles gratuitos) y la nota al pie de §15 (escenario de pago: Supabase Pro, US\$ 25/mes); ADR-001, ADR-004 (condición de egress); `docs/poc/datos/egress.csv`; panel de uso de Supabase (10-12-2026, `docs/e4/mediciones/egress-supabase/`); E3, lámina «Costos».],
 )
 
 El costo de operación proyectado para el piloto es *US\$ 0 al mes*, mientras el uso se mantenga bajo las cuotas de los niveles gratuitos (restricción de costo, ADR-002). La carga del piloto es baja: unas 1.500 consultas geográficas al día y 50 publicaciones diarias, según la cadena de dimensionamiento (@dimensionamiento), cuyas cifras son hipótesis salvo el egress.
@@ -57,7 +57,7 @@ El costo de operación proyectado para el piloto es *US\$ 0 al mes*, mientras el
   #data-table(
     columns: (18%, 27%, 27%, 28%),
     header: ([Servicio], [Límite del nivel gratuito], [Uso estimado o medido], [Umbral y respuesta]),
-    [Supabase Free], [5 GB de egress al mes], [0,64 GB/mes (13 %), proyección de la PoC], [Disparador de R-13: más de 3 GB al día 20. Umbral decisivo de ADR-004: 2,5 GB/mes],
+    [Supabase Free], [5 GB de egress al mes], [0,64 GB/mes (13 %), proyección de la PoC. Observado: 0,005 GB en el ciclo, al 10-12-2026, con uso de prueba], [Disparador de R-13: más de 3 GB al día 20. Umbral decisivo de ADR-004: 2,5 GB/mes],
     [Supabase Free], [500 MB de base de datos], [Menos de 1 MB en el pico (150 ofertas)], [RNF-R-3 fija 100 MB. Sin purga, la base crece (ver abajo)],
     [Supabase Free], [50.000 MAU], [500 MAU (hipótesis)], [Margen amplio],
     [Supabase Free], [Pausa tras 7 días de baja actividad; sin respaldos], [—], [La purga toca la base cada 30 min y el respaldo propio la copia cada hora, si GitHub los ejecuta a tiempo (R-13, R-14; @tab-alcance)],
@@ -109,7 +109,7 @@ El registro parte del de E2, que actualizó el del SRS. Exposición = probabilid
     columns: (6%, 19%, 10%, 10%, 33%, 22%),
     header: ([ID], [Riesgo], [Categoría], [P · I (exp.)], [Mitigación y condición de activación], [Estado final]),
     [R-15], [Demora en la aprobación de ofertas], [Operación], [A · A (9)], [Turnos de aprobación antes de la semana 13; cola por antigüedad. Se activa con una mediana de espera mayor que 15 min en una semana], [Abierto: cola construida; turnos a cargo de C. Figueroa desde el 10-12-2026, sin calendario],
-    [R-3], [Validación sin voluntarios o con el mapa vacío], [Usuarios], [M · A (6)], [Muestreo en el campus; sembrar ofertas reales de 15 locales. Se activa con menos de 3 voluntarios en la semana 12 o menos de 10 ofertas a 1 km], [*Materializado* (@validacion)],
+    [R-3], [Validación sin voluntarios o con el mapa vacío], [Usuarios], [M · A (6)], [Muestreo en el campus; sembrar ofertas reales de 15 locales. Se activa con menos de 3 voluntarios en la semana 12 o menos de 10 ofertas a 1 km], [*Materializado*: sin validación antes de E3; al cierre, solo un cuestionario breve con 10 personas (@validacion)],
     [R-2], [Ofertas falsas o spam], [Datos], [M · M (4)], [3 reportes ocultan; «agotada» no advierte (RB-7); el moderador filtra. Se activa con más de 10 % de ofertas semanales rechazadas como spam o falsas], [Abierto; sus mitigaciones están en producción desde el 09-12-2026],
     [R-11], [Incumplimiento de la Ley 21.719], [Legal], [M · M (4)], [Argon2id, DPA de Supabase, política de privacidad. Se activa con una vulnerabilidad en la autenticación], [Abierto y agravado: política y términos sin publicar (D-3)],
     [R-13], [Supabase restringe o pausa el proyecto], [Técnico y costo], [B · A (3)], [Egress al 13 % sin caché de borde (ADR-006); el job horario mantiene actividad. Se activa con más de 3 GB de egress al día 20], [Abierto, sin activación; depende de que la purga corra (D-18)],

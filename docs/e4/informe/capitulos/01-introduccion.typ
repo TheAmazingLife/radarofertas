@@ -105,13 +105,13 @@ Esta sección es la referencia única del estado del sistema al cierre (10-12-20
       [Recorrido en un navegador; falta probarla en teléfonos],
     [RF-9 reportes, RF-11 límite por cuenta y RF-13 advertencias (008)],
       [En producción (09-12-2026)],
-      [Probados en el CI (20 publicaciones concurrentes: 3 aceptadas, 17 rechazadas). Recorrido en un navegador: #pend(body: [Por confirmar (equipo)])],
+      [Probados en el CI (20 publicaciones concurrentes: 3 aceptadas, 17 rechazadas) y recorridos en local con un navegador automatizado (10-12-2026): cumplen los 4 pasos. En producción, sin recorrer (D-4)],
     [RF-10 purga cada 30 min y RNF-D-2 respaldo horario (009)],
       [Purga en producción (09-12-2026); respaldo (10-12-2026)],
       [Corren, pero *las ejecuciones programadas son irregulares* y el límite de 25 h no está garantizado (detalle abajo)],
     [RF-8 «Sigue disponible», RF-6 filtros, RF-12 búsqueda (Should), baja de cuenta (011), «Mis publicaciones» (012) y rediseño de la PWA (ADR-010)],
       [En producción (09-12-2026, PR \#45)],
-      [Probados en el CI; en producción, solo una prueba de humo sin sesión. Falta el recorrido con sesión en un navegador y en teléfonos. Recorrido de RF-8 en un navegador: #pend(body: [Por confirmar (equipo)])],
+      [Probados en el CI; en producción, solo una prueba de humo sin sesión. RF-8 se recorrió en local con un navegador automatizado (10-12-2026): cumplen los 5 pasos. Falta el recorrido con sesión en producción y en teléfonos],
     [Infraestructura: CI, entornos y despliegue (006)],
       [En operación],
       [El CI corre en cada pull request; falta hacerlo obligatorio (protección de `main`)],
@@ -128,7 +128,7 @@ Además, tres condiciones del piloto no se cumplen al cierre:
 
 - *Purga y respaldo.* La primera purga, a mano, borró 7 ofertas vencidas y sus fotos. Desde que el workflow llegó a `main` (09-12-2026, PR \#28) hasta el cierre hubo 4 de las 64 ejecuciones programadas esperadas, con huecos de casi 14 h y de casi 13 h (historial de GitHub Actions del workflow «Purga y respaldo»), así que el límite de 25 h no está garantizado. El respaldo corre desde el 10-12-2026: la copia sube al bucket privado de R2 y la retención de 7 días funciona, pero depende de la misma programación (una copia programada hasta el cierre, además de dos manuales), así que su pérdida máxima de 60 min tampoco está garantizada. Falta comprobar una copia real y medir el tiempo de restauración (D-18 y D-2 en @tab-deuda).
 - *Política de privacidad y términos.* La política tiene texto en `main` desde el 10-12-2026 (PR \#25), pero no está en producción, donde la página sigue mostrando «Texto por redactar», y conserva nueve marcadores «Por confirmar», entre ellos el responsable, el correo de contacto y la edad mínima. Los términos no tienen texto. La Ley 21.719 rige desde el 01-12-2026. El equipo planea completar la política, redactar los términos y publicarlos con un release antes de E5 (D-3).
-- *Validación con usuarios.* No se ejecutó (@validacion).
+- *Validación con usuarios.* La validación de uso diseñada no se ejecutó; en su lugar, se aplicó un cuestionario breve de percepción a 10 personas (@validacion).
 
 El cambio de alcance (C-15 y C-17) se justifica en @evolucion.
 

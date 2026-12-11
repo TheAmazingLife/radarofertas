@@ -118,10 +118,10 @@ Las dos tablas reconstruyen cómo cambiaron los registros entre el SRS v1.0.0 de
     columns: (14%, 29%, 31%, 26%),
     header: ([Restricción], [E1], [E2 y E3], [Al cierre (E4)]),
     [Costo], [«Exactamente US\$ 0» mensuales; excluía alternativas], [Costo minimizado con objetivo US\$ 0 y puntuado en la matriz al 25 % (ADR-002; C-4). Se cambia Neon por Supabase sin salir del nivel gratuito (ADR-001; C-1)], [Facturación en US\$ 0, sin tarjeta asociada, verificada el 10-12-2026 (@tab-presupuesto-item)],
-    [Calendario], [Todos los RF Must desplegados y validados antes de E3 (semana 14); 10 h/semana por integrante], [E2 agrega RF-15 sin asignarlo a un sprint. Al 12-11-2026 no hay código; se adopta la línea de corte de E3], [12 de 12 RF Must en producción el 09-12-2026, un día antes de la entrega; validación no ejecutada (C-17)],
+    [Calendario], [Todos los RF Must desplegados y validados antes de E3 (semana 14); 10 h/semana por integrante], [E2 agrega RF-15 sin asignarlo a un sprint. Al 12-11-2026 no hay código; se adopta la línea de corte de E3], [12 de 12 RF Must en producción el 09-12-2026, un día antes de la entrega; validación diseñada no ejecutada, solo un cuestionario breve con 10 personas (C-17)],
     [Legal], [Leyes 19.628 y 21.719; solo correo y credencial cifrada; bcrypt o Argon2], [La aprobación previa responde a los datos de terceros en las fotos (T-3; C-8). Se elige Argon2id], [Solo correo y hash Argon2id; política y términos sin publicar (@tab-alcance)],
     [Interoperabilidad], [Ruta delegada a apps de navegación por URI (`geo:`, Google Maps, Waze)], [Sin cambio], [«Ir al local» construido (RF-7) y recorrido en un navegador; sin probar en Android ni iPhone],
-    [Usabilidad], [Publicar con una mano en menos de 30 s; controles ≥ 48 × 48 px], [Sin cambio; tarea 1 de la validación de uso], [Sin medir: la validación de uso no se ejecutó],
+    [Usabilidad], [Publicar con una mano en menos de 30 s; controles ≥ 48 × 48 px], [Sin cambio; tarea 1 de la validación de uso], [Tiempo sin medir: la validación de uso no se ejecutó. En el cuestionario breve, 9 de 10 la encontraron fácil de usar (@validacion)],
     [Sustentabilidad], [100 % de lo vencido invisible a las 24 h y borrado en ≤ 25 h; fotos en WebP], [Foto ≤ 500 KB, WebP o JPEG (ADR-005; C-7). El respaldo solo guarda lo que persiste, para no burlar la purga (ADR-007; C-2). La purga queda fuera de E3 (C-15)], [Purga en producción; las 25 h no están garantizadas (@tab-alcance)],
     [Constructibilidad], [Tecnología crítica dominada o aprendible en ≤ 2 semanas; inventario por completar antes de E2], [Inventario sin completar], [Inventario sin completar. Se agregó Tailwind CSS (ADR-008); ver @tab-aprendizaje],
   )
@@ -162,20 +162,45 @@ En el registro de riesgos, la exposición es probabilidad × impacto con Baja 1,
   fuentes: [SRS, Anexos A y B (instrumentos del levantamiento); E3, lámina «Validación»; respuestas y registros de observación.],
 )
 
-*Ninguna instancia de validación con usuarios se ejecutó*. Este anexo deja los instrumentos tal como se diseñaron y declara, para cada uno, que no hay datos. No se presentan resultados porque no existen.
+*Ninguna de las instancias de validación diseñadas se ejecutó*. Este anexo deja los instrumentos tal como se diseñaron y declara, para cada uno, que no hay datos. Agrega el cuestionario breve que se aplicó en su lugar, con sus respuestas anonimizadas.
 
 #tabla([Instrumentos de levantamiento y validación, y su estado])[
   #data-table(
     columns: (22%, 48%, 30%),
     header: ([Instancia], [Instrumento (fuente)], [Estado y datos]),
-    [Levantamiento: observación], [Pauta de observación no participante en 15 locales del centro de Concepción (5 farmacias, 5 supermercados _express_, 5 minimarkets), con cuatro variables], [Resultados no incorporados a los documentos. #pend(body: [Por confirmar (equipo): si se aplicó])],
-    [Levantamiento: encuesta], [Siete preguntas cerradas, n esperado 40 o más, a estudiantes y transeúntes del Barrio Universitario y Plaza Perú], [Resultados no incorporados. #pend(body: [Por confirmar (equipo): si se aplicó])],
+    [Levantamiento: observación], [Pauta de observación no participante en 15 locales del centro de Concepción (5 farmacias, 5 supermercados _express_, 5 minimarkets), con cuatro variables], [No se aplicó. Sin datos],
+    [Levantamiento: encuesta], [Siete preguntas cerradas, n esperado 40 o más, a estudiantes y transeúntes del Barrio Universitario y Plaza Perú], [No se aplicó. Sin datos],
     [Validación del concepto (semana 10)], [Guion de 20 min con 5 personas sin vínculo con el equipo: preguntas abiertas, recorrido del prototipo y ordenamiento de 8 tarjetas], [Sin registro (ADR-003, efecto verificado)],
     [Validación de uso (semana 13)], [Dos tareas cronometradas con 3 a 5 personas; tareas, métricas y criterios de éxito en @validacion], [No ejecutada. Sin datos],
     [Cuestionario SUS], [Diez afirmaciones con escala de 1 a 5, en traducción del equipo del cuestionario de Brooke @brooke-sus; puntaje de 0 a 100], [No aplicado. Sin datos],
-    [Consentimiento informado], [Texto del SRS: sesión de unos 20 min, sin registrar el nombre en los resultados ni grabar rostro o voz, participación voluntaria y retiro con eliminación de las respuestas], [Sin firmas: no hubo participantes],
+    [Cuestionario breve de percepción (09 y 10-12-2026)], [Cinco afirmaciones propias con escala de 1 a 5 y un comentario opcional, en un formulario en línea; lo aplicó C. Figueroa a quienes usaron la aplicación publicada], [Aplicado: 10 respuestas (@tab-respuestas-cuestionario)],
+    [Consentimiento informado], [Texto del SRS: sesión de unos 20 min, sin registrar el nombre en los resultados ni grabar rostro o voz, participación voluntaria y retiro con eliminación de las respuestas], [Protocolo diseñado: sin firmas, no hubo participantes. Cuestionario breve: las 10 personas dieron su consentimiento por chat privado antes de recibir el enlace],
   )
 ] <tab-instrumentos-validacion>
+
+*Respuestas del cuestionario breve.* Los participantes se identifican como P1 a P10, en orden de respuesta; el formulario original, que registra el correo de cada persona, no se incluye. Afirmaciones: (1) me resultó fácil navegar por la aplicación y comprender su funcionamiento; (2) encontré dificultades para localizar las ofertas de mi interés; (3) la información de las ofertas se presenta de forma clara y comprensible; (4) considero que necesitaría ayuda para utilizar correctamente la aplicación; (5) me sentiría cómodo utilizando RadarOfertas con frecuencia para encontrar ofertas. Escala: 1, muy en desacuerdo; 5, muy de acuerdo. Fuente: `docs/e4/mediciones/usabilidad/`.
+
+#tabla([Respuestas anonimizadas del cuestionario breve])[
+  #data-table(
+    columns: (16%, 18%, 13%, 13%, 13%, 13%, 14%),
+    header: ([Participante], [Fecha], [(1)], [(2)], [(3)], [(4)], [(5)]),
+    [P1], [09-12-2026], [5], [3], [5], [1], [5],
+    [P2], [09-12-2026], [5], [1], [5], [1], [5],
+    [P3], [10-12-2026], [3], [4], [2], [1], [3],
+    [P4], [10-12-2026], [5], [5], [5], [1], [5],
+    [P5], [10-12-2026], [5], [2], [4], [1], [5],
+    [P6], [10-12-2026], [5], [2], [5], [1], [5],
+    [P7], [10-12-2026], [5], [4], [4], [1], [4],
+    [P8], [10-12-2026], [5], [2], [5], [1], [4],
+    [P9], [10-12-2026], [5], [1], [5], [1], [5],
+    [P10], [10-12-2026], [5], [1], [5], [1], [5],
+  )
+] <tab-respuestas-cuestionario>
+
+Comentarios, textuales salvo las viñetas de P3, unidas por punto y coma:
+
+- P3: «La iniciativa es buena, y la interfaz es agradable. Pero quedan pulir detalles: la búsqueda es muy lenta, +5segs para que cargue la lista; considerar en algún momento otro mapa; al crear un aviso se puede considerar la opcion de escribir la ubicación; al cancelar un aviso y al entrar de nuevo aparece el borrador de lo anterior, se espera que al cancelar se empiece desde 0, para no borrar todo a mano.»
+- P10: «Muy buena iniciativa chicos, mi única recomendación u opinión es que los precios deberían salir en la publicación al tocarla.»
 
 
 // ---------------------------------------------------------------------
@@ -269,7 +294,7 @@ Las pruebas se corren con `python -m flake8` y `python -m pytest --cov=app` en `
   fuentes: [PRD §2.2 (perfiles), §5 (RF); `docs/mockups/` solo como referencia: las capturas deben ser del sistema real.],
 )
 
-El manual describe el sistema construido en `main`, por perfil. Los nombres de botones y pantallas son los de la PWA. Todo lo descrito está en producción: «Sigue disponible», la baja de cuenta y «Mis publicaciones» llegaron con el segundo release (PR \#45, 09-12-2026), pero no se han recorrido con una sesión abierta (@tab-alcance).
+El manual describe el sistema construido en `main`, por perfil. Los nombres de botones y pantallas son los de la PWA. Todo lo descrito está en producción: «Sigue disponible», la baja de cuenta y «Mis publicaciones» llegaron con el segundo release (PR \#45, 09-12-2026). «Sigue disponible» se recorrió con sesión en local; la baja de cuenta y «Mis publicaciones», todavía no (@tab-alcance).
 
 *F.1 Explorar sin cuenta.* Al abrir la PWA se ve el mapa con las ofertas aprobadas y vigentes cerca de la posición del teléfono, agrupadas cuando están juntas (RF-4). Si el navegador pide permiso de ubicación y se niega, el mapa se puede recorrer a mano. La pestaña «Lista» muestra las mismas ofertas ordenadas de la más cercana a la más lejana, con su distancia (RF-5). El radio de búsqueda es de 5 km. Al tocar un pin o una fila de la lista se abre la ficha de la oferta, con su foto, su descripción, cuándo se publicó y cuánto le queda; «Ir al local» abre la aplicación de navegación del teléfono con el destino (RF-7). La posición de quien consulta no se guarda. Las ofertas nuevas aparecen al volver a la aplicación o con «Recargar» (ADR-006).
 
@@ -344,7 +369,7 @@ La bitácora de E1 tiene tres reuniones con quién las condujo. Después de E1 l
     [12-11-2026], [Decisiones sobre quién modera, desde cuándo corre la vigencia de 24 h, región de Supabase, dirección pública de las fotos, duración de la sesión, área de servicio, retorno a quien publica, refresco del mapa y dónde se calcula Haversine], [D. Soto], [—], [Hecho],
     [12-11-2026], [Datos de prueba en `db/seeds/`], [A. Ibacache], [Lo antes posible], [Hecho el 09-12-2026 solo para la base local (PR \#31); sin usar en mediciones ni con usuarios],
     [12-11-2026], [Plan de pruebas y medición de los RNF críticos], [A. Ibacache], [E3], [Medidos el 09-12-2026, después de E3: cobertura, CI-1, carga con k6, memoria y Semgrep en local; TLS y HSTS en producción (registro de mediciones del 09-12-2026). Sin medir: disponibilidad, despliegue, RTO real y máquina limpia],
-    [12-11-2026], [Validación con usuarios: protocolo y SUS], [A. Ibacache, con D. Soto], [Antes de E3 o con fecha], [No ejecutada],
+    [12-11-2026], [Validación con usuarios: protocolo y SUS], [A. Ibacache, con D. Soto], [Antes de E3 o con fecha], [No ejecutada como se diseñó; cuestionario breve con 10 personas el 09 y 10-12-2026 (C. Figueroa)],
     [12-11-2026], [Turnos de moderación, mitigación de R-15], [D. Soto], [E3], [Pendiente. Desde el 10-12-2026 a cargo de C. Figueroa, sin calendario],
     [12-11-2026], [Texto de los términos y de la política de privacidad], [Por asignar], [01-12-2026], [Con atraso: la política en `main` el 10-12-2026 (PR \#25), con marcadores por completar y sin publicar; los términos, pendientes],
     [15-11-2026], [ADR-006 y ADR-007; límite de consultas por IP, ubicación de los documentos de E2 y alcance del respaldo], [A. Bustos], [—], [Hecho],
@@ -384,6 +409,7 @@ El uso de IA generativa está permitido y es de declaración obligatoria (enunci
     [Claude (Anthropic), mediante Claude Code], [Estructura base del informe (02-12-2026)], [Ordenar los capítulos según el enunciado §6 y la rúbrica R4; redactar las guías de cada sección (criterio, exigencia y documentos fuente); armar las tablas vacías, la tabla de correspondencia ABET (con citas textuales obtenidas de abet.org) y el índice de ADR (fechas y estados copiados de `docs/adr/`); pasar REF-1 a REF-11 del SRS a `refs.yml`. No generó datos ni resultados. La estructura la aprobó J. San Martín, que revisó e integró el pull request \#20 (commit `25835fd`)],
     [Claude (Anthropic), mediante Claude Code], [Redacción del informe E4 (09-12-2026), incluidos el capítulo de conclusiones y los anexos], [Redactar cada sección a partir de los documentos del repositorio (PRD, ADR, especificaciones, E2 y E3), citando la fuente de cada dato y marcando como «Por confirmar» lo que no tiene evidencia. No generó mediciones, resultados de validación ni reflexiones del equipo. A. Bustos revisa el texto completo antes de la entrega],
     [Claude (Anthropic), mediante Claude Code con búsqueda y lectura web], [Cierre del informe E4 (10-12-2026)], [Investigar fuentes públicas y cruzarlas entre sí (población alcanzable del piloto con la matrícula del SIES; valor hora con mifuturo.cl y la Ley 21.561), y llevar al informe las respuestas del equipo. Las cifras de mifuturo.cl las consultó A. Bustos directamente en el sitio],
+    [Claude Code, como agente a pedido de A. Bustos], [Recorridos de la 008 y la 010 en local; lectura del egress de Supabase y análisis del cuestionario breve (10-12-2026)], [Escribir y ejecutar el script del recorrido (Playwright contra una base local con datos sintéticos) y registrar el resultado de cada paso; contrastar las cifras de egress con las capturas del panel; anonimizar las respuestas del cuestionario y calcular medianas e intervalos de Wilson. Las capturas del egress y las respuestas las aportó el equipo],
     [Gemini 4 Neon (Google), mediante Antigravity CLI], [Informe E4 (09-12-2026)], [Revisión adversarial del texto, usada por A. Bustos solo como revisor: busca objeciones que luego se contrastan con el repositorio (commit `67e2cce`)],
   )
 ] <tab-ia>

@@ -51,11 +51,11 @@ La @tab-evidencia reúne la evidencia del SRS con su estado actual. Tres datos p
     [EV-3],
       [Más del 80 % de los encuestados habría comprado con un descuento de góndola no publicado en la web del local],
       [Encuesta del equipo, n esperado ≥ 40, planificada para octubre de 2026],
-      [*Hipótesis.* Sin resultados documentados],
+      [*Hipótesis.* No se aplicó],
     [EV-4],
       [Al menos el 50 % de 15 locales del centro tendría rebajas de góndola no publicadas, con vigencia menor de 24 h],
       [Observación directa del equipo, planificada para octubre de 2026],
-      [*Hipótesis.* Sin resultados documentados],
+      [*Hipótesis.* No se aplicó],
     [EV-5],
       [27,5 millones de accesos a internet (135 por cada 100 habitantes) y 9.698.786 conexiones 5G a diciembre de 2025],
       [SUBTEL, Informe del Sector Telecomunicaciones @subtel-2025],
@@ -63,7 +63,7 @@ La @tab-evidencia reúne la evidencia del SRS con su estado actual. Tres datos p
   )
 ] <tab-evidencia>
 
-Esta evidencia es indirecta, como observó la corrección de E1: muestra cuánto pesa la alimentación en el presupuesto (EV-1) y que el canal digital no refleja la góndola (EV-2), pero no cuántas rebajas quedan sin publicar. Los instrumentos que lo medirían (EV-3, EV-4) y la validación del concepto con 5 personas no tienen resultados documentados. #pend(body: [Por confirmar (equipo): si se aplicaron])
+Esta evidencia es indirecta, como observó la corrección de E1: muestra cuánto pesa la alimentación en el presupuesto (EV-1) y que el canal digital no refleja la góndola (EV-2), pero no cuántas rebajas quedan sin publicar. Los instrumentos que lo medirían, la encuesta (EV-3) y la observación de locales (EV-4), no se aplicaron, y la validación del concepto con 5 personas no se ejecutó (@validacion).
 
 === Magnitud
 
@@ -100,7 +100,7 @@ La @tab-partes es el mapa de las partes interesadas. Los cuatro perfiles de usua
   )
 ] <tab-partes>
 
-Usuarios para validar: el SRS previó un panel de 5 transeúntes y estudiantes del centro de Concepción que compran presencialmente cada semana, por muestreo de conveniencia. Ese panel no se convocó: la validación con usuarios no se ejecutó (@validacion).
+Usuarios para validar: el SRS previó un panel de 5 transeúntes y estudiantes del centro de Concepción que compran presencialmente cada semana, por muestreo de conveniencia. Ese panel no se convocó: la validación de uso diseñada no se ejecutó, y solo se aplicó un cuestionario breve a 10 personas reclutadas por redes sociales (@validacion).
 
 == Estado del arte y soluciones existentes <estado-arte>
 

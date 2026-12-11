@@ -1,0 +1,119 @@
+[
+ {
+  "escenario": "010",
+  "paso": "1a",
+  "esperado": "Sin sesión: «¿Sigue disponible?», «Nadie ha confirmado todavía.» y botón «Ingresa para confirmar» (el quickstart dice «Sigue disponible»)",
+  "observado": "título: True; contador: True; botón: True",
+  "cumple": true,
+  "captura": "010-1a.png",
+  "hora": "2026-12-11T00:58:58+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "1b",
+  "esperado": "Al tocarlo sin sesión, pide una cuenta y ofrece ingresar",
+  "observado": "URL http://localhost:5174/ingresar; texto: 'RadarOfertas\\n\\nIngresa para confirmar o reportar esta oferta.\\n\\nIngresar\\nCorreo\\nContraseña\\nIngresar\\n\\n¿No tienes cuenta? Crear cuenta'",
+  "cumple": true,
+  "captura": "010-1b.png",
+  "hora": "2026-12-11T00:58:59+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "1c",
+  "esperado": "Tras ingresar, vuelve a la ficha",
+  "observado": "URL http://localhost:5174/oferta/d1000000-0000-4000-8000-000000000002",
+  "cumple": true,
+  "captura": "010-1c.png",
+  "hora": "2026-12-11T00:59:00+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "2a",
+  "esperado": "Contador «1 persona dice que sigue disponible.» y botón «Confirmaste que sigue disponible»",
+  "observado": "contador: True; botón: True",
+  "cumple": true,
+  "captura": "010-2a.png",
+  "hora": "2026-12-11T00:59:03+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "2b",
+  "esperado": "Al recargar sigue igual",
+  "observado": "contador: True; botón: True",
+  "cumple": true,
+  "captura": "010-2b.png",
+  "hora": "2026-12-11T00:59:05+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "3",
+  "esperado": "Con una segunda cuenta: «2 personas dicen que sigue disponible.»",
+  "observado": "True",
+  "cumple": true,
+  "captura": "010-3.png",
+  "hora": "2026-12-11T00:59:08+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "4",
+  "esperado": "La autora: «No puedes confirmar tu propia oferta.»",
+  "observado": "True",
+  "cumple": true,
+  "captura": "010-4.png",
+  "hora": "2026-12-11T00:59:10+00:00"
+ },
+ {
+  "escenario": "010",
+  "paso": "5",
+  "esperado": "Sigue visible «La disponibilidad no está garantizada.»",
+  "observado": "True",
+  "cumple": true,
+  "captura": null,
+  "hora": "2026-12-11T00:59:10+00:00"
+ },
+ {
+  "escenario": "008",
+  "paso": "1",
+  "esperado": "Tras el tercer reporte de spam, la ficha dice «Esta oferta ya no está disponible.» y la oferta no está en el mapa ni en la lista",
+  "observado": "ficha del tercero: True; ficha recargada: True; en la lista: False; en el mapa (consulta de la PWA, 13 ofertas): False",
+  "cumple": true,
+  "captura": "008-1.png",
+  "hora": "2026-12-11T00:59:23+00:00"
+ },
+ {
+  "escenario": "008",
+  "paso": "2",
+  "esperado": "Un reporte inapropiado oculta de inmediato; el moderador la ve en «Ocultas por contenido inapropiado»",
+  "observado": "ficha: True; sección: True; oferta en la cola: True",
+  "cumple": true,
+  "captura": "008-2.png",
+  "hora": "2026-12-11T00:59:30+00:00"
+ },
+ {
+  "escenario": "008",
+  "paso": "3",
+  "esperado": "La cuarta publicación seguida muestra el mensaje con los minutos de espera",
+  "observado": "4.ª: 'Llegaste al límite de 3 publicaciones en 10 minutos. Podrás publicar de nuevo en 10 minutos.'",
+  "cumple": true,
+  "captura": "008-3.png",
+  "hora": "2026-12-11T00:59:58+00:00"
+ },
+ {
+  "escenario": "008",
+  "paso": "4a",
+  "esperado": "Con 2 advertencias, Publicar muestra el aviso",
+  "observado": "'Tienes 2 advertencias en las últimas 24 horas porque la comunidad reportó ofertas tuyas. Con una más, no podrás publicar durante 7 días.'",
+  "cumple": true,
+  "captura": "008-4a.png",
+  "hora": "2026-12-11T01:00:10+00:00"
+ },
+ {
+  "escenario": "008",
+  "paso": "4b",
+  "esperado": "Con la suspensión vigente, Publicar muestra la fecha en que podrá volver a publicar",
+  "observado": "['No puedes publicar por ahora', 'Tu cuenta no puede publicar ofertas hasta el 17 de diciembre a las 10:00 p. m..']",
+  "cumple": true,
+  "captura": "008-4b.png",
+  "hora": "2026-12-11T01:00:21+00:00"
+ }
+]

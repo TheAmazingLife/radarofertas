@@ -18,9 +18,9 @@ La estrategia parte del plan de verificación del SRS (casos TC-01 a TC-19) y de
 
 + *Unitarias.* En la API, lo que no necesita base: Argon2id y JWT (CI-2), tipo de foto y almacenamiento. En la PWA, los módulos de lógica: compresión, detector de GPS en EXIF (TC-01), validación, Haversine contra PostGIS (CI-1) y formatos.
 + *Integración.* Las pruebas de la API que tocan datos corren contra un PostGIS real con las migraciones aplicadas, incluidas pruebas de concurrencia (20 publicaciones simultáneas de TC-08, reportes y advertencias simultáneos) y una de respaldo y restauración.
-+ *Recorridos manuales.* Cada especificación define recorridos manuales con su resultado esperado; tienen registro los de la 006 (despliegue), la 007 (ficha) y la 009 (purga y respaldo).
++ *Recorridos manuales.* Cada especificación define recorridos manuales con su resultado esperado; tienen registro los de la 006 (despliegue), la 007 (ficha) y la 009 (purga y respaldo), y en local los de la 008 y la 010, hechos el 10-12-2026 por un agente de IA (Claude Code), a pedido de A. Bustos, con un navegador automatizado (Chromium con Playwright) que emula un teléfono, contra una base con datos sintéticos (`docs/e4/mediciones/recorridos-008-010/`). El agente escribió el script, lo ejecutó y registró si cada paso cumple.
 + *Mediciones.* Las de la PoC sostienen las decisiones de diseño; las del sistema final están en @medicion-rnf.
-+ *Validación con usuarios.* Diseñada, no ejecutada (@validacion).
++ *Validación con usuarios.* Diseñada, no ejecutada; en su lugar, un cuestionario breve de percepción con 10 personas (@validacion).
 
 En total hay 299 casos en la API, en 15 archivos (227 contra PostGIS), y 262 en la PWA, en 34 archivos; se listan con `pytest --collect-only` y `vitest list`. Eran 56 y 120 en E3.
 
@@ -76,7 +76,7 @@ La tabla distingue el origen de cada valor: «PoC» es una medición de octubre 
     [RNF-U-1], [WCAG 2.1 AA en las 4 vistas principales], [Lighthouse CI ≥ 90 y TalkBack en la tarea principal], [Accesibilidad 1,00 en la portada (Lighthouse 13.7.0, móvil)], [Parcial], [09-12-2026. Faltan tres vistas y TalkBack],
     [RNF-U-2], [≥ 80 % sin ayuda; mediana ≤ 30 s], [Validación de uso cronometrada], [—], [Sin medir], [@validacion],
     [RNF-U-3], [Controles ≥ 48 × 48 px], [Tamaño de cada control en producción, sin sesión, con Chromium emulando un teléfono de 390 × 844 (Playwright), en vez de Lighthouse y un teléfono real], [142 de 169 en 10 pantallas. Fallan «Ingresar» (114 × 40), el zoom del mapa (44 × 44) y la casilla del registro (24 × 24); los enlaces del texto los exime WCAG 2.2], [Cumple parcialmente], [10-12-2026 (`docs/e4/mediciones/rnf-u-3/`). Sin pantallas con sesión],
-    [RNF-U-4], [SUS ≥ 75], [Cuestionario SUS], [—], [Sin medir], [@validacion],
+    [RNF-U-4], [SUS ≥ 75], [Cuestionario SUS], [SUS no aplicado; cuestionario propio, no comparable], [Sin medir], [@validacion],
     [RNF-C-1], [Chrome y Safari (2 últimas), Firefox Android], [Playwright en tres motores y teléfonos reales], [PoC: compresión y mapa en Android y iPhone. Sistema: solo Chromium (007)], [Parcial], [PoC; recorrido de la 007],
     [RNF-C-2], [API REST con GeoJSON], [OpenAPI 3.0 validado contra RFC 7946], [Contratos OpenAPI por especificación; respuesta GeoJSON probada], [Parcial], [Sin validación formal contra RFC 7946],
     [RNF-M-1], [Cobertura ≥ 75 %], [Pytest y Vitest con cobertura], [API: 96 % (299 pruebas). PWA: módulos `.ts` con pruebas, 90 a 100 %; 11 sin pruebas], [Cumple en la API; parcial en la PWA], [Local, commit `691aa32` (@tab-cobertura)],
@@ -100,7 +100,7 @@ Lighthouse 13.7.0 en modo móvil sobre la portada publicada dio accesibilidad 1,
   fuentes: [E3, lámina «Validación» (diseño del estudio); PRD P-18; REF-9 (SUS) y REF-11 (promedio SUS 68, meta de RNF-U-4). *Observación abierta de E1* (PRD §16.1, R1-C1): resultados de la encuesta y de la observación del levantamiento.],
 )
 
-*Declaración:* ninguna de las dos instancias de validación con usuarios se ejecutó. Este apartado presenta el diseño y las consecuencias de no haberlo ejecutado; no contiene resultados, porque no existen.
+*Declaración:* ninguna de las dos instancias de validación diseñadas se ejecutó. En su lugar, el 09 y el 10-12-2026 se aplicó un cuestionario breve de percepción a 10 personas que usaron la aplicación publicada. Este apartado presenta el diseño, lo que se hizo y lo que esos datos pueden y no pueden mostrar.
 
 === Diseño del estudio
 
@@ -116,11 +116,27 @@ Hay una ambigüedad del diseño sin resolver: el SRS define la tarea 1 como «re
 
 === Ejecución
 
-No se ejecutó ninguna de las dos instancias, ni la encuesta ni la observación de locales. Las causas registradas son de calendario: el desarrollo empezó una semana antes de E3, la validación se planificó contra el despliegue público y después de E3 el tiempo se fue en completar los RF Must (C-17). Podía haberse hecho contra el entorno local, que existía desde el 15-11-2026 (@proceso). Fecha de ejecución antes de E5, si la hay: #pend(body: [Por confirmar (equipo)]).
+No se ejecutó ninguna de las dos instancias diseñadas, ni la encuesta ni la observación de locales. Las causas registradas son de calendario: el desarrollo empezó una semana antes de E3, la validación se planificó contra el despliegue público y después de E3 el tiempo se fue en completar los RF Must (C-17). Podía haberse hecho contra el entorno local, que existía desde el 15-11-2026 (@proceso). El equipo decidió no ejecutarla antes de E5; queda como deuda (D-6 en @tab-deuda).
+
+*Cuestionario breve de percepción.* Entre el 09-12-2026 a las 23:29 y el 10-12-2026 a las 19:02, C. Figueroa compartió la aplicación publicada por redes sociales y pidió responder un formulario en línea. Respondieron 10 personas, que dieron su consentimiento por chat privado antes de recibir el enlace y usaron la aplicación en sus teléfonos y probaron el flujo principal. El cuestionario se armó para la ocasión: cinco afirmaciones con escala de 1 (muy en desacuerdo) a 5 (muy de acuerdo), tres positivas y dos negativas, y un comentario opcional. Se aparta del diseño en tres puntos: el reclutamiento por redes sociales no asegura personas sin vínculo con el equipo; nadie observó el uso, así que no hay completitud sin ayuda, tiempos ni puntos de bloqueo; y sus cinco afirmaciones no son el SUS, así que no da un puntaje SUS. Las respuestas anonimizadas están en el Anexo D (@tab-respuestas-cuestionario).
 
 === Resultados y análisis
 
-No hay resultados que analizar. Lo que queda sin respaldo por no haber validado: RNF-U-2 y RNF-U-4 (no se sabe si una persona del perfil publica sin ayuda en 30 s ni cómo califica la usabilidad); la evidencia primaria del problema (EV-3, EV-4), y los supuestos del dimensionamiento. El riesgo R-3 se materializó. Las pruebas y las mediciones verifican que el sistema hace lo que su especificación dice; no reemplazan la validación, que pregunta si eso es lo que las personas necesitan.
+#tabla([Resultados del cuestionario breve de percepción (n = 10)])[
+  #data-table(
+    columns: (46%, 18%, 10%, 13%, 13%),
+    header: ([Afirmación], [Respuestas en 1 · 2 · 3 · 4 · 5], [Mediana], [De acuerdo (4 o 5)], [IC 95 % (Wilson)]),
+    [Me resultó fácil navegar por la aplicación y comprender su funcionamiento], [0 · 0 · 1 · 0 · 9], [5], [9 de 10], [60–98 %],
+    [Encontré dificultades para localizar las ofertas de mi interés (negativa)], [3 · 3 · 1 · 2 · 1], [2], [3 de 10], [11–60 %],
+    [La información de las ofertas se presenta de forma clara y comprensible], [0 · 1 · 0 · 2 · 7], [5], [9 de 10], [60–98 %],
+    [Considero que necesitaría ayuda para utilizar correctamente la aplicación (negativa)], [10 · 0 · 0 · 0 · 0], [1], [0 de 10], [0–28 %],
+    [Me sentiría cómodo utilizando RadarOfertas con frecuencia para encontrar ofertas], [0 · 0 · 1 · 2 · 7], [5], [9 de 10], [60–98 %],
+  )
+] <tab-cuestionario>
+
+La percepción es favorable: 9 de 10 personas encontraron fácil navegar, clara la información y se sentirían cómodas usándola con frecuencia, y ninguna dijo necesitar ayuda. El punto débil es encontrar las ofertas de interés: 3 de 10 declararon dificultad y las respuestas se reparten en toda la escala. Los dos comentarios apuntan a detalles concretos: la lista tardó más de 5 s en cargar, al cancelar una publicación reaparece el borrador anterior, no se puede escribir la ubicación a mano y el precio debería verse al tocar una oferta. Con muestreo por conveniencia, sin observación y con un instrumento no validado, estos resultados son exploratorios: indican percepción, no desempeño.
+
+Lo que sigue sin respaldo: RNF-U-2 y RNF-U-4 (no se sabe si una persona del perfil publica sin ayuda en 30 s ni cuál sería su puntaje SUS); la evidencia primaria del problema (EV-3, EV-4), y los supuestos del dimensionamiento. El riesgo R-3 se materializó en el plazo previsto. Las pruebas y las mediciones verifican que el sistema hace lo que su especificación dice, y el cuestionario sugiere que es fácil de usar; ninguno reemplaza la validación, que pregunta si eso es lo que las personas necesitan.
 
 == Matriz de trazabilidad <trazabilidad>
 
@@ -143,12 +159,12 @@ La matriz cruza cada requisito con su prueba o medición, el componente que lo i
     [RF-5], [TC-04 y CI-1: `haversine.test.ts` contra PostGIS; `test_consultas.py`], [PWA `mapa/`; API `consultas.py`], [Error máx. 0,20 % (meta 0,5 %)], [En producción],
     [RF-6], [TC-04: `mapa/filtros.test.ts`], [PWA `mapa/filtros.ts`], [CI en verde; el _hook_ sin prueba], [En producción (PR \#45)],
     [RF-7], [TC-11: `test_consultas.py`; `ficha/*.test.ts`; recorrido], [PWA `ficha/`; API `consultas.py`], [CI en verde; 9 de 10 escenarios del recorrido], [En producción],
-    [RF-8], [TC-06: `test_confirmaciones.py`; `ficha/confirmaciones.test.ts`], [PWA `ficha/`; API `confirmaciones.py`], [CI en verde], [En producción (PR \#45)],
-    [RF-9], [TC-07: `test_reportes.py`; `ficha/reportes.test.ts`], [PWA `ficha/`, `moderacion/`; API `reportes.py`], [CI en verde, con reportes concurrentes], [En producción; sin recorrido manual],
+    [RF-8], [TC-06: `test_confirmaciones.py`; `ficha/confirmaciones.test.ts`], [PWA `ficha/`; API `confirmaciones.py`], [CI en verde; recorrido en local, 5 de 5 pasos], [En producción (PR \#45)],
+    [RF-9], [TC-07: `test_reportes.py`; `ficha/reportes.test.ts`], [PWA `ficha/`, `moderacion/`; API `reportes.py`], [CI en verde, con reportes concurrentes; recorrido en local], [En producción; recorrido solo en local],
     [RF-10], [TC-05: `test_purga.py`; exclusión de vencidas en `test_consultas.py`], [API `purga.py`; workflow `purga-respaldo.yml`], [CI en verde; una ejecución manual y ejecuciones programadas irregulares en producción], [En producción; 25 h sin garantía],
-    [RF-11], [TC-08: `test_limite.py`], [API `control_cuenta.py`, `ofertas.py`], [20 concurrentes → 3 aceptadas y 17 con 429], [En producción],
+    [RF-11], [TC-08: `test_limite.py`], [API `control_cuenta.py`, `ofertas.py`], [20 concurrentes → 3 aceptadas y 17 con 429; recorrido en local], [En producción; recorrido solo en local],
     [RF-12], [TC-12: `mapa/filtros.test.ts`], [PWA `mapa/filtros.ts`], [CI en verde], [En producción (PR \#45)],
-    [RF-13], [TC-10: `test_advertencias.py`; `publicar/aviso.test.ts`], [API `control_cuenta.py`, `identidad.py`], [CI en verde, con advertencias concurrentes], [En producción; sin recorrido manual],
+    [RF-13], [TC-10: `test_advertencias.py`; `publicar/aviso.test.ts`], [API `control_cuenta.py`, `identidad.py`], [CI en verde, con advertencias concurrentes; recorrido en local], [En producción; recorrido solo en local],
     [RF-14], [TC-09: `test_auth.py`, `test_identidad.py`, `test_seguridad.py`; `sesion/*.test.ts`], [PWA `sesion/`; API `auth.py`, `seguridad.py`], [CI en verde; 401 sin sesión en producción], [En producción],
     [RF-15], [`test_moderacion.py`; `moderacion/*.test.ts`], [PWA `moderacion/`; API `moderacion.py`], [CI en verde], [En producción],
   )
@@ -221,8 +237,8 @@ El repositorio no tiene issues abiertos. Lo que falta hacer para resolverlos est
 
 *Límites de la verificación*
 
-- Ninguna funcionalidad del sistema final se probó en teléfonos reales con registro; las únicas mediciones en teléfonos son las de la PoC.
+- Ninguna funcionalidad del sistema final se probó en teléfonos reales con registro: los 10 participantes del cuestionario breve la usaron en sus teléfonos, pero sin observación ni registro por funcionalidad. Las únicas mediciones en teléfonos son las de la PoC.
 - La carga con k6, la memoria y CI-1 se midieron solo en local; en producción faltan la carga, la disponibilidad, una tercera medición del tiempo de despliegue y el RTO (D-7).
-- La validación con usuarios no se ejecutó (@validacion).
+- La validación de uso diseñada no se ejecutó; solo hay un cuestionario breve de percepción (@validacion).
 
-Juicio de ingeniería: en `main` están construidos los 12 RF Must, con 299 pruebas de la API que corren contra una base PostGIS real y 262 de la PWA (medición local del 09-12-2026, commit `691aa32`), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Desde el primer release (09-12-2026) los 12 están en producción. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra con regularidad, una restauración de prueba del respaldo y la política de privacidad y los términos completos y publicados. Sin la validación con usuarios, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.
+Juicio de ingeniería: en `main` están construidos los 12 RF Must, con 299 pruebas de la API que corren contra una base PostGIS real y 262 de la PWA (medición local del 09-12-2026, commit `691aa32`), y las decisiones de arquitectura que los sostienen se midieron en la PoC. Desde el primer release (09-12-2026) los 12 están en producción. Eso basta para una demostración, no para un piloto con personas reales: antes de abrirlo hacen falta, como mínimo, que la purga corra con regularidad, una restauración de prueba del respaldo y la política de privacidad y los términos completos y publicados. Sin la validación de uso diseñada, el informe no puede afirmar que el producto resuelve el problema; solo que implementa su especificación.
