@@ -229,12 +229,12 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="card"><p class="lbl">PostgreSQL + PostGIS</p><p class="v">Supabase Free, São Paulo; geography con índice GiST; solo correo y hash</p></div>
 <div class="card"><p class="lbl">Cloudflare R2</p><p class="v">Fotos ≤ 500 KB con clave aleatoria; egress sin costo</p></div>
 <div class="card"><p class="lbl">GitHub Actions</p><p class="v">CI en cada cambio; purga cada 30 min y pg_dump horario (009)</p></div>
-<div class="card"><p class="lbl">Externos por URI</p><p class="v">Teselas OSM con CARTO de respaldo; ruta en Google Maps, Waze o Apple Maps</p></div>
+<div class="card"><p class="lbl">Externos por URI</p><p class="v">Teselas OSM con CARTO de respaldo; ruta por enlace a Google Maps</p></div>
 </div>
-<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: E2 L8 a L10 e informe E4, cap. 3.</p>
+<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: informe E4 §3.9.</p>
 <div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga. La purga corre en producción desde el release #35 (09-12-2026); el respaldo no, porque falta su bucket en R2 (specs/009, quickstart §6).</div><div class="frame"><section id="intercambios">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga. La purga corre en producción desde el release #35 (09-12-2026) y el respaldo desde el 10-12-2026, a un bucket privado de R2; los dos dependen de los schedule de GitHub, que al cierre del informe corrieron con huecos (Informe E4 §1.3).</div><div class="frame"><section id="intercambios">
 <div class="head">
 <p class="eyebrow">Intercambios asumidos</p>
 <h2>Lo que sacrificamos, a cambio de qué y por qué</h2>
@@ -244,121 +244,121 @@ td.w { font-weight: 800; color: var(--red); }
 <tr><td>App nativa: push y tiendas</td><td>Una base de código, sin instalar</td><td>Calendario</td><td>R-7 · cámara en Safari</td></tr>
 <tr><td>Respaldos administrados y SLA</td><td>Operación a US$ 0</td><td>Costo</td><td>R-13 · R-14</td></tr>
 <tr><td>Inmediatez: visible al aprobarse</td><td>Sin spam ni rostros en el mapa</td><td>Legal</td><td>R-15 · demora</td></tr>
-<tr><td>4 RF Must hasta el cierre (RF-9, 10, 11 y 13)</td><td>Flujo principal desplegado en E3</td><td>Calendario</td><td>Llegaron el 09-12, con el release #35</td></tr>
+<tr><td>Caché de borde de las consultas</td><td>Ver al recargar lo aprobado y dejar de ver lo ocultado</td><td>Costo: egress al 13 %</td><td>R-13 · lecturas sin límite por IP</td></tr>
 </table>
-<div class="footer"><p>Fuente: PRD §12.1 (T1 a T3, E2 L11) · PRD §14.4 y §15 (C-17)</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4 §3.8 (T-1 a T-3 de E2; T-5) · ADR-006</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen. La cuarta es de la construcción: con la línea de corte del 12-11-2026 se priorizó el flujo principal y RF-9, RF-10, RF-11 y RF-13 quedaron para después. Se construyeron recién el 09-12-2026 (008 y 009, integradas a main), y el costo fue real: estuvieron fuera de E3 y llegaron a producción recién el 09-12-2026, un día antes de la entrega del informe. Ceder la palabra a la demo.</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Decir cada fila en la forma exigida: "se sacrificó X para obtener Y, en razón de Z". Las tres primeras vienen de E2 y se sostienen; su costo real hoy: la purga y el respaldo propios que reemplazan los respaldos administrados corren con ejecuciones irregulares (T-2), y los turnos de moderación siguen sin calendario (T-3). La cuarta (T-5) salió del desarrollo: una caché de 30 a 60 s rompía los 5 s para ver una oferta aprobada y el ocultamiento inmediato por reportes; el margen de egress medido sin caché (13 %) permitió renunciar a ella sin salir de US$ 0. Lo que deja: R-13 pierde una mitigación y, sin el límite por IP (no construido), las lecturas anónimas no tienen protección contra abuso. El informe tiene además T-4 (no restaurar ofertas desde el respaldo). Ceder la palabra a la demo: "Ahora lo van a ver funcionando."</div><div class="frame"><section id="demo" class="demo" data-transition="fade">
 <h1>Demo</h1>
 <p class="flow">Ingresar → fotografiar → ubicar → publicar → aprobar como moderador → verla en el mapa → ficha y ruta al local</p>
 <p class="note">Datos sintéticos · producción si el guion se ensayó ahí; si no, el entorno local con el seed, y se dice</p>
 <div class="footer"><p>RadarOfertas MVP · E5</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Si se usa el entorno local, decirlo al empezar: "producción todavía no tiene la 008 y la 009, así que mostramos el sistema completo en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
+</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Producción tiene todo desde los tres releases (#35, #45 y #50). Si se usa el entorno local, decirlo al empezar: "el ensayo en producción no alcanzó a quedar hecho; mostramos el mismo código de main en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
 <div class="head">
 <p class="eyebrow">Calidad · requisitos no funcionales</p>
 <h2>Cada RNF crítico, con su método y su valor</h2>
 </div>
-<table style="font-size:27px">
-<tr class="hd"><th style="width:23%">Requisito</th><th style="width:15%">Objetivo</th><th style="width:22%">Método</th><th style="width:25%">Valor obtenido</th><th style="width:15%">Veredicto</th></tr>
-<tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, 6 teléfonos</td><td>Máx. 354 KB</td><td>Cumple</td></tr>
+<table style="font-size:25px">
+<tr class="hd"><th style="width:20%">Requisito</th><th style="width:13%">Objetivo</th><th style="width:21%">Método</th><th style="width:28%">Valor obtenido</th><th style="width:18%">Veredicto</th></tr>
+<tr><td>Peso de la foto (R-2)</td><td>≤ 500 KB</td><td>PoC, teléfonos reales</td><td>Máx. 354 KB</td><td>Cumple (PoC)</td></tr>
 <tr><td>GPS en la foto (S-4)</td><td>0 %</td><td>exiftool y exifr</td><td>0 (PoC y 1 foto de producción)</td><td>Cumple</td></tr>
 <tr><td>Error de Haversine (CI-1)</td><td>≤ 0,5 %</td><td>Frente a PostGIS</td><td>Máx. 0,20 %</td><td>Cumple</td></tr>
-<tr><td>Primera respuesta (R-4)</td><td>≤ 3 s</td><td>20 tras 30 min</td><td>2,0 s (n = 1, 09-12)</td><td>No concluyente</td></tr>
-<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td>No medido</td><td>Sin verificar</td></tr>
-<tr><td>Accesibilidad (U-1)</td><td>≥ 0,90</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Cumple en portada</td></tr>
-<tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td class="pc">Por confirmar (medición)</td><td>PoC: 0,64</td></tr>
-<tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge a producción</td><td class="pc">Por confirmar (medición)</td><td>—</td></tr>
-<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>Probada en el CI; en producción, la primera borró 7 ofertas y 7 fotos</td><td>Purga programada por confirmar</td></tr>
+<tr><td>Latencia mapa (R-1)</td><td>p95 ≤ 400 ms</td><td>k6, 10 usuarios</td><td>p95 148 ms, solo en local</td><td>Cumple en local</td></tr>
+<tr><td>Primera respuesta (R-4)</td><td>≤ 3 s</td><td>Tras 30 min sin tráfico</td><td>PoC p95 2,36 s · prod. 2,0 s (n = 1)</td><td>Cumple (PoC)</td></tr>
+<tr><td>Accesibilidad (U-1)</td><td>WCAG 2.1 AA</td><td>Lighthouse móvil</td><td>1,00, solo la portada</td><td>Parcial</td></tr>
+<tr><td>Egress de la base</td><td>≤ 2,5 GB/mes</td><td>Panel de Supabase</td><td>0,005 GB en el ciclo, uso de prueba</td><td>Bajo la cuota</td></tr>
+<tr><td>Despliegue (P-3)</td><td>≤ 5 min</td><td>Merge → Vercel</td><td>≤ 50 s en 1 y 3; el 2, a mano</td><td>Cumple en 2 de 3</td></tr>
+<tr><td>Purga (RF-10)</td><td>≤ 25 h</td><td>Cada 30 min</td><td>4 de 89 programadas al cierre</td><td><b>Sin garantía</b></td></tr>
 </table>
-<div class="footer"><p>Fuente: docs/poc/resultados.md · E3 L6 y L8 · 006 quickstart (17-11) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4 §5.3 y §1.3 · docs/poc/resultados.md · docs/e4/mediciones/egress-supabase</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. Interpretar los que no cumplen o no se midieron: la primera respuesta en producción fue 2,0 s el 09-12-2026, pero con una sola solicitud y sin controlar los 30 min de inactividad, así que no es concluyente (la PoC dio p95 2,36 s con 10 muestras). La latencia del mapa no se midió: requiere k6 con 150 ofertas sintéticas. Accesibilidad 1,00 en Lighthouse, pero solo en la portada; el RNF pide las 4 vistas. Lighthouse móvil también dio Performance 0,78 y 0,90 en dos corridas (LCP 4,8 y 3,4 s): la varianza es alta y no hay meta de LCP en el PRD. Egress y despliegue siguen sin medición; si no se miden, decirlo.</div><div class="frame"><section id="pruebas" class="dense">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:45. Leer la columna de veredicto, no la tabla entera. La latencia del mapa se midió con k6 sobre la API y la base locales (09-12-2026): p95 148 ms con 10 usuarios y 624 ms con 50, sin fallas; en producción no se hizo carga para no gastar egress. La primera respuesta en producción (2,0 s) es una sola solicitud sin controlar la inactividad: no es concluyente. Accesibilidad 1,00 solo en la portada; faltan tres vistas y TalkBack. El egress observado (0,005 de 5 GB, ciclo del 13-11 al 13-12) es con uso de prueba, no con el piloto. Despliegue: release 1, 33 y 50 s; release 3, 23 y 28 s; el release 2 quedó limitado por el cupo de Vercel Hobby y se relanzó a mano 12 h 37 min después. La purga corre, pero GitHub ejecutó 4 de las 89 ejecuciones programadas esperadas hasta el cierre del informe (10-12-2026), con un hueco de casi 17 h: el límite de 25 h no está garantizado (D-18). Si preguntan por lo que no cumple: Semgrep dio 2 hallazgos altos en los Dockerfile (RNF-S-5) y 142 de 169 controles miden 48 px (RNF-U-3).</div><div class="frame"><section id="pruebas" class="dense">
 <div class="head">
 <p class="eyebrow">Calidad · pruebas y validación</p>
-<h2>Pruebas en cada cambio, sin validación</h2>
+<h2>Pruebas en cada cambio, sin validación de uso</h2>
 </div>
 <div class="cols3">
-<div class="card"><p class="big" style="font-size:120px">235</p><p class="bigl">pruebas de la API en el CI, 0 omitidas</p></div>
-<div class="card"><p class="big" style="font-size:120px">156</p><p class="bigl">pruebas de la PWA en el CI</p></div>
-<div class="card"><p class="big" style="font-size:120px">96 %</p><p class="bigl">cobertura de la API en el CI</p></div>
+<div class="card"><p class="big" style="font-size:120px">299</p><p class="bigl">pruebas de la API, todas aprobadas</p></div>
+<div class="card"><p class="big" style="font-size:120px">262</p><p class="bigl">pruebas de la PWA, todas aprobadas</p></div>
+<div class="card"><p class="big" style="font-size:120px">96 %</p><p class="bigl">cobertura de la API, con PostGIS</p></div>
 </div>
 <div class="cols">
-<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">API: 96 % con integración. PWA: lógica 96–100 %, global 22,3 %</p></div>
-<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Solo el protocolo: 3 a 5 personas y SUS</p></div>
+<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">API: cumple. PWA: módulos de lógica con pruebas 90–100 %, once sin pruebas, global 14 %</p></div>
+<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>La diseñada no se ejecutó.</b> Cuestionario breve, n = 10: 9 de 10 la hallaron fácil; encontrar ofertas, lo peor evaluado</p></div>
 </div>
-<div class="footer"><p>Fuente: CI de la 009, corrida 48232766195 (09-12-2026) · docs/e5/mediciones-2026-12-09.md · SRS Anexo B</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4 §5.1, §5.2 y §5.4 · commit 691aa32 (09-12-2026) · docs/e4/mediciones/usabilidad</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Cifras del CI de la rama de la 009, ya con la 008 integrada (corrida 48232766195 de GitHub Actions, 09-12-2026): API 235 pruebas aprobadas y 0 omitidas, con 96 % de cobertura (total de pytest-cov, integración contra PostGIS incluida); PWA 156 pruebas. La cobertura de la PWA es la medición local del 09-12-2026, anterior a la 008 y la 009: 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1, y 22,3 % global porque las pantallas .tsx no tienen pruebas. Un ejemplo de por qué sirven: en la 008, una prueba de reportes concurrentes falló en el CI con un interbloqueo real (DeadlockDetected); se corrigió con un solo UPDATE de la oferta y un bloqueo for no key update de la cuenta (specs/008, research). Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</div><div class="frame"><section id="costos" class="alt dense">
+</div><div class="notes"><b>Notas:</b> A. Ibacache · 0:40. Cifras del commit 691aa32 (09-12-2026), en local con PostGIS; el CI de 7798140 dio también 96 % en la API. La PWA cumple en parte: los módulos .ts con pruebas están entre 90 y 100 %, pero once no tienen pruebas (dos hooks, tres que dependen del navegador, entre ellos procesarFoto.ts, y seis de constantes o tipos), y el global con las pantallas .tsx es 14 %. Un ejemplo de por qué sirven: dos reportes simultáneos de ofertas del mismo autor se bloqueaban entre sí (DeadlockDetected); el CI lo detectó y se corrigió en el PR #26. Luego, sin rodeos: la validación diseñada, con tareas cronometradas y SUS, no se ejecutó, así que los 30 s para publicar y el SUS siguen sin medir. En su lugar, 10 personas usaron la aplicación en sus teléfonos y respondieron un cuestionario de cinco afirmaciones (09 y 10-12-2026): mide percepción, no desempeño, sin observación y con reclutamiento por redes. Ceder a Martín.</div><div class="frame"><section id="costos" class="alt dense">
 <div class="head">
 <p class="eyebrow">Costos</p>
 <h2>Costo estimado frente a ejecutado</h2>
 </div>
 <div class="cols">
 <div class="card">
-<p class="lbl">Estimado (SRS §9.3)</p>
-<div class="row"><p class="k">Horas del semestre</p><p class="v">960 h · $14.800.000 CLP valorizados ($15.000/h, sin fuente aún)</p></div>
+<p class="lbl">Estimado</p>
+<div class="row"><p class="k">Horas del semestre</p><p class="v">960 h · $8.860.800 valorizados a $9.230/h (ingreso del primer año, mifuturo.cl)</p></div>
+<div class="row"><p class="k">Total valorizado</p><p class="v">$9.260.800 con los equipos propios · no es desembolso</p></div>
 <div class="row"><p class="k">Infraestructura</p><p class="v">US$ 0 al mes en niveles gratuitos</p></div>
-<div class="row"><p class="k">Escenario de pago</p><p class="v">Supabase Pro US$ 25/mes si se sale del nivel gratuito</p></div>
 </div>
 <div class="card">
 <p class="lbl">Ejecutado</p>
-<div class="row"><p class="k">Horas del semestre</p><p class="v"><span class="pc">Por confirmar (bitácora)</span> · tramo E2–E3: 60 h de 180 h (−67 %)</p></div>
-<div class="row"><p class="k">Infraestructura</p><p class="v"><span class="pc">Por confirmar (paneles de facturación)</span> · objetivo US$ 0</p></div>
-<div class="row"><p class="k">Operación proyectada</p><p class="v">US$ 0 mientras el egress quede bajo 5 GB/mes (PoC: 0,64)</p></div>
+<div class="row"><p class="k">Horas del semestre</p><p class="v">Sin registro por persona · tramo E2–E3: 60 h de 180 h (−67 %)</p></div>
+<div class="row"><p class="k">Infraestructura</p><p class="v">US$ 0, sin tarjeta en Vercel, Supabase ni Cloudflare (paneles, 10-12-2026)</p></div>
+<div class="row"><p class="k">Operación proyectada</p><p class="v">US$ 0 bajo las cuotas; si se superan, Supabase Pro US$ 25/mes</p></div>
 </div>
 </div>
-<div class="footer"><p>Fuente: SRS §9.3 · PRD §10.1, §13.1 y §15 · E3 L10 · docs/poc/resultados.md</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4 §6.1 y §6.2 · SRS §9.3 · E3 L10</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El costo valorizado depende de un valor hora sin fuente (observación C7 de E1, P-7): decirlo. Las horas de la fase de diseño no se registraron. La desviación de E3 se explicó por el inicio tardío del desarrollo y se compensó con la línea de corte. Contrastar con el valor: el ahorro por hogar del SRS §7.4 (~$9.200 al mes) es hipótesis, no medición. Llenar las dos marcas con la bitácora y la captura de los paneles de Vercel, Supabase y Cloudflare.</div><div class="frame"><section id="continuidad" class="dense">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El valor hora ya tiene fuente: ingreso bruto mensual al primer año de Ingeniería Civil en Computación e Informática ($1.679.751) dividido por 182 h de la jornada legal de 42 h; cierra la observación C7 de E1, que usaba $15.000/h sin fuente. Decirlo sin rodeos: el equipo no llevó registro de horas, así que el ejecutado no se puede comparar; el único dato son las 60 h entre E2 y E3, compensadas con la línea de corte. La cuota crítica es el egress de Supabase: la PoC lo proyectó en 0,64 GB/mes, unas 3,9 veces de margen frente al umbral de 2,5 GB. El ahorro por hogar (~$9.200 al mes) es un beneficio supuesto, no medido.</div><div class="frame"><section id="continuidad" class="dense">
 <div class="head">
 <p class="eyebrow">Mantención y continuidad</p>
 <h2>Qué se necesita para que siga funcionando</h2>
 </div>
 <div class="cols">
 <div class="card">
-<p class="lbl">Operación rutinaria</p>
-<div class="row"><p class="k">Responsable después del semestre</p><p class="v"><span class="pc">Por confirmar</span> · supuesto del SRS: un mantenedor, ~2 h/semana</p></div>
-<div class="row"><p class="k">Releases</p><p class="v">Pull request main → production, que integra el dueño de la cuenta de Vercel</p></div>
-<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Minutos de Actions · egress y pausa de Supabase · respaldo · cola de moderación</p></div>
+<p class="lbl">Operación</p>
+<div class="row"><p class="k">Después del semestre</p><p class="v">Se transfiere como código abierto comunitario; aún sin receptor. Si nadie la asume, se cierra y se borran los datos</p></div>
+<div class="row"><p class="k">Durante el piloto</p><p class="v">Moderación C. Figueroa · cuotas A. Bustos · disponibilidad J. San Martín · purga y respaldo M. Figueroa · titulares A. Ibacache</p></div>
+<div class="row"><p class="k">Releases</p><p class="v">Pull request main → production (ADR-009, aceptado el 10-12)</p></div>
 </div>
 <div class="card">
-<p class="lbl">Backlog priorizado por riesgo</p>
-<div class="row"><p class="k">1 · Respaldo en producción</p><p class="v">Bucket privado en R2 y sus secretos</p></div>
-<div class="row"><p class="k">2 · Política de privacidad</p><p class="v">Ley 21.719 vigente desde el 01-12-2026</p></div>
-<div class="row"><p class="k">3 · Recorrido con sesión</p><p class="v">RF-6, RF-8 y RF-12, baja y Mis publicaciones, en producción desde el #45</p></div>
-<div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
+<p class="lbl">Deuda priorizada por riesgo</p>
+<div class="row"><p class="k">1 · Purga regular (D-18)</p><p class="v">4 de 89 ejecuciones programadas al cierre</p></div>
+<div class="row"><p class="k">2 · Restaurar el respaldo (D-2)</p><p class="v">Copia real y RTO de 30 min sin medir</p></div>
+<div class="row"><p class="k">3 · Privacidad y términos (D-3)</p><p class="v">Política con 9 datos por completar; términos sin texto</p></div>
+<div class="row"><p class="k">4 · Recorrido en producción (D-4)</p><p class="v">Reportes, límite y suspensión, solo recorridos en local</p></div>
 </div>
 </div>
-<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 · specs/009 (research D6) · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4 §7.1, §7.2 y §7.4 · ADR-009</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta; el primer release (PR #35) se integró el 09-12-2026, con la 0004 aplicada antes y la primera purga a mano (7 ofertas y 7 fotos borradas). El respaldo se omite con un aviso desde el PR #37 mientras falte su bucket. RF-8 ("Sigue disponible"), la baja de cuenta y la API de Mis publicaciones se integraron a main el 09-12-2026 (PR #38 a #40). RF-6, RF-12 y las pantallas de la baja y de Mis publicaciones llegaron con el rediseño de la PWA (PR #42, ADR-010 en Propuesta). Todo se publicó con el segundo release (PR #45, 09-12-2026), sin migraciones; Vercel limitó el despliegue automático por su cupo diario y se relanzó a mano. Solo se probó sin sesión (specs/006, quickstart, registro; PRD §14.4, C-23). "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</div><div class="frame"><section id="estado" class="alt dense">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El equipo decidió el 10-12-2026 transferir el sistema como proyecto de código abierto comunitario, como proponía el SRS; al cierre no hay persona u organización que lo reciba ni que modere, y si nadie lo asume, el servicio se da de baja y se borran la base y los dos buckets, coherente con la minimización de datos. Las cuentas de los proveedores están a nombre de integrantes (Vercel, Supabase y GitHub de J. San Martín; R2 creado por D. Soto): traspasar exige invitar a quien recibe y rotar todas las claves. La deuda suma unas 166 h estimadas (no medidas); las cuatro de la lámina son las de prioridad alta, porque incumplen una restricción o una ley vigente. Riesgo a vigilar: la purga y el respaldo usan la mitad de la cuota de Actions con el plan Pro de la cuenta dueña. "Daniel cierra."</div><div class="frame"><section id="estado" class="alt dense">
 <div class="head">
 <p class="eyebrow">Cierre · estado de cada entregable</p>
 <h2>Lo entregado, sin eufemismos</h2>
 </div>
-<table style="font-size:26px">
-<tr class="hd"><th style="width:27%">Comprometido</th><th style="width:50%">Estado final</th><th style="width:23%">Evidencia</th></tr>
-<tr><td>12 RF Must del MVP</td><td><b>12 en main y en producción</b> (008 y 009 el 09-12, release #35)</td><td>PR #26, #28, #35 · PRD §14.4</td></tr>
-<tr><td>Purga ≤ 25 h y respaldo</td><td>Purga en producción: la primera borró 7 ofertas y 7 fotos. <b>El respaldo no corre:</b> falta su bucket en R2</td><td>specs/009, quickstart §6</td></tr>
-<tr><td>Validación con 3 a 5 usuarios</td><td><b>No ejecutada</b>; solo el protocolo</td><td>PRD §14.4</td></tr>
-<tr><td>Política de privacidad</td><td><b>Sin texto</b> ("Texto por redactar"), con la ley vigente</td><td>Privacidad.tsx</td></tr>
-<tr><td>Cobertura ≥ 75 %</td><td>API 96 % en el CI. PWA: lógica 96–100 %, global 22,3 %</td><td>CI · mediciones 09-12</td></tr>
-<tr><td>PWA instalable</td><td>En producción desde el release #35; <b>sin probar en teléfonos</b></td><td>specs/006, registro</td></tr>
-<tr><td>Informe final E4</td><td class="pc">Por confirmar (entrega del 10-12)</td><td>docs/e4/</td></tr>
+<table style="font-size:25px">
+<tr class="hd"><th style="width:25%">Comprometido</th><th style="width:53%">Estado final</th><th style="width:22%">Evidencia</th></tr>
+<tr><td>12 RF Must del MVP</td><td><b>12 en producción</b> desde el 09-12 (release #35); E3 mostró 7. Tarde: era para la semana 13</td><td>Informe §1.3 y §8.1</td></tr>
+<tr><td>Should, baja y Mis publicaciones</td><td>En producción (#45); sin recorrer con sesión en producción ni en teléfonos</td><td>Informe §1.3</td></tr>
+<tr><td>Purga ≤ 25 h y respaldo</td><td>Corren, pero con ejecuciones irregulares: <b>25 h sin garantía</b>; ninguna copia restaurada</td><td>Informe §1.3 · D-18, D-2</td></tr>
+<tr><td>Validación con 3 a 5 usuarios</td><td><b>No ejecutada</b>; cuestionario breve de percepción, n = 10</td><td>Informe §5.4</td></tr>
+<tr><td>Privacidad y términos</td><td>Política publicada (#50) <b>con 9 datos por completar</b>; términos sin texto</td><td>Informe §6.5 · D-3</td></tr>
+<tr><td>Cobertura ≥ 75 %</td><td>API 96 %. PWA: lógica con pruebas 90–100 %, global 14 %</td><td>Informe §5.2</td></tr>
+<tr><td>Informe final E4</td><td>Cerrado e integrado a main (PR #53 y #54)</td><td>docs/e4/</td></tr>
 </table>
-<div class="footer"><p>Fuente: PRD §14.4 · specs/008 y 009 · CI de la 009 (09-12-2026) · docs/e5/mediciones-2026-12-09.md</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4, alcance final (§1.3), limitaciones (§5.6) y deuda (§7.2)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. La 008 y la 009 se integraron a main el 09-12-2026 (merge 7798140). Decir con la misma claridad lo que sí y lo que no: los 12 RF Must están en main y en producción desde el primer release (PR #35, 09-12-2026), con la 0004 aplicada antes; la primera purga, a mano, borró 7 ofertas vencidas y sus 7 fotos. La primera purga programada está por confirmar, y el respaldo no corre porque falta su bucket en R2. RF-6, RF-8, RF-12, la baja de cuenta, Mis publicaciones y el rediseño están en producción desde el segundo release (PR #45, 09-12-2026), probados solo sin sesión. La validación con usuarios y la política de privacidad siguen pendientes. Defectos conocidos para nombrar si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección pública hasta la purga (004, D7); un moderador puede aprobar su propia oferta (004, D5); sin verificación de correo, una suspensión se evade con otra cuenta (P-31); con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. Decir con la misma claridad lo que sí y lo que no. Sí: los 12 RF Must están en producción desde el primer release (PR #35, 09-12-2026), tras recortar cuatro de ellos (reportes, purga, límite y suspensión) para tener el flujo principal en E3 (C-17); los Should, la baja, Mis publicaciones y el rediseño, desde el segundo (#45); la política, el aviso de primera visita y el pin corregido, desde el tercero (#50, 10-12-2026). No: hasta el cierre del informe GitHub ejecutó 4 de las 89 purgas programadas, con un hueco de casi 17 h, así que una oferta puede quedar más de 25 h; el respaldo depende de la misma programación y no se ha restaurado una copia real; la política tiene nueve marcadores, entre ellos el responsable y el correo de contacto, y los términos dicen "Texto por redactar". Defectos conocidos si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección hasta la purga; un moderador puede aprobar su propia oferta; con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
 <p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
 <div class="cols3">
-<div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz con datos y corrigió el límite de la foto</p></div>
-<div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: se recortó alcance y no hay datos de usuarios</p></div>
-<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin respaldo en producción ni política de privacidad, no está listo para un piloto abierto bajo la Ley 21.719</p></div>
+<div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz y corrigió el límite de la foto; ninguna decisión de E2 se revirtió</p></div>
+<div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: alcance recortado y solo un cuestionario de percepción</p></div>
+<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Con la purga irregular, el respaldo sin restaurar y la política incompleta, no está listo para un piloto con personas reales</p></div>
 </div>
 <p class="statement" style="font-size:56px">El flujo principal funciona en producción; lo que falta está escrito, priorizado y declarado.</p>
 <h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
-<div class="footer"><p>Fuente: PRD §14.2, §14.4 y §15 · docs/poc/resultados.md · E3 L10</p><p class="pg"></p></div>
+<div class="footer"><p>Fuente: Informe E4 §5.6, §8.1, §8.2 y §8.4</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. La purga corre en producción desde el 09-12-2026 (release #35); cuando el respaldo corra, quitarlo de la tarjeta. Abrir a preguntas.</div>
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS con geography e índice GiST (medido con 10² a 10⁴ ofertas), Argon2id y JWT, el pooler de Supabase sin sentencias preparadas y Spec Kit para especificar antes de programar. Lo que haríamos distinto: desplegar un esqueleto vacío la semana siguiente a E2, ordenar el backlog por las restricciones no negociables (la ficha se hizo antes que la purga), validar contra el entorno local sin esperar producción y exigir la revisión de otro integrante: solo 2 de 50 pull requests tienen una revisión registrada. La tarjeta de responsabilidad es el juicio del informe: basta para una demostración, no para un piloto. Abrir a preguntas.</div>
 </body></html>

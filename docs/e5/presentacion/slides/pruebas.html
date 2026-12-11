@@ -1,17 +1,17 @@
 <section id="pruebas" class="dense">
 <div class="head">
 <p class="eyebrow">Calidad · pruebas y validación</p>
-<h2>Pruebas en cada cambio, sin validación</h2>
+<h2>Pruebas en cada cambio, sin validación de uso</h2>
 </div>
 <div class="cols3">
-<div class="card"><p class="big" style="font-size:120px">235</p><p class="bigl">pruebas de la API en el CI, 0 omitidas</p></div>
-<div class="card"><p class="big" style="font-size:120px">156</p><p class="bigl">pruebas de la PWA en el CI</p></div>
-<div class="card"><p class="big" style="font-size:120px">96 %</p><p class="bigl">cobertura de la API en el CI</p></div>
+<div class="card"><p class="big" style="font-size:120px">299</p><p class="bigl">pruebas de la API, todas aprobadas</p></div>
+<div class="card"><p class="big" style="font-size:120px">262</p><p class="bigl">pruebas de la PWA, todas aprobadas</p></div>
+<div class="card"><p class="big" style="font-size:120px">96 %</p><p class="bigl">cobertura de la API, con PostGIS</p></div>
 </div>
 <div class="cols">
-<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">API: 96 % con integración. PWA: lógica 96–100 %, global 22,3 %</p></div>
-<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>No ejecutada.</b> Solo el protocolo: 3 a 5 personas y SUS</p></div>
+<div class="card"><p class="lbl">Cobertura frente a la meta de 75 %</p><p class="v">API: cumple. PWA: módulos de lógica con pruebas 90–100 %, once sin pruebas, global 14 %</p></div>
+<div class="card"><p class="lbl">Validación con usuarios</p><p class="v"><b>La diseñada no se ejecutó.</b> Cuestionario breve, n = 10: 9 de 10 la hallaron fácil; encontrar ofertas, lo peor evaluado</p></div>
 </div>
-<div class="footer"><p>Fuente: CI de la 009, corrida 48232766195 (09-12-2026) · docs/e5/mediciones-2026-12-09.md · SRS Anexo B</p><p class="pg"></p></div>
-<aside>A. Ibacache · 0:40. Cifras del CI de la rama de la 009, ya con la 008 integrada (corrida 48232766195 de GitHub Actions, 09-12-2026): API 235 pruebas aprobadas y 0 omitidas, con 96 % de cobertura (total de pytest-cov, integración contra PostGIS incluida); PWA 156 pruebas. La cobertura de la PWA es la medición local del 09-12-2026, anterior a la 008 y la 009: 96 a 100 % en los módulos de lógica, que es lo que mide RNF-M-1, y 22,3 % global porque las pantallas .tsx no tienen pruebas. Un ejemplo de por qué sirven: en la 008, una prueba de reportes concurrentes falló en el CI con un interbloqueo real (DeadlockDetected); se corrigió con un solo UPDATE de la oferta y un bloqueo for no key update de la cuenta (specs/008, research). Estrategia: unitarias de compresión, EXIF, Haversine y seguridad, e integración contra PostGIS en el CI. Declarar sin rodeos que la validación con usuarios no se aplicó: no hay resultados de éxito, tiempo ni SUS, y por eso RNF-U-2 y RNF-U-4 quedan sin verificar. Lo que sí hay es el protocolo (SRS Anexo B.2 y B.3). No dar ninguna cifra de usuarios.</aside>
+<div class="footer"><p>Fuente: Informe E4 §5.1, §5.2 y §5.4 · commit 691aa32 (09-12-2026) · docs/e4/mediciones/usabilidad</p><p class="pg"></p></div>
+<aside>A. Ibacache · 0:40. Cifras del commit 691aa32 (09-12-2026), en local con PostGIS; el CI de 7798140 dio también 96 % en la API. La PWA cumple en parte: los módulos .ts con pruebas están entre 90 y 100 %, pero once no tienen pruebas (dos hooks, tres que dependen del navegador, entre ellos procesarFoto.ts, y seis de constantes o tipos), y el global con las pantallas .tsx es 14 %. Un ejemplo de por qué sirven: dos reportes simultáneos de ofertas del mismo autor se bloqueaban entre sí (DeadlockDetected); el CI lo detectó y se corrigió en el PR #26. Luego, sin rodeos: la validación diseñada, con tareas cronometradas y SUS, no se ejecutó, así que los 30 s para publicar y el SUS siguen sin medir. En su lugar, 10 personas usaron la aplicación en sus teléfonos y respondieron un cuestionario de cinco afirmaciones (09 y 10-12-2026): mide percepción, no desempeño, sin observación y con reclutamiento por redes. Ceder a Martín.</aside>
 </section>

@@ -1,12 +1,12 @@
 <section id="lecciones" style="justify-content:center">
 <p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
 <div class="cols3">
-<div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz con datos y corrigió el límite de la foto</p></div>
-<div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: se recortó alcance y no hay datos de usuarios</p></div>
-<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Sin respaldo en producción ni política de privacidad, no está listo para un piloto abierto bajo la Ley 21.719</p></div>
+<div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz y corrigió el límite de la foto; ninguna decisión de E2 se revirtió</p></div>
+<div class="card"><p class="lbl">Error</p><p class="v">Construir tarde y postergar la validación: alcance recortado y solo un cuestionario de percepción</p></div>
+<div class="card"><p class="lbl">Responsabilidad</p><p class="v">Con la purga irregular, el respaldo sin restaurar y la política incompleta, no está listo para un piloto con personas reales</p></div>
 </div>
 <p class="statement" style="font-size:56px">El flujo principal funciona en producción; lo que falta está escrito, priorizado y declarado.</p>
 <h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
-<div class="footer"><p>Fuente: PRD §14.2, §14.4 y §15 · docs/poc/resultados.md · E3 L10</p><p class="pg"></p></div>
-<aside>D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS y geography, Argon2id y JWT, funciones serverless con el pooler de Supabase (sentencias preparadas desactivadas) y Spec Kit para especificar antes de programar. Lo que haríamos distinto: fijar la validación con fecha en la semana 10 y empezar a construir apenas cerró E2. La tarjeta de responsabilidad sale del PRD §14.4; qué hará el equipo con el piloto es decisión suya: acordarlo en el ensayo. La purga corre en producción desde el 09-12-2026 (release #35); cuando el respaldo corra, quitarlo de la tarjeta. Abrir a preguntas.</aside>
+<div class="footer"><p>Fuente: Informe E4 §5.6, §8.1, §8.2 y §8.4</p><p class="pg"></p></div>
+<aside>D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS con geography e índice GiST (medido con 10² a 10⁴ ofertas), Argon2id y JWT, el pooler de Supabase sin sentencias preparadas y Spec Kit para especificar antes de programar. Lo que haríamos distinto: desplegar un esqueleto vacío la semana siguiente a E2, ordenar el backlog por las restricciones no negociables (la ficha se hizo antes que la purga), validar contra el entorno local sin esperar producción y exigir la revisión de otro integrante: solo 2 de 50 pull requests tienen una revisión registrada. La tarjeta de responsabilidad es el juicio del informe: basta para una demostración, no para un piloto. Abrir a preguntas.</aside>
 </section>

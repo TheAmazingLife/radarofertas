@@ -5,19 +5,19 @@
 </div>
 <div class="cols">
 <div class="card">
-<p class="lbl">Operación rutinaria</p>
-<div class="row"><p class="k">Responsable después del semestre</p><p class="v"><span class="pc">Por confirmar</span> · supuesto del SRS: un mantenedor, ~2 h/semana</p></div>
-<div class="row"><p class="k">Releases</p><p class="v">Pull request main → production, que integra el dueño de la cuenta de Vercel</p></div>
-<div class="row"><p class="k">Vigilar cada semana</p><p class="v">Minutos de Actions · egress y pausa de Supabase · respaldo · cola de moderación</p></div>
+<p class="lbl">Operación</p>
+<div class="row"><p class="k">Después del semestre</p><p class="v">Se transfiere como código abierto comunitario; aún sin receptor. Si nadie la asume, se cierra y se borran los datos</p></div>
+<div class="row"><p class="k">Durante el piloto</p><p class="v">Moderación C. Figueroa · cuotas A. Bustos · disponibilidad J. San Martín · purga y respaldo M. Figueroa · titulares A. Ibacache</p></div>
+<div class="row"><p class="k">Releases</p><p class="v">Pull request main → production (ADR-009, aceptado el 10-12)</p></div>
 </div>
 <div class="card">
-<p class="lbl">Backlog priorizado por riesgo</p>
-<div class="row"><p class="k">1 · Respaldo en producción</p><p class="v">Bucket privado en R2 y sus secretos</p></div>
-<div class="row"><p class="k">2 · Política de privacidad</p><p class="v">Ley 21.719 vigente desde el 01-12-2026</p></div>
-<div class="row"><p class="k">3 · Recorrido con sesión</p><p class="v">RF-6, RF-8 y RF-12, baja y Mis publicaciones, en producción desde el #45</p></div>
-<div class="row"><p class="k">Si cambia un proveedor (R-10)</p><p class="v">Docker Compose para migrar; ALT-4 como plan B</p></div>
+<p class="lbl">Deuda priorizada por riesgo</p>
+<div class="row"><p class="k">1 · Purga regular (D-18)</p><p class="v">4 de 89 ejecuciones programadas al cierre</p></div>
+<div class="row"><p class="k">2 · Restaurar el respaldo (D-2)</p><p class="v">Copia real y RTO de 30 min sin medir</p></div>
+<div class="row"><p class="k">3 · Privacidad y términos (D-3)</p><p class="v">Política con 9 datos por completar; términos sin texto</p></div>
+<div class="row"><p class="k">4 · Recorrido en producción (D-4)</p><p class="v">Reportes, límite y suspensión, solo recorridos en local</p></div>
 </div>
 </div>
-<div class="footer"><p>Fuente: SRS §2.3 · PRD §12 · specs/009 (research D6) · ADR-009 (propuesta, PR #24)</p><p class="pg"></p></div>
-<aside>M. Figueroa · 0:45. El responsable con nombre más allá del semestre debe decidirlo el equipo antes de la defensa: la rúbrica C6 lo pide explícitamente. Minutos de Actions: con el plan Free la purga usa unos 1.440 a 1.488 de los 2.000 min/mes y deja al CI unos 500; si se agotan, se detienen la purga, el respaldo y el CI hasta el mes siguiente (specs/009, research D6). Un schedule atrasado más de ~30 min puede pasar de las 25 h; el cron diario de Vercel acota el peor caso a ~48 h. ADR-009 sigue como propuesta; el primer release (PR #35) se integró el 09-12-2026, con la 0004 aplicada antes y la primera purga a mano (7 ofertas y 7 fotos borradas). El respaldo se omite con un aviso desde el PR #37 mientras falte su bucket. RF-8 ("Sigue disponible"), la baja de cuenta y la API de Mis publicaciones se integraron a main el 09-12-2026 (PR #38 a #40). RF-6, RF-12 y las pantallas de la baja y de Mis publicaciones llegaron con el rediseño de la PWA (PR #42, ADR-010 en Propuesta). Todo se publicó con el segundo release (PR #45, 09-12-2026), sin migraciones; Vercel limitó el despliegue automático por su cupo diario y se relanzó a mano. Solo se probó sin sesión (specs/006, quickstart, registro; PRD §14.4, C-23). "Menos de un día" para migrar es la mitigación de R-10 declarada en el SRS, no una medición.</aside>
+<div class="footer"><p>Fuente: Informe E4 §7.1, §7.2 y §7.4 · ADR-009</p><p class="pg"></p></div>
+<aside>M. Figueroa · 0:45. El equipo decidió el 10-12-2026 transferir el sistema como proyecto de código abierto comunitario, como proponía el SRS; al cierre no hay persona u organización que lo reciba ni que modere, y si nadie lo asume, el servicio se da de baja y se borran la base y los dos buckets, coherente con la minimización de datos. Las cuentas de los proveedores están a nombre de integrantes (Vercel, Supabase y GitHub de J. San Martín; R2 creado por D. Soto): traspasar exige invitar a quien recibe y rotar todas las claves. La deuda suma unas 166 h estimadas (no medidas); las cuatro de la lámina son las de prioridad alta, porque incumplen una restricción o una ley vigente. Riesgo a vigilar: la purga y el respaldo usan la mitad de la cuota de Actions con el plan Pro de la cuenta dueña. "Daniel cierra."</aside>
 </section>

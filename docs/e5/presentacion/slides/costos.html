@@ -5,18 +5,18 @@
 </div>
 <div class="cols">
 <div class="card">
-<p class="lbl">Estimado (SRS §9.3)</p>
-<div class="row"><p class="k">Horas del semestre</p><p class="v">960 h · $14.800.000 CLP valorizados ($15.000/h, sin fuente aún)</p></div>
+<p class="lbl">Estimado</p>
+<div class="row"><p class="k">Horas del semestre</p><p class="v">960 h · $8.860.800 valorizados a $9.230/h (ingreso del primer año, mifuturo.cl)</p></div>
+<div class="row"><p class="k">Total valorizado</p><p class="v">$9.260.800 con los equipos propios · no es desembolso</p></div>
 <div class="row"><p class="k">Infraestructura</p><p class="v">US$ 0 al mes en niveles gratuitos</p></div>
-<div class="row"><p class="k">Escenario de pago</p><p class="v">Supabase Pro US$ 25/mes si se sale del nivel gratuito</p></div>
 </div>
 <div class="card">
 <p class="lbl">Ejecutado</p>
-<div class="row"><p class="k">Horas del semestre</p><p class="v"><span class="pc">Por confirmar (bitácora)</span> · tramo E2–E3: 60 h de 180 h (−67 %)</p></div>
-<div class="row"><p class="k">Infraestructura</p><p class="v"><span class="pc">Por confirmar (paneles de facturación)</span> · objetivo US$ 0</p></div>
-<div class="row"><p class="k">Operación proyectada</p><p class="v">US$ 0 mientras el egress quede bajo 5 GB/mes (PoC: 0,64)</p></div>
+<div class="row"><p class="k">Horas del semestre</p><p class="v">Sin registro por persona · tramo E2–E3: 60 h de 180 h (−67 %)</p></div>
+<div class="row"><p class="k">Infraestructura</p><p class="v">US$ 0, sin tarjeta en Vercel, Supabase ni Cloudflare (paneles, 10-12-2026)</p></div>
+<div class="row"><p class="k">Operación proyectada</p><p class="v">US$ 0 bajo las cuotas; si se superan, Supabase Pro US$ 25/mes</p></div>
 </div>
 </div>
-<div class="footer"><p>Fuente: SRS §9.3 · PRD §10.1, §13.1 y §15 · E3 L10 · docs/poc/resultados.md</p><p class="pg"></p></div>
-<aside>M. Figueroa · 0:45. El costo valorizado depende de un valor hora sin fuente (observación C7 de E1, P-7): decirlo. Las horas de la fase de diseño no se registraron. La desviación de E3 se explicó por el inicio tardío del desarrollo y se compensó con la línea de corte. Contrastar con el valor: el ahorro por hogar del SRS §7.4 (~$9.200 al mes) es hipótesis, no medición. Llenar las dos marcas con la bitácora y la captura de los paneles de Vercel, Supabase y Cloudflare.</aside>
+<div class="footer"><p>Fuente: Informe E4 §6.1 y §6.2 · SRS §9.3 · E3 L10</p><p class="pg"></p></div>
+<aside>M. Figueroa · 0:45. El valor hora ya tiene fuente: ingreso bruto mensual al primer año de Ingeniería Civil en Computación e Informática ($1.679.751) dividido por 182 h de la jornada legal de 42 h; cierra la observación C7 de E1, que usaba $15.000/h sin fuente. Decirlo sin rodeos: el equipo no llevó registro de horas, así que el ejecutado no se puede comparar; el único dato son las 60 h entre E2 y E3, compensadas con la línea de corte. La cuota crítica es el egress de Supabase: la PoC lo proyectó en 0,64 GB/mes, unas 3,9 veces de margen frente al umbral de 2,5 GB. El ahorro por hogar (~$9.200 al mes) es un beneficio supuesto, no medido.</aside>
 </section>
