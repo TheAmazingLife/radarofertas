@@ -48,7 +48,7 @@ E3 informó el hosting en US\$ 0. La comprobación en los paneles de facturació
 #guia(
   criterio: [C8 · 8 %: «costo de operación proyectado».],
   exige: [Costo de operación proyectado (enunciado §6, E4), con los límites del nivel gratuito y el umbral en que habría que pagar.],
-  fuentes: [PRD §10.1 (letra chica de los niveles gratuitos) y la nota al pie de §15 (escenario de pago: Supabase Pro, US\$ 25/mes); ADR-001, ADR-004 (condición de egress); `docs/poc/datos/egress.csv`; E3, lámina «Costos».],
+  fuentes: [PRD §10.1 (letra chica de los niveles gratuitos) y la nota al pie de §15 (escenario de pago: Supabase Pro, US\$ 25/mes); ADR-001, ADR-004 (condición de egress); `docs/poc/datos/egress.csv`; panel de uso de Supabase (10-12-2026, `docs/e4/mediciones/egress-supabase/`); E3, lámina «Costos».],
 )
 
 El costo de operación proyectado para el piloto es *US\$ 0 al mes*, mientras el uso se mantenga bajo las cuotas de los niveles gratuitos (restricción de costo, ADR-002). La carga del piloto es baja: unas 1.500 consultas geográficas al día y 50 publicaciones diarias, según la cadena de dimensionamiento (@dimensionamiento), cuyas cifras son hipótesis salvo el egress.
@@ -57,7 +57,7 @@ El costo de operación proyectado para el piloto es *US\$ 0 al mes*, mientras el
   #data-table(
     columns: (18%, 27%, 27%, 28%),
     header: ([Servicio], [Límite del nivel gratuito], [Uso estimado o medido], [Umbral y respuesta]),
-    [Supabase Free], [5 GB de egress al mes], [0,64 GB/mes (13 %), proyección de la PoC], [Disparador de R-13: más de 3 GB al día 20. Umbral decisivo de ADR-004: 2,5 GB/mes],
+    [Supabase Free], [5 GB de egress al mes], [0,64 GB/mes (13 %), proyección de la PoC. Observado: 0,005 GB en el ciclo, al 10-12-2026, con uso de prueba], [Disparador de R-13: más de 3 GB al día 20. Umbral decisivo de ADR-004: 2,5 GB/mes],
     [Supabase Free], [500 MB de base de datos], [Menos de 1 MB en el pico (150 ofertas)], [RNF-R-3 fija 100 MB. Sin purga, la base crece (ver abajo)],
     [Supabase Free], [50.000 MAU], [500 MAU (hipótesis)], [Margen amplio],
     [Supabase Free], [Pausa tras 7 días de baja actividad; sin respaldos], [—], [La purga toca la base cada 30 min y el respaldo propio la copia cada hora, si GitHub los ejecuta a tiempo (R-13, R-14; @tab-alcance)],
