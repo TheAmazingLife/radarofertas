@@ -94,7 +94,7 @@ Argon2id con sal propia. E2 decía bcrypt; se cambió porque Argon2id es la prim
 *Fuente: PRD §13.3 (decisiones de la 001); E3 L6.*
 
 **20. Si suspenden una cuenta, ¿el JWT sigue sirviendo?** · Primero: D. Soto
-El token dura 7 días, pero la API lee la cuenta de la base en cada solicitud protegida, así que el rol y el estado se aplican al instante.
+El token dura 7 días y lleva solo el id de la cuenta, la emisión y el vencimiento: no lleva rol ni estado. La API lee la cuenta de la base en cada solicitud protegida, así que el rol y el estado se aplican al instante y una suspensión no espera a que el token venza.
 *Fuente: PRD §13.3 (P-10 y decisiones de la 001).*
 
 **21. El token está en el navegador. ¿No es vulnerable a XSS?** · Primero: D. Soto
