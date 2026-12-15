@@ -49,7 +49,7 @@ En cualquiera de los dos casos el otro entorno queda listo como respaldo. Si el 
 
 | Cuenta | Rol | Quién la usa | Dónde |
 |---|---|---|---|
-| `publicador@example.com` | `usuario` | J. San Martín | Teléfono proyectado (o computador, en local) |
+| `publicador@example.com` | `usuario` | D. Soto | Teléfono proyectado (o computador, en local) |
 | `moderador@example.com` | `moderador` | A. Ibacache | Computador del moderador |
 | `explorador@example.com` | `usuario` | C. Figueroa | Tercer dispositivo, o ventana privada |
 
@@ -121,11 +121,11 @@ Tiempos acumulados desde que se muestra la lámina 9. Lo que va entre comillas e
 
 | # | Tiempo | Quién | Acción | Qué se dice | Qué debe verse |
 |---|---|---|---|---|---|
-| 0 | 0:00–0:10 | J. San Martín | Mostrar la PWA en el mapa, en el dispositivo de quien publica (el aviso de primera visita ya cerrado) | "Sin cuenta ya se ven las ofertas cercanas, con su foto y su categoría." | Mapa con las ofertas sintéticas |
-| 1 | 0:10–0:20 | J. San Martín | Mostrar que la sesión de `publicador` está iniciada | "Para publicar sí se necesita cuenta; solo guardamos el correo y el hash de la contraseña." | Sesión iniciada |
-| 2 | 0:20–0:50 | J. San Martín | "Publicar una oferta" → fotografiar el cartel impreso (o elegir su foto) | "La foto se comprime y se le borra la ubicación aquí, en el dispositivo, antes de subirla." | Vista previa: "¿Se lee bien la rebaja?" |
-| 3 | 0:50–1:10 | J. San Martín | Paso de ubicación: el pin parte en el GPS; si la precisión es mala, arrastrarlo y "Confirmar ubicación" | "Si el GPS no es preciso, se ajusta el pin a mano." | Pin en el lugar |
-| 4 | 1:10–1:35 | J. San Martín | Descripción, categoría y "Publicar" (tercer paso del rediseño; antes del PR #42 decía "Publicar la rebaja") | "No aparece todavía: queda pendiente hasta que un moderador la revise." | "Tu oferta está en revisión" |
+| 0 | 0:00–0:10 | D. Soto | Mostrar la PWA en el mapa, en el dispositivo de quien publica (el aviso de primera visita ya cerrado) | "Sin cuenta ya se ven las ofertas cercanas, con su foto y su categoría." | Mapa con las ofertas sintéticas |
+| 1 | 0:10–0:20 | D. Soto | Mostrar que la sesión de `publicador` está iniciada | "Para publicar sí se necesita cuenta; solo guardamos el correo y el hash de la contraseña." | Sesión iniciada |
+| 2 | 0:20–0:50 | D. Soto | "Publicar una oferta" → fotografiar el cartel impreso (o elegir su foto) | "La foto se comprime y se le borra la ubicación aquí, en el dispositivo, antes de subirla." | Vista previa: "¿Se lee bien la rebaja?" |
+| 3 | 0:50–1:10 | D. Soto | Paso de ubicación: el pin parte en el GPS; si la precisión es mala, arrastrarlo y "Confirmar ubicación" | "Si el GPS no es preciso, se ajusta el pin a mano." | Pin en el lugar |
+| 4 | 1:10–1:35 | D. Soto | Descripción, categoría y "Publicar" (tercer paso del rediseño; antes del PR #42 decía "Publicar la rebaja") | "No aparece todavía: queda pendiente hasta que un moderador la revise." | "Tu oferta está en revisión" |
 | 5 | 1:35–1:45 | — | Cambiar la pantalla al computador del moderador | — | — |
 | 6 | 1:45–2:20 | A. Ibacache | "Moderación": la cola tiene las pendientes del seed y, al final, la recién publicada. Aprobarla | "El moderador revisa la foto: si tiene rostros o patentes, la rechaza. Esta la apruebo." | La oferta sale de la cola |
 | 7 | 2:20–2:30 | — | Cambiar a la pantalla de `explorador` | — | — |
@@ -150,11 +150,11 @@ Tiempos acumulados desde que se muestra la lámina 9. Lo que va entre comillas e
 | Día anterior | Ensayo de los pasos 10 y 11 en el entorno principal; si fallan, sacarlos | C. Figueroa y A. Ibacache |
 | Día anterior | Video de contingencia grabado y copiado en dos dispositivos (checklist abajo) | **Por asignar** |
 | Día anterior | Cartel del paso en vivo impreso, y su foto en el escritorio del computador de respaldo | **Por asignar** |
-| Mañana de la defensa | Ofertas sintéticas publicadas y aprobadas en producción (si es el principal) | J. San Martín y A. Ibacache |
+| Mañana de la defensa | Ofertas sintéticas publicadas y aprobadas en producción (si es el principal) | D. Soto y A. Ibacache |
 | 1 h antes | Entorno local arriba (`docker compose up --build`); `http://localhost:8000/health` responde 200 | M. Figueroa |
 | 30 min antes | Seed cargado en local y fotos copiadas; el mapa local muestra las ofertas; las tres sesiones iniciadas | M. Figueroa |
 | 30 min antes | `GET /health` de producción responde 200 y el mapa muestra las ofertas cargadas | C. Figueroa |
-| 30 min antes | Dispositivo de quien publica: batería sobre 80 %, datos móviles (no depender del wifi de la sala), permisos de cámara y ubicación concedidos, brillo alto, notificaciones silenciadas | J. San Martín |
+| 30 min antes | Dispositivo de quien publica: batería sobre 80 %, datos móviles (no depender del wifi de la sala), permisos de cámara y ubicación concedidos, brillo alto, notificaciones silenciadas | D. Soto |
 | 30 min antes | Proyección probada con el proyector de la sala (cable o aplicación; **por confirmar** cuál) | J. San Martín |
 | 15 min antes | Una visita al mapa de producción para sacar del frío a la API (la primera respuesta tras inactividad puede tardar hasta 3 s, RNF-R-4) | C. Figueroa |
 

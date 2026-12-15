@@ -1,15 +1,23 @@
+/* Paleta de la PWA (ADR-010, apps/web/src/tema.css): tinta verde casi negra,
+   lima de pantalla de radar y coral para la oferta. --red se conserva como
+   nombre del acento para no tocar las láminas; ahora es el coral. */
 :root {
-  --bg: #FCF9F8;
-  --bg2: #F0EDED;
-  --ink: #1C1B1B;
-  --muted: #4A3632;
-  --red: #B12408;
-  --green: #006C49;
-  --line: #E3BEB7;
+  --bg: #F4F5EF;      /* surface */
+  --bg2: #E5E8DE;     /* surface-container */
+  --ink: #0F1D14;     /* primary */
+  --muted: #48523F;   /* on-surface-variant */
+  --red: #D6391A;     /* oferta */
+  --lime: #C6F135;    /* primary-container */
+  --lime-soft: #ECFBBF; /* primary-fixed */
+  --on-ink: #EEF3E4;  /* inverse-on-surface */
+  --green: #0B6E4B;   /* secondary */
+  --line: #C4CBB8;    /* outline-variant */
   --card: #FFFFFF;
+  --display: 'Bricolage Grotesque', 'Inter', Arial, sans-serif;
 }
 
 body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+h1, h2, h3, .big, .statement, .flow4 .n { font-family: var(--display); }
 
 section {
   background: var(--bg);
@@ -37,28 +45,30 @@ p { font-size: 32px; line-height: 1.35; color: var(--muted); }
 
 /* Portada */
 section.cover { background: var(--ink); justify-content: center; gap: 36px; }
-.cover .eyebrow { color: #FFB4A5; font-size: 30px; }
-.cover h1 { font-size: 160px; font-weight: 800; letter-spacing: -6px; line-height: 1; color: var(--bg); }
-.cover .mvp { color: #FF7A5C; }
-.cover .sub { font-size: 56px; font-weight: 600; color: var(--bg); }
-.cover .q { font-size: 40px; color: #E5E2E1; }
-.cover .team { font-size: 34px; color: #E5E2E1; }
-.cover .bar { width: 200px; height: 10px; background: var(--red); }
-.cover .footer p { color: #E5E2E1; font-size: 28px; }
+.cover .eyebrow { color: var(--lime); font-size: 30px; }
+.cover h1 { font-size: 160px; font-weight: 800; letter-spacing: -6px; line-height: 1; color: var(--on-ink); display: flex; align-items: center; gap: 48px; }
+.cover h1 svg { width: 168px; height: 168px; flex-shrink: 0; }
+.cover .of { color: var(--red); }
+.cover .mvp { color: var(--lime); }
+.cover .sub { font-size: 56px; font-weight: 600; color: var(--on-ink); }
+.cover .q { font-size: 40px; color: var(--on-ink); opacity: .85; }
+.cover .team { font-size: 34px; color: var(--on-ink); opacity: .85; }
+.cover .bar { width: 200px; height: 10px; background: var(--lime); }
+.cover .footer p { color: var(--on-ink); opacity: .85; font-size: 28px; }
 
 /* Demo */
-section.demo { background: var(--red); justify-content: center; align-items: flex-start; gap: 40px; }
-.demo h1 { font-size: 300px; font-weight: 800; letter-spacing: -10px; line-height: 0.95; color: var(--bg); }
-.demo .flow { font-size: 52px; font-weight: 600; line-height: 1.25; color: var(--bg); }
-.demo .note { font-size: 36px; color: #FFDAD3; }
-.demo .footer p { color: #FFDAD3; }
+section.demo { background: var(--lime); justify-content: center; align-items: flex-start; gap: 40px; }
+.demo h1 { font-size: 300px; font-weight: 800; letter-spacing: -10px; line-height: 0.95; color: var(--ink); }
+.demo .flow { font-size: 52px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.demo .note { font-size: 36px; color: #3A5000; }
+.demo .footer p { color: #3A5000; }
 
 /* Tablas */
 table { font-size: 32px; color: var(--ink); width: 100%; }
 th { text-align: left; font-weight: 800; }
 td { padding: 16px 20px; }
-tr.hd { background: #FFDAD3; }
-section.alt tr.hd { background: #FFDAD3; }
+tr.hd { background: var(--lime-soft); }
+section.alt tr.hd { background: var(--lime-soft); }
 
 /* Tarjetas */
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; flex: 1; }
@@ -89,7 +99,7 @@ section.alt tr.hd { background: #FFDAD3; }
 .band {
   background: var(--ink); border-radius: 20px; padding: 32px 44px;
 }
-.band p { font-size: 34px; color: var(--bg); }
+.band p { font-size: 34px; color: var(--on-ink); }
 
 .statement { font-size: 72px; font-weight: 800; letter-spacing: -2px; line-height: 1.15; color: var(--ink); }
 
