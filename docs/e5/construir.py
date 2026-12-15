@@ -69,11 +69,14 @@ def main() -> None:
         partes.append(f'<div class="{clase}">{html.strip()}\n</div>')
         if nota:
             partes.append(f'<div class="notes"><b>Notas:</b> {nota.group(1).strip()}</div>')
-    fuente = deck["faces"]["inter"]["href"]
+    # Inter para el texto y Bricolage Grotesque para títulos y cifras (ADR-010).
+    fuentes = "".join(
+        f'<link rel="stylesheet" href="{cara["href"]}">\n' for cara in deck["faces"].values()
+    )
     salida = (
         '<!doctype html>\n<html lang="es"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
-        f'<title>{deck["title"]}</title>\n<link rel="stylesheet" href="{fuente}">\n'
+        f'<title>{deck["title"]}</title>\n{fuentes}'
         f"<style>\n{BASE}{css}</style></head><body>\n" + "".join(partes) + "\n</body></html>\n"
     )
     destino = AQUI / "RadarOfertas_E5_Defensa.html"

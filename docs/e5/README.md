@@ -23,7 +23,7 @@ rg -n "Por confirmar|por confirmar|Por asignar|por asignar" docs/e5 --glob '!med
 - **Datos del equipo**: roles del curso de cinco integrantes, gestor de contraseñas, forma de proyectar, y quién graba el video de contingencia e imprime el cartel. La presentación tiene encargado: J. San Martín (ensayo, tiempos, HTML y PDF).
 - **Antes de la demo** ([`demo.md`](demo.md)): elegir el entorno principal y ensayar ahí el guion completo; en producción, ensayar con sesión los reportes (pasos 10 y 11), que solo se recorrieron en local; cerrar el aviso de primera visita en todos los navegadores; elegir y ensayar el computador de respaldo (el entorno local corrió con Podman el 09 y el 10-12-2026, pero no se ha recorrido el guion completo); publicar las ofertas sintéticas esa mañana y grabar el video de contingencia.
 - **Purga**: al cierre del informe corría con huecos (D-18). La mañana de la defensa, revisar en Actions que haya corrido y, si no, lanzarla a mano, para no mostrar ofertas vencidas guardadas.
-- **Colores de las láminas**: conservan el rojo de la identidad anterior (`#B12408`); la PWA usa la de ADR-010 (en "Propuesta"). Decidir si se cambian.
+- **Colores de las láminas**: desde el 14-12-2026 usan la paleta de la PWA (ADR-010, `apps/web/src/tema.css`): tinta `#0f1d14`, lima `#c6f135` y coral `#d6391a`, con Bricolage Grotesque en títulos y cifras. ADR-010 sigue en "Propuesta": si el equipo no la acepta, hay que volver a la identidad anterior.
 
 `mediciones-2026-12-09.md` y `mediciones-2026-12-09-local.md` son registros históricos del 09-12-2026: no se editan; el informe E4 tiene las cifras vigentes.
 

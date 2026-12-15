@@ -2,6 +2,7 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RadarOfertas MVP · E5</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:#ddd}
@@ -9,19 +10,27 @@ body{counter-reset:page;padding:24px 0}
 .frame{width:1920px;height:1080px;margin:0 auto;zoom:.5;position:relative;overflow:hidden;box-shadow:0 2px 12px #0003}
 .frame>section{position:absolute;inset:0;width:1920px;height:1080px}
 .notes{width:960px;margin:8px auto 32px;font:15px/1.45 Inter,Arial,sans-serif;color:#333}
-@media print{body{padding:0;background:#fff}.frame{zoom:1;box-shadow:none;page-break-after:always}.notes{display:none}@page{size:1920px 1080px;margin:0}}
+@media print{body{padding:0;background:#fff}.frame{zoom:1;box-shadow:none;page-break-after:always}.frame.last{page-break-after:auto}.notes{display:none}@page{size:1920px 1080px;margin:0}}
+/* Paleta de la PWA (ADR-010, apps/web/src/tema.css): tinta verde casi negra,
+   lima de pantalla de radar y coral para la oferta. --red se conserva como
+   nombre del acento para no tocar las láminas; ahora es el coral. */
 :root {
-  --bg: #FCF9F8;
-  --bg2: #F0EDED;
-  --ink: #1C1B1B;
-  --muted: #4A3632;
-  --red: #B12408;
-  --green: #006C49;
-  --line: #E3BEB7;
+  --bg: #F4F5EF;      /* surface */
+  --bg2: #E5E8DE;     /* surface-container */
+  --ink: #0F1D14;     /* primary */
+  --muted: #48523F;   /* on-surface-variant */
+  --red: #D6391A;     /* oferta */
+  --lime: #C6F135;    /* primary-container */
+  --lime-soft: #ECFBBF; /* primary-fixed */
+  --on-ink: #EEF3E4;  /* inverse-on-surface */
+  --green: #0B6E4B;   /* secondary */
+  --line: #C4CBB8;    /* outline-variant */
   --card: #FFFFFF;
+  --display: 'Bricolage Grotesque', 'Inter', Arial, sans-serif;
 }
 
 body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+h1, h2, h3, .big, .statement, .flow4 .n { font-family: var(--display); }
 
 section {
   background: var(--bg);
@@ -49,28 +58,30 @@ p { font-size: 32px; line-height: 1.35; color: var(--muted); }
 
 /* Portada */
 section.cover { background: var(--ink); justify-content: center; gap: 36px; }
-.cover .eyebrow { color: #FFB4A5; font-size: 30px; }
-.cover h1 { font-size: 160px; font-weight: 800; letter-spacing: -6px; line-height: 1; color: var(--bg); }
-.cover .mvp { color: #FF7A5C; }
-.cover .sub { font-size: 56px; font-weight: 600; color: var(--bg); }
-.cover .q { font-size: 40px; color: #E5E2E1; }
-.cover .team { font-size: 34px; color: #E5E2E1; }
-.cover .bar { width: 200px; height: 10px; background: var(--red); }
-.cover .footer p { color: #E5E2E1; font-size: 28px; }
+.cover .eyebrow { color: var(--lime); font-size: 30px; }
+.cover h1 { font-size: 160px; font-weight: 800; letter-spacing: -6px; line-height: 1; color: var(--on-ink); display: flex; align-items: center; gap: 48px; }
+.cover h1 svg { width: 168px; height: 168px; flex-shrink: 0; }
+.cover .of { color: var(--red); }
+.cover .mvp { color: var(--lime); }
+.cover .sub { font-size: 56px; font-weight: 600; color: var(--on-ink); }
+.cover .q { font-size: 40px; color: var(--on-ink); opacity: .85; }
+.cover .team { font-size: 34px; color: var(--on-ink); opacity: .85; }
+.cover .bar { width: 200px; height: 10px; background: var(--lime); }
+.cover .footer p { color: var(--on-ink); opacity: .85; font-size: 28px; }
 
 /* Demo */
-section.demo { background: var(--red); justify-content: center; align-items: flex-start; gap: 40px; }
-.demo h1 { font-size: 300px; font-weight: 800; letter-spacing: -10px; line-height: 0.95; color: var(--bg); }
-.demo .flow { font-size: 52px; font-weight: 600; line-height: 1.25; color: var(--bg); }
-.demo .note { font-size: 36px; color: #FFDAD3; }
-.demo .footer p { color: #FFDAD3; }
+section.demo { background: var(--lime); justify-content: center; align-items: flex-start; gap: 40px; }
+.demo h1 { font-size: 300px; font-weight: 800; letter-spacing: -10px; line-height: 0.95; color: var(--ink); }
+.demo .flow { font-size: 52px; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.demo .note { font-size: 36px; color: #3A5000; }
+.demo .footer p { color: #3A5000; }
 
 /* Tablas */
 table { font-size: 32px; color: var(--ink); width: 100%; }
 th { text-align: left; font-weight: 800; }
 td { padding: 16px 20px; }
-tr.hd { background: #FFDAD3; }
-section.alt tr.hd { background: #FFDAD3; }
+tr.hd { background: var(--lime-soft); }
+section.alt tr.hd { background: var(--lime-soft); }
 
 /* Tarjetas */
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; flex: 1; }
@@ -101,7 +112,7 @@ section.alt tr.hd { background: #FFDAD3; }
 .band {
   background: var(--ink); border-radius: 20px; padding: 32px 44px;
 }
-.band p { font-size: 34px; color: var(--bg); }
+.band p { font-size: 34px; color: var(--on-ink); }
 
 .statement { font-size: 72px; font-weight: 800; letter-spacing: -2px; line-height: 1.15; color: var(--ink); }
 
@@ -124,13 +135,13 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="frame"><section id="portada" class="cover" data-transition="fade">
 <p class="eyebrow">Proyecto Informático · Universidad de Concepción</p>
 <div class="bar"></div>
-<h1>RadarOfertas <span class="mvp">MVP</span></h1>
+<h1><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#c6f135"/><circle cx="24" cy="24" r="15" stroke="#0f1d14" stroke-width="2.5"/><circle cx="24" cy="24" r="8.5" stroke="#0f1d14" stroke-width="2.5" opacity="0.55"/><path d="M24 24 L24 9 A15 15 0 0 1 37 16.5 Z" fill="#0f1d14" opacity="0.22"/><path d="M24 24 L37 16.5" stroke="#0f1d14" stroke-width="2.5" stroke-linecap="round"/><circle cx="24" cy="24" r="2.6" fill="#0f1d14"/><circle cx="31.5" cy="29.5" r="3.4" fill="#d6391a" stroke="#c6f135" stroke-width="1.5"/></svg><span>Radar<span class="of">Ofertas</span> <span class="mvp">MVP</span></span></h1>
 <p class="sub">E5 · Defensa final con demostración en vivo</p>
 <p class="q">Rebajas de góndola del Gran Concepción, en el mapa antes de que terminen</p>
 <p class="team">D. Soto · J. San Martín · A. Bustos · A. Ibacache · C. Figueroa · M. Figueroa</p>
-<div class="footer"><p>Ingeniería Civil Informática</p><p>Fecha de la defensa: por confirmar</p></div>
+<div class="footer"><p>Ingeniería Civil Informática</p><p>Fecha de la defensa: 15-12-2026</p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:15. Saludar, nombrar al equipo y anunciar el orden: problema, por qué se diseñó así, demo en vivo, calidad y costos, cierre. No leer la lámina.</div><div class="frame"><section id="problema" class="dense">
+</div><div class="notes"><b>Notas:</b> J. San Martín · 0:15. Saludar, nombrar al equipo y anunciar el orden: problema, por qué se diseñó así, demo en vivo, calidad y costos, cierre. No leer la lámina.</div><div class="frame"><section id="problema" class="dense">
 <div class="head">
 <p class="eyebrow">Problema</p>
 <h2>La rebaja existe, pero no llega a quien está cerca</h2>
@@ -151,7 +162,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: PRD §1.2 y §1.3 (EV-1, EV-2; EV-3 y EV-4 sin resultados) · SRS §2.3</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Contarlo como lo viviría un estudiante: la farmacia de la esquina rebaja un protector solar hasta las 20 h y quien pasa a las 21 h no se enteró. Las dos cifras son de fuentes públicas; la del SERNAC es de la Región Metropolitana, decirlo. Ser explícitos: la frecuencia de estas rebajas en Concepción (encuesta EV-3 y observación de 15 locales EV-4) no se midió; es la observación C1 de E1 que sigue abierta.</div><div class="frame"><section id="solucion" class="alt dense">
+</div><div class="notes"><b>Notas:</b> J. San Martín · 0:45. Contarlo como lo viviría un estudiante: la farmacia de la esquina rebaja un protector solar hasta las 20 h y quien pasa a las 21 h no se enteró. Las dos cifras son de fuentes públicas; la del SERNAC es de la Región Metropolitana, decirlo. Ser explícitos: la frecuencia de estas rebajas en Concepción (encuesta EV-3 y observación de 15 locales EV-4) no se midió; es la observación C1 de E1 que sigue abierta.</div><div class="frame"><section id="solucion" class="alt dense">
 <div class="head">
 <p class="eyebrow">Solución construida</p>
 <h2>Fotografiar, ubicar, aprobar y ver en el mapa</h2>
@@ -165,7 +176,7 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="band"><p><b>Valor para quien compra:</b> ver una rebaja cercana mientras sigue vigente, sin crear cuenta. Cada oferta vive 24 h.</p></div>
 <div class="footer"><p>Fuente: PRD §1.1, §3.1 y §4.2 · RF-1, RF-2, RF-3, RF-4, RF-5, RF-7, RF-14, RF-15</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Unir necesidad y solución: el problema es que la información no llega a quien está cerca y queda obsoleta; por eso hay mapa por cercanía y vencimiento de 24 h. La magnitud del valor en términos del usuario (el SRS §7.4 estima ~$9.200 al mes por hogar) es una hipótesis con dos supuestos sin medir: decirlo así si preguntan, no presentarlo como resultado. Ceder la palabra a Alonso Bustos.</div><div class="frame"><section id="restricciones">
+</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Recoger el hilo de Joaquín y unir necesidad y solución: el problema es que la información no llega a quien está cerca y queda obsoleta; por eso hay mapa por cercanía y vencimiento de 24 h. La magnitud del valor en términos del usuario (el SRS §7.4 estima ~$9.200 al mes por hogar) es una hipótesis con dos supuestos sin medir: decirlo así si preguntan, no presentarlo como resultado. Ceder la palabra a Alonso Bustos.</div><div class="frame"><section id="restricciones">
 <div class="head">
 <p class="eyebrow">Fundamentación del diseño · requisitos y restricciones</p>
 <h2>Cuatro restricciones gobernaron el diseño</h2>
@@ -225,16 +236,16 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="arch">
 <div class="card"><p class="lbl">PWA · React + Leaflet</p><p class="v">Comprime la foto y borra el EXIF (RNF-S-4); mapa agrupado y lista con Haversine</p></div>
-<div class="card"><p class="lbl">API · FastAPI en Vercel</p><p class="v">Sin estado; JWT, aprobación y consulta geográfica. La posición viaja en el cuerpo, no en la URL</p></div>
+<div class="card"><p class="lbl">API · FastAPI en Vercel</p><p class="v">Sin estado. JWT de sesión (HS256, 7 días) en Authorization: identifica la cuenta; el rol y el estado se leen de la base</p></div>
 <div class="card"><p class="lbl">PostgreSQL + PostGIS</p><p class="v">Supabase Free, São Paulo; geography con índice GiST; solo correo y hash</p></div>
 <div class="card"><p class="lbl">Cloudflare R2</p><p class="v">Fotos ≤ 500 KB con clave aleatoria; egress sin costo</p></div>
 <div class="card"><p class="lbl">GitHub Actions</p><p class="v">CI en cada cambio; purga cada 30 min y pg_dump horario (009)</p></div>
 <div class="card"><p class="lbl">Externos por URI</p><p class="v">Teselas OSM con CARTO de respaldo; ruta por enlace a Google Maps</p></div>
 </div>
-<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. Diagramas formales con leyenda: informe E4 §3.9.</p>
-<div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-37, P-40)</p><p class="pg"></p></div>
+<p class="legend">Personas → PWA por HTTPS · PWA → API: JSON + JWT · API → base: SQL sobre TLS · API → R2: API S3. La posición de quien consulta viaja en el cuerpo, no en la URL. Diagramas formales con leyenda: informe E4 §3.9.</p>
+<div class="footer"><p>Fuente: PRD §9.2 y §9.4 · ADR-001, ADR-006 · PRD §13.3 (P-10, P-37, P-40)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío; GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga. La purga corre en producción desde el release #35 (09-12-2026) y el respaldo desde el 10-12-2026, a un bucket privado de R2; los dos dependen de los schedule de GitHub, que al cierre del informe corrieron con huecos (Informe E4 §1.3).</div><div class="frame"><section id="intercambios">
+</div><div class="notes"><b>Notas:</b> C. Figueroa · 0:40. Recorrer de izquierda a derecha siguiendo una oferta. Relacionar cada caja con un RNF: EXIF en el cliente para que el servidor nunca reciba GPS; API sin estado para el arranque en frío: el JWT es solo la credencial de sesión —firmado HS256, 7 días, en la cabecera Authorization, y lleva únicamente el id de la cuenta, la emisión y el vencimiento: ni correo, ni rol, ni estado—; por eso el rol y el estado se leen de la base en cada solicitud protegida y una suspensión rige al instante. La consulta pública del mapa no pide sesión. GiST para el p95 del mapa; R2 porque la cuota crítica de Supabase es el egress. Mostrar el diagrama C4 formal del informe si la comisión lo pide. La purga cada 30 min y el respaldo horario están en main desde el 09-12-2026 (009), con un cron diario de Vercel como respaldo de la purga. La purga corre en producción desde el release #35 (09-12-2026) y el respaldo desde el 10-12-2026, a un bucket privado de R2; los dos dependen de los schedule de GitHub, que al cierre del informe corrieron con huecos (Informe E4 §1.3).</div><div class="frame"><section id="intercambios">
 <div class="head">
 <p class="eyebrow">Intercambios asumidos</p>
 <h2>Lo que sacrificamos, a cambio de qué y por qué</h2>
@@ -254,7 +265,7 @@ td.w { font-weight: 800; color: var(--red); }
 <p class="note">Datos sintéticos · producción si el guion se ensayó ahí; si no, el entorno local con el seed, y se dice</p>
 <div class="footer"><p>RadarOfertas MVP · E5</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> J. San Martín, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Producción tiene todo desde los tres releases (#35, #45 y #50). Si se usa el entorno local, decirlo al empezar: "el ensayo en producción no alcanzó a quedar hecho; mostramos el mismo código de main en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
+</div><div class="notes"><b>Notas:</b> D. Soto, A. Ibacache y C. Figueroa · 4:00; M. Figueroa a cargo del entorno local. Guion completo en docs/e5/demo.md, con la regla para elegir el entorno principal. Tres pantallas: publicador (teléfono proyectado), moderador (computador) y explorador (el mapa). Producción tiene todo desde los tres releases (#35, #45 y #50). Si se usa el entorno local, decirlo al empezar: "el ensayo en producción no alcanzó a quedar hecho; mostramos el mismo código de main en local". Si el entorno principal falla, decir "pasamos al entorno local" y seguir sin pausa. Reportar y restaurar (pasos 10 y 11) solo si se ensayaron y si a las 3:15 la ficha ya terminó. El video de contingencia solo se usa con autorización del docente.</div><div class="frame"><section id="rnf" class="alt">
 <div class="head">
 <p class="eyebrow">Calidad · requisitos no funcionales</p>
 <h2>Cada RNF crítico, con su método y su valor</h2>
@@ -332,7 +343,7 @@ td.w { font-weight: 800; color: var(--red); }
 </div>
 <div class="footer"><p>Fuente: Informe E4 §7.1, §7.2 y §7.4 · ADR-009</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El equipo decidió el 10-12-2026 transferir el sistema como proyecto de código abierto comunitario, como proponía el SRS; al cierre no hay persona u organización que lo reciba ni que modere, y si nadie lo asume, el servicio se da de baja y se borran la base y los dos buckets, coherente con la minimización de datos. Las cuentas de los proveedores están a nombre de integrantes (Vercel, Supabase y GitHub de J. San Martín; R2 creado por D. Soto): traspasar exige invitar a quien recibe y rotar todas las claves. La deuda suma unas 166 h estimadas (no medidas); las cuatro de la lámina son las de prioridad alta, porque incumplen una restricción o una ley vigente. Riesgo a vigilar: la purga y el respaldo usan la mitad de la cuota de Actions con el plan Pro de la cuenta dueña. "Daniel cierra."</div><div class="frame"><section id="estado" class="alt dense">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:45. El equipo decidió el 10-12-2026 transferir el sistema como proyecto de código abierto comunitario, como proponía el SRS; al cierre no hay persona u organización que lo reciba ni que modere, y si nadie lo asume, el servicio se da de baja y se borran la base y los dos buckets, coherente con la minimización de datos. Las cuentas de los proveedores están a nombre de integrantes (Vercel, Supabase y GitHub de J. San Martín; R2 creado por D. Soto): traspasar exige invitar a quien recibe y rotar todas las claves. La deuda suma unas 166 h estimadas (no medidas); las cuatro de la lámina son las de prioridad alta, porque incumplen una restricción o una ley vigente. Riesgo a vigilar: la purga y el respaldo usan la mitad de la cuota de Actions con el plan Pro de la cuenta dueña. Pasa directo a la lámina 14, sin cambiar de expositor.</div><div class="frame"><section id="estado" class="alt dense">
 <div class="head">
 <p class="eyebrow">Cierre · estado de cada entregable</p>
 <h2>Lo entregado, sin eufemismos</h2>
@@ -349,7 +360,7 @@ td.w { font-weight: 800; color: var(--red); }
 </table>
 <div class="footer"><p>Fuente: Informe E4, alcance final (§1.3), limitaciones (§5.6) y deuda (§7.2)</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:50. Decir con la misma claridad lo que sí y lo que no. Sí: los 12 RF Must están en producción desde el primer release (PR #35, 09-12-2026), tras recortar cuatro de ellos (reportes, purga, límite y suspensión) para tener el flujo principal en E3 (C-17); los Should, la baja, Mis publicaciones y el rediseño, desde el segundo (#45); la política, el aviso de primera visita y el pin corregido, desde el tercero (#50, 10-12-2026). No: hasta el cierre del informe GitHub ejecutó 4 de las 89 purgas programadas, con un hueco de casi 17 h, así que una oferta puede quedar más de 25 h; el respaldo depende de la misma programación y no se ha restaurado una copia real; la política tiene nueve marcadores, entre ellos el responsable y el correo de contacto, y los términos dicen "Texto por redactar". Defectos conocidos si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección hasta la purga; un moderador puede aprobar su propia oferta; con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama.</div><div class="frame"><section id="lecciones" style="justify-content:center">
+</div><div class="notes"><b>Notas:</b> M. Figueroa · 0:50. Decir con la misma claridad lo que sí y lo que no. Sí: los 12 RF Must están en producción desde el primer release (PR #35, 09-12-2026), tras recortar cuatro de ellos (reportes, purga, límite y suspensión) para tener el flujo principal en E3 (C-17); los Should, la baja, Mis publicaciones y el rediseño, desde el segundo (#45); la política, el aviso de primera visita y el pin corregido, desde el tercero (#50, 10-12-2026). No: hasta el cierre del informe GitHub ejecutó 4 de las 89 purgas programadas, con un hueco de casi 17 h, así que una oferta puede quedar más de 25 h; el respaldo depende de la misma programación y no se ha restaurado una copia real; la política tiene nueve marcadores, entre ellos el responsable y el correo de contacto, y los términos dicen "Texto por redactar". Defectos conocidos si hay tiempo: fotos pendientes y rechazadas accesibles por su dirección hasta la purga; un moderador puede aprobar su propia oferta; con R2_ENDPOINT_URL mal escrita la API responde 500 y no 503; main sin protección de rama. Ceder a Joaquín, que cierra con las lecciones.</div><div class="frame last"><section id="lecciones" style="justify-content:center">
 <p class="eyebrow">Cierre · lecciones del proceso de ingeniería</p>
 <div class="cols3">
 <div class="card"><p class="lbl">Acierto</p><p class="v">Medir antes de decidir: la PoC sostuvo la matriz y corrigió el límite de la foto; ninguna decisión de E2 se revirtió</p></div>
@@ -357,8 +368,8 @@ td.w { font-weight: 800; color: var(--red); }
 <div class="card"><p class="lbl">Responsabilidad</p><p class="v">Con la purga irregular, el respaldo sin restaurar y la política incompleta, no está listo para un piloto con personas reales</p></div>
 </div>
 <p class="statement" style="font-size:56px">El flujo principal funciona en producción; lo que falta está escrito, priorizado y declarado.</p>
-<h2 style="font-size:110px; letter-spacing:-4px; color:#B12408">¿Preguntas?</h2>
+<h2 style="font-size:110px; letter-spacing:-4px; color:var(--red)">¿Preguntas?</h2>
 <div class="footer"><p>Fuente: Informe E4 §5.6, §8.1, §8.2 y §8.4</p><p class="pg"></p></div>
 </section>
-</div><div class="notes"><b>Notas:</b> D. Soto · 0:45. Conocimiento nuevo, en una frase: PostGIS con geography e índice GiST (medido con 10² a 10⁴ ofertas), Argon2id y JWT, el pooler de Supabase sin sentencias preparadas y Spec Kit para especificar antes de programar. Lo que haríamos distinto: desplegar un esqueleto vacío la semana siguiente a E2, ordenar el backlog por las restricciones no negociables (la ficha se hizo antes que la purga), validar contra el entorno local sin esperar producción y exigir la revisión de otro integrante: solo 2 de 50 pull requests tienen una revisión registrada. La tarjeta de responsabilidad es el juicio del informe: basta para una demostración, no para un piloto. Abrir a preguntas.</div>
+</div><div class="notes"><b>Notas:</b> J. San Martín · 0:45. Conocimiento nuevo, en una frase: PostGIS con geography e índice GiST (medido con 10² a 10⁴ ofertas), Argon2id y JWT, el pooler de Supabase sin sentencias preparadas y Spec Kit para especificar antes de programar. Lo que haríamos distinto: desplegar un esqueleto vacío la semana siguiente a E2, ordenar el backlog por las restricciones no negociables (la ficha se hizo antes que la purga), validar contra el entorno local sin esperar producción y exigir la revisión de otro integrante: solo 2 de 50 pull requests tienen una revisión registrada. La tarjeta de responsabilidad es el juicio del informe: basta para una demostración, no para un piloto. Abrir a preguntas.</div>
 </body></html>

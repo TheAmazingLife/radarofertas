@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guion de la defensa E5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  /* Paleta de la PWA (ADR-010, apps/web/src/tema.css) en oscuro: tinta de fondo, lima de acento, coral para la oferta */
+  --rojo:#c6f135;--tinta:#eef3e4;--suave:#b5bfa8;--borde:#2f4034;--fondo:#0f1d14;--banda:#18291d;--codigo:#213326;
+  --b1:#c6f135;--b2:#ff7a5c;--b3:#8fdcb6;--b4:#ffc565;--b5:#c4cbb8;--sobre-barra:#0f1d14;
+  --rayas1:#2f4034;--rayas2:#1d2e22;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 Inter,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 16px 64px}
+h1,h2{font-family:'Bricolage Grotesque',Inter,Arial,sans-serif}
+h1{font-size:2rem;margin:0 0 .25em;color:var(--rojo)}
+h2{font-size:1.4rem;margin:2.2em 0 .6em;padding-bottom:.25em;border-bottom:2px solid var(--rojo)}
+h3{font-size:1.15rem;margin:1.8em 0 .6em;padding:.35em .7em;background:var(--banda);border-left:6px solid var(--rojo);border-radius:4px}
+h3.b1{border-color:var(--b1)}h3.b2{border-color:var(--b2)}h3.b3{border-color:var(--b3)}h3.b4{border-color:var(--b4)}h3.b5{border-color:var(--b5)}
+p,li{margin:.5em 0}
+a{color:var(--rojo)}
+code{font-family:Consolas,Menlo,monospace;font-size:.9em;background:var(--codigo);padding:.05em .3em;border-radius:3px}
+.tabla{overflow-x:auto;margin:1em 0}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{border:1px solid var(--borde);padding:.45em .6em;text-align:left;vertical-align:top}
+th{background:var(--banda);font-weight:600}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reglas{background:var(--banda);border-radius:6px;padding:.6em 1.2em .6em 2.2em}
+.linea{display:flex;height:34px;border-radius:6px;overflow:hidden;margin:1.2em 0 .3em;font-size:.8rem;color:var(--sobre-barra);font-weight:600}
+.linea div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden}
+.linea .margen{background:repeating-linear-gradient(45deg,var(--rayas1),var(--rayas1) 6px,var(--rayas2) 6px,var(--rayas2) 12px);color:var(--suave)}
+.escala{position:relative;height:1.3em;font-size:.78rem;color:var(--suave)}
+.escala span{position:absolute;transform:translateX(-50%)}
+.escala span:first-child{transform:none}.escala span:last-child{transform:translateX(-100%)}
+.lamina{margin:1em 0;padding:.2em 0 .2em 1em;border-left:3px solid var(--borde)}
+.lamina .cab{font-weight:700}
+.lamina .t{display:inline-block;margin-left:.4em;padding:0 .45em;border-radius:10px;background:var(--banda);font-size:.82rem;font-weight:600;font-variant-numeric:tabular-nums}
+blockquote{margin:.4em 0;font-style:italic}
+.opcional{color:var(--suave)}
+td.vacio{height:2em}
+@media (max-width:640px){h1{font-size:1.6rem}.linea{font-size:.65rem}}
+@media print{
+  :root{color-scheme:light;--rojo:#0f1d14;--tinta:#121a12;--suave:#48523f;--borde:#c4cbb8;--fondo:#fff;--banda:#eceee6;--codigo:#e5e8de;
+    --b1:#0f1d14;--b2:#d6391a;--b3:#0b6e4b;--b4:#7a4f00;--b5:#737d69;--sobre-barra:#fff;--rayas1:#c4cbb8;--rayas2:#e5e8de}
+  main{max-width:none;padding:0}
+  body{font-size:11pt}
+  h2,h3{break-after:avoid}
+  .lamina,tr{break-inside:avoid}
+  a{color:inherit;text-decoration:none}
+  @page{size:A4;margin:16mm 14mm}
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>Guion de la defensa E5</h1>
+
+<p>Reparto de la exposición de 15 minutos estrictos (enunciado §6, E5). Las láminas están en <a href="presentacion/"><code>presentacion/</code></a> y el HTML con notas en <a href="RadarOfertas_E5_Defensa.html"><code>RadarOfertas_E5_Defensa.html</code></a>. La demo tiene su guion propio en <a href="demo.md"><code>demo.md</code></a> y las preguntas probables, en <a href="preguntas.md"><code>preguntas.md</code></a>.</p>
+
+<p>Reglas que gobiernan este guion (enunciado §6, E5; rúbrica R5):</p>
+<ul class="reglas">
+  <li>A los 15:00 la exposición se interrumpe y lo no expuesto no se evalúa. El guion suma <strong>13:45</strong>: quedan 1:15 para los cambios de expositor y algún imprevisto de la demo. El tope de trabajo es <strong>14:30</strong>.</li>
+  <li>Los seis integrantes intervienen.</li>
+  <li>No se lee la lámina: cada lámina tiene una idea y el expositor la cuenta con sus palabras. Los textos de abajo son la idea a transmitir, no un libreto para memorizar.</li>
+  <li>Ninguna cifra que no esté en la lámina o en <code>docs/</code>. Si alguien pregunta por algo que no se midió, se dice que no se midió.</li>
+</ul>
+
+<h2>Reparto por bloque</h2>
+
+<!-- Ancho proporcional a la duración sobre 15:00 (900 s) -->
+<div class="linea" role="img" aria-label="Línea de tiempo: bloque 1 hasta 1:45, bloque 2 hasta 5:15, bloque 3 hasta 9:15, bloque 4 hasta 12:10, bloque 5 hasta 13:45, margen hasta 15:00">
+  <div style="width:11.67%;background:var(--b1)">1</div>
+  <div style="width:23.33%;background:var(--b2)">2 · Diseño</div>
+  <div style="width:26.67%;background:var(--b3)">3 · Demo</div>
+  <div style="width:19.44%;background:var(--b4)">4 · Calidad</div>
+  <div style="width:10.56%;background:var(--b5)">5</div>
+  <div class="margen" style="width:8.33%">margen</div>
+</div>
+<div class="escala"><span style="left:0">0:00</span><span style="left:11.67%">1:45</span><span style="left:35%">5:15</span><span style="left:61.67%">9:15</span><span style="left:81.11%">12:10</span><span style="left:91.67%">13:45</span><span style="left:100%">15:00</span></div>
+
+<div class="tabla"><table>
+  <thead><tr><th>#</th><th>Bloque (criterio R5)</th><th>Láminas</th><th>Expositor</th><th class="num">Duración</th><th class="num">Acumulado</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Problema y solución (C1, 12 %)</td><td>1 a 3</td><td>J. San Martín (1 y 2) · D. Soto (3)</td><td class="num">1:45</td><td class="num">1:45</td></tr>
+    <tr><td>2</td><td>Fundamentación del diseño (C2 20 %, C3 8 %)</td><td>4 a 8</td><td>A. Bustos (4 a 6) · C. Figueroa (7 y 8)</td><td class="num">3:30</td><td class="num">5:15</td></tr>
+    <tr><td>3</td><td>Demostración en vivo (C4, 25 %)</td><td>9</td><td>D. Soto · A. Ibacache · C. Figueroa; M. Figueroa en el respaldo</td><td class="num">4:00</td><td class="num">9:15</td></tr>
+    <tr><td>4</td><td>Calidad, costos y continuidad (C5 10 %, C6 8 %)</td><td>10 a 13</td><td>A. Ibacache (10 y 11) · M. Figueroa (12 y 13)</td><td class="num">2:55</td><td class="num">12:10</td></tr>
+    <tr><td>5</td><td>Cierre profesional (C7, 7 %)</td><td>14 y 15</td><td>M. Figueroa (14) · J. San Martín (15)</td><td class="num">1:35</td><td class="num">13:45</td></tr>
+  </tbody>
+</table></div>
+
+<p><strong>J. San Martín queda a cargo de la presentación</strong>: coordina el ensayo, lleva el tiempo y mantiene al día el HTML y el PDF. En sus propios tramos —la portada, el problema y las lecciones— el cronómetro lo toma D. Soto.</p>
+
+<p>Puntos de control del cronómetro:</p>
+<div class="tabla"><table>
+  <thead><tr><th>Al empezar la lámina</th><th class="num">Debería ir en</th><th>Si va atrasado más de 20 s</th></tr></thead>
+  <tbody>
+    <tr><td>4 · Restricciones</td><td class="num">1:45</td><td>Saltar el detalle de la banda de RNF de la lámina 4</td></tr>
+    <tr><td>9 · Demo</td><td class="num">5:15</td><td>En la demo, no mostrar la lista por cercanía; ir directo del mapa a la ficha</td></tr>
+    <tr><td>10 · RNF</td><td class="num">9:15</td><td>Leer solo los veredictos que no son "Cumple": latencia solo en local, despliegue y purga</td></tr>
+    <tr><td>14 · Estado</td><td class="num">12:10</td><td>En la lámina 15 decir solo el acierto, el error y la frase final</td></tr>
+  </tbody>
+</table></div>
+
+<p>Los recortes no se discuten en vivo: los aplica el encargado de la presentación en cuanto el cronómetro pasa el margen de 20 s.</p>
+
+<p>El reparto queda parejo y nadie queda sin hablar: cada integrante expone entre 1:45 y 2:30, con 2:14 de promedio. Los 0:20 que faltan para 13:45 son los cambios de pantalla de la demo, sin voz.</p>
+
+<h3>Tiempo de habla por integrante</h3>
+<div class="tabla"><table>
+  <thead><tr><th>Integrante</th><th>Dónde habla</th><th class="num">Tiempo</th><th class="num">Diferencia con 2:14</th></tr></thead>
+  <tbody>
+    <tr><td>D. Soto</td><td>Solución (3) y demo del publicador (pasos 0–4)</td><td class="num">2:20</td><td class="num">+0:06</td></tr>
+    <tr><td>J. San Martín</td><td>Portada (1), problema (2) y lecciones (15)</td><td class="num">1:45</td><td class="num">−0:29</td></tr>
+    <tr><td>A. Bustos</td><td>Restricciones (4), matriz (5) e iteración (6)</td><td class="num">2:10</td><td class="num">−0:04</td></tr>
+    <tr><td>C. Figueroa</td><td>Arquitectura (7), intercambios (8) y demo del explorador (pasos 8–10 y cierre)</td><td class="num">2:30</td><td class="num">+0:16</td></tr>
+    <tr><td>A. Ibacache</td><td>RNF (10), pruebas (11) y demo del moderador (pasos 6 y 11)</td><td class="num">2:20</td><td class="num">+0:06</td></tr>
+    <tr><td>M. Figueroa</td><td>Costos (12), continuidad (13) y estado de los entregables (14)</td><td class="num">2:20</td><td class="num">+0:06</td></tr>
+  </tbody>
+</table></div>
+
+<p>J. San Martín abre y cierra, además de coordinar la presentación; D. Soto expone la solución y la primera parte de la demo. C. Figueroa y A. Ibacache son los más cargados porque incluyen los dos pasos opcionales de la demo (reporte y restauración, 0:20 cada uno): si a las 3:15 la ficha no terminó, se saltan y quedan en 1:50 y 2:00. M. Figueroa, además de hablar, sostiene el entorno local de respaldo durante la demo.</p>
+
+<p>Los roles del curso (enunciado §8.1) solo están documentados para A. Bustos, líder técnico (ADR-001). El rol de cada uno de los otros cinco: <strong>por confirmar</strong>; si se presentan con su rol, hay que acordarlo antes del ensayo. Lo que sí fija el informe son los responsables de la operación durante el piloto (Informe E4 §7.1), que se nombran en la lámina 13.</p>
+
+<p>Regla de las cifras: el informe E4 ya se entregó y la comisión lo tiene. Toda cifra, fecha y veredicto que se diga debe coincidir con el informe; el estado de la purga es el del cierre del informe (10-12-2026, 22:20 hora de Chile).</p>
+
+<h2>Qué dice cada uno</h2>
+
+<h3 class="b1">Bloque 1 · Problema y solución · J. San Martín y D. Soto · 1:45</h3>
+
+<div class="lamina"><p><span class="cab">Lámina 1, portada · J. San Martín</span><span class="t">0:15</span> "Buenos días. Somos RadarOfertas: Daniel, Joaquín, Alonso, Alan, Cristóbal y Martín. En quince minutos les vamos a contar qué problema atacamos, por qué lo diseñamos así, lo vamos a mostrar funcionando en vivo, y vamos a cerrar con lo que quedó y lo que no."</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 2, problema · J. San Martín</span><span class="t">0:45</span> Contar el caso concreto: la farmacia rebaja un producto hasta las 20 h y quien pasa a las 21 h no se entera. La causa es que la rebaja es transitoria y local, y nadie la digitaliza; hoy circula por WhatsApp sin ubicación ni vencimiento. Dar las dos cifras públicas (21,2 % del gasto del hogar en alimentos, INE; $21.699 de diferencia en una canasta, SERNAC, medida en la RM). Cerrar con honestidad: "Lo que no medimos es cuántas rebajas quedan sin publicar en Concepción; eso sigue como hipótesis. Daniel les cuenta cómo se ve eso en la aplicación."</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 3, solución · D. Soto</span><span class="t">0:45</span> Los cuatro pasos: fotografía, ubica, un moderador aprueba, y cualquiera la encuentra en el mapa sin crear cuenta. Unir cada paso con el problema: el mapa por cercanía es porque la información no llega a quien está cerca; las 24 h son porque la información queda obsoleta. "El valor para quien compra es ver una rebaja cercana mientras todavía existe. Alonso va a explicar por qué lo construimos así."</p></div>
+
+<h3 class="b2">Bloque 2 · Fundamentación del diseño · A. Bustos y C. Figueroa · 3:30</h3>
+
+<div class="lamina"><p><span class="cab">Lámina 4, restricciones · A. Bustos</span><span class="t">0:30</span> "Cuatro restricciones mandaron en todas las decisiones: costo cero, la Ley 21.719, publicar con una mano en treinta segundos y el calendario del semestre." Mencionar la banda: esos son los RNF críticos que vuelven en la lámina de calidad.</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 5, matriz · A. Bustos</span><span class="t">0:50</span> Las cuatro alternativas son arquitecturas distintas, no lenguajes distintos. Los pesos: costo y fricción 25 % cada uno porque son la restricción dura y la propuesta de valor. ALT-1 gana con 4,35 frente a 4,15 del monolito en Oracle. "El margen es chico, y lo sabemos: si el egress de la base superaba 2,5 GB al mes, ganaba ALT-4. Por eso lo medimos en la prueba de concepto: 0,64 GB."</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 6, iteración · A. Bustos</span><span class="t">0:50</span> Disparador: la estimación de cómputo (~111 CU-h al mes) superaba la cuota gratuita de Neon (100) y el servicio se habría caído a fin de mes. Alternativas: seguir en Neon con mitigaciones, pagar Neon, un VPS o Supabase Free. Se eligió Supabase porque era la única a US$ 0 sin recortar horas. Efecto medido en la PoC: egress al 13 % de la cuota y primera respuesta p95 de 2,36 s. "Es la más significativa porque arrastró otras tres decisiones: un respaldo propio, sin caché de borde, y un registro de riesgos nuevo." Si preguntan: el disparador fue una estimación, no una medición fallida, y así está declarado en ADR-001. "Cristóbal sigue con la arquitectura."</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 7, arquitectura · C. Figueroa</span><span class="t">0:40</span> Seguir una oferta por los contenedores: la PWA limpia la foto en el teléfono, la API en Vercel no guarda estado y la sesión es un JWT firmado (HS256, 7 días) que viaja en la cabecera Authorization y solo lleva el id de la cuenta, la emisión y el vencimiento; el rol y el estado se leen de la base, así que una suspensión rige al instante. PostGIS responde la consulta por cercanía con índice GiST y la foto vive en R2. Una frase por caja ligada a su RNF. "La posición de quien mira el mapa viaja en el cuerpo de la solicitud y no en la URL, para que no quede en ningún log."</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 8, intercambios · C. Figueroa</span><span class="t">0:40</span> Decir cada fila con la forma "sacrificamos X para obtener Y por la restricción Z". Las tres primeras son de E2; la cuarta (T-5) salió del desarrollo: "Sacrificamos la caché de borde para que una oferta aprobada se vea al recargar y una reportada deje de verse de inmediato; el egress medido sin caché, 13 % de la cuota, nos permitía renunciar a ella sin salir de US$ 0." El recorte de los cuatro RF Must no es un intercambio del informe (es el cambio de alcance C-17): se cuenta en la lámina 14. Ceder a la demo: "Ahora lo van a ver funcionando."</p></div>
+
+<h3 class="b3">Bloque 3 · Demostración en vivo · 4:00</h3>
+
+<p>Guion paso a paso en <a href="demo.md"><code>demo.md</code></a>. Reparto:</p>
+<div class="tabla"><table>
+  <thead><tr><th>Tramo</th><th>Quién maneja</th><th>Quién habla</th><th class="num">Duración</th></tr></thead>
+  <tbody>
+    <tr><td>Mapa sin cuenta, fotografiar, ubicar y publicar (pasos 0–4)</td><td>D. Soto, en el teléfono de <code>publicador</code></td><td>D. Soto</td><td class="num">1:35</td></tr>
+    <tr><td>Cola de moderación y aprobación (paso 6)</td><td>A. Ibacache, en el computador de <code>moderador</code></td><td>A. Ibacache</td><td class="num">0:35</td></tr>
+    <tr><td>Mapa, ficha y ruta al local (pasos 8–9)</td><td>C. Figueroa, en el dispositivo de <code>explorador</code></td><td>C. Figueroa</td><td class="num">0:45</td></tr>
+    <tr class="opcional"><td><em>Opcional:</em> reportar una oferta (paso 10)</td><td>C. Figueroa, como <code>explorador</code></td><td>C. Figueroa</td><td class="num">0:20</td></tr>
+    <tr class="opcional"><td><em>Opcional:</em> restaurarla desde la moderación (paso 11)</td><td>A. Ibacache, como <code>moderador</code></td><td>A. Ibacache</td><td class="num">0:20</td></tr>
+    <tr><td>Cambios de pantalla y cierre (pasos 5, 7 y 12)</td><td>—</td><td>C. Figueroa cierra</td><td class="num">0:25</td></tr>
+  </tbody>
+</table></div>
+
+<p>Si a las 3:15 la ficha no terminó, los pasos 10 y 11 se saltan. Solo entran si se ensayaron en el entorno principal.</p>
+
+<p>M. Figueroa no expone en la demo: tiene el entorno local levantado con el seed y, si el entorno principal falla, lo anuncia y cambia la pantalla (ver <a href="demo.md"><code>demo.md</code></a>, plan de respaldo).</p>
+
+<h3 class="b4">Bloque 4 · Calidad, costos y continuidad · A. Ibacache y M. Figueroa · 2:55</h3>
+
+<div class="lamina"><p><span class="cab">Lámina 10, RNF · A. Ibacache</span><span class="t">0:45</span> "Para cada requisito crítico tenemos objetivo, método y valor." Leer los veredictos, no la tabla. Cumplen con evidencia: la foto y el GPS (PoC y producción) y el error de Haversine, 0,20 % contra PostGIS. Con matiz: la latencia del mapa, p95 148 ms con 10 usuarios, se midió solo en local; la accesibilidad 1,00 es solo de la portada; el egress observado (0,005 GB) es con uso de prueba. Lo que no cumple, sin rodeos: el segundo release tardó más de 5 min porque Vercel limitó el despliegue, y la purga corrió 4 de las 89 veces programadas al cierre del informe, así que las 25 h no están garantizadas.</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 11, pruebas y validación · A. Ibacache</span><span class="t">0:40</span> Commit <code>691aa32</code> (09-12-2026): 299 pruebas de la API y 262 de la PWA, todas aprobadas. Cobertura de la API: 96 %, con las pruebas de integración contra PostGIS. PWA: los módulos de lógica con pruebas están entre 90 y 100 %, pero once no tienen pruebas y el global es 14 %: cumple en parte. Un ejemplo de por qué sirven: el CI detectó un interbloqueo (<em>deadlock</em>) entre dos reportes simultáneos de ofertas del mismo autor, y se corrigió en el PR #26. Luego, sin rodeos: "La validación diseñada, con tareas cronometradas y SUS, no la ejecutamos: el tiempo de publicar en treinta segundos sigue sin verificar. Lo que hicimos fue un cuestionario breve con 10 personas que usaron la aplicación: 9 de 10 la encontraron fácil y lo peor evaluado fue encontrar ofertas. Mide percepción, no desempeño." Ceder a Martín.</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 12, costos · M. Figueroa</span><span class="t">0:45</span> Estimado: 960 horas valorizadas a $9.230 la hora, con fuente (ingreso del primer año de la carrera, mifuturo.cl), $8.860.800; con los equipos, $9.260.800, que es valorización y no desembolso. Ejecutado: no llevamos registro de horas, decirlo; el único dato son las 60 h entre E2 y E3, frente a 180 planificadas. Infraestructura: US$ 0, sin tarjeta en ningún proveedor, según los paneles del 10-12. Si se supera el egress, Supabase Pro a US$ 25 al mes.</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 13, continuidad · M. Figueroa</span><span class="t">0:45</span> Después del semestre: el equipo decidió transferirlo como código abierto comunitario, pero todavía no hay quien lo reciba; si nadie lo asume, se cierra y se borran los datos. Durante el piloto, cada tarea de operación tiene responsable (nombrarlos). Las versiones se publican con un pull request de <code>main</code> a <code>production</code> (ADR-009, aceptado). La deuda de prioridad alta, en orden: que la purga corra con regularidad, restaurar una copia real del respaldo, completar la política de privacidad y los términos, y recorrer en producción reportes, límite y suspensión. Sigue con la lámina 14, sin cambiar de expositor.</p></div>
+
+<h3 class="b5">Bloque 5 · Cierre profesional · M. Figueroa y J. San Martín · 1:35</h3>
+
+<div class="lamina"><p><span class="cab">Lámina 14, estado de los entregables · M. Figueroa</span><span class="t">0:50</span> Los doce RF Must están en producción desde el primer release, el 09-12 (PR #35), tarde respecto de la semana 13: para tener el flujo principal en E3 se postergaron cuatro (reportes, purga, límite y suspensión). Los Should, la baja, Mis publicaciones y el rediseño llegaron con el segundo (#45), y la política de privacidad con el tercero (#50). Decir cada "no": la purga y el respaldo corren con ejecuciones irregulares y no se ha restaurado una copia; la validación diseñada no se hizo; la política tiene nueve datos por completar y los términos no tienen texto. Si sobra tiempo, nombrar un defecto conocido (fotos pendientes accesibles por su dirección hasta la purga). Ceder a Joaquín para el cierre.</p></div>
+
+<div class="lamina"><p><span class="cab">Lámina 15, lecciones · J. San Martín</span><span class="t">0:45</span> El acierto (medir antes de decidir), el error (construir tarde y postergar la validación) y la responsabilidad: "Basta para una demostración, no para un piloto con personas reales, mientras la purga no sea regular, el respaldo no se haya restaurado y la política esté incompleta." Lo que haríamos distinto: desplegar un esqueleto apenas cerró E2, ordenar el trabajo por las restricciones no negociables y exigir la revisión de otro integrante. Cerrar con la frase de la lámina y "¿Preguntas?".</p></div>
+
+<h2>Ensayo</h2>
+
+<p>Convoca y cronometra el ensayo el encargado de la presentación (J. San Martín); cada pasada se anota abajo.</p>
+
+<div class="tabla"><table>
+  <thead><tr><th>Qué</th><th>Cómo</th><th>Estado</th></tr></thead>
+  <tbody>
+    <tr><td>Ensayo completo cronometrado, con la demo en producción</td><td>Dos pasadas; anotar el tiempo de cada bloque aquí abajo</td><td>Por hacer</td></tr>
+    <tr><td>Ensayo del cambio al entorno local en medio de la demo</td><td>Cortar el wifi del teléfono a mitad de la demo y pasar al local</td><td>Por hacer</td></tr>
+    <tr><td>Ronda de preguntas cruzadas con <a href="preguntas.md"><code>preguntas.md</code></a></td><td>Cada integrante responde preguntas de un componente que no hizo</td><td>Por hacer</td></tr>
+  </tbody>
+</table></div>
+
+<div class="tabla"><table>
+  <thead><tr><th>Pasada</th><th>Bloque 1</th><th>Bloque 2</th><th>Bloque 3</th><th>Bloque 4</th><th>Bloque 5</th><th>Total</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td class="vacio"></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>2</td><td class="vacio"></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </tbody>
+</table></div>
+
+</main>
+</body>
+</html>
